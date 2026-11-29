@@ -1,0 +1,17 @@
+name: probe
+on: push
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          UA='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36'
+          U='https://publicinfo.trade.gov.tw/icp/Download.action?file=ZgPKOWuRLCD%2B8S4%2FZhAeuw%3D%3D'
+          echo "== plain"; curl -sS -o /tmp/a -w '%{http_code} %{size_download} %{content_type}\n' "$U"; head -c 300 /tmp/a; echo
+          echo "== UA"; curl -sS -A "$UA" -o /tmp/b -w '%{http_code} %{size_download} %{content_type}\n' "$U"; head -c 300 /tmp/b; echo
+          echo "== headers"; curl -sS -I -A "$UA" "$U" | head -20
+          echo "== https home"; curl -sS -A "$UA" -o /tmp/c -w '%{http_code} %{size_download}\n' https://publicinfo.trade.gov.tw/ ; head -c 400 /tmp/c; echo
+          echo "== trade.gov.tw search"; curl -sSL -A "$UA" -o /tmp/d -w '%{http_code} %{size_download}\n' 'https://www.trade.gov.tw/Pages/List.aspx?nodeID=1608'; grep -oiE 'href="[^"]*(Download|icp)[^"]*"' /tmp/d | head -20
+          echo "== ipv4"; curl -4 -sS -A "$UA" -o /dev/null -w '%{http_code} %{remote_ip}\n' "$U"
+          echo "== ipv6"; curl -6 -sS -A "$UA" -o /dev/null -w '%{http_code} %{remote_ip}\n' "$U" || true
+          echo "== TR"; for u in https://en.hmb.gov.tr/fcib-tf-current-list https://en.hmb.gov.tr/7madde_ing https://ms.hmb.gov.tr/uploads/sites/2/2026/01/B-YABANCI-ULKE-TALEPLERINE-ISTINADEN-MALVARLIKLARI-DONDURULANLAR-6415-SAYILI-KANUN-6.-MADDE-972ff13d63fcaf1d.xlsx; do for i in 1 2 3; do curl -sS -A "$UA" -o /dev/null --max-time 60 -w "%{http_code} %{time_connect}s %{time_total}s %{remote_ip}\n" "$u" || echo fail; done; done
