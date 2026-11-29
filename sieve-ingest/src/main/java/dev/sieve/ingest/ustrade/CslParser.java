@@ -1,5 +1,7 @@
 package dev.sieve.ingest.ustrade;
 
+import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.core.JsonToken;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.sieve.core.ListIngestionException;
 import dev.sieve.core.model.Address;
@@ -63,31 +65,48 @@ final class CslParser {
         this.topic = Objects.requireNonNull(topic, "topic must not be null");
     }
 
+    /**
+     * Parses the download one entry at a time. The file is over 100 MB and three providers read it
+     * in the same snapshot run, so building the whole document as a tree at once can run the JVM
+     * out of heap; streaming keeps only the entries that pass the filter.
+     */
     @SuppressWarnings("unchecked")
     List<SanctionedEntity> parse(byte[] responseBody) throws ListIngestionException {
         String name = source.displayName();
-        try {
-            Map<String, Object> root = MAPPER.readValue(responseBody, Map.class);
-            // The downloadable JSON has "results" at top level
-            Object resultsObj = root.get("results");
-            if (resultsObj == null) {
-                resultsObj = root.get("sources");
-            }
-            if (!(resultsObj instanceof List)) {
+        try (JsonParser parser = MAPPER.getFactory().createParser(responseBody)) {
+            if (parser.nextToken() != JsonToken.START_OBJECT) {
                 throw new ListIngestionException(
                         name + ": missing 'results' array in response", source);
             }
-
-            List<Map<String, Object>> results = (List<Map<String, Object>>) resultsObj;
             List<SanctionedEntity> entities = new ArrayList<>();
-            for (Map<String, Object> entry : results) {
-                if (!sourceFilter.test(stringVal(entry, "source"))) {
+            boolean found = false;
+            while (parser.nextToken() == JsonToken.FIELD_NAME) {
+                String field = parser.currentName();
+                JsonToken value = parser.nextToken();
+                boolean results = "results".equals(field) || "sources".equals(field);
+                if (!results || value != JsonToken.START_ARRAY || found) {
+                    parser.skipChildren();
                     continue;
                 }
-                SanctionedEntity entity = parseEntry(entry);
-                if (entity != null) {
-                    entities.add(entity);
+                found = true;
+                while (parser.nextToken() != JsonToken.END_ARRAY) {
+                    if (parser.currentToken() != JsonToken.START_OBJECT) {
+                        parser.skipChildren();
+                        continue;
+                    }
+                    Map<String, Object> entry = parser.readValueAs(Map.class);
+                    if (!sourceFilter.test(stringVal(entry, "source"))) {
+                        continue;
+                    }
+                    SanctionedEntity entity = parseEntry(entry);
+                    if (entity != null) {
+                        entities.add(entity);
+                    }
                 }
+            }
+            if (!found) {
+                throw new ListIngestionException(
+                        name + ": missing 'results' array in response", source);
             }
             return entities;
 

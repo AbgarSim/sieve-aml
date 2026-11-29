@@ -86,7 +86,9 @@ jobs:
         run: |
           ARGS=(snapshot --out snapshot)
           if [ -n "$SOURCES" ]; then ARGS+=(--source "$SOURCES"); fi
-          java -jar sieve-cli/target/sieve-cli-0.1.0-SNAPSHOT.jar "${ARGS[@]}"
+          # The default heap is a quarter of the runner's 16 GB. The run holds every list at once
+          # (about 250k entities with Wikidata PEPs), and on 29 Nov 2026 it ran out of heap.
+          java -Xmx10g -jar sieve-cli/target/sieve-cli-0.1.0-SNAPSHOT.jar "${ARGS[@]}"
       - name: Summarize
         if: always()
         run: |
