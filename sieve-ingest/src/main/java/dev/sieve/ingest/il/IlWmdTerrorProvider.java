@@ -163,14 +163,36 @@ public final class IlWmdTerrorProvider implements ListProvider {
                 String message = String.valueOf(e.getMessage());
                 int nl = message.indexOf('\n');
                 log.warn(
-                        "IL WMD/Terror: sanctions page attempt {} of {} failed: {}",
+                        "IL WMD/Terror: sanctions page attempt {} of {} failed [url={}, title={},"
+                                + " text={}]: {}",
                         attempt,
                         PAGE_ATTEMPTS,
+                        page.url(),
+                        safeTitle(page),
+                        bodyStart(page),
                         nl < 0 ? message : message.substring(0, nl));
                 page.context().close();
             }
         }
         throw last;
+    }
+
+    private static String safeTitle(Page page) {
+        try {
+            return page.title();
+        } catch (RuntimeException e) {
+            return "?";
+        }
+    }
+
+    /** The start of the page text, to tell a bot-check page from a changed site in the log. */
+    private static String bodyStart(Page page) {
+        try {
+            String text = page.innerText("body").replaceAll("\\s+", " ").strip();
+            return text.length() <= 200 ? text : text.substring(0, 200);
+        } catch (RuntimeException e) {
+            return "?";
+        }
     }
 
     private static byte[] export(Page page, String type) throws ListIngestionException {
