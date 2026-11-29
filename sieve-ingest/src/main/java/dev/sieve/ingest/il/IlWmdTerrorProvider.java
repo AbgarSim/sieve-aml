@@ -159,6 +159,16 @@ public final class IlWmdTerrorProvider implements ListProvider {
                                 .setTimeout(90_000));
                 return page;
             } catch (RuntimeException e) {
+                if (page.url().startsWith("https://login.microsoftonline.com/")) {
+                    // Since 29 Nov 2026 the page redirects to a Microsoft Entra sign-in. Retrying
+                    // does not help, and the error should say why the list did not load.
+                    page.context().close();
+                    throw new IllegalStateException(
+                            "the NBCTF sanctions page now redirects to a Microsoft sign-in"
+                                    + " (login.microsoftonline.com), so the list is not public"
+                                    + " from this network",
+                            e);
+                }
                 last = e;
                 String message = String.valueOf(e.getMessage());
                 int nl = message.indexOf('\n');
