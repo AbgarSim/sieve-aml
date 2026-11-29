@@ -5,13 +5,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          UA='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36'
+          pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null 2>&1
+          cat > p.py <<'PY'
+          from playwright.sync_api import sync_playwright
           U='https://publicinfo.trade.gov.tw/icp/Download.action?file=ZgPKOWuRLCD%2B8S4%2FZhAeuw%3D%3D'
-          echo "== plain"; curl -sS -o /tmp/a -w '%{http_code} %{size_download} %{content_type}\n' "$U"; head -c 300 /tmp/a; echo
-          echo "== UA"; curl -sS -A "$UA" -o /tmp/b -w '%{http_code} %{size_download} %{content_type}\n' "$U"; head -c 300 /tmp/b; echo
-          echo "== headers"; curl -sS -I -A "$UA" "$U" | head -20
-          echo "== https home"; curl -sS -A "$UA" -o /tmp/c -w '%{http_code} %{size_download}\n' https://publicinfo.trade.gov.tw/ ; head -c 400 /tmp/c; echo
-          echo "== trade.gov.tw search"; curl -sSL -A "$UA" -o /tmp/d -w '%{http_code} %{size_download}\n' 'https://www.trade.gov.tw/Pages/List.aspx?nodeID=1608'; grep -oiE 'href="[^"]*(Download|icp)[^"]*"' /tmp/d | head -20
-          echo "== ipv4"; curl -4 -sS -A "$UA" -o /dev/null -w '%{http_code} %{remote_ip}\n' "$U"
-          echo "== ipv6"; curl -6 -sS -A "$UA" -o /dev/null -w '%{http_code} %{remote_ip}\n' "$U" || true
-          echo "== TR"; for u in https://en.hmb.gov.tr/fcib-tf-current-list https://en.hmb.gov.tr/7madde_ing https://ms.hmb.gov.tr/uploads/sites/2/2026/01/B-YABANCI-ULKE-TALEPLERINE-ISTINADEN-MALVARLIKLARI-DONDURULANLAR-6415-SAYILI-KANUN-6.-MADDE-972ff13d63fcaf1d.xlsx; do for i in 1 2 3; do curl -sS -A "$UA" -o /dev/null --max-time 60 -w "%{http_code} %{time_connect}s %{time_total}s %{remote_ip}\n" "$u" || echo fail; done; done
+          with sync_playwright() as p:
+              b=p.chromium.launch(headless=True); pg=b.new_page()
+              r=pg.goto('https://www.trade.gov.tw/', wait_until='load', timeout=60000)
+              pg.wait_for_timeout(8000)
+              print('home', r.status if r else None, pg.title())
+              try:
+                  with pg.expect_download(timeout=60000) as d:
+                      pg.evaluate("u => { const a=document.createElement('a'); a.href=u; document.body.appendChild(a); a.click(); }", U)
+                  print('download', d.value.suggested_filename)
+              except Exception as e:
+                  print('download failed', str(e)[:200])
+                  r=pg.request.get(U); print('request', r.status, r.headers.get('content-type'), len(r.body()))
+          PY
+          python p.py
+          echo "== data.gov.tw"; curl -sS -o /tmp/g -w '%{http_code} %{size_download}\n' 'https://data.gov.tw/api/v2/rest/dataset?q=%E5%AF%A6%E9%AB%94%E5%90%8D%E5%96%AE'; head -c 1500 /tmp/g; echo
+          curl -sS -o /tmp/h -w '%{http_code} %{size_download}\n' 'https://data.gov.tw/dataset/13741'; grep -oE 'https?://[^"]*(trade|Download)[^"]*' /tmp/h | sort -u | head
