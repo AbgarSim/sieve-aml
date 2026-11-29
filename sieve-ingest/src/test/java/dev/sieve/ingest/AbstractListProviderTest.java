@@ -64,6 +64,28 @@ class AbstractListProviderTest {
         verify(client, times(1)).send(any(HttpRequest.class), any());
     }
 
+    @Test
+    @SuppressWarnings("unchecked")
+    void shouldSayTheNetworkIsBlockedWhenCloudflareRefuses() throws Exception {
+        HttpResponse<byte[]> refused = mock(HttpResponse.class);
+        when(refused.statusCode()).thenReturn(403);
+        when(refused.body()).thenReturn(new byte[0]);
+        when(refused.headers())
+                .thenReturn(
+                        HttpHeaders.of(Map.of("server", List.of("cloudflare")), (k, v) -> true));
+        doReturn(refused).when(client).send(any(HttpRequest.class), any());
+
+        assertThatThrownBy(() -> new StubProvider(client).fetch())
+                .isInstanceOf(ListIngestionException.class)
+                .hasMessageContaining("status=403")
+                .hasMessageContaining("Cloudflare");
+    }
+
+    @Test
+    void shouldAddNoBlockedNoteWhenRefusalHasNoCloudflareHeader() throws Exception {
+        assertThat(AbstractListProvider.blockedNote(response(403))).isEmpty();
+    }
+
     @SuppressWarnings("unchecked")
     private static HttpResponse<byte[]> response(int status) {
         HttpResponse<byte[]> response = mock(HttpResponse.class);
