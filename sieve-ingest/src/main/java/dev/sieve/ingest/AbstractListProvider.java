@@ -150,8 +150,11 @@ public abstract class AbstractListProvider implements ListProvider {
             if (response.statusCode() != 200) {
                 throw new ListIngestionException(
                         String.format(
-                                "%s fetch failed [status=%d, uri=%s]",
-                                listSource.displayName(), response.statusCode(), sourceUri),
+                                "%s fetch failed [status=%d, uri=%s]%s",
+                                listSource.displayName(),
+                                response.statusCode(),
+                                sourceUri,
+                                blockedNote(response)),
                         listSource);
             }
 
@@ -274,6 +277,24 @@ public abstract class AbstractListProvider implements ListProvider {
     /** Returns the source URI this provider fetches from. */
     protected URI sourceUri() {
         return sourceUri;
+    }
+
+    /**
+     * Explains a refusal by a bot-protection front end, so that a blocked network is not mistaken
+     * for a moved or changed file. Returns an empty string for any other response.
+     */
+    static String blockedNote(HttpResponse<?> response) {
+        if (response.statusCode() != 403 && response.statusCode() != 429) {
+            return "";
+        }
+        boolean cloudflare =
+                response.headers()
+                        .firstValue("server")
+                        .map(v -> v.toLowerCase(java.util.Locale.ROOT).contains("cloudflare"))
+                        .orElse(false);
+        return cloudflare
+                ? ": refused by the site's Cloudflare protection, which blocks this network"
+                : "";
     }
 
     private static String computeSha256(byte[] data) {

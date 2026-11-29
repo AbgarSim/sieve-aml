@@ -93,6 +93,29 @@ class CslSplitProvidersTest {
                 .hasMessageContaining("US BIS MEU");
     }
 
+    @Test
+    void shouldReadResultsWhenTheyComeAfterOtherFieldsAndNestedObjects() throws Exception {
+        byte[] body =
+                ("{\"meta\":{\"x\":[1,{\"results\":[]}]},\"total\":2,\"results\":["
+                                + "{\"id\":\"a1\",\"name\":\"First Example\",\"source\":\"Entity"
+                                + " List (EL) - Bureau of Industry and Security\"},"
+                                + "{\"id\":\"a2\",\"name\":\"Second Example\",\"source\":\"Other\"}"
+                                + "],\"tail\":true}")
+                        .getBytes();
+
+        assertThat(new BisEntityListProvider().parseResponse(body))
+                .extracting(e -> e.primaryName().fullName())
+                .containsExactly("First Example");
+        assertThat(new UsTradeCslProvider().parseResponse(body)).hasSize(2);
+    }
+
+    @Test
+    void shouldReadSourcesArrayWhenThereIsNoResultsArray() throws Exception {
+        byte[] body = "{\"sources\":[{\"id\":\"b1\",\"name\":\"Only Example\"}]}".getBytes();
+
+        assertThat(new UsTradeCslProvider().parseResponse(body)).hasSize(1);
+    }
+
     private static byte[] sample() throws Exception {
         try (InputStream in =
                 CslSplitProvidersTest.class.getResourceAsStream("/csl_test_sample.json")) {
