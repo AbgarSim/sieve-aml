@@ -38,6 +38,8 @@ public final class IlWmdTerrorProvider implements ListProvider {
 
     private static final Logger log = LoggerFactory.getLogger(IlWmdTerrorProvider.class);
 
+    private static final int PAGE_ATTEMPTS = 3;
+
     static final String SANCTIONS_PAGE = "https://matal.mod.gov.il/en/sanctions/";
 
     /** Posts the page's own export form for one list and returns the file, base64-encoded. */
@@ -86,14 +88,7 @@ public final class IlWmdTerrorProvider implements ListProvider {
         try (Playwright pw = Playwright.create();
                 Browser browser =
                         pw.chromium().launch(new BrowserType.LaunchOptions().setHeadless(true))) {
-            Page page = browser.newPage();
-            page.navigate(SANCTIONS_PAGE, new Page.NavigateOptions().setTimeout(90_000));
-            page.waitForSelector(
-                    "#exportOrganizationPopup-form",
-                    new Page.WaitForSelectorOptions()
-                            .setState(
-                                    com.microsoft.playwright.options.WaitForSelectorState.ATTACHED)
-                            .setTimeout(90_000));
+            Page page = openSanctionsPage(browser);
 
             byte[] organisations = export(page, "organization");
             byte[] operatives = export(page, "operative");
@@ -142,6 +137,40 @@ public final class IlWmdTerrorProvider implements ListProvider {
     @Override
     public boolean hasUpdates(ListMetadata previousMetadata) {
         return true;
+    }
+
+    /**
+     * Opens the sanctions page and waits for its export form. The site's bot protection sometimes
+     * holds a fresh browser on its check page past the timeout (seen on 29 Nov 2026), so the page
+     * is opened in a new browser context up to {@value #PAGE_ATTEMPTS} times.
+     */
+    private static Page openSanctionsPage(Browser browser) {
+        RuntimeException last = null;
+        for (int attempt = 1; attempt <= PAGE_ATTEMPTS; attempt++) {
+            Page page = browser.newContext().newPage();
+            try {
+                page.navigate(SANCTIONS_PAGE, new Page.NavigateOptions().setTimeout(90_000));
+                page.waitForSelector(
+                        "#exportOrganizationPopup-form",
+                        new Page.WaitForSelectorOptions()
+                                .setState(
+                                        com.microsoft.playwright.options.WaitForSelectorState
+                                                .ATTACHED)
+                                .setTimeout(90_000));
+                return page;
+            } catch (RuntimeException e) {
+                last = e;
+                String message = String.valueOf(e.getMessage());
+                int nl = message.indexOf('\n');
+                log.warn(
+                        "IL WMD/Terror: sanctions page attempt {} of {} failed: {}",
+                        attempt,
+                        PAGE_ATTEMPTS,
+                        nl < 0 ? message : message.substring(0, nl));
+                page.context().close();
+            }
+        }
+        throw last;
     }
 
     private static byte[] export(Page page, String type) throws ListIngestionException {
