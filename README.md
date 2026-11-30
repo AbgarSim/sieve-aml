@@ -281,21 +281,22 @@ The published snapshot also resolves entities across lists: records of the same 
 
 ## Performance and accuracy
 
-The [Benchmark workflow](.github/workflows/benchmark.yml) fetches every list live and measures Sieve on it. The latest published run, on 18 October 2026 on a 4-vCPU GitHub runner against 318,261 records and 585,808 names from 39 lists:
+The [Benchmark workflow](.github/workflows/benchmark.yml) fetches every list live and measures Sieve on it. The latest published run, on 30 November 2026 on a 4-vCPU GitHub runner against 297,495 records and 537,835 names from 39 lists:
 
 | Measure | Result |
 |---------|--------|
-| Index build and memory | 6.4 s to build the name cache and trigram index; 1,074 MB of heap |
-| Latency, one thread | p50 57 ms, p95 146 ms, p99 215 ms |
-| Throughput, in process | about 35 screenings/s at 4 threads (3 million a day) |
-| Throughput over HTTP (Vert.x server) | about 33 requests/s from 4 clients, p50 104 ms; 4.6 GB resident with every list loaded |
-| Same entity found on another list (2,000 pairs tied by a shared identifier) | 93.0% at threshold 0.80; 84.8% when the two lists spell the name differently |
-| Spelling variants found (typos, transliteration, word order) | 97.2% at 0.80 |
-| Unlisted names that raise an alert, name only | 99.3% at 0.80, 78.3% at 0.90, 52.1% at 0.95 |
-| … with date of birth and country | 89.7% at 0.80, 40.8% at 0.90, 19.1% at 0.95 |
-| Listed people found with their own date of birth and nationality | 99.7% at 0.80 (99.5% by name only) |
+| Index build and memory | 7.7 s to build the name cache and trigram index; 1,036 MB of heap |
+| Latency, one thread | p50 55 ms, p95 140 ms, p99 214 ms |
+| Throughput, in process | about 36 screenings/s at 4 threads (3 million a day) |
+| Throughput over HTTP (Vert.x server) | about 26 requests/s from 4 clients, p50 131 ms; 4.9 GB resident with every list loaded |
+| Same entity found on another list (2,000 pairs tied by a shared identifier) | 92.9% at threshold 0.80; 84.5% when the two lists spell the name differently |
+| Spelling variants found (typos, transliteration, word order) | 97.8% at 0.80 |
+| Unlisted names that raise an alert, name only | 99.3% at 0.80, 71.4% at 0.90, 21.2% at 0.95 |
+| … screened as a person | 89.1% at 0.80, 58.2% at 0.90, 17.2% at 0.95 |
+| … as a person, with date of birth and country | 67.1% at 0.80, 19.4% at 0.90, 1.5% at 0.95 |
+| Listed people found with their own date of birth and nationality | 99.6% at 0.80 (99.5% by name only) |
 
-Name-only screening of common names against this many records almost always finds a similar listed name, and 9.1% of the unlisted test names are exact namesakes of a listed person. Giving a date of birth and country halves the false alerts at 0.90 without losing listed people; at 0.80 the gain is smaller because many records state no date of birth or country. Method, every table, limits of the evaluation and earlier runs are in [docs/performance/benchmarks.rst](docs/performance/benchmarks.rst); [sieve-benchmark](sieve-benchmark/README.md) reproduces them.
+Name-only screening of common names against this many records almost always finds a similar listed name at 0.80, and 9.3% of the unlisted test names are exact namesakes of a listed person. Grading sound-alike matches by spelling (instead of a flat 0.95) cut name-only alerts at 0.95 from 52.3% to 21.2% on the same day's data; saying the customer is a person and giving a date of birth and country brings alerts at 0.90 down to 19.4% without losing listed people. Method, every table, limits of the evaluation and earlier runs are in [docs/performance/benchmarks.rst](docs/performance/benchmarks.rst); [sieve-benchmark](sieve-benchmark/README.md) reproduces them.
 
 ## Adverse Media (experimental)
 
