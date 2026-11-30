@@ -73,7 +73,52 @@ class PhoneticMatchEngineTest {
         List<MatchResult> results = engine.screen(request, index);
 
         assertThat(results).hasSize(1);
-        assertThat(results.getFirst().score()).isEqualTo(0.95);
+        assertThat(results.getFirst().score())
+                .isEqualTo(
+                        PhoneticMatchEngine.grade(0.8667),
+                        org.assertj.core.data.Offset.offset(0.001));
+    }
+
+    @Test
+    void shouldScoreCloseSpellingAboveLooseSpellingWhenBothSoundAlike() {
+        // Double Metaphone codes Hussain, Hassan and Hosni alike; only the spelling tells them
+        // apart
+        index.addAll(
+                List.of(
+                        createEntity("1", "Ali Hassan", "Ali", "Hassan"),
+                        createEntity("2", "Ali Hosni", "Ali", "Hosni")));
+
+        List<MatchResult> results = engine.screen(ScreeningRequest.of("Ali Hussain", 0.50), index);
+
+        assertThat(results).extracting(r -> r.entity().id()).containsExactly("1", "2");
+        assertThat(results.get(0).score()).isGreaterThan(results.get(1).score());
+        assertThat(results).allSatisfy(r -> assertThat(r.score()).isLessThan(0.95));
+    }
+
+    @Test
+    void shouldKeepGradeWithinRangeWhenSimilarityIsExtreme() {
+        assertThat(PhoneticMatchEngine.grade(0.0)).isEqualTo(PhoneticMatchEngine.MIN_SCORE);
+        assertThat(PhoneticMatchEngine.grade(1.0)).isEqualTo(PhoneticMatchEngine.MAX_SCORE);
+        assertThat(PhoneticMatchEngine.grade(0.75)).isBetween(0.85, 0.87);
+    }
+
+    @Test
+    void shouldNotMatchCompanyWhenPersonIsScreened() {
+        index.addAll(
+                List.of(
+                        createEntity("1", "Moammar Gadafi Trading", null, null),
+                        createEntity("2", "GADDAFI, Muammar", "Muammar", "GADDAFI")));
+
+        ScreeningRequest request =
+                new ScreeningRequest(
+                        "Qadhafi Moammar",
+                        Optional.of(EntityType.INDIVIDUAL),
+                        Optional.empty(),
+                        0.50);
+
+        assertThat(engine.screen(request, index))
+                .extracting(r -> r.entity().id())
+                .containsExactly("2");
     }
 
     @Test
