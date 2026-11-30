@@ -76,9 +76,8 @@ public final class FuzzyMatchEngine implements MatchEngine {
         return results;
     }
 
-    private static boolean shouldSkipEntity(ScreeningRequest request, SanctionedEntity entity) {
-        return request.entityType().isPresent()
-                && !request.entityType().get().isCompatibleWith(entity.entityType());
+    private boolean shouldSkipEntity(ScreeningRequest request, SanctionedEntity entity) {
+        return RecordTypes.excludes(request, nameCache.get(entity));
     }
 
     private MatchResult scoreEntity(

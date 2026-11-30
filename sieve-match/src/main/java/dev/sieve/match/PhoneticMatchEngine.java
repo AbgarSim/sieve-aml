@@ -6,6 +6,7 @@ import dev.sieve.core.match.MatchResult;
 import dev.sieve.core.match.ScreeningRequest;
 import dev.sieve.core.model.SanctionedEntity;
 import dev.sieve.match.algorithm.DoubleMetaphone;
+import dev.sieve.match.algorithm.JaroWinkler;
 import java.util.ArrayList;
 import java.util.List;
 import org.slf4j.Logger;
@@ -22,9 +23,13 @@ import org.slf4j.LoggerFactory;
  *   <li>"Chechen" vs "Chechen"
  * </ul>
  *
- * <p>Compares phonetic codes of the query against phonetic codes of each entity's names. If any
- * code combination matches, the entity is returned with a fixed score of 0.95 (phonetic matches are
- * high-confidence but not exact). Matches that cover only part of a name, such as a lone first
+ * <p>Compares phonetic codes of the query against phonetic codes of each entity's names. A name
+ * matches when every query word sounds like a word of the name. Sounding alike says little about
+ * how close two spellings are (Double Metaphone codes "Hussain", "Hassan" and "Hosni" alike), so a
+ * match is graded by the spelling of the matched words: their mean Jaro-Winkler similarity maps
+ * onto a score between {@link #MIN_SCORE} and {@link #MAX_SCORE}. A close spelling scores near the
+ * top and a loose one near the bottom; a phonetic match alone never reaches the 0.95 band, which is
+ * left to the spelling-based engines. Matches that cover only part of a name, such as a lone first
  * name, are discounted by {@link PartialNameMatch} and dropped when they fall below the request
  * threshold.
  *
@@ -36,15 +41,17 @@ public final class PhoneticMatchEngine implements MatchEngine {
     private static final Logger log = LoggerFactory.getLogger(PhoneticMatchEngine.class);
     private static final String ALGORITHM_NAME = "DOUBLE_METAPHONE";
 
-    /**
-     * Score assigned to phonetic matches. Set below 1.0 (exact) but above typical fuzzy thresholds
-     * to reflect high confidence.
-     */
-    private static final double PHONETIC_MATCH_SCORE = 0.95;
+    /** Score of a full-name phonetic match whose matched words are spelled very differently. */
+    static final double MIN_SCORE = 0.80;
 
-    /** Score assigned to phonetic matches that cover only part of a name. */
-    private static final double PARTIAL_MATCH_SCORE =
-            PartialNameMatch.discount(PHONETIC_MATCH_SCORE);
+    /** Score of a full-name phonetic match whose matched words are spelled the same. */
+    static final double MAX_SCORE = 0.92;
+
+    /**
+     * Mean word similarity at or below which a match gets {@link #MIN_SCORE}. Words with the same
+     * code rarely fall lower; between this and 1.0 the score rises linearly.
+     */
+    static final double SIMILARITY_FLOOR = 0.5;
 
     private final NormalizedNameCache nameCache;
     private final NgramIndex ngramIndex;
@@ -75,6 +82,7 @@ public final class PhoneticMatchEngine implements MatchEngine {
         String normalizedQuery =
                 NameNormalizer.normalizeQuery(request.name(), request.entityType());
         DoubleMetaphone.PhoneticCode[] queryCodes = PhoneticIndex.encode(normalizedQuery);
+        String[] queryWords = normalizedQuery.split("\\s+");
         int queryTokenCount = PartialNameMatch.tokenCount(normalizedQuery);
 
         // Trigrams do not follow sound, so candidates come from the phonetic codes themselves
@@ -87,12 +95,12 @@ public final class PhoneticMatchEngine implements MatchEngine {
                     && !request.sources().get().contains(entity.listSource())) {
                 continue;
             }
-            if (request.entityType().isPresent()
-                    && !request.entityType().get().isCompatibleWith(entity.entityType())) {
+            if (RecordTypes.excludes(request, nameCache.get(entity))) {
                 continue;
             }
 
-            MatchResult result = findPhoneticMatch(candidate, queryCodes, queryTokenCount);
+            MatchResult result =
+                    findPhoneticMatch(candidate, queryCodes, queryWords, queryTokenCount);
             if (result != null && result.score() >= request.threshold()) {
                 results.add(result);
             }
@@ -108,41 +116,64 @@ public final class PhoneticMatchEngine implements MatchEngine {
     }
 
     /**
-     * Finds the best phonetic match between the query codes and the entity's names.
+     * Maps the mean Jaro-Winkler similarity of the matched words onto the phonetic score range.
      *
-     * <p>A full-name match scores {@link #PHONETIC_MATCH_SCORE}; a match that covers only part of a
-     * name (a single name component, or a single-token query against a longer name) is discounted
-     * by {@link PartialNameMatch}.
+     * @param similarity mean similarity of the matched words, 0 to 1
+     * @return a score between {@link #MIN_SCORE} and {@link #MAX_SCORE}
+     */
+    static double grade(double similarity) {
+        double t = (similarity - SIMILARITY_FLOOR) / (1.0 - SIMILARITY_FLOOR);
+        t = Math.max(0.0, Math.min(1.0, t));
+        return MIN_SCORE + (MAX_SCORE - MIN_SCORE) * t;
+    }
+
+    /**
+     * Finds the best phonetic match between the query and the entity's names.
+     *
+     * <p>A full-name match is graded by {@link #grade}; a match that covers only part of a name (a
+     * single name component, or a single-token query against a longer name) is then discounted by
+     * {@link PartialNameMatch}.
      *
      * @return the best match, or {@code null} if no name matches
      */
     private MatchResult findPhoneticMatch(
             PhoneticIndex.Entry candidate,
             DoubleMetaphone.PhoneticCode[] queryCodes,
+            String[] queryWords,
             int queryTokenCount) {
         NormalizedNameCache.NormalizedEntry cached = nameCache.get(candidate.entity());
         double bestScore = 0.0;
         String bestField = null;
 
         DoubleMetaphone.PhoneticCode[][] fullNames = candidate.fullNames();
-        for (int i = 0; i < fullNames.length && bestScore < PHONETIC_MATCH_SCORE; i++) {
-            if (matchesTokens(fullNames[i], queryCodes)) {
-                String name = i == 0 ? cached.primaryName() : cached.aliases().get(i - 1);
-                double score =
-                        PartialNameMatch.isLoneToken(queryTokenCount, name)
-                                ? PARTIAL_MATCH_SCORE
-                                : PHONETIC_MATCH_SCORE;
-                if (score > bestScore) {
-                    bestScore = score;
-                    bestField = i == 0 ? "primaryName" : "alias[" + (i - 1) + "]";
-                }
+        for (int i = 0; i < fullNames.length && bestScore < MAX_SCORE; i++) {
+            String name = i == 0 ? cached.primaryName() : cached.aliases().get(i - 1);
+            double similarity = wordSimilarity(fullNames[i], queryCodes, name, queryWords);
+            if (similarity < 0) {
+                continue;
+            }
+            double score = grade(similarity);
+            if (PartialNameMatch.isLoneToken(queryTokenCount, name)) {
+                score = PartialNameMatch.discount(score);
+            }
+            if (score > bestScore) {
+                bestScore = score;
+                bestField = i == 0 ? "primaryName" : "alias[" + (i - 1) + "]";
             }
         }
 
         DoubleMetaphone.PhoneticCode[][] components = candidate.components();
-        for (int i = 0; i < components.length && bestScore < PARTIAL_MATCH_SCORE; i++) {
-            if (matchesTokens(components[i], queryCodes)) {
-                bestScore = PARTIAL_MATCH_SCORE;
+        List<String> componentNames = cached.nameComponents();
+        double partialCeiling = PartialNameMatch.discount(MAX_SCORE);
+        for (int i = 0; i < components.length && bestScore < partialCeiling; i++) {
+            double similarity =
+                    wordSimilarity(components[i], queryCodes, componentNames.get(i), queryWords);
+            if (similarity < 0) {
+                continue;
+            }
+            double score = PartialNameMatch.discount(grade(similarity));
+            if (score > bestScore) {
+                bestScore = score;
                 bestField = "nameComponent[" + i + "]";
             }
         }
@@ -150,6 +181,53 @@ public final class PhoneticMatchEngine implements MatchEngine {
         return bestField == null
                 ? null
                 : new MatchResult(candidate.entity(), bestScore, bestField, ALGORITHM_NAME);
+    }
+
+    /**
+     * Mean spelling similarity of the query words to the name words they sound like, or -1 when the
+     * name does not match.
+     *
+     * <p>A match requires that every query word sounds like a distinct word of the name. Each query
+     * word is paired with the most similarly spelled unused name word that shares its code, and the
+     * Jaro-Winkler similarities of the pairs are averaged.
+     */
+    static double wordSimilarity(
+            DoubleMetaphone.PhoneticCode[] candidateCodes,
+            DoubleMetaphone.PhoneticCode[] queryCodes,
+            String candidateName,
+            String[] queryWords) {
+        if (!matchesTokens(candidateCodes, queryCodes)) {
+            return -1;
+        }
+        String[] words = candidateName.split("\\s+");
+        if (words.length != candidateCodes.length) {
+            // Codes and words come from the same split; a mismatch would be a bug, not a match
+            return -1;
+        }
+        boolean[] used = new boolean[words.length];
+        double total = 0.0;
+        for (int q = 0; q < queryCodes.length; q++) {
+            int best = -1;
+            double bestSimilarity = -1.0;
+            for (int j = 0; j < words.length; j++) {
+                if (!used[j] && codesMatch(queryCodes[q], candidateCodes[j])) {
+                    double similarity = JaroWinkler.similarity(queryWords[q], words[j]);
+                    if (similarity > bestSimilarity) {
+                        bestSimilarity = similarity;
+                        best = j;
+                    }
+                }
+            }
+            if (best < 0) {
+                // The greedy pairing found a match that the best-spelling pairing cannot repeat
+                return -1;
+            }
+            if (queryCodes.length > 1) {
+                used[best] = true;
+            }
+            total += bestSimilarity;
+        }
+        return total / queryCodes.length;
     }
 
     /**
