@@ -6,6 +6,7 @@ import Source from './pages/Source';
 import About from './pages/About';
 import Sources from './pages/Sources';
 import Changes from './pages/Changes';
+import Downloads from './pages/Downloads';
 import Monitoring from './pages/Monitoring';
 import Report from './pages/Report';
 import ComponentSheet from './pages/ComponentSheet';
@@ -26,6 +27,7 @@ export default function App() {
       <Route path="/sources" element={<Sources />} />
       <Route path="/source/:id" element={<Source />} />
       <Route path="/changes" element={<Changes />} />
+      <Route path="/downloads" element={<Downloads />} />
       <Route path="/monitoring" element={<Monitoring />} />
       <Route path="/report" element={<Report />} />
       <Route path="/components" element={<ComponentSheet />} />
