@@ -69,6 +69,8 @@ import org.slf4j.LoggerFactory;
  *   relations.json            links between published records, and the country each is placed at
  *   seen.json                 when each record was first seen and last changed; kept across runs
  *   changes.json              per night, the records that appeared, left or changed; last 30 nights
+ *   downloads/                bulk CSV and JSON Lines files of the lists whose terms allow
+ *                             republishing, tonight's changes, and their index; see {@link Downloads}
  * </pre>
  *
  * <p>An entity's key is {@code SOURCE/id}, because raw ids repeat across lists.
@@ -184,9 +186,17 @@ public final class SnapshotWriter {
         Links links = Links.of(published);
         Path seenFile = outDir.resolve("seen.json");
         Seen seen = Seen.read(mapper, seenFile, fetched, LocalDate.ofInstant(now, ZoneOffset.UTC));
-        writeJson(
-                outDir.resolve("search-index.json"),
-                writeEntities(fetched, overlap, links, seen, outDir, now));
+        try (Downloads downloads = Downloads.open(mapper, outDir, now)) {
+            writeJson(
+                    outDir.resolve("search-index.json"),
+                    writeEntities(fetched, overlap, links, seen, downloads, outDir, now));
+            downloads.writeChanges(seen.today(), seen.added(), seen.removed(), seen.changed());
+            downloads.finish(
+                    fetched.stream()
+                            .filter(f -> f.status() == FetchedSource.Status.LOADED)
+                            .map(FetchedSource::source)
+                            .toList());
+        }
         Map<String, Object> seenJson = header(now);
         seenJson.put("records", seen.rows());
         writeJson(seenFile, seenJson);
@@ -270,6 +280,14 @@ public final class SnapshotWriter {
             row.put("format", info.format());
             row.put("homepage", info.homepage());
             row.put("description", info.description());
+            Map<String, Object> reuse = new LinkedHashMap<>();
+            reuse.put("status", info.reuse().status());
+            reuse.put("licence", info.reuse().licence());
+            if (info.reuse().terms() != null) {
+                reuse.put("terms", info.reuse().terms());
+            }
+            reuse.put("attribution", info.reuse().attribution());
+            row.put("reuse", reuse);
             row.put(
                     "status",
                     outcome.map(FetchedSource::status).orElse(FetchedSource.Status.SKIPPED));
@@ -332,6 +350,7 @@ public final class SnapshotWriter {
             Overlap overlap,
             Links links,
             Seen seen,
+            Downloads downloads,
             Path outDir,
             Instant now)
             throws IOException {
@@ -356,7 +375,9 @@ public final class SnapshotWriter {
                                 Math.min((shard + 1) * shardSize, sorted.size()));
                 List<ObjectNode> records = new ArrayList<>(page.size());
                 for (SanctionedEntity entity : page) {
-                    records.add(record(entity, links, seen));
+                    ObjectNode record = record(entity, links, seen);
+                    records.add(record);
+                    downloads.add(entity, record, aggregator.countryCodes(entity));
                     index.add(indexEntry(entity, overlap, shard));
                 }
                 writeJson(sourceDir.resolve(shard + ".json"), records);

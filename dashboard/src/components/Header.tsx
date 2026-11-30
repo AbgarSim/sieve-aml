@@ -5,7 +5,7 @@ import { useTheme } from '../lib/theme';
 import { SIEVE } from '../data/snapshot';
 
 /** The pages of the site; the overview's sections are reached from its own sub-menu. */
-const LINKS: [string, string][] = [['Search', '/search'], ['Overview', '/overview'], ['Sources', '/sources'], ['Monitoring', '/monitoring'], ['About', '/']];
+const LINKS: [string, string][] = [['Search', '/search'], ['Overview', '/overview'], ['Sources', '/sources'], ['Downloads', '/downloads'], ['Monitoring', '/monitoring'], ['About', '/']];
 
 /** A link to a section of the overview page. The app uses hash routing, so sections are a query parameter. */
 export function SectionLink({ id, className, children, onClick, ...rest }: { id: string; className?: string; children: ReactNode; onClick?: () => void; 'aria-current'?: 'page' }) {
