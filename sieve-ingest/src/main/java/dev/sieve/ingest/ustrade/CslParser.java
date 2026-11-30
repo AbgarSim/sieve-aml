@@ -130,7 +130,10 @@ final class CslParser {
         if (name == null || name.isBlank()) return null;
 
         String typeStr = stringVal(entry, "type");
-        EntityType entityType = typeStr == null ? defaultType : mapEntityType(typeStr);
+        EntityType entityType =
+                typeStr == null
+                        ? untypedEntryType(stringVal(entry, "source"))
+                        : mapEntityType(typeStr);
 
         // Build primary name
         NameInfo primaryName =
@@ -287,6 +290,22 @@ final class CslParser {
         if (val == null) return null;
         String s = val.toString();
         return s.isBlank() ? null : s;
+    }
+
+    /**
+     * Type of an entry without a {@code type} field. The Bureau of Industry and Security lists
+     * (Entity List, Military End User List, Unverified List) name only companies and other
+     * organisations and never set a type, so their rows are legal entities whatever the parser's
+     * default; other untyped rows get the default.
+     */
+    private EntityType untypedEntryType(String entrySource) {
+        if (entrySource != null
+                && (entrySource.contains("(EL)")
+                        || entrySource.contains("(MEU)")
+                        || entrySource.contains("(UVL)"))) {
+            return EntityType.ENTITY;
+        }
+        return defaultType;
     }
 
     private static EntityType mapEntityType(String type) {

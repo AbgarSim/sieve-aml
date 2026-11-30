@@ -37,9 +37,14 @@ public final class NormalizedNameCache {
      * @param aliases the normalized alias names, in the same order as the entity's alias list
      * @param nameComponents normalized individual name parts (familyName, givenName) from primary
      *     and aliases, deduplicated, for component-level matching
+     * @param matchType the type the record is matched as, which differs from its declared type only
+     *     for an individual whose name is plainly an organisation's (see {@link RecordTypes})
      */
     public record NormalizedEntry(
-            String primaryName, List<String> aliases, List<String> nameComponents) {}
+            String primaryName,
+            List<String> aliases,
+            List<String> nameComponents,
+            EntityType matchType) {}
 
     /**
      * Ensures the cache is built and up-to-date for the given index.
@@ -120,7 +125,11 @@ public final class NormalizedNameCache {
             components.remove(alias);
         }
 
-        return new NormalizedEntry(primary, List.of(normalized), List.copyOf(components));
+        return new NormalizedEntry(
+                primary,
+                List.of(normalized),
+                List.copyOf(components),
+                RecordTypes.matchType(type, primary));
     }
 
     private static void collectNameComponents(NameInfo name, Set<String> components) {
