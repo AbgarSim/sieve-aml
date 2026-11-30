@@ -35,6 +35,25 @@ class SourceCatalogTest {
     }
 
     @Test
+    void shouldNameLicenceAndCreditWhenListIsOpen() {
+        assertThat(SourceCatalog.all())
+                .filteredOn(info -> info.reuse().republishable())
+                .isNotEmpty()
+                .allSatisfy(
+                        info -> {
+                            assertThat(info.reuse().licence()).isNotBlank();
+                            assertThat(info.reuse().terms()).isNotNull();
+                            assertThat(info.reuse().attribution()).isNotBlank();
+                        });
+        assertThat(SourceCatalog.info(ListSource.UK_HMT).reuse().licence())
+                .contains("Open Government Licence");
+        assertThat(SourceCatalog.info(ListSource.WB_DEBARRED).reuse().status())
+                .isEqualTo(SourceInfo.ReuseStatus.RESTRICTED);
+        assertThat(SourceCatalog.info(ListSource.UN_CONSOLIDATED).reuse().republishable())
+                .isFalse();
+    }
+
+    @Test
     void shouldCreateOneProviderPerSourceWhenUsingDefaults() {
         assertThat(ProviderRegistry.defaults())
                 .extracting(ListProvider::source)

@@ -677,6 +677,84 @@ class SnapshotWriterTest {
                 Optional.empty());
     }
 
+    @Test
+    void shouldWriteDownloadsOfOpenListsOnlyWhenSnapshotIsWritten() throws IOException {
+        write(fetch(Set.of()), NOW);
+
+        List<String> csv = Files.readAllLines(out.resolve("downloads/targets.csv"));
+        assertThat(csv.get(0)).startsWith("key,source,id,type,name,aliases,");
+        assertThat(csv).hasSize(3);
+        assertThat(csv.get(1)).startsWith("OFAC_SDN/1,OFAC_SDN,1,individual,Ivan Petrov,");
+        assertThat(String.join("\n", csv)).doesNotContain("UN_CONSOLIDATED");
+
+        List<String> jsonl;
+        try (var in =
+                new java.util.zip.GZIPInputStream(
+                        Files.newInputStream(out.resolve("downloads/targets.jsonl.gz")))) {
+            jsonl =
+                    new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8)
+                            .lines()
+                            .toList();
+        }
+        assertThat(jsonl).hasSize(2);
+        JsonNode first = mapper.readTree(jsonl.get(0));
+        assertThat(first.get("key").asText()).isEqualTo("OFAC_SDN/1");
+        assertThat(first.get("primaryName").get("fullName").asText()).isEqualTo("Ivan Petrov");
+        assertThat(first.get("firstSeen").asText()).isEqualTo("2026-10-02");
+
+        JsonNode index = read("downloads/index.json");
+        assertThat(index.get("records").asInt()).isEqualTo(2);
+        assertThat(index.get("files"))
+                .extracting(f -> f.get("path").asText())
+                .containsExactly("targets.csv", "targets.jsonl.gz", "changes.csv", "changes.jsonl");
+        assertThat(index.get("files").get(0).get("sha256").asText()).hasSize(64);
+        JsonNode ofac = row(index.get("sources"), "OFAC_SDN");
+        assertThat(ofac.get("included").asBoolean()).isTrue();
+        assertThat(ofac.get("records").asInt()).isEqualTo(2);
+        assertThat(ofac.get("attribution").asText()).contains("Office of Foreign Assets Control");
+        JsonNode un = row(index.get("sources"), "UN_CONSOLIDATED");
+        assertThat(un.get("included").asBoolean()).isFalse();
+        assertThat(un.get("status").asText()).isEqualTo("UNCLEAR");
+        assertThat(un.get("records").asInt()).isZero();
+
+        assertThat(
+                        row(read("sources.json").get("sources"), "UK_HMT")
+                                .get("reuse")
+                                .get("licence")
+                                .asText())
+                .isEqualTo("Open Government Licence v3.0");
+    }
+
+    @Test
+    void shouldWriteTonightsChangesOfOpenListsWhenRecordsAppearAndLeave() throws IOException {
+        write(fetch(Set.of()), NOW);
+        write(
+                List.of(
+                        loaded(
+                                ListSource.OFAC_SDN,
+                                entity("1", ListSource.OFAC_SDN, "Ivan Petrov", "Russia"),
+                                entity("3", ListSource.OFAC_SDN, "New Name, Jr.", null)),
+                        loaded(ListSource.UN_CONSOLIDATED)),
+                NOW.plus(Duration.ofDays(1)));
+
+        List<String> changes = Files.readAllLines(out.resolve("downloads/changes.csv"));
+        assertThat(changes)
+                .containsExactly(
+                        "date,change,key,source,name,type,countries,programs",
+                        "2026-10-03,added,OFAC_SDN/3,OFAC_SDN,\"New Name, Jr.\",individual,,P1",
+                        "2026-10-03,removed,OFAC_SDN/2,OFAC_SDN,Acme Ltd,individual,,");
+        assertThat(Files.readAllLines(out.resolve("downloads/changes.jsonl"))).hasSize(2);
+    }
+
+    @Test
+    void shouldQuoteCsvFieldWhenItHoldsCommaQuoteOrLineBreak() {
+        assertThat(Downloads.field("plain")).isEqualTo("plain");
+        assertThat(Downloads.field("a, b")).isEqualTo("\"a, b\"");
+        assertThat(Downloads.field("say \"hi\"")).isEqualTo("\"say \"\"hi\"\"\"");
+        assertThat(Downloads.field("line one\r\n  line two")).isEqualTo("line one line two");
+        assertThat(Downloads.field(null)).isEmpty();
+    }
+
     private JsonNode read(String file) throws IOException {
         return mapper.readTree(out.resolve(file).toFile());
     }
