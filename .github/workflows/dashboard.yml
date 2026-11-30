@@ -99,6 +99,11 @@ jobs:
               jq -r '.sources[] | "| \(.source) | \(.status) | \(.entities // 0) | \(.fetchMs // "") |"' snapshot/sources.json
             } >> "$GITHUB_STEP_SUMMARY"
             du -sh snapshot/*.json snapshot/entities
+            if [ -f snapshot/downloads/index.json ]; then
+              du -sh snapshot/downloads/*
+              jq -r '"Download files: \(.records) records from \([.sources[] | select(.records > 0)] | length) lists"' snapshot/downloads/index.json
+              jq -r '.sources[] | select(.records > 0) | "  \(.source) \(.records)"' snapshot/downloads/index.json
+            fi
           fi
       - uses: actions/upload-artifact@v4
         if: always()
