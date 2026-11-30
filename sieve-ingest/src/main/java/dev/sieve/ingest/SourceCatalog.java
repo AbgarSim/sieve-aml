@@ -2,6 +2,8 @@ package dev.sieve.ingest;
 
 import dev.sieve.core.model.ListSource;
 import dev.sieve.ingest.SourceInfo.Format;
+import dev.sieve.ingest.SourceInfo.Reuse;
+import dev.sieve.ingest.SourceInfo.ReuseStatus;
 import java.net.URI;
 import java.util.Collection;
 import java.util.Collections;
@@ -364,7 +366,144 @@ public final class SourceCatalog {
                         jurisdiction,
                         format,
                         URI.create(homepage),
-                        description(source)));
+                        description(source),
+                        reuse(source)));
+    }
+
+    private static Reuse open(String licence, String terms, String attribution) {
+        return new Reuse(ReuseStatus.OPEN, licence, URI.create(terms), attribution);
+    }
+
+    private static Reuse usGovernment(String agency) {
+        return open(
+                "Public domain (work of the U.S. federal government, 17 U.S.C. 105)",
+                "https://www.usa.gov/government-copyright",
+                "Source: " + agency + ".");
+    }
+
+    private static Reuse euCommission() {
+        return open(
+                "CC BY 4.0 (Commission Decision 2011/833/EU)",
+                "https://commission.europa.eu/legal-notice_en",
+                "© European Union. Source: European Commission, Financial Sanctions Files.");
+    }
+
+    private static Reuse unclear() {
+        return new Reuse(ReuseStatus.UNCLEAR, "", null, "");
+    }
+
+    private static Reuse restricted(String terms) {
+        return new Reuse(ReuseStatus.RESTRICTED, "", URI.create(terms), "");
+    }
+
+    /**
+     * What each publisher's terms allow for republishing its list, as read on 2026-11-30. Only
+     * {@link ReuseStatus#OPEN open} lists go into the bulk download files; a list whose terms are
+     * missing or unclear stays out until they are confirmed. The switch has no default, so a new
+     * list does not compile without its terms being looked up.
+     */
+    private static Reuse reuse(ListSource source) {
+        return switch (source) {
+            case OFAC_SDN, OFAC_NONSDN ->
+                    usGovernment(
+                            "U.S. Department of the Treasury, Office of Foreign Assets Control");
+            case US_TRADE_CSL -> usGovernment("U.S. International Trade Administration");
+            case US_BIS_ENTITY, US_BIS_MEU ->
+                    usGovernment("U.S. Department of Commerce, Bureau of Industry and Security");
+            case US_FBI_WANTED -> usGovernment("U.S. Federal Bureau of Investigation");
+            case US_HHS_LEIE ->
+                    usGovernment(
+                            "U.S. Department of Health and Human Services, Office of Inspector"
+                                    + " General, LEIE");
+            case EU_CONSOLIDATED, EU_TRAVEL_BANS -> euCommission();
+            case EU_JOURNAL ->
+                    open(
+                            "CC BY 4.0 (Commission Decision 2011/833/EU)",
+                            "https://eur-lex.europa.eu/content/legal-notice/legal-notice.html",
+                            "© European Union, https://eur-lex.europa.eu.");
+            case UK_HMT ->
+                    open(
+                            "Open Government Licence v3.0",
+                            "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+                            "Contains public sector information licensed under the Open Government"
+                                    + " Licence v3.0. Source: FCDO, UK Sanctions List.");
+            case AU_DFAT ->
+                    open(
+                            "CC BY 4.0",
+                            "https://www.dfat.gov.au/about-us/about-this-website/copyright",
+                            "Source: Department of Foreign Affairs and Trade website"
+                                    + " www.dfat.gov.au, CC BY 4.0.");
+            case NZ_RUSSIA ->
+                    open(
+                            "CC BY 4.0",
+                            "https://www.mfat.govt.nz/en/copyright",
+                            "Source: Ministry of Foreign Affairs and Trade (New Zealand), Crown"
+                                    + " copyright, CC BY 4.0.");
+            case JP_MOF ->
+                    open(
+                            "Public Data License 1.0 (compatible with CC BY 4.0)",
+                            "https://www.mof.go.jp/english/about_mof/notice/index.html",
+                            "Source: Ministry of Finance, Japan.");
+            case FR_TRESOR ->
+                    open(
+                            "Licence Ouverte / Open Licence 2.0",
+                            "https://www.data.gouv.fr/datasets/registre-national-des-gels",
+                            "Source: Direction générale du Trésor, Registre national des gels.");
+            case NL_TERRORISM ->
+                    open(
+                            "CC0 1.0",
+                            "https://www.government.nl/copyright",
+                            "Source: Government of the Netherlands, national terrorism list. The"
+                                    + " government does not endorse this publication.");
+            case PL_MSWIA ->
+                    open(
+                            "CC BY-SA 4.0",
+                            "https://www.gov.pl/web/gov/wykorzystaj-informacje-sektora-publicznego2",
+                            "Source: Ministry of the Interior and Administration (MSWiA), gov.pl,"
+                                    + " CC BY-SA 4.0.");
+            case AR_REPET ->
+                    open(
+                            "CC BY 4.0",
+                            "https://www.argentina.gob.ar/terminos-y-condiciones",
+                            "Source: Ministerio de Justicia, RePET, CC BY 4.0.");
+            case GLEIF_STATE_OWNED, GLEIF_SANCTION_LINKED ->
+                    open(
+                            "CC0 1.0",
+                            "https://www.gleif.org/en/meta/lei-data-terms-of-use",
+                            "Source: Global Legal Entity Identifier Foundation (GLEIF). GLEIF does"
+                                    + " not endorse this publication.");
+            case WIKIDATA_PEP ->
+                    open(
+                            "CC0 1.0",
+                            "https://www.wikidata.org/wiki/Wikidata:Licensing",
+                            "Source: Wikidata.");
+            case WB_DEBARRED ->
+                    restricted(
+                            "https://www.worldbank.org/ext/en/legal/terms-conditions/reproduction-and-use");
+            case EU_MOST_WANTED -> restricted("https://eumostwanted.eu/legal-notice");
+            case MC_FUND_FREEZING ->
+                    restricted("https://geldefonds.gouv.mc/en/terms-and-conditions");
+            case IN_MHA, IN_MHA_ORG -> restricted("https://www.mha.gov.in/website-policies");
+            case EU_SANCTIONS_MAP,
+                            UN_CONSOLIDATED,
+                            CA_CONSOLIDATED,
+                            CH_SECO,
+                            BE_FOD,
+                            TR_MASAK,
+                            IL_WMD_TERROR,
+                            MD_TERROR,
+                            UA_NSDC,
+                            QA_NCTC,
+                            ZA_FIC,
+                            LV_FIU,
+                            TW_SHTC,
+                            CA_LISTED_TERRORISTS,
+                            SA_PCCT,
+                            IQ_AML,
+                            LT_ENTRY_BAN,
+                            BR_SLAVE_LABOUR ->
+                    unclear();
+        };
     }
 
     /**
