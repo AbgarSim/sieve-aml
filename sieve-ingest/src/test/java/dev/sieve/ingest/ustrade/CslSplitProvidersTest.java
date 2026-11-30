@@ -122,4 +122,20 @@ class CslSplitProvidersTest {
             return in.readAllBytes();
         }
     }
+
+    @Test
+    void shouldTypeBisRowsAsEntitiesWhenTheWholeCslLeavesTypeOut() throws Exception {
+        List<SanctionedEntity> entities = new UsTradeCslProvider().parseResponse(sample());
+
+        assertThat(entities)
+                .filteredOn(e -> e.id().startsWith("csl-"))
+                .filteredOn(
+                        e ->
+                                e.programs().stream()
+                                        .anyMatch(p -> p.source() == ListSource.US_TRADE_CSL))
+                .extracting(e -> e.primaryName().fullName(), SanctionedEntity::entityType)
+                .contains(
+                        org.assertj.core.groups.Tuple.tuple(
+                                "Example Electronics Trading Co., Ltd.", EntityType.ENTITY));
+    }
 }
