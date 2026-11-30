@@ -1,13 +1,176 @@
 Benchmarks
 ==========
 
-This page records measured runs, newest first. The first two sections are runs
+This page records measured runs, newest first. The first three sections are runs
 against every list Sieve fetches, with a labelled matching evaluation; the later
 sections are the earlier OFAC SDN-only results, kept for comparison.
 
 .. contents:: On this page
    :local:
    :depth: 2
+
+All lists, 30 November 2026
+---------------------------
+
+Before and after the change that made matching type-aware and graded phonetic
+scores (person searches no longer match records that are organisations; a
+sound-alike match scores 0.80 to 0.92 by spelling instead of a flat 0.95, see
+:doc:`/algorithms`). Both runs by the ``Benchmark`` workflow on a GitHub-hosted
+runner with ``sieve-benchmark real`` (seed 20261005), on the same day:
+
+- **Before:** main at ``b39736e``, `run 46330333626
+  <https://github.com/AbgarSim/sieve-aml/actions/runs/46330333626>`_ (298,175
+  records), and the same code with the new person rows, `run 46338854052
+  <https://github.com/AbgarSim/sieve-aml/actions/runs/46338854052>`_
+- **After:** the change, `run 46331084799
+  <https://github.com/AbgarSim/sieve-aml/actions/runs/46331084799>`_ (297,495
+  records, 537,835 names)
+- **Machine:** GitHub-hosted ``ubuntu-latest`` runner, 4 vCPUs, 15 GiB RAM;
+  Java 21.0.13, 10 GB maximum heap
+- **Data:** every list fetched live, about 301,000 records in 225 s; Turkey's,
+  Israel's, Qatar's and Taiwan's lists failed to download that day and
+  Ukraine's needs an API key. Lists change between fetches, so the two runs
+  differ by a few hundred records
+
+Unlisted customers (2,000 generated names, on no list) raising at least one
+alert:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 40 10 10 10 10 10
+
+   * - Facts given
+     - 0.80
+     - 0.85
+     - 0.90
+     - 0.95
+   * - Name only, before
+     - 99.3%
+     - 96.9%
+     - 78.3%
+     - 52.3%
+   * - Name only, after
+     - 99.3%
+     - 96.5%
+     - 71.4%
+     - 21.2%
+   * - Name, screened as a person, before
+     - 94.3%
+     - 86.0%
+     - 64.0%
+     - 43.4%
+   * - Name, screened as a person, after
+     - 89.1%
+     - 81.5%
+     - 58.2%
+     - 17.2%
+   * - Name, date of birth and country, before
+     - 89.1%
+     - 73.4%
+     - 39.0%
+     - 18.1%
+   * - Name, date of birth and country, after
+     - 88.7%
+     - 71.3%
+     - 29.5%
+     - 2.9%
+   * - As a person, date of birth and country, before
+     - 70.7%
+     - 53.2%
+     - 23.5%
+     - 9.5%
+   * - As a person, date of birth and country, after
+     - 67.1%
+     - 51.7%
+     - 19.4%
+     - 1.5%
+
+Hits per alerted name, name only, at 0.90: 27.3 before, 16.3 after; at 0.95:
+21.3 before, 4.4 after. 9.3% of the unlisted names are identical to a listed
+name after normalisation, which only a date of birth, country or identifier can
+clear.
+
+Recall (share of same-entity and spelling queries whose expected record is
+returned at or above the threshold), name only:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 40 10 10 10 10 10
+
+   * - Query set
+     - 0.80
+     - 0.85
+     - 0.90
+     - 0.95
+   * - Same entity on another list, before
+     - 92.9%
+     - 92.7%
+     - 91.7%
+     - 90.9%
+   * - Same entity on another list, after
+     - 92.9%
+     - 92.7%
+     - 91.3%
+     - 89.4%
+   * - … spelled differently, before
+     - 84.5%
+     - 83.9%
+     - 81.8%
+     - 80.0%
+   * - … spelled differently, after
+     - 84.5%
+     - 83.9%
+     - 81.0%
+     - 76.7%
+   * - Spelling variants, before
+     - 97.6%
+     - 97.6%
+     - 97.2%
+     - 95.9%
+   * - Spelling variants, after
+     - 97.8%
+     - 97.6%
+     - 97.2%
+     - 94.4%
+   * - Listed people with a date of birth, after, name only
+     - 99.5%
+     - 99.4%
+     - 98.9%
+     - 96.7%
+   * - … screened with the record's own type
+     - 99.5%
+     - 99.4%
+     - 98.9%
+     - 96.7%
+   * - … with own date of birth and nationality
+     - 99.6%
+     - 99.5%
+     - 99.4%
+     - 98.6%
+
+What it shows:
+
+- The graded phonetic score more than halves alerts at 0.95 (52.3% to 21.2%)
+  and cuts them at 0.90 (78.3% to 71.4%), at a cost of a few points of recall
+  at 0.95 only, for names two lists spell differently. Recall at 0.80 and 0.90
+  is unchanged.
+- At 0.80 name-only screening still alerts on 99.3% of names: with nearly
+  300,000 records a common name almost always lands within 0.80 of some listed
+  name by spelling alone. Saying the customer is a person and giving a date of
+  birth and country is what brings it down, to 67.1%, and to 19.4% at 0.90.
+- For person searches, records that are organisations under a person label
+  (US Trade CSL rows from the BIS lists, names carrying LLC, Corporation,
+  Institute and similar) no longer alert: on the old code a person search
+  still alerted on 94.3% of names at 0.80, on the new code 89.1%. Together
+  with the graded score, person searches at 0.95 drop from 43.4% to 17.2%.
+- Screening a listed person with the record's own type finds exactly as many as
+  name-only screening (99.5% at 0.80 before and after), so the type filter
+  costs no recall.
+
+Speed after the change: name cache and trigram index built in 7.7 s, 1,036 MB
+of heap; one thread p50 55 ms, p95 140 ms, p99 214 ms; 36 screenings/s in
+process at 4 threads; over HTTP (Vert.x server, every list loaded, 4,851 MB
+resident) 26 requests/s from 4 clients, p50 131 ms.
 
 All lists, 18 October 2026
 --------------------------
