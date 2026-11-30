@@ -11,6 +11,7 @@ import dev.sieve.core.match.MatchResult;
 import dev.sieve.core.match.PartialDate;
 import dev.sieve.core.match.ScreeningCriteria;
 import dev.sieve.core.match.ScreeningRequest;
+import dev.sieve.core.model.EntityType;
 import dev.sieve.core.model.ListSource;
 import dev.sieve.core.model.SanctionedEntity;
 import dev.sieve.ingest.IngestionOrchestrator;
@@ -408,16 +409,24 @@ final class RealDataBenchmark {
                 nameOnly.stream().filter(o -> o.query().kind() == Kind.UNLISTED_CUSTOMER).toList();
         List<Outcome> withDob = new ArrayList<>();
         List<Outcome> withDobCountry = new ArrayList<>();
+        List<Outcome> asPerson = new ArrayList<>();
+        List<Outcome> asPersonWithDobCountry = new ArrayList<>();
+        Optional<EntityType> person = Optional.of(EntityType.INDIVIDUAL);
+        ScreeningCriteria noFacts = ScreeningCriteria.none();
         for (Outcome o : negatives) {
             LocalDate dob = LocalDate.of(1940, 1, 1).plusDays(random.nextInt(60 * 365));
             String country = CUSTOMER_COUNTRIES[random.nextInt(CUSTOMER_COUNTRIES.length)];
             withDob.add(screen(engine, index, o.query(), minThreshold, criteria(dob, null)));
             withDobCountry.add(
                     screen(engine, index, o.query(), minThreshold, criteria(dob, country)));
+            asPerson.add(screen(engine, index, o.query(), person, minThreshold, noFacts));
+            asPersonWithDobCountry.add(
+                    screen(engine, index, o.query(), person, minThreshold, criteria(dob, country)));
         }
 
         List<Outcome> listedNameOnly = new ArrayList<>();
         List<Outcome> listedWithFacts = new ArrayList<>();
+        List<Outcome> listedWithType = new ArrayList<>();
         for (Outcome o : nameOnly) {
             if (o.query().kind() == Kind.UNLISTED_CUSTOMER) {
                 continue;
@@ -436,6 +445,14 @@ final class RealDataBenchmark {
                             o.query(),
                             minThreshold,
                             criteria(expected.datesOfBirth().getFirst(), nationality)));
+            listedWithType.add(
+                    screen(
+                            engine,
+                            index,
+                            o.query(),
+                            Optional.of(expected.entityType()),
+                            minThreshold,
+                            noFacts));
         }
 
         report.line("## Screening with date of birth and country");
@@ -458,6 +475,8 @@ final class RealDataBenchmark {
         alertRow(report, "Name only (" + negatives.size() + ")", negatives);
         alertRow(report, "Name and date of birth", withDob);
         alertRow(report, "Name, date of birth and country", withDobCountry);
+        alertRow(report, "Name, screened as a person", asPerson);
+        alertRow(report, "Name as a person, date of birth and country", asPersonWithDobCountry);
         report.line("");
         report.line(
                 "Listed people whose record gives a date of birth ("
@@ -468,6 +487,7 @@ final class RealDataBenchmark {
         report.line(rule.toString());
         recallRow(report, "Name only", listedNameOnly);
         recallRow(report, "Name, own date of birth and nationality", listedWithFacts);
+        recallRow(report, "Name and the record's own type", listedWithType);
         report.line("");
     }
 
@@ -487,9 +507,18 @@ final class RealDataBenchmark {
             Query q,
             double threshold,
             ScreeningCriteria criteria) {
+        return screen(engine, index, q, Optional.empty(), threshold, criteria);
+    }
+
+    private static Outcome screen(
+            MatchEngine engine,
+            EntityIndex index,
+            Query q,
+            Optional<EntityType> type,
+            double threshold,
+            ScreeningCriteria criteria) {
         ScreeningRequest request =
-                new ScreeningRequest(
-                        q.name(), Optional.empty(), Optional.empty(), threshold, criteria);
+                new ScreeningRequest(q.name(), type, Optional.empty(), threshold, criteria);
         return Outcome.of(q, engine.screen(request, index));
     }
 

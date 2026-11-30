@@ -55,8 +55,7 @@ public final class ExactMatchEngine implements MatchEngine {
         List<MatchResult> results = new ArrayList<>();
 
         for (SanctionedEntity entity : candidates) {
-            if (request.entityType().isPresent()
-                    && !request.entityType().get().isCompatibleWith(entity.entityType())) {
+            if (RecordTypes.excludes(request, nameCache.get(entity))) {
                 continue;
             }
 

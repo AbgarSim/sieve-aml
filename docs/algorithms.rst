@@ -65,10 +65,15 @@ Phonetic encoding that maps names to consonant-skeleton codes, catching translit
      - Score
    * - ``Schmidt``
      - ``Smith``
-     - 1.00 (phonetic)
+     - 0.85 (phonetic)
    * - ``Qadhafi``
      - ``Gaddafi``
-     - 1.00 (phonetic)
+     - 0.87 (phonetic)
+   * - ``Hussain``
+     - ``Hassan``
+     - 0.89 (phonetic)
+
+Sounding alike says little about how close two spellings are: Double Metaphone codes ``Hussain``, ``Hassan`` and ``Hosni`` alike. A phonetic match is therefore graded by the spelling of the matched words: their mean Jaro-Winkler similarity maps linearly from 0.80 (similarity 0.5 or less) to 0.92 (identical words). A phonetic match alone never reaches 0.95; closer spellings get there through the fuzzy and exact engines.
 
 *Implementation:* ``dev.sieve.match.PhoneticMatchEngine`` backed by ``dev.sieve.match.algorithm.DoubleMetaphone``
 
@@ -113,6 +118,21 @@ The ``CompositeMatchEngine`` aggregates results from all registered engines:
        new PhoneticMatchEngine(nameCache, ngramIndex),
        new TokenMatchEngine(nameCache, ngramIndex)
    ));
+
+Entity Type
+-----------
+
+A request that gives an ``entityType`` only matches records of a compatible type: a person search
+(``INDIVIDUAL``) never returns companies, organisations, vessels or aircraft, and a company search
+never returns people. The generic ``ENTITY`` type matches both ``COMPANY`` and ``ORGANIZATION``. A
+request without a type matches every type.
+
+Some lists type every row as a person. A record typed as an individual whose primary name holds an
+unmistakable organisation word (``LLC``, ``Ltd``, ``Corporation``, ``JSC``, ``Institute``,
+``University`` and similar; short forms that are also name parts, such as ``SA`` or ``AB``, are not
+counted) is matched as a generic legal entity, so it no longer answers person searches.
+
+*Implementation:* ``dev.sieve.match.RecordTypes``
 
 Score Aggregation
 -----------------
