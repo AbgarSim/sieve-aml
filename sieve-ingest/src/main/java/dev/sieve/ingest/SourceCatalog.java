@@ -186,7 +186,7 @@ public final class SourceCatalog {
                 "National Bureau for Counter Terror Financing (NBCTF)",
                 "IL",
                 Format.XLSX,
-                "https://matal.mod.gov.il/en/sanctions/");
+                "https://nbctf.mod.gov.il/en/sanctions/");
         put(
                 map,
                 ListSource.MD_TERROR,

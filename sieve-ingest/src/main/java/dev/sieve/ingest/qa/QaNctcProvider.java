@@ -52,6 +52,16 @@ public final class QaNctcProvider extends AbstractListProvider {
     @SuppressWarnings("unchecked")
     protected List<SanctionedEntity> parseResponse(byte[] responseBody)
             throws ListIngestionException {
+        String head = new String(responseBody, 0, Math.min(responseBody.length, 512),
+                java.nio.charset.StandardCharsets.UTF_8);
+        if (head.contains("<title>Request Rejected</title>")) {
+            // Since 3 Dec 2026 the Ministry of Interior portal's firewall answers requests from
+            // GitHub's runners with this page (HTTP 200) instead of the list.
+            throw new ListIngestionException(
+                    "QA NCTC request rejected by the Ministry of Interior portal's firewall,"
+                            + " which blocks this network",
+                    ListSource.QA_NCTC);
+        }
         try {
             Map<String, Object> root = MAPPER.readValue(responseBody, Map.class);
             List<Map<String, Object>> items = (List<Map<String, Object>>) root.get("content");

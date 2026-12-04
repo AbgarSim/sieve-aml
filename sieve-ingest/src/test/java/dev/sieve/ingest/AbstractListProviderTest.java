@@ -65,6 +65,53 @@ class AbstractListProviderTest {
     }
 
     @Test
+    void shouldRetryWhenServerAnswersWithServerError() throws Exception {
+        HttpResponse<byte[]> failed = response(500);
+        HttpResponse<byte[]> ok = response(200);
+        doReturn(failed).doReturn(ok).when(client).send(any(HttpRequest.class), any());
+
+        assertThat(new StubProvider(client).fetch()).isEmpty();
+        verify(client, times(2)).send(any(HttpRequest.class), any());
+    }
+
+    @Test
+    void shouldReportServerErrorAfterMaxAttempts() throws Exception {
+        HttpResponse<byte[]> failed = response(503);
+        doReturn(failed).when(client).send(any(HttpRequest.class), any());
+
+        assertThatThrownBy(() -> new StubProvider(client).fetch())
+                .isInstanceOf(ListIngestionException.class)
+                .hasMessageContaining("status=503");
+        verify(client, times(AbstractListProvider.MAX_ATTEMPTS))
+                .send(any(HttpRequest.class), any());
+    }
+
+    @Test
+    void shouldBuildRequestOnceUnlessProviderAsksToRebuild() throws Exception {
+        HttpResponse<byte[]> failed = response(500);
+        HttpResponse<byte[]> ok = response(200);
+        doReturn(failed).doReturn(ok).when(client).send(any(HttpRequest.class), any());
+        StubProvider once = new StubProvider(client);
+        once.fetch();
+        assertThat(once.builds).isEqualTo(1);
+
+        doReturn(failed).doReturn(ok).when(client).send(any(HttpRequest.class), any());
+        StubProvider rebuilding = new StubProvider(client, true);
+        rebuilding.fetch();
+        assertThat(rebuilding.builds).isEqualTo(2);
+    }
+
+    @Test
+    void shouldRetryFailedPreliminaryRequestWhenRebuilding() throws Exception {
+        doReturn(response(200)).when(client).send(any(HttpRequest.class), any());
+        StubProvider provider = new StubProvider(client, true);
+        provider.failFirstBuild = true;
+
+        assertThat(provider.fetch()).isEmpty();
+        assertThat(provider.builds).isEqualTo(2);
+    }
+
+    @Test
     @SuppressWarnings("unchecked")
     void shouldSayTheNetworkIsBlockedWhenCloudflareRefuses() throws Exception {
         HttpResponse<byte[]> refused = mock(HttpResponse.class);
@@ -97,13 +144,37 @@ class AbstractListProviderTest {
 
     private static final class StubProvider extends AbstractListProvider {
 
+        private final boolean rebuild;
+        int builds;
+        boolean failFirstBuild;
+
         StubProvider(HttpClient client) {
+            this(client, false);
+        }
+
+        StubProvider(HttpClient client, boolean rebuild) {
             super(
                     ListSource.OFAC_SDN,
                     URI.create("https://example.test/list.xml"),
                     "*/*",
                     client,
                     Duration.ofSeconds(5));
+            this.rebuild = rebuild;
+        }
+
+        @Override
+        protected boolean rebuildOnRetry() {
+            return rebuild;
+        }
+
+        @Override
+        protected HttpRequest buildRequest(HttpClient client, HttpRequest.Builder builder)
+                throws IOException {
+            builds++;
+            if (failFirstBuild && builds == 1) {
+                throw new IOException("token page timed out");
+            }
+            return builder.GET().build();
         }
 
         @Override
