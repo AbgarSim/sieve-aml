@@ -11,6 +11,7 @@ import dev.sieve.ingest.HttpClientFactory;
 import dev.sieve.ingest.ListMetadata;
 import dev.sieve.ingest.ListProvider;
 import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -51,11 +52,13 @@ public final class ZaFicProvider implements ListProvider {
     private static final Logger log = LoggerFactory.getLogger(ZaFicProvider.class);
     private static final String DEFAULT_URL = "https://tfs.fic.gov.za/Pages/TFSListDownload";
     private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(120);
+    private static final int MAX_ATTEMPTS = 3;
     private static final DateTimeFormatter ZA_DATE_FORMAT =
             DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
     private final URI sourceUri;
     private final HttpClient httpClient;
+    private final Duration retryBackoff;
     private volatile ListMetadata currentMetadata;
 
     public ZaFicProvider() {
@@ -68,8 +71,13 @@ public final class ZaFicProvider implements ListProvider {
     }
 
     public ZaFicProvider(URI sourceUri, HttpClient httpClient) {
+        this(sourceUri, httpClient, Duration.ofSeconds(5));
+    }
+
+    ZaFicProvider(URI sourceUri, HttpClient httpClient, Duration retryBackoff) {
         this.sourceUri = sourceUri;
         this.httpClient = httpClient;
+        this.retryBackoff = retryBackoff;
         this.currentMetadata = new ListMetadata(ListSource.ZA_FIC, null, null, null, sourceUri, 0);
     }
 
@@ -97,8 +105,7 @@ public final class ZaFicProvider implements ListProvider {
                     .POST(HttpRequest.BodyPublishers.ofString("fileType=xml"))
                     .build();
 
-            HttpResponse<byte[]> response =
-                    httpClient.send(request, HttpResponse.BodyHandlers.ofByteArray());
+            HttpResponse<byte[]> response = sendWithRetry(request);
 
             if (response.statusCode() != 200) {
                 throw new ListIngestionException(
@@ -126,6 +133,37 @@ public final class ZaFicProvider implements ListProvider {
         } catch (Exception e) {
             throw new ListIngestionException(
                     "Error fetching ZA FIC: " + e.getMessage(), ListSource.ZA_FIC, e);
+        }
+    }
+
+    /**
+     * Posts the download form, retrying a dropped connection, a timeout or a 5xx answer: the FIC
+     * server sometimes fails a request and serves the next one.
+     */
+    private HttpResponse<byte[]> sendWithRetry(HttpRequest request)
+            throws IOException, InterruptedException {
+        for (int attempt = 1; ; attempt++) {
+            String error;
+            try {
+                HttpResponse<byte[]> response =
+                        httpClient.send(request, HttpResponse.BodyHandlers.ofByteArray());
+                if (response.statusCode() < 500 || attempt >= MAX_ATTEMPTS) {
+                    return response;
+                }
+                error = "status=" + response.statusCode();
+            } catch (IOException e) {
+                if (attempt >= MAX_ATTEMPTS) {
+                    throw e;
+                }
+                error = e.getMessage();
+            }
+            long backoffMs = retryBackoff.toMillis() * attempt;
+            log.warn(
+                    "ZA FIC download failed, retrying [attempt={}, backoffMs={}, error={}]",
+                    attempt,
+                    backoffMs,
+                    error);
+            Thread.sleep(backoffMs);
         }
     }
 

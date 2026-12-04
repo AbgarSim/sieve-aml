@@ -35,7 +35,8 @@ import org.apache.poi.ss.usermodel.WorkbookFactory;
 
 /**
  * Parses the Excel exports of the Israeli National Bureau for Counter Terror Financing (NBCTF), as
- * its site {@code matal.mod.gov.il} has served them since October 2026: one workbook for the
+ * its sanctions page has served them since October 2026 ({@code matal.mod.gov.il}, then again
+ * {@code nbctf.mod.gov.il} from December 2026): one workbook for the
  * terrorist organisations and one for the terror operatives, each a single sheet with a header row.
  *
  * <p>Both carry the names in Hebrew, Arabic and English, a status ({@code Active} or {@code
