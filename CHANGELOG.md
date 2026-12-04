@@ -104,6 +104,9 @@ reconstructed afterwards from the existing code, so its dates are approximate.
 - A match that covers only part of a listed name (a lone first or family name, or a one-word query against a longer name) is discounted by 0.75 in the exact, fuzzy and phonetic engines, so it no longer scores 1.0 and falls below the default 0.80 threshold
 
 ### Fixed
+- IL WMD/Terror loads again: in early December 2026 matal.mod.gov.il became a different, sign-in-only application and the NBCTF sanctions page, with the same Excel export forms, is back on nbctf.mod.gov.il, so the provider now opens https://nbctf.mod.gov.il/en/sanctions/
+- Lists no longer fail on one bad answer from the publisher's server: a 5xx response is now retried like a dropped connection (three attempts with a growing wait). LV FIU and IQ AML, which read a session token or earlier pages first, start the whole download over on each attempt, so a timeout on one Iraqi API page or a failed Latvian form post is retried too; ZA FIC, which has its own download code, retries the same way
+- QA NCTC: when the Ministry of Interior portal's firewall answers with its "Request Rejected" page, the error now says the firewall blocks this network instead of reporting a JSON parse error
 - Nightly Dashboard run of 29 November 2026 ran out of heap: the Consolidated Screening List (113 MB, read by US Trade CSL, US BIS Entity List and US BIS MEU) is now streamed entry by entry instead of being built as a whole tree three times over, and the snapshot step runs with a 10 GB heap
 - TR MASAK retries its page loads and XLSX downloads, and fails rather than publishing part of the list when a category cannot be read (on 29 November the 1,443 Art. 7 entries were dropped silently)
 - IL WMD/Terror opens the NBCTF sanctions page up to three times in a fresh browser context when it does not load, and says so plainly when the page redirects to a Microsoft sign-in, as it has since 29 November 2026

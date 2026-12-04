@@ -26,13 +26,15 @@ import org.slf4j.LoggerFactory;
  * Fetches Israel's lists of terrorist organisations and terror operatives from the National Bureau
  * for Counter Terror Financing (NBCTF).
  *
- * <p>In October 2026 the bureau moved from {@code nbctf.mod.gov.il} to {@code matal.mod.gov.il},
- * whose sanctions page offers each list as an Excel export: a form posted to {@code
+ * <p>The sanctions page offers each list as an Excel export: a form posted to {@code
  * /sanctions/export} with an anti-forgery token from the page. The site sits behind Imperva, so the
  * provider opens the page in a headless browser and posts the form from there, once per list, and
- * {@link IlNbctfParser} reads the workbooks.
+ * {@link IlNbctfParser} reads the workbooks. The page was on {@code matal.mod.gov.il} from October
+ * to November 2026; since early December 2026 that host serves a different, sign-in-only
+ * application and the sanctions page is back on {@code nbctf.mod.gov.il}, with the same export
+ * forms.
  *
- * @see <a href="https://matal.mod.gov.il/en/sanctions/">NBCTF sanctions</a>
+ * @see <a href="https://nbctf.mod.gov.il/en/sanctions/">NBCTF sanctions</a>
  */
 public final class IlWmdTerrorProvider implements ListProvider {
 
@@ -40,7 +42,7 @@ public final class IlWmdTerrorProvider implements ListProvider {
 
     private static final int PAGE_ATTEMPTS = 3;
 
-    static final String SANCTIONS_PAGE = "https://matal.mod.gov.il/en/sanctions/";
+    static final String SANCTIONS_PAGE = "https://nbctf.mod.gov.il/en/sanctions/";
 
     /** Posts the page's own export form for one list and returns the file, base64-encoded. */
     private static final String EXPORT_SCRIPT =

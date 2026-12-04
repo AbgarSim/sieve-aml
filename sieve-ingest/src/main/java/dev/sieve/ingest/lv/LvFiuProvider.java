@@ -72,6 +72,12 @@ public final class LvFiuProvider extends AbstractListProvider {
     /**
      * Opens the search page for its session cookie and form token, then posts the download form.
      */
+    /** The preliminary requests are quick, so a retry starts the whole download again. */
+    @Override
+    protected boolean rebuildOnRetry() {
+        return true;
+    }
+
     @Override
     protected HttpRequest buildRequest(HttpClient client, HttpRequest.Builder builder)
             throws IOException, InterruptedException {
