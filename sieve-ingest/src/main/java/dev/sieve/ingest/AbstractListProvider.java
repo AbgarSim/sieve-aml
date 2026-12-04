@@ -96,29 +96,58 @@ public abstract class AbstractListProvider implements ListProvider {
     }
 
     /**
-     * Sends a request, retrying when the connection fails or drops mid-download. Large lists are
-     * served by government sites that sometimes cut a transfer short; HTTP error statuses are not
-     * retried.
+     * Builds and sends the download, retrying when the connection fails, drops mid-download or
+     * times out, or the server answers with a 5xx error. Government sites sometimes cut a transfer
+     * short or fail for a moment. Other HTTP error statuses are not retried.
+     *
+     * <p>When {@link #rebuildOnRetry()} is true, each attempt calls {@link #buildRequest} again, so
+     * a source that reads a session token or earlier pages first starts over cleanly, and a failure
+     * in those preliminary requests is retried too. Otherwise the request is built once.
      */
-    private HttpResponse<byte[]> sendWithRetry(HttpRequest request)
+    private HttpResponse<byte[]> sendWithRetry(HttpRequest.Builder template)
             throws IOException, InterruptedException {
+        boolean rebuild = rebuildOnRetry();
+        HttpRequest built = rebuild ? null : buildRequest(httpClient, template);
         for (int attempt = 1; ; attempt++) {
+            String error;
             try {
-                return httpClient.send(request, HttpResponse.BodyHandlers.ofByteArray());
+                HttpRequest request = rebuild ? buildRequest(httpClient, template.copy()) : built;
+                HttpResponse<byte[]> response =
+                        httpClient.send(request, HttpResponse.BodyHandlers.ofByteArray());
+                if (!isServerError(response.statusCode()) || attempt >= MAX_ATTEMPTS) {
+                    return response;
+                }
+                error = "status=" + response.statusCode();
             } catch (IOException e) {
                 if (attempt >= MAX_ATTEMPTS) {
                     throw e;
                 }
-                long backoffMs = retryBackoff().toMillis() * attempt;
-                log.warn(
-                        "{} download failed, retrying [attempt={}, backoffMs={}, error={}]",
-                        listSource.displayName(),
-                        attempt,
-                        backoffMs,
-                        e.getMessage());
-                Thread.sleep(backoffMs);
+                error = e.getMessage();
             }
+            long backoffMs = retryBackoff().toMillis() * attempt;
+            log.warn(
+                    "{} download failed, retrying [attempt={}, backoffMs={}, error={}]",
+                    listSource.displayName(),
+                    attempt,
+                    backoffMs,
+                    error);
+            Thread.sleep(backoffMs);
         }
+    }
+
+    /**
+     * Whether a retried download runs {@link #buildRequest} again. Override to return true when the
+     * preliminary requests are cheap and their result (a token, a cookie, earlier pages) should be
+     * fresh for each attempt; leave false when they are slow, such as long query runs.
+     *
+     * @return true to rebuild the request on each attempt
+     */
+    protected boolean rebuildOnRetry() {
+        return false;
+    }
+
+    private static boolean isServerError(int status) {
+        return status >= 500 && status <= 599;
     }
 
     /**
@@ -136,16 +165,13 @@ public abstract class AbstractListProvider implements ListProvider {
         Instant start = Instant.now();
 
         try {
-            HttpRequest request =
-                    buildRequest(
-                            httpClient,
+            HttpResponse<byte[]> response =
+                    sendWithRetry(
                             HttpRequest.newBuilder()
                                     .uri(sourceUri)
                                     .timeout(requestTimeout)
                                     .header("Accept", acceptHeader)
                                     .header("User-Agent", "sieve-aml/1.0"));
-
-            HttpResponse<byte[]> response = sendWithRetry(request);
 
             if (response.statusCode() != 200) {
                 throw new ListIngestionException(
