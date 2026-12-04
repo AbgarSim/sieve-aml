@@ -5,11 +5,11 @@ import { useTheme } from '../lib/theme';
 import { SIEVE } from '../data/snapshot';
 
 /** The pages of the site; the overview's sections are reached from its own sub-menu. */
-const LINKS: [string, string][] = [['Search', '/search'], ['Overview', '/overview'], ['Sources', '/sources'], ['Downloads', '/downloads'], ['Monitoring', '/monitoring'], ['About', '/']];
+const LINKS: [string, string][] = [['Search', '/search'], ['Overview', '/'], ['Sources', '/sources'], ['Downloads', '/downloads'], ['Monitoring', '/monitoring'], ['About', '/about']];
 
 /** A link to a section of the overview page. The app uses hash routing, so sections are a query parameter. */
 export function SectionLink({ id, className, children, onClick, ...rest }: { id: string; className?: string; children: ReactNode; onClick?: () => void; 'aria-current'?: 'page' }) {
-  return <Link to={`/overview?section=${id}`} className={className} onClick={() => { onClick?.(); document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }); }} {...rest}>{children}</Link>;
+  return <Link to={`/?section=${id}`} className={className} onClick={() => { onClick?.(); document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }); }} {...rest}>{children}</Link>;
 }
 
 export function Header({ active, hideSearch, subnav, activeSection }: { active?: string; hideSearch?: boolean; subnav?: [string, string][]; activeSection?: string }) {
