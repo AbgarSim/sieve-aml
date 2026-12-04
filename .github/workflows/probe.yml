@@ -7,6 +7,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: probe
+        shell: bash {0}
         run: |
           p() { echo "=== $1"; shift; curl -sS -m 90 -A 'sieve-aml/1.0' -o /tmp/b -D /tmp/h -w 'HTTP %{http_code} %{size_download}B %{time_total}s final=%{url_effective} ct=%{content_type}\n' "$@"; grep -iE '^(last-modified|etag|content-disposition|location):' /tmp/h; head -c 300 /tmp/b | tr -d '\r'; echo; }
           links() { grep -oiE 'href="[^"]*(xlsx|xls|csv|xml|json|export|download|sanction|designat)[^"]*"' /tmp/b | sort -u | head -40; }
