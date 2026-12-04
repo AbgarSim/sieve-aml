@@ -74,6 +74,12 @@ public final class IqAmlProvider extends AbstractListProvider {
         super(ListSource.IQ_AML, apiUri, "application/json", httpClient, Duration.ofSeconds(60));
     }
 
+    /** The preliminary requests are quick, so a retry starts the whole download again. */
+    @Override
+    protected boolean rebuildOnRetry() {
+        return true;
+    }
+
     @Override
     protected HttpRequest buildRequest(HttpClient client, HttpRequest.Builder builder)
             throws IOException, InterruptedException {
