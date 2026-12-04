@@ -11,17 +11,18 @@ import Monitoring from './pages/Monitoring';
 import Report from './pages/Report';
 import ComponentSheet from './pages/ComponentSheet';
 
-/** The site opens on About; links from before the overview moved to /overview still land there. */
-function Home() {
+/** The site opens on the overview; /overview links from when About was the opening page land there too. */
+function OldOverview() {
   const { search } = useLocation();
-  return new URLSearchParams(search).has('section') ? <Navigate to={'/overview' + search} replace /> : <About />;
+  return <Navigate to={'/' + search} replace />;
 }
 
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/overview" element={<Dashboard />} />
+      <Route path="/" element={<Dashboard />} />
+      <Route path="/overview" element={<OldOverview />} />
+      <Route path="/about" element={<About />} />
       <Route path="/search" element={<Search />} />
       <Route path="/entity/:source/:id" element={<Entity />} />
       <Route path="/sources" element={<Sources />} />

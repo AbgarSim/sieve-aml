@@ -73,7 +73,7 @@ export default function About() {
             <Icon name="search" size={20} /><input id="big-q" ref={q} placeholder={`Screen a name against ${online.length} lists…`} autoComplete="off" aria-label="Screen a name" /><button type="submit" className="btn pri sm">Screen</button>
           </form>
           <div className="about-cta">
-            <Link className="btn" to="/overview">Open the overview</Link>
+            <Link className="btn" to="/">Open the overview</Link>
             <Link className="btn" to="/changes">What changed tonight</Link>
             <a className="btn" href="https://github.com/AbgarSim/sieve-aml" target="_blank" rel="noopener">Source code on GitHub</a>
           </div>
@@ -103,7 +103,7 @@ export default function About() {
               <StatTile label="Distinct entities" value={D.distinctEntities == null ? '—' : fmt(D.distinctEntities)} note="matched across lists" />
               <StatTile label="Countries" value={fmt(S.countries)} note="by nationality or address" />
             </div>
-            <More to="/overview">See the overview: map, composition and data quality</More>
+            <More to="/">See the overview: map, composition and data quality</More>
           </Chapter>
 
           <Chapter n="03" eyebrow="What changed tonight" title={night ? `${fmt(night.added)} new, ${fmt(night.removed)} delisted, ${fmt(night.changed)} changed` : 'New listings, delistings and changes'} id="tonight" aside={
