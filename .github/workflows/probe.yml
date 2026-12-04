@@ -8,21 +8,12 @@ jobs:
     steps:
       - name: probe
         run: |
-          p() { echo "=== $1"; shift; curl -sS -m 90 -A 'sieve-aml/1.0' -o /tmp/b -w 'HTTP %{http_code} %{size_download}B %{time_total}s final=%{url_effective} ct=%{content_type}\n' "$@"; head -c 400 /tmp/b | tr -d '\r'; echo; }
-          echo "=== IL html"; curl -sS -m 60 -A 'sieve-aml/1.0' https://matal.mod.gov.il/en/sanctions/ | tr -d '\r'
-          for js in $(curl -sS -m 60 -A 'sieve-aml/1.0' https://matal.mod.gov.il/en/sanctions/ | grep -oE '(src|href)="[^"]+\.js"' | sed -E 's/.*="([^"]+)"/\1/'); do
-            u="https://matal.mod.gov.il${js}"; case "$js" in http*) u="$js";; esac
-            echo "=== IL js $u"; curl -sS -m 60 -A 'sieve-aml/1.0' "$u" -o /tmp/js; wc -c /tmp/js
-            grep -oE '"[^"]{0,80}(api|/sanction|export|xlsx|login|msal|tenant|clientId|authority)[^"]{0,80}"' /tmp/js | sort -u | head -60
-          done
-          p IL-sanctions-old -L 'https://matal.mod.gov.il/sanctions/'
-          p IL-root -L 'https://matal.mod.gov.il/'
-          p IL-export -L -X POST 'https://matal.mod.gov.il/en/sanctions/export'
-          p TW-datagov 'https://data.gov.tw/api/v2/rest/dataset/102368'
-          cat /tmp/b | head -c 3000; echo
-          p TW-scidm 'https://scidm.nchc.org.tw/api/3/action/package_show?id=eca0065f-8fee-4dbc-8338-7a3a1d089854'
-          cat /tmp/b | head -c 3000; echo
-          p QA-defaultUA -A '' -H 'Accept: application/json' 'https://portal.moi.gov.qa/wps/portal/NCTC/sanctionlist/unifiedsanctionlist'
-          p QA-moci -L 'https://www.moci.gov.qa/en/about-the-ministry/anti-money-laundering-and-terrorism-financing/legal-framework/unified-record-of-persons-and-entities-designated-on-sanction-list/'
-          p QA-nctc -L 'https://portal.moi.gov.qa/wps/portal/NCTC/'
-          for i in 2 5 10 20 30; do p IQ$i "https://api.aml.iq/api/localsanctionslist/getall/$i?pageSize=1000"; done
+          p() { echo "=== $1"; shift; curl -sS -m 90 -A 'sieve-aml/1.0' -o /tmp/b -D /tmp/h -w 'HTTP %{http_code} %{size_download}B %{time_total}s final=%{url_effective} ct=%{content_type}\n' "$@"; grep -iE '^(last-modified|etag|content-disposition|location):' /tmp/h; head -c 300 /tmp/b | tr -d '\r'; echo; }
+          links() { grep -oiE 'href="[^"]*(xlsx|xls|csv|xml|json|export|download|sanction|designat)[^"]*"' /tmp/b | sort -u | head -40; }
+          p NB-downloads -L 'https://nbctf.mod.gov.il/en/Minister%20Sanctions/Designation/Pages/downloads.aspx'; links
+          p NB-en -L 'https://nbctf.mod.gov.il/en'; links
+          p TW-opendata -L 'https://www.trade.gov.tw/OpenData/getOpenData.aspx?oid=0F2CD336A579151B'
+          p TW-scidm-res 'https://scidm.nchc.org.tw/api/3/action/resource_show?id=5c4ad5fe-dc58-4ddb-8d8e-d7791dc2ff6c'; head -c 2500 /tmp/b; echo
+          p TW-scidm-file -L 'https://scidm.nchc.org.tw/dataset/eca0065f-8fee-4dbc-8338-7a3a1d089854/resource/5c4ad5fe-dc58-4ddb-8d8e-d7791dc2ff6c/nchcproxy/%E6%88%91%E5%9C%8B%E6%88%B0%E7%95%A5%E6%80%A7%E9%AB%98%E7%A7%91%E6%8A%80%E8%B2%A8%E5%93%81%E5%87%BA%E5%8F%A3%E5%AF%A6%E9%AB%94%E7%AE%A1%E7%90%86%E5%90%8D%E5%96%AE'; wc -l /tmp/b; tail -c 300 /tmp/b
+          p QA-moci -L 'https://www.moci.gov.qa/?p=20750'; links
+          p QA-moci-tfs -L 'https://www.moci.gov.qa/?p=9352'; links
