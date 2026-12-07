@@ -104,6 +104,7 @@ reconstructed afterwards from the existing code, so its dates are approximate.
 - A match that covers only part of a listed name (a lone first or family name, or a one-word query against a longer name) is discounted by 0.75 in the exact, fuzzy and phonetic engines, so it no longer scores 1.0 and falls below the default 0.80 threshold
 
 ### Fixed
+- Listed-counterparty risk signal scores now use a locale-independent decimal separator, so a score is formatted as `1.00` even when the JVM default locale uses a comma
 - IL WMD/Terror loads again: in early December 2026 matal.mod.gov.il became a different, sign-in-only application and the NBCTF sanctions page, with the same Excel export forms, is back on nbctf.mod.gov.il, so the provider now opens https://nbctf.mod.gov.il/en/sanctions/
 - Lists no longer fail on one bad answer from the publisher's server: a 5xx response is now retried like a dropped connection (three attempts with a growing wait). LV FIU and IQ AML, which read a session token or earlier pages first, start the whole download over on each attempt, so a timeout on one Iraqi API page or a failed Latvian form post is retried too; ZA FIC, which has its own download code, retries the same way
 - QA NCTC: when the Ministry of Interior portal's firewall answers with its "Request Rejected" page, the error now says the firewall blocks this network instead of reporting a JSON parse error
