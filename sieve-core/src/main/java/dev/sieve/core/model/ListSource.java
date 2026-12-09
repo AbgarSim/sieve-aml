@@ -145,7 +145,10 @@ public enum ListSource {
     LT_ENTRY_BAN("LT Entry Bans"),
 
     /** Brazil register of employers that kept workers in conditions analogous to slavery. */
-    BR_SLAVE_LABOUR("BR Slave Labour Register");
+    BR_SLAVE_LABOUR("BR Slave Labour Register"),
+
+    /** Israel NBCTF administrative seizure orders against cryptocurrency wallets. */
+    IL_NBCTF_CRYPTO("IL NBCTF Crypto Seizures");
 
     private final String displayName;
 
