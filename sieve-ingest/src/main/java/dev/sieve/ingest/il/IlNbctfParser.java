@@ -290,15 +290,19 @@ final class IlNbctfParser {
         DataFormatter formatter = new DataFormatter();
         try (Workbook workbook = WorkbookFactory.create(new ByteArrayInputStream(xlsx))) {
             Sheet sheet = workbook.getSheetAt(0);
-            Row header = sheet.getRow(sheet.getFirstRowNum());
-            Map<Integer, String> names = new HashMap<>();
-            if (header != null) {
-                for (Cell cell : header) {
-                    String name = formatter.formatCellValue(cell).strip();
-                    if (!name.isEmpty()) {
-                        names.put(cell.getColumnIndex(), name);
-                    }
+            int headerRow = sheet.getFirstRowNum();
+            Map<Integer, String> names = headers(sheet.getRow(headerRow), formatter);
+            boolean legacy = false;
+            if (!names.containsValue("Name en")) {
+                Map<Integer, String> english = headers(sheet.getRow(headerRow + 1), formatter);
+                if (english.containsValue(LEGACY_ID)) {
+                    legacy = true;
+                    headerRow++;
+                    names = english;
                 }
+            }
+            if (legacy) {
+                return legacyRows(sheet, headerRow, names, formatter);
             }
             if (!names.containsValue("Name en") || !names.containsValue(requiredColumn)) {
                 throw new ListIngestionException(
@@ -308,7 +312,7 @@ final class IlNbctfParser {
                         ListSource.IL_WMD_TERROR);
             }
             List<Map<String, String>> rows = new ArrayList<>();
-            for (int i = sheet.getFirstRowNum() + 1; i <= sheet.getLastRowNum(); i++) {
+            for (int i = headerRow + 1; i <= sheet.getLastRowNum(); i++) {
                 Row row = sheet.getRow(i);
                 if (row == null) {
                     continue;
@@ -329,5 +333,113 @@ final class IlNbctfParser {
                     ListSource.IL_WMD_TERROR,
                     e);
         }
+    }
+
+    /** The id column of the older layout, also served again since December 2026. */
+    private static final String LEGACY_ID = "internal seq. id";
+
+    private static Map<Integer, String> headers(Row header, DataFormatter formatter) {
+        Map<Integer, String> names = new HashMap<>();
+        if (header != null) {
+            for (Cell cell : header) {
+                String name = formatter.formatCellValue(cell).strip();
+                if (!name.isEmpty()) {
+                    names.put(cell.getColumnIndex(), name);
+                }
+            }
+        }
+        return names;
+    }
+
+    /**
+     * Reads the older workbook layout, which the NBCTF served until October 2026 and again from 8
+     * December 2026: a Hebrew header row, then an English one, one column per alias, and "----"
+     * where a cell is empty. Each row is translated to the column names of the newer layout, so
+     * the rest of the parser reads both alike. This layout has no status column.
+     */
+    private static List<Map<String, String>> legacyRows(
+            Sheet sheet, int headerRow, Map<Integer, String> names, DataFormatter formatter) {
+        List<Map<String, String>> rows = new ArrayList<>();
+        for (int i = headerRow + 1; i <= sheet.getLastRowNum(); i++) {
+            Row row = sheet.getRow(i);
+            if (row == null) {
+                continue;
+            }
+            Map<String, String> values = new HashMap<>();
+            for (Map.Entry<Integer, String> column : names.entrySet()) {
+                String value = text(row.getCell(column.getKey()), formatter);
+                if (value.isEmpty() || value.matches("[-/ ]+")) {
+                    continue;
+                }
+                String key = legacyKey(column.getValue());
+                if (key == null) {
+                    continue;
+                }
+                if (key.equals("Identification Documents")) {
+                    StringBuilder ids = new StringBuilder();
+                    for (String line : value.split("\\n")) {
+                        if (!line.isBlank()) {
+                            ids.append("Identification Number: ").append(line.strip()).append('\n');
+                        }
+                    }
+                    value = ids.toString().strip();
+                } else if (key.endsWith("Date") || key.equals("Dates of Birth")) {
+                    value = isoDate(value);
+                }
+                values.merge(key, value, (a, b) -> a + "\n" + b);
+            }
+            if (!values.isEmpty()) {
+                rows.add(values);
+            }
+        }
+        return rows;
+    }
+
+    /** Maps an English header of the older layout to the newer layout's column name. */
+    private static String legacyKey(String header) {
+        String h = header.strip();
+        if (h.equals(LEGACY_ID)) {
+            return "Designation Number";
+        }
+        for (String script : List.of("English", "Hebrew", "Arabic")) {
+            String code = script.substring(0, 2).toLowerCase(java.util.Locale.ROOT);
+            if (h.equals("Organization Name - " + script)
+                    || h.equals("Name of Individual - " + script)) {
+                return "Name " + code;
+            }
+            if (h.startsWith("Organization Name - " + script) && h.contains("aka")) {
+                return "AlternativeNames " + code;
+            }
+        }
+        if (h.startsWith("Date of temporary designation")
+                || h.startsWith("Date of Designation In Israel")) {
+            return "Temporary Designation Date";
+        }
+        if (h.startsWith("Date of permenant designation")
+                || h.startsWith("Date of permanent designation")) {
+            return "Permanent Designation Date";
+        }
+        if (h.startsWith("D.O.B")) {
+            return "Dates of Birth";
+        }
+        return switch (h) {
+            case "Individual ID" -> "Identification Documents";
+            case "Corporation ID" -> "Corporation ID";
+            case "Location of Formation - English" -> "Formation Location";
+            case "Designated by - English" -> "Local Designator";
+            case "Designation Justification - English" -> "Justifications";
+            default -> null;
+        };
+    }
+
+    /** Turns a DD/MM/YYYY date, as the older layout sometimes writes, into ISO form. */
+    private static String isoDate(String value) {
+        var m = java.util.regex.Pattern.compile("(\\d{1,2})/(\\d{1,2})/(\\d{4})").matcher(value);
+        if (m.find()) {
+            return String.format(
+                    "%s-%02d-%02d",
+                    m.group(3), Integer.parseInt(m.group(2)), Integer.parseInt(m.group(1)));
+        }
+        return value;
     }
 }

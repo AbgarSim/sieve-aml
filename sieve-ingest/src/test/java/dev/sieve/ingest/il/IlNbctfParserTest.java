@@ -186,6 +186,81 @@ class IlNbctfParserTest {
                 .hasMessageContaining("layout");
     }
 
+    @Test
+    void shouldParseOrganisationsInTheOlderLayout() throws Exception {
+        byte[] xlsx =
+                workbook(
+                        new String[] {"מס\"ד", "תאריך הכרזה זמנית", "תאריך הכרזה קבועה", "שם הארגון עברית"},
+                        new String[] {
+                            "internal seq. id",
+                            "Date of temporary designation (DD/MM/YYYY)",
+                            "Date of permenant designation (DD/MM/YYYY)",
+                            "Organization Name - Hebrew",
+                            "Organization Name - English",
+                            "Organization Name - English - aka",
+                            "Organization Name - English - aka 2",
+                            "Corporation ID",
+                            "Designated by - English"
+                        },
+                        new String[] {
+                            "444",
+                            "25/03/2026",
+                            "--/--/----",
+                            "זדפיי",
+                            "ZEDPAY",
+                            "ZED-PAY",
+                            "----",
+                            "----",
+                            "Minister of Defense - Mr. Israel Katz"
+                        });
+
+        List<SanctionedEntity> orgs = IlNbctfParser.organisations(xlsx);
+
+        assertThat(orgs).hasSize(1);
+        SanctionedEntity org = orgs.get(0);
+        assertThat(org.id()).isEqualTo("il-org-444");
+        assertThat(org.primaryName().fullName()).isEqualTo("ZEDPAY");
+        assertThat(org.aliases()).extracting(NameInfo::fullName).contains("ZED-PAY", "זדפיי");
+        assertThat(org.aliases()).extracting(NameInfo::fullName).doesNotContain("----");
+        assertThat(org.identifiers()).isEmpty();
+        assertThat(org.listedDate()).isEqualTo(Instant.parse("2026-03-25T00:00:00Z"));
+    }
+
+    @Test
+    void shouldParseOperativesInTheOlderLayout() throws Exception {
+        byte[] xlsx =
+                workbook(
+                        new String[] {"מסד", "תאריך ההכרזה בישראל", "שם הפעיל באנגלית"},
+                        new String[] {
+                            "internal seq. id",
+                            "Date of Designation In Israel (DD/MM/YYYY)",
+                            "Name of Individual - English",
+                            "Individual ID",
+                            "D.O.B (DD/MM/YYYY)",
+                            "Name of Individual - Arabic"
+                        },
+                        new String[] {
+                            "457",
+                            "25/03/2026",
+                            "Babak Zanjani",
+                            "Passport: L18597666\nL95279398",
+                            "12/03/1974",
+                            "بابک زنجانی"
+                        });
+
+        List<SanctionedEntity> people = IlNbctfParser.operatives(xlsx);
+
+        assertThat(people).hasSize(1);
+        SanctionedEntity person = people.get(0);
+        assertThat(person.entityType()).isEqualTo(EntityType.INDIVIDUAL);
+        assertThat(person.primaryName().fullName()).isEqualTo("Babak Zanjani");
+        assertThat(person.datesOfBirth()).containsExactly(LocalDate.of(1974, 3, 12));
+        assertThat(person.identifiers())
+                .extracting(Identifier::value)
+                .containsExactly("Passport: L18597666", "L95279398");
+        assertThat(person.aliases()).extracting(NameInfo::fullName).contains("بابک زنجانی");
+    }
+
     private static byte[] workbook(String[] header, String[]... rows) throws IOException {
         try (XSSFWorkbook wb = new XSSFWorkbook();
                 ByteArrayOutputStream out = new ByteArrayOutputStream()) {

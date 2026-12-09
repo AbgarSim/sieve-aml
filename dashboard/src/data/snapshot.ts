@@ -13,8 +13,8 @@ export const RAW_TYPE: Record<RawType, EntityType> = {
   VESSEL: 'vessel', AIRCRAFT: 'aircraft', CRYPTO_WALLET: 'wallet', SECURITY: 'security',
 };
 
-export type Status = 'loaded' | 'empty' | 'failed' | 'needs-key' | 'skipped';
-const STATUS: Record<RawStatus, Status> = { LOADED: 'loaded', EMPTY: 'empty', FAILED: 'failed', NEEDS_KEY: 'needs-key', SKIPPED: 'skipped' };
+export type Status = 'loaded' | 'empty' | 'failed' | 'stale' | 'needs-key' | 'skipped';
+const STATUS: Record<RawStatus, Status> = { LOADED: 'loaded', EMPTY: 'empty', FAILED: 'failed', STALE: 'stale', NEEDS_KEY: 'needs-key', SKIPPED: 'skipped' };
 
 /** Risk topics in the order badges show them, most severe first. */
 export const TOPICS = ['SANCTION', 'SANCTION_LINKED', 'WANTED', 'CRIME', 'EXPORT_CONTROL', 'DEBARMENT', 'PEP', 'RCA', 'STATE_OWNED'];
@@ -49,6 +49,8 @@ export interface Source {
   /** What the list is and who is on it; empty in snapshots written before descriptions. */
   description: string;
   entities: number; names: number; countries: number; status: Status; error?: string; fetchMs: number | null; lastFetched: string | null;
+  /** When a stale list last loaded; its records are that copy. */
+  staleSince: string | null;
   /** Entities whose records are published; the rest are counted only. */
   published: number;
   /** Published records that another list also carries. */
@@ -199,7 +201,7 @@ function source(r: RawSource, recent: RawHistoryRow[], hasHistory: boolean): Sou
     region: REGION[r.jurisdiction] ?? 'Europe', format: r.format, homepage: r.homepage, listUri: r.listUri, description: r.description ?? '',
     entities: r.entities, names: r.names ?? 0, countries: r.countries ?? 0, status: STATUS[r.status] ?? 'skipped', error: r.error,
     published: r.published ?? r.entities, onOtherLists: r.onOtherLists ?? 0, countsOnly: r.entities > 0 && (r.published ?? r.entities) === 0, topics: sorted(r.byTopic),
-    fetchMs: r.status === 'NEEDS_KEY' || r.status === 'SKIPPED' ? null : r.fetchMs ?? null, lastFetched: r.lastFetched ?? null,
+    fetchMs: r.status === 'NEEDS_KEY' || r.status === 'SKIPPED' ? null : r.fetchMs ?? null, lastFetched: r.lastFetched ?? null, staleSince: r.staleSince ?? null,
     completeness: k ? [k.withDateOfBirth, k.withNationality, k.withAddress, k.withIdentifiers, k.withAliases, k.withProgram, k.withListedDate].map(pct) : [0, 0, 0, 0, 0, 0, 0],
     types: TYPES.map(x => t[x] / tsum),
     topPrograms: (r.topPrograms ?? []).map(program),
