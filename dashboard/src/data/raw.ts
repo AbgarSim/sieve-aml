@@ -2,7 +2,7 @@
 // Empty collections and nulls are omitted from the JSON, so most fields are optional.
 
 export type RawType = 'INDIVIDUAL' | 'ENTITY' | 'VESSEL' | 'AIRCRAFT' | 'COMPANY' | 'ORGANIZATION' | 'CRYPTO_WALLET' | 'SECURITY';
-export type RawStatus = 'LOADED' | 'EMPTY' | 'FAILED' | 'NEEDS_KEY' | 'SKIPPED';
+export type RawStatus = 'LOADED' | 'EMPTY' | 'FAILED' | 'STALE' | 'NEEDS_KEY' | 'SKIPPED';
 
 interface Header { formatVersion: number; generatedAt: string }
 
@@ -37,7 +37,7 @@ export interface RawSource {
   source: string; displayName: string; authority: string; jurisdiction: string; format: string; homepage: string;
   /** What the list is and who is on it. */
   description?: string;
-  status: RawStatus; error?: string; fetchMs?: number; listUri?: string; lastFetched?: string; contentHash?: string; etag?: string;
+  status: RawStatus; error?: string; staleSince?: string; fetchMs?: number; listUri?: string; lastFetched?: string; contentHash?: string; etag?: string;
   entities: number; names?: number; byType?: Partial<Record<RawType, number>>; countries?: number;
   /** Entities whose records are in entities/ and the search index; PEP and RCA records are counted but never written. */
   published?: number; byTopic?: Record<string, number>;
