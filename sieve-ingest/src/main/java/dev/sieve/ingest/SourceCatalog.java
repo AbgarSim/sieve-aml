@@ -348,6 +348,13 @@ public final class SourceCatalog {
                 "BR",
                 Format.CSV,
                 "https://www.gov.br/trabalho-e-emprego/");
+        put(
+                map,
+                ListSource.IL_NBCTF_CRYPTO,
+                "National Bureau for Counter Terror Financing (NBCTF)",
+                "IL",
+                Format.JSON,
+                "https://nbctf.mod.gov.il/en/sanctions/");
         return Collections.unmodifiableMap(map);
     }
 
@@ -501,7 +508,8 @@ public final class SourceCatalog {
                             SA_PCCT,
                             IQ_AML,
                             LT_ENTRY_BAN,
-                            BR_SLAVE_LABOUR ->
+                            BR_SLAVE_LABOUR,
+                            IL_NBCTF_CRYPTO ->
                     unclear();
         };
     }
@@ -680,6 +688,11 @@ public final class SourceCatalog {
                     "Foreigners Lithuania bans from entering the country, published by the "
                             + "Migration Department; most are banned under Lithuania's Magnitsky provision "
                             + "for human rights abuses, money laundering or corruption.";
+            case IL_NBCTF_CRYPTO ->
+                    "Cryptocurrency wallets and exchange accounts Israel has ordered seized as "
+                            + "terror funds, published by the National Bureau for Counter Terror "
+                            + "Financing, with the designated people and organisations each order "
+                            + "names as holder.";
             case BR_SLAVE_LABOUR ->
                     "Brazil's register of employers found keeping workers in conditions analogous to"
                             + " slavery, published by the Ministry of Labour and Employment after a labour "

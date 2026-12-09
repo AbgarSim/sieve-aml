@@ -1,12 +1,14 @@
 package dev.sieve.cli.command;
 
 import dev.sieve.cli.CliContext;
+import dev.sieve.core.crypto.WalletLookup;
 import dev.sieve.core.index.EntityIndex;
 import dev.sieve.core.match.MatchEngine;
 import dev.sieve.core.match.MatchResult;
 import dev.sieve.core.match.ScreeningCriteria;
 import dev.sieve.core.match.ScreeningRequest;
 import dev.sieve.core.model.ListSource;
+import dev.sieve.core.model.SanctionedEntity;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -20,7 +22,8 @@ import picocli.CommandLine.Option;
 import picocli.CommandLine.Parameters;
 
 /**
- * CLI command to screen a name against loaded sanctions lists.
+ * CLI command to screen a name, or with {@code --wallet} a crypto wallet address, against loaded
+ * sanctions lists.
  *
  * <p>Exit codes: 0 = no match, 1 = match found, 2 = error. This makes the command suitable for
  * CI/CD pipeline integration.
@@ -28,13 +31,20 @@ import picocli.CommandLine.Parameters;
 @Command(
         name = "screen",
         mixinStandardHelpOptions = true,
-        description = "Screen a name against sanctions lists")
+        description = "Screen a name, or a crypto wallet address, against sanctions lists")
 public class ScreenCommand implements Callable<Integer> {
 
     private static final Ansi ANSI = Ansi.AUTO;
 
-    @Parameters(index = "0", description = "Name to screen")
+    @Parameters(index = "0", arity = "0..1", description = "Name to screen")
     private String name;
+
+    @Option(
+            names = "--wallet",
+            description =
+                    "Crypto wallet address to screen on its own: an exact match after per-chain"
+                            + " normalisation, no name needed")
+    private String wallet;
 
     @Option(
             names = {"--threshold", "-t"},
@@ -82,6 +92,13 @@ public class ScreenCommand implements Callable<Integer> {
     /** Screens the name and returns the exit code: 0 for no match, 1 for a match. */
     @Override
     public Integer call() {
+        if (wallet != null) {
+            return screenWallet();
+        }
+        if (name == null || name.isBlank()) {
+            System.err.println("Error: give a name to screen, or --wallet <address>");
+            return 2;
+        }
         ScreeningCriteria criteria;
         try {
             criteria =
@@ -131,6 +148,59 @@ public class ScreenCommand implements Callable<Integer> {
             printEvidence(results.stream().limit(maxResults).toList());
         }
         return 1;
+    }
+
+    private int screenWallet() {
+        CliContext ctx = CliContext.instance();
+        EntityIndex index = ctx.entityIndex();
+        if (index.size() == 0) {
+            System.out.println("Index is empty — fetching lists first...");
+            System.out.println();
+            ctx.orchestrator().ingest(index);
+            System.out.println();
+        }
+        Optional<Set<ListSource>> sources =
+                list != null ? Optional.of(Set.of(ListSource.fromString(list))) : Optional.empty();
+        WalletLookup.Result result;
+        try {
+            result = WalletLookup.screen(wallet, index.all(), sources, index::findById);
+        } catch (IllegalArgumentException e) {
+            System.err.println("Error: " + e.getMessage());
+            return 2;
+        }
+        if (!result.hit()) {
+            System.out.println(
+                    ANSI.string(
+                            String.format(
+                                    "@|green Not on any list|@: %s (format: %s)",
+                                    result.normalizedAddress(), result.chain())));
+            return ExitCode.OK;
+        }
+        System.out.println(
+                ANSI.string(
+                        String.format(
+                                "@|bold,red Listed|@: %s (format: %s), %d record(s)%n",
+                                result.normalizedAddress(),
+                                result.chain(),
+                                result.matches().size())));
+        printEntities(result.matches());
+        if (!result.holders().isEmpty()) {
+            System.out.println();
+            System.out.println("  Linked by the list to:");
+            printEntities(result.holders());
+        }
+        return 1;
+    }
+
+    private static void printEntities(List<SanctionedEntity> entities) {
+        for (SanctionedEntity e : entities) {
+            System.out.printf(
+                    "  %-40s  %-17s  %-13s  %s%n",
+                    truncate(e.primaryName().fullName(), 40),
+                    e.listSource().name(),
+                    e.entityType().name(),
+                    e.id());
+        }
     }
 
     private void printResultsTable(List<MatchResult> results) {
