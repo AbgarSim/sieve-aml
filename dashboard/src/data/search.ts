@@ -2,6 +2,7 @@
 import { fetchJson, RAW_TYPE, type EntityType } from './snapshot';
 import type { RawEntity, RawIndex, RawIndexEntry } from './raw';
 import { jaroWinkler as jw, normalize as norm, tokens } from '../lib/jw';
+import { looksLikeWalletAddress } from './wallet';
 import { candidateThreshold, hasCriteria, identifierKey, weigh, type Criteria, type FieldMatch } from './evidence';
 
 /** Entity types by the one-letter code of the index and the change log. */
@@ -78,25 +79,6 @@ export function search(ix: Index, q: string, threshold: number, criteria: Criter
     if (s >= threshold) hits.push({ ...h, s, nameScore: byName ? h.s : undefined, evidence });
   }
   return hits.sort((a, b) => b.s - a.s);
-}
-
-/**
- * Whether a search term has the format of a crypto wallet address (Ethereum-style, Bitcoin, Tron,
- * Litecoin, Dogecoin, XRP), the same formats sieve-core's CryptoAddresses knows.
- */
-export function looksLikeWalletAddress(q: string): boolean {
-  const s = q.trim();
-  if (!s || /\s/.test(s)) return false;
-  const b58 = '[1-9A-HJ-NP-Za-km-z]';
-  return [
-    /^0x[0-9a-fA-F]{40}$/,
-    /^(bc1|ltc1)[ac-hj-np-z02-9]{6,90}$/i,
-    new RegExp(`^[13]${b58}{25,34}$`),
-    new RegExp(`^T${b58}{33}$`),
-    new RegExp(`^[LM]${b58}{26,33}$`),
-    new RegExp(`^D${b58}{33}$`),
-    new RegExp(`^r${b58}{24,34}$`),
-  ].some(re => re.test(s));
 }
 
 /** Records carrying one of the given identifiers, for a search by identifier without a name. */
