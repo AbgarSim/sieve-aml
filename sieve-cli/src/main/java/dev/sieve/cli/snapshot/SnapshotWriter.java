@@ -292,6 +292,7 @@ public final class SnapshotWriter {
                     "status",
                     outcome.map(FetchedSource::status).orElse(FetchedSource.Status.SKIPPED));
             outcome.flatMap(FetchedSource::error).ifPresent(e -> row.put("error", e));
+            outcome.flatMap(FetchedSource::staleSince).ifPresent(t -> row.put("staleSince", t));
             outcome.ifPresent(o -> row.put("fetchMs", o.duration().toMillis()));
             metadata.ifPresent(
                     m -> {

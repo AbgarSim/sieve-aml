@@ -53,6 +53,7 @@ export default function Source() {
               </dl>
               {s.countsOnly && <div className="callout" style={{ marginTop: 16 }}><Icon name="info" size={18} /><span>{topics.map(([k]) => topicNoun(k)).join(' and ').replace(/^./, c => c.toUpperCase()) || 'These records'} are counted here, but their records are not published or searchable.</span></div>}
               {s.status === 'failed' && <div className="callout" style={{ marginTop: 16 }}><Icon name="warn" size={18} /><span>Tonight's fetch failed{s.error ? <>: <span className="num">{s.error}</span></> : '.'}</span></div>}
+              {s.status === 'stale' && <div className="callout" style={{ marginTop: 16 }}><Icon name="warn" size={18} /><span>Tonight's fetch failed{s.error ? <>: <span className="num">{s.error}</span></> : ''}. These are the records as loaded on {s.staleSince ? s.staleSince.slice(0, 10) : 'an earlier night'}, kept until the list loads again.</span></div>}
             </div></div>
             {s.topPrograms.length > 0 && (
               <div className="card">

@@ -84,7 +84,9 @@ jobs:
           SIEVE_NSDC_API_KEY: ${{ secrets.SIEVE_NSDC_API_KEY }}
           SOURCES: ${{ github.event.inputs.sources }}
         run: |
-          ARGS=(snapshot --out snapshot)
+          # A list whose site refuses tonight's runner keeps its last published copy, marked
+          # stale, for up to 14 days (CarryOver)
+          ARGS=(snapshot --out snapshot --carry-over-from https://sieveaml.org/data)
           if [ -n "$SOURCES" ]; then ARGS+=(--source "$SOURCES"); fi
           # The default heap is a quarter of the runner's 16 GB. The run holds every list at once
           # (about 250k entities with Wikidata PEPs), and on 29 Nov 2026 it ran out of heap.
