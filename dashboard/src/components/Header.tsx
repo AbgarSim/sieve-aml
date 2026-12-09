@@ -34,7 +34,7 @@ export function Header({ active, hideSearch, subnav, activeSection }: { active?:
             {SIEVE.snapshot.sample && <span className="pill warn" title="Fictional sample data for local development"><span className="d" />Sample data</span>}
             {!hideSearch && (
               <form className="search" role="search" onSubmit={submit}>
-                <Icon name="search" /><input ref={q} name="q" placeholder="Screen a name…" autoComplete="off" aria-label="Search entities" /><span className="kbd">/</span>
+                <Icon name="search" /><input ref={q} name="q" placeholder="Screen a name or wallet…" autoComplete="off" aria-label="Search entities" /><span className="kbd">/</span>
               </form>
             )}
             <button className="ibtn" aria-label="Toggle theme" onClick={toggle}><Icon name={theme === 'dark' ? 'sun' : 'moon'} size={18} /></button>

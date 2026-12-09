@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { looksLikeWalletAddress, walletFormat } from '../data/wallet';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Header } from '../components/Header';
 import { Footer } from '../components/Footer';
@@ -75,6 +76,7 @@ export default function Search() {
   const weighed = hasCriteria(critD);
   const badDob = !!crit.dob?.trim() && !parseDate(crit.dob);
   const searching = !!debounced.trim() || !!critD.identifier?.trim();
+  const wallet = looksLikeWalletAddress(debounced);
 
   const anyFilter = Object.values(f).some(s => s.size);
   const { hits, took } = useMemo(() => {
@@ -104,10 +106,10 @@ export default function Search() {
         <div style={{ maxWidth: 760, margin: '0 auto 28px' }}>
           <h1 style={{ marginBottom: 12 }}>Screen a name</h1>
           <form className="bigsearch" role="search" onSubmit={e => e.preventDefault()}>
-            <Icon name="search" size={20} /><input id="big-q" ref={inp} value={q} onChange={e => setQ(e.target.value)} placeholder="Name or alias, in any script… typos are fine" autoComplete="off" aria-label="Search" /><span className="kbd">/</span>
+            <Icon name="search" size={20} /><input id="big-q" ref={inp} value={q} onChange={e => setQ(e.target.value)} placeholder="Name or alias in any script, or a wallet address" autoComplete="off" aria-label="Search" /><span className="kbd">/</span>
             {q && <button type="button" className="btn sm" onClick={() => set('')}>Clear</button>}
           </form>
-          <div className="small muted" style={{ marginTop: 8, display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}><span>Jaro-Winkler fuzzy match at confidence <span className="num">{th.toFixed(2)}</span>{weighed && <>, weighing {Object.keys(critD).filter(k => critD[k as keyof Criteria]?.trim()).map(k => FIELD_LABEL[k as keyof Criteria].toLowerCase()).join(', ')}</>}</span>
+          <div className="small muted" style={{ marginTop: 8, display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}><span>{wallet ? <>Wallet address · exact match only{walletFormat(debounced) && <>, looks like <b>{walletFormat(debounced)!.chain}</b></>}</> : <>Jaro-Winkler fuzzy match at confidence <span className="num">{th.toFixed(2)}</span></>}{!wallet && weighed && <>, weighing {Object.keys(critD).filter(k => critD[k as keyof Criteria]?.trim()).map(k => FIELD_LABEL[k as keyof Criteria].toLowerCase()).join(', ')}</>}</span>
             <button type="button" className="xs adv-toggle" aria-expanded={adv} aria-controls="adv-fields" onClick={() => setAdv(a => !a)}>{adv ? 'Fewer fields' : 'More fields'}{!adv && weighed ? ` (${Object.keys(critD).length})` : ''}</button>
             <span style={{ marginLeft: 'auto' }} className="num">{!ix ? (error ? 'Index unavailable' : 'Loading index…') : searching ? `${fmt(shown.length)} match${shown.length === 1 ? '' : 'es'} · ${took} ms` : `${fmt(ix.entries.length)} records indexed`}</span></div>
           {adv && (
@@ -145,6 +147,8 @@ export default function Search() {
             ) : loading ? Array.from({ length: 5 }).map((_, i) => <div className="res" key={i}><div className="skl" style={{ width: 34, height: 34, flex: 'none' }} /><div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8 }}><div className="skl" style={{ height: 14, width: '45%' }} /><div className="skl" style={{ height: 11, width: '30%' }} /><div style={{ display: 'flex', gap: 6 }}><div className="skl" style={{ height: 20, width: 70 }} /><div className="skl" style={{ height: 20, width: 90 }} /><div className="skl" style={{ height: 20, width: 60 }} /></div></div></div>)
             : !searching && !anyFilter ? (
               <div className="empty"><Icon name="search" size={36} /><h3>Screen a name against {D.sources.filter(s => !s.countsOnly).length} sanctions lists</h3><p>Every name and alias in tonight's snapshot is searchable, with typo tolerance.{D.unpublished > 0 && <> Politically exposed persons and their relatives and close associates are counted on the overview but not searchable here.</>}{examples.length > 0 && <> Try {examples.map((x, i) => <span key={x}>{i > 0 && ', '}<button className="xs" style={{ color: 'var(--link)' }} onClick={() => set(x)}>{x}</button></span>)}.</>}</p></div>
+            ) : !shown.length && wallet ? (
+              <div className="empty"><Icon name="wallet" size={36} /><h3>This address is not on any list Sieve covers</h3><p>Only wallet addresses that authorities publish are covered: US OFAC's sanctions lists and Israel's NBCTF seizure orders. Not being listed does not mean a wallet is clean; it can still have traded with listed wallets.</p></div>
             ) : !shown.length ? (
               <div className="empty"><Icon name="funnel" size={36} /><h3>No matches{debounced && ` for “${debounced}”`}</h3><p>{weighed && <>A name match whose date of birth, country or gender differs from what you entered scores lower. </>}Lower the confidence under filters, check the spelling, or <button className="xs" style={{ color: 'var(--link)' }} onClick={() => setF({ source: new Set(), topic: new Set(), type: new Set(), country: new Set(), program: new Set() })}>clear filters</button>.</p></div>
             ) : (
