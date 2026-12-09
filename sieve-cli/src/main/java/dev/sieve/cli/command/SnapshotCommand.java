@@ -1,6 +1,7 @@
 package dev.sieve.cli.command;
 
 import dev.sieve.cli.snapshot.EnforcementStep;
+import dev.sieve.cli.snapshot.CarryOver;
 import dev.sieve.cli.snapshot.FetchedSource;
 import dev.sieve.cli.snapshot.NewsStep;
 import dev.sieve.cli.snapshot.SnapshotFetcher;
@@ -19,6 +20,7 @@ import dev.sieve.match.media.NewsMentionIndex;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.EnumSet;
@@ -80,6 +82,14 @@ public class SnapshotCommand implements Callable<Integer> {
                             + " the DOJ, HMRC and BIS, and news of suspected breaches (enforcement.json)")
     private boolean noEnforcement;
 
+    @Option(
+            names = "--carry-over-from",
+            description =
+                    "The previous snapshot, as a site data URL (https://sieveaml.org/data) or a"
+                            + " directory. A list that fails tonight keeps its last copy from there,"
+                            + " marked STALE, for up to 14 days")
+    private String carryOverFrom;
+
     @Override
     public Integer call() throws Exception {
         Set<ListSource> only = EnumSet.noneOf(ListSource.class);
@@ -94,6 +104,9 @@ public class SnapshotCommand implements Callable<Integer> {
         List<FetchedSource> fetched = fetcher.fetch(only);
         if (!noWikidata) {
             fetched = WikidataStep.addTo(fetched, new WikidataLinks());
+        }
+        if (carryOverFrom != null && !carryOverFrom.isBlank()) {
+            fetched = CarryOver.from(carryOverFrom).apply(fetched, Instant.now());
         }
 
         SnapshotWriter writer =
@@ -121,9 +134,12 @@ public class SnapshotCommand implements Callable<Integer> {
                 .forEach(
                         f ->
                                 System.out.printf(
-                                        "  %-20s %s%s%n",
+                                        "  %-20s %s%s%s%n",
                                         f.source().name(),
                                         f.status(),
+                                        f.staleSince()
+                                                .map(t -> " (kept the copy loaded " + t + ")")
+                                                .orElse(""),
                                         f.error().map(e -> ": " + e).orElse("")));
         return loaded > 0 ? 0 : 2;
     }

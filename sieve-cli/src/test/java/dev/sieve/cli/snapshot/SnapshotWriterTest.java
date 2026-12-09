@@ -603,6 +603,67 @@ class SnapshotWriterTest {
         assertThat(history.get(1).get("bySource").get("OFAC_SDN").asInt()).isEqualTo(2);
     }
 
+    @Test
+    void shouldKeepLastCopyOfListThatFailsTonight(@TempDir Path tonight) throws IOException {
+        SanctionedEntity ivan = entity("1", ListSource.OFAC_SDN, "Ivan Petrov", "Russia");
+        SanctionedEntity acme = entity("2", ListSource.OFAC_SDN, "Acme Ltd", null);
+        write(List.of(loaded(ListSource.OFAC_SDN, ivan, acme)), NOW);
+
+        Instant later = NOW.plus(Duration.ofDays(1));
+        List<FetchedSource> kept =
+                CarryOver.from(out.toString())
+                        .apply(List.of(failed(ListSource.OFAC_SDN), failed(ListSource.UK_HMT)), later);
+
+        assertThat(kept.get(0).status()).isEqualTo(FetchedSource.Status.STALE);
+        assertThat(kept.get(0).entities())
+                .extracting(e -> e.primaryName().fullName())
+                .containsExactlyInAnyOrder("Ivan Petrov", "Acme Ltd");
+        assertThat(kept.get(0).entities().get(0).programs()).isNotEmpty();
+        assertThat(kept.get(0).error()).contains("blocked");
+        assertThat(kept.get(1).status()).isEqualTo(FetchedSource.Status.FAILED);
+
+        new SnapshotWriter(
+                        CountryNormalizer.standard(),
+                        new SimilarityDeduplicator(),
+                        2,
+                        Clock.fixed(later, ZoneOffset.UTC))
+                .write(kept, tonight, Optional.empty());
+        JsonNode ofac = row(mapper.readTree(tonight.resolve("sources.json").toFile()).get("sources"), "OFAC_SDN");
+        assertThat(ofac.get("status").asText()).isEqualTo("STALE");
+        assertThat(ofac.get("entities").asInt()).isEqualTo(2);
+        assertThat(ofac.has("staleSince")).isTrue();
+
+        // A second failed night keeps the date it last really loaded
+        List<FetchedSource> again =
+                CarryOver.from(tonight.toString())
+                        .apply(List.of(failed(ListSource.OFAC_SDN)), later.plus(Duration.ofDays(1)));
+        assertThat(again.get(0).status()).isEqualTo(FetchedSource.Status.STALE);
+        assertThat(again.get(0).staleSince()).isEqualTo(kept.get(0).staleSince());
+    }
+
+    @Test
+    void shouldNotKeepCopyOlderThanMaxAge() throws IOException {
+        write(List.of(loaded(ListSource.OFAC_SDN, entity("1", ListSource.OFAC_SDN, "Ivan Petrov", "RU"))), NOW);
+
+        List<FetchedSource> kept =
+                CarryOver.from(out.toString())
+                        .apply(
+                                List.of(failed(ListSource.OFAC_SDN)),
+                                NOW.plus(CarryOver.MAX_AGE).plus(Duration.ofDays(1)));
+
+        assertThat(kept.get(0).status()).isEqualTo(FetchedSource.Status.FAILED);
+    }
+
+    private static FetchedSource failed(ListSource source) {
+        return new FetchedSource(
+                source,
+                FetchedSource.Status.FAILED,
+                List.of(),
+                Optional.empty(),
+                Duration.ZERO,
+                Optional.of("blocked"));
+    }
+
     private void write(List<FetchedSource> fetched, Instant at) throws IOException {
         new SnapshotWriter(
                         CountryNormalizer.standard(),
