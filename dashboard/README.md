@@ -57,6 +57,16 @@ npm run demo -- --api http://localhost:8080 --cli ../sieve-cli/target/sieve-cli-
 
 It needs `ffmpeg` and the Chromium that `npx playwright install chromium` fetches (`PLAYWRIGHT_CHROMIUM_PATH` points it at another build).
 
+## Onboarding scan
+
+`#/onboard` checks a new customer in one pass: it reads a passport or ID card (the machine-readable zone, every check digit verified, or a US or Canadian licence barcode), runs a basic live face check and compares the face with the document photo, then screens the customer, the people and companies behind it and its crypto wallets against the snapshot and gives one verdict with its reasons and a case record to download.
+
+- **Nothing leaves the browser.** The face models (`@vladmandic/face-api`) and the OCR engine (`tesseract.js`) load only when a scan starts and are served from the site under `vendor/` (copied there by `vite.config.ts`), not from a CDN.
+- **Plug-in points** (`src/onboarding/types.ts`): an `IdentityProvider` reads documents and compares faces, a `ScreeningProvider` screens the profile. A host page adds its own with `window.SieveOnboarding.registerIdentityProvider(p)` or `registerScreeningProvider(p)` and picks one with `?identity=<id>` or `?screening=<id>`; `?api=https://host` screens on a Sieve server (`POST /api/v1/onboarding/screen`).
+- **Embedding.** In an iframe at `#/onboard?embed=1&origin=https://your.app` the page drops the site header and posts `{ type: 'sieve-onboarding-result', record }` to that origin when a scan finishes.
+- **Look-alike hints.** `scripts/face-index.mjs <data dir>` (run nightly) writes `faces.json`, face descriptors of the photos lists publish for listed people. A live face very close to one is shown as an unverified hint for a reviewer; it raises the verdict to review at most, never to match.
+- **Limits.** The live check (look, turn each way, look back) is basic and not certified presentation-attack detection. Face distance under 0.5 counts as the same person, 0.5 to 0.6 as unsure. Politically exposed persons are not in the public snapshot; screen on a Sieve server to include them.
+
 ## Publish
 
 `.github/workflows/dashboard.yml` runs nightly at 03:00 UTC: it fetches every list, writes the snapshot, builds this site and deploys it to GitHub Pages. It needs **Settings → Pages → Source: GitHub Actions**. A run with the `sources` input set builds but does not deploy.
