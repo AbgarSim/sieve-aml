@@ -54,6 +54,7 @@
         <module>sieve-spring-server</module>
         <module>sieve-server</module>
         <module>sieve-cli</module>
+        <module>sieve-mcp</module>
         <module>sieve-beam</module>
         <module>sieve-benchmark</module>
     </modules>
@@ -492,6 +493,7 @@
                                 <artifact>sieve-spring-server</artifact>
                                 <artifact>sieve-server</artifact>
                                 <artifact>sieve-cli</artifact>
+                                <artifact>sieve-mcp</artifact>
                                 <artifact>sieve-beam</artifact>
                                 <artifact>sieve-benchmark</artifact>
                             </excludeArtifacts>
