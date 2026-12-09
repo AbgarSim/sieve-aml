@@ -283,6 +283,20 @@ public final class SieveMcpServer {
         specs.add(
                 spec(
                         json,
+                        "screen_wallet",
+                        "Screen a crypto wallet address",
+                        "Check one crypto wallet address (any chain) against the addresses"
+                                + " published on the lists, by exact match. Returns the listed"
+                                + " wallet records and the people or companies the list names as"
+                                + " holders. Use this, not screen_name, for wallet addresses.",
+                        schema(
+                                props("address", string("The wallet address, as written")),
+                                List.of("address"),
+                                Map.of()),
+                        tools::screenWallet));
+        specs.add(
+                spec(
+                        json,
                         "get_entity",
                         "Get a listed record",
                         "Read one record as its list publishes it: names, dates and places of"
