@@ -168,6 +168,7 @@ sieve/
 ├── sieve-server/            # High-performance Vert.x REST API
 ├── sieve-spring-server/     # Spring Boot REST API (PostgreSQL, Swagger, scheduling)
 ├── sieve-cli/               # Command-line interface
+├── sieve-mcp/               # MCP server for AI assistants (Claude, VS Code, Visual Studio)
 ├── sieve-benchmark/         # Performance benchmarks
 └── pom.xml                  # Parent POM
 ```
@@ -266,6 +267,17 @@ curl http://localhost:8080/api/v1/health
 curl http://localhost:8080/api/v1/pep/functions
 curl "http://localhost:8080/api/v1/pep/functions/DE?category=a"
 ```
+
+## AI assistants (MCP)
+
+[`sieve-mcp`](sieve-mcp/README.md) is a [Model Context Protocol](https://modelcontextprotocol.io/) server, so Claude Code, Claude Desktop, GitHub Copilot in VS Code and Visual Studio, and other MCP clients can screen names, read records and their links, check which lists loaded and look up recent list changes and enforcement actions. It runs on your machine, reads the nightly data from sieveaml.org (or a local snapshot) and screens locally with the same engines as the REST API. All its tools are read-only, and every answer gives the date of the data.
+
+```bash
+mvn -pl sieve-mcp -am package -DskipTests
+claude mcp add sieve -- java -jar "$(pwd)/sieve-mcp/target/sieve-mcp.jar"
+```
+
+Setup for each client is in [sieve-mcp/README.md](sieve-mcp/README.md).
 
 ## Matching Algorithms
 
