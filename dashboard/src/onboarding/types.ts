@@ -126,6 +126,8 @@ export interface FaceHint {
 }
 
 export interface ScreeningOutcome {
+  /** The case id a server stored the scan under, when it keeps cases. */
+  caseId?: string;
   verdict: Verdict;
   reasons: string[];
   parties: PartyResult[];
