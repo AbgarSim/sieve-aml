@@ -16,38 +16,20 @@ jobs:
           const B = 'https://nbctf.mod.gov.il/umbraco/delivery/api/v2/';
           const get = async (u) => { const r = await fetch(B + u, {headers: {Accept: 'application/json'}}); const t = await r.text(); return [r.status, t]; };
           (async () => {
-            const [s, t] = await get('content?filter=contentType:cryptocurrencyWallet&take=5000');
-            console.log('STATUS', s, t.length, 'HEADERS');
-            const j = JSON.parse(t);
-            const nonNull = {};
-            for (const it of j.items) for (const [k, v] of Object.entries(it.properties)) if (v !== null && !(Array.isArray(v) && v.length === 0)) nonNull[k] = (nonNull[k] || 0) + 1;
-            console.log('NONNULL', JSON.stringify(nonNull));
-            const vc = (k) => { const m = {}; for (const it of j.items) { const v = JSON.stringify(it.properties[k]); m[v] = (m[v] || 0) + 1; } return Object.entries(m).sort((a, b) => b[1] - a[1]); };
-            for (const k of ['coinType', 'network', 'seizureReason', 'seizureDate', 'assetType', 'valueCurrency', 'location']) console.log('VC', k, JSON.stringify(vc(k).slice(0, 40)));
-            const cnt = (k) => { const m = {}; for (const it of j.items) { const n = (it.properties[k] || []).length; m[n] = (m[n] || 0) + 1; } return JSON.stringify(m); };
-            for (const k of ['designatedOperatives', 'designatedOrganizations', 'nonDesignatedOperatives', 'nonDesignatedOrganizations']) console.log('CNT', k, cnt(k));
-            const ops = new Map(); for (const it of j.items) for (const o of (it.properties.designatedOperatives || [])) ops.set(o.id, o.name);
-            const orgs = new Map(); for (const it of j.items) for (const o of (it.properties.designatedOrganizations || [])) orgs.set(o.id, o.name);
-            console.log('DISTINCT ops', ops.size, 'orgs', orgs.size, JSON.stringify([...orgs.values()].slice(0, 30)));
-            const none = j.items.filter(it => !(it.properties.designatedOperatives || []).length && !(it.properties.designatedOrganizations || []).length);
-            console.log('NOHOLDER', none.length, JSON.stringify(none.slice(0, 3)));
-            const nd = j.items.filter(it => (it.properties.nonDesignatedOperatives || []).length || (it.properties.nonDesignatedOrganizations || []).length);
-            console.log('NONDES', nd.length, JSON.stringify(nd.slice(0, 3).map(x => x.properties)));
-            const withDesc = j.items.filter(it => it.properties.description || it.properties.seizureComments || it.properties.seizureReason);
-            console.log('DESC', withDesc.length, JSON.stringify(withDesc.slice(0, 4).map(x => x.properties)));
-            const dup = {}; for (const it of j.items) { const a = it.properties.walletAddress; (dup[a] = dup[a] || []).push(it); }
-            const dups = Object.entries(dup).filter(([a, l]) => l.length > 1);
-            console.log('DUPS', dups.length, JSON.stringify(dups.slice(0, 3).map(([a, l]) => l.map(x => [x.properties.coinType, x.properties.designatedOperatives]))));
-            const samples = {}; for (const it of j.items) { const c = it.properties.coinType; if (!samples[c]) samples[c] = it.properties.walletAddress; }
-            console.log('ADDRSAMPLES', JSON.stringify(samples));
-            console.log('DATES', JSON.stringify(vc('x')), JSON.stringify([...new Set(j.items.map(i => i.createDate.slice(0, 10)))].slice(0, 30)), JSON.stringify([...new Set(j.items.map(i => i.updateDate.slice(0, 10)))].slice(0, 30)));
-            const opId = [...ops.keys()][0];
-            const [s2, t2] = await get('content/item/' + opId);
-            console.log('OPITEM', s2, t2.slice(0, 4000));
-            const orgId = [...orgs.keys()][0];
-            if (orgId) { const [s3, t3] = await get('content/item/' + orgId); console.log('ORGITEM', s3, t3.slice(0, 3000)); }
-            const [s4, t4] = await get('content?filter=contentType:designatedOperative&take=2');
-            console.log('OPLIST', s4, t4.slice(0, 3000));
+            for (const ct of ['operative', 'organization']) {
+              const [s, t] = await get('content?filter=contentType:' + ct + '&take=5000');
+              let j; try { j = JSON.parse(t); } catch (e) { console.log('ERR', ct, s, t.slice(0, 300)); continue; }
+              console.log('CT', ct, s, t.length, 'total', j.total, 'items', j.items.length);
+              const m = {}; for (const it of j.items) { const k = String(it.properties.isDesignated) + '/' + (it.properties.status || '') + '/' + (it.properties.cancellationDate ? 'cancelled' : '') ; m[k] = (m[k] || 0) + 1; }
+              console.log('STATUSES', ct, JSON.stringify(m));
+              const nn = {}; for (const it of j.items) for (const [k, v] of Object.entries(it.properties)) if (v !== null && !(Array.isArray(v) && !v.length)) nn[k] = (nn[k] || 0) + 1;
+              console.log('NONNULL', ct, JSON.stringify(nn));
+              const fp = j.items.find(i => i.properties.financialPlatforms); console.log('FP', ct, JSON.stringify(fp ? fp.properties.financialPlatforms : null).slice(0, 1500));
+              const an = j.items.find(i => i.properties.additionalNames || i.properties.alternativeNames); console.log('AN', ct, JSON.stringify(an ? (an.properties.additionalNames || an.properties.alternativeNames) : null).slice(0, 800));
+              const nat = j.items.find(i => i.properties.passportDetails); console.log('PP', ct, JSON.stringify(nat ? nat.properties.passportDetails : null).slice(0, 800));
+            }
+            const [s5, t5] = await get('content/item/783ff4c4-df77-43cf-9cad-421fd3c7c216?expand=properties[$all]');
+            console.log('X', s5);
           })();
           JS
           node probe.js
