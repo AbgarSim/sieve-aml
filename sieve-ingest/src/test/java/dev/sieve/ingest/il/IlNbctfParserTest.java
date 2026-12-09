@@ -212,6 +212,17 @@ class IlNbctfParserTest {
                             "----",
                             "----",
                             "Minister of Defense - Mr. Israel Katz"
+                        },
+                        new String[] {
+                            "203",
+                            "--/--/----",
+                            "בוטל ביום 21/01/2013",
+                            "ברכאת",
+                            "BARAKAT GLOBAL TELEPHONE COMPANY",
+                            "----",
+                            "----",
+                            "----",
+                            "----"
                         });
 
         List<SanctionedEntity> orgs = IlNbctfParser.organisations(xlsx);
