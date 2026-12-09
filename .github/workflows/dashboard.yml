@@ -139,6 +139,13 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: node dashboard/scripts/breach-reports.mjs collect dashboard/dist/data/reports.json || echo "Breach reports not collected"
+      - name: Index faces in list photos
+        # Face descriptors of the photos lists publish for listed people, for the onboarding scan's unverified look-alike hint
+        working-directory: dashboard
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '0'
+        run: |
+          npx playwright install --with-deps chromium && node scripts/face-index.mjs dist/data || echo "Face index not built"
       - uses: actions/upload-artifact@v4
         with:
           name: dashboard-site
