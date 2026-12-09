@@ -1,0 +1,135 @@
+# Sieve MCP server
+
+A [Model Context Protocol](https://modelcontextprotocol.io/) server that lets an AI assistant screen names against Sieve's lists. It works with Claude (Claude Code and Claude Desktop), GitHub Copilot in VS Code and Visual Studio, and any other MCP client that can start a local server.
+
+It reads the data the nightly run publishes on [sieveaml.org](https://sieveaml.org/), keeps a copy on disk and screens on your machine with the same matching engines as Sieve's REST API. The server itself sends nothing but downloads of the public files. Your assistant still sends the conversation, including the names you ask about and the results, to its model provider, so check that this is allowed before you screen customer data with a hosted model.
+
+## Tools
+
+All tools are read-only.
+
+| Tool | What it does |
+| --- | --- |
+| `screen_name` | Screens one name, with optional type, date and place of birth, country, address, identifiers and gender. Returns candidates with `score`, `nameScore` and per-field `evidence` (MATCH, PARTIAL, MISMATCH, NOT_ON_RECORD). |
+| `screen_names` | Screens up to 100 names in one call. |
+| `get_entity` | One record as its list publishes it, the same person or company on other lists, and any news matched to it (marked unverified). |
+| `get_associations` | Owners, directors, family and associates the lists state, one or two levels deep. |
+| `list_sources` | Every list: authority, whether last night's fetch loaded, record counts, reuse terms. |
+| `recent_changes` | Records added, removed or changed night by night (last 30 nights), by list or by record. |
+| `search_enforcement` | Published sanctions penalties and cases (OFAC, OFSI, HMRC, BIS, FinCEN, DOJ), plus unverified user reports and news on request. |
+
+The server also offers a guide resource (`sieve://guide`) on how to read the scores, and two prompts: `screen_counterparty` and `review_alert`.
+
+Every answer carries the date of the data it came from. Results are candidates for a person to review, never a verdict. A search on the name alone raises many candidates that turn out to be different people (see [the benchmarks](../docs/performance/benchmarks.rst)), so give the assistant the date of birth, country and identifiers when you know them.
+
+## Build
+
+Java 21 is needed to build and run it.
+
+```bash
+mvn -pl sieve-mcp -am package -DskipTests
+# -> sieve-mcp/target/sieve-mcp.jar (one self-contained file)
+```
+
+Check that it starts (it prints its options to standard error):
+
+```bash
+java -jar sieve-mcp/target/sieve-mcp.jar --help
+```
+
+The first start downloads the search index, so the first answer takes longer. After that the copy in `~/.cache/sieve-mcp` is used and checked for a newer version every 6 hours. If the site can't be reached, the server keeps working with its last copy.
+
+Replace `/path/to/sieve-mcp.jar` below with the jar's full path. On Windows, write it as `C:\\tools\\sieve-mcp.jar` in JSON.
+
+## Claude Code
+
+```bash
+claude mcp add sieve -- java -jar /path/to/sieve-mcp.jar
+```
+
+To share it with everyone working in a repository, put this in `.mcp.json` at the repository root:
+
+```json
+{
+  "mcpServers": {
+    "sieve": {
+      "command": "java",
+      "args": ["-jar", "/path/to/sieve-mcp.jar"]
+    }
+  }
+}
+```
+
+## Claude Desktop
+
+Open **Settings > Developer > Edit Config** and add the server to `claude_desktop_config.json`, then restart Claude Desktop:
+
+```json
+{
+  "mcpServers": {
+    "sieve": {
+      "command": "java",
+      "args": ["-jar", "/path/to/sieve-mcp.jar"]
+    }
+  }
+}
+```
+
+## VS Code (GitHub Copilot)
+
+Run **MCP: Add Server** from the Command Palette, choose **Command (stdio)**, and enter `java -jar /path/to/sieve-mcp.jar` with the id `sieve`.
+
+Or add it to your user configuration, `~/.copilot/mcp-config.json`:
+
+```json
+{
+  "mcpServers": {
+    "sieve": {
+      "type": "stdio",
+      "command": "java",
+      "args": ["-jar", "/path/to/sieve-mcp.jar"]
+    }
+  }
+}
+```
+
+Then pick the Sieve tools in Copilot Chat's agent mode.
+
+## Visual Studio
+
+Visual Studio 2026, or Visual Studio 2022 17.14 and later, reads `%USERPROFILE%\.mcp.json` for every solution, or `.mcp.json` in a solution's folder:
+
+```json
+{
+  "servers": {
+    "sieve": {
+      "type": "stdio",
+      "command": "java",
+      "args": ["-jar", "C:\\tools\\sieve-mcp.jar"]
+    }
+  }
+}
+```
+
+Visual Studio turns new tools off by default. Turn the Sieve tools on in the tools list of Copilot Chat's agent mode.
+
+## Other data
+
+| Option | Environment variable | Default |
+| --- | --- | --- |
+| `--data-url URL` | `SIEVE_MCP_DATA_URL` | `https://sieveaml.org/data/` |
+| `--data-dir DIR` | `SIEVE_MCP_DATA_DIR` | none |
+| `--cache-dir DIR` | `SIEVE_MCP_CACHE_DIR` | `~/.cache/sieve-mcp` |
+| `--refresh-hours N` | | `6` |
+
+`--data-dir` reads a directory written by `sieve snapshot` (your own nightly run, for example) and never touches the network. To try the server without downloading anything, point it at the sample data in the repository:
+
+```bash
+java -jar sieve-mcp/target/sieve-mcp.jar --data-dir dashboard/sample
+```
+
+## Limits
+
+- It covers the lists in Sieve's published data. Records of politically exposed persons are counted on the site but not published, so they are not screened here.
+- It screens from the search index, which holds every published record's names, type, countries, programs, topics, birth dates and places, identifiers, addresses and gender. Records are matched on full names, as on the site's search page, so a score can differ slightly from the REST API's when a list gives names in parts.
+- It runs on your machine over standard input and output. A hosted version for Claude on the web and on phones is planned.
