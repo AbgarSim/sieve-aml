@@ -280,6 +280,58 @@ final class SieveTools {
         return out;
     }
 
+    // ---- screen_wallet ----
+
+    Map<String, Object> screenWallet(Map<String, Object> arguments) throws IOException {
+        Args args = new Args(arguments);
+        Snapshot snapshot = data.current();
+        String address = args.required("address");
+        String key = dev.sieve.match.EvidenceScorer.identifierKey(address);
+        if (key.isEmpty()) {
+            throw new IllegalArgumentException("The address has no letters or digits.");
+        }
+        List<IndexEntry> matches = new ArrayList<>(snapshot.withIdentifier(key));
+        matches.sort(
+                java.util.Comparator.comparing((IndexEntry e) -> !"W".equals(e.type()))
+                        .thenComparing(IndexEntry::key));
+        Set<String> matched = new LinkedHashSet<>();
+        matches.forEach(e -> matched.add(e.key()));
+
+        JsonNode edges =
+                snapshot.file("relations.json")
+                        .map(r -> r.path("edges"))
+                        .orElse(mapper.createArrayNode());
+        Set<String> linked = new LinkedHashSet<>();
+        for (JsonNode edge : edges) {
+            String from = edge.path("f").asText();
+            String to = edge.path("t").asText();
+            if (matched.contains(from) && !matched.contains(to)) {
+                linked.add(to);
+            } else if (matched.contains(to) && !matched.contains(from)) {
+                linked.add(from);
+            }
+        }
+
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("data", dataInfo(snapshot));
+        out.put("address", address);
+        out.put("format", dev.sieve.core.crypto.CryptoAddresses.chain(address));
+        out.put("listed", !matches.isEmpty());
+        out.put("matches", matches.stream().map(e -> brief(snapshot, e)).toList());
+        out.put("linkedTo", linked.stream().map(k -> node(snapshot, k)).toList());
+        out.put(
+                "note",
+                matches.isEmpty()
+                        ? "No published list carries this address. Only addresses that"
+                                + " authorities publish are covered (US OFAC and Israel's NBCTF"
+                                + " seizure orders); a wallet that is not listed can still have"
+                                + " traded with listed wallets."
+                        : "Exact match on a published address. linkedTo holds the people and"
+                                + " companies the list itself names as holders; Sieve never infers"
+                                + " who holds a wallet.");
+        return out;
+    }
+
     // ---- list_sources ----
 
     Map<String, Object> listSources(Map<String, Object> arguments) throws IOException {
