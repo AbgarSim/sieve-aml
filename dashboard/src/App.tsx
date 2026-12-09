@@ -9,6 +9,7 @@ import Changes from './pages/Changes';
 import Downloads from './pages/Downloads';
 import Monitoring from './pages/Monitoring';
 import Report from './pages/Report';
+import Onboarding from './pages/Onboarding';
 import ComponentSheet from './pages/ComponentSheet';
 
 /** The site opens on the overview; /overview links from when About was the opening page land there too. */
@@ -31,6 +32,7 @@ export default function App() {
       <Route path="/downloads" element={<Downloads />} />
       <Route path="/monitoring" element={<Monitoring />} />
       <Route path="/report" element={<Report />} />
+      <Route path="/onboard" element={<Onboarding />} />
       <Route path="/components" element={<ComponentSheet />} />
     </Routes>
   );
