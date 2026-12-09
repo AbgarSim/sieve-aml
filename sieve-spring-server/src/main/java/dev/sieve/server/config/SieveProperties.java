@@ -6,6 +6,7 @@ import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
+import java.util.List;
 import java.util.Map;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
@@ -21,7 +22,8 @@ import org.springframework.validation.annotation.Validated;
 public record SieveProperties(
         @Valid @NotNull Map<String, ListProperties> lists,
         @Valid @NotNull ScreeningProperties screening,
-        @Valid @DefaultValue AdverseMediaProperties adverseMedia) {
+        @Valid @DefaultValue AdverseMediaProperties adverseMedia,
+        @Valid @DefaultValue OnboardingProperties onboarding) {
 
     /**
      * Configuration for an individual sanctions list source.
@@ -67,4 +69,18 @@ public record SieveProperties(
             @DefaultValue("72") @Min(1) @Max(720) int retentionHours,
             @DefaultValue("true") boolean includeTranslated,
             @DefaultValue("0.92") @DecimalMin("0.8") @DecimalMax("1.0") double nameThreshold) {}
+
+    /**
+     * Onboarding scans ({@code POST /api/v1/onboarding/screen}).
+     *
+     * @param caseFile JSON-lines file every scan is appended to as a case record; empty to keep
+     *     none
+     * @param allowedOrigins web origins allowed to call the onboarding endpoints from a browser,
+     *     such as the public dashboard's onboarding page opened with {@code ?api=}
+     * @param maxHits the most hits returned per party
+     */
+    public record OnboardingProperties(
+            @DefaultValue("data/onboarding-cases.jsonl") String caseFile,
+            @DefaultValue("https://sieveaml.org") List<String> allowedOrigins,
+            @DefaultValue("10") @Min(1) @Max(100) int maxHits) {}
 }
