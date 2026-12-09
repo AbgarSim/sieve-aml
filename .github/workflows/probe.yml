@@ -5,45 +5,49 @@ on:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
       - name: Probe NBCTF crypto API
         run: |
-          set -x
-          curl -s -m 30 -o c.json -w "%{http_code} %{size_download}\n" "https://nbctf.mod.gov.il/umbraco/delivery/api/v2/content?filter=contentType:cryptocurrencyWallet&take=3" || true
-          head -c 3000 c.json || true; echo
-          mkdir p && cd p && npm init -y >/dev/null && npm i playwright@1.49.0 >/dev/null && npx playwright install --with-deps chromium >/dev/null
           cat > probe.js <<'JS'
-          const { chromium } = require('playwright');
+          const B = 'https://nbctf.mod.gov.il/umbraco/delivery/api/v2/';
+          const get = async (u) => { const r = await fetch(B + u, {headers: {Accept: 'application/json'}}); const t = await r.text(); return [r.status, t]; };
           (async () => {
-            const b = await chromium.launch();
-            const page = await b.newPage();
-            await page.goto('https://nbctf.mod.gov.il/en/sanctions/', { waitUntil: 'networkidle', timeout: 90000 });
-            const get = (u) => page.evaluate(async (u) => { const r = await fetch(u, {headers: {'Accept': 'application/json'}}); return r.status + ' ' + (await r.text()); }, u);
-            const base = '/umbraco/delivery/api/v2/content?filter=contentType:cryptocurrencyWallet';
-            const first = await get(base + '&take=3');
-            console.log('FIRST', first.slice(0, 8000));
-            const all = await get(base + '&take=5000');
-            const sp = all.indexOf(' ');
-            console.log('ALLSTATUS', all.slice(0, sp), 'LEN', all.length);
-            try {
-              const j = JSON.parse(all.slice(sp + 1));
-              console.log('TOTAL', j.total, 'ITEMS', j.items.length);
-              const keys = {};
-              for (const it of j.items) for (const k of Object.keys(it.properties || {})) keys[k] = (keys[k] || 0) + 1;
-              console.log('PROPKEYS', JSON.stringify(keys));
-              const vals = {};
-              for (const it of j.items) for (const [k, v] of Object.entries(it.properties || {})) { if (typeof v === 'string' && v.length < 60) { vals[k] = vals[k] || {}; vals[k][v] = (vals[k][v] || 0) + 1; } }
-              for (const [k, m] of Object.entries(vals)) { const e = Object.entries(m).sort((a, b) => b[1] - a[1]); console.log('VALS', k, e.length, JSON.stringify(e.slice(0, 15))); }
-              console.log('SAMPLES', JSON.stringify(j.items.slice(0, 3).concat(j.items.slice(-3))));
-              console.log('MID', JSON.stringify(j.items.filter((_, i) => i % 300 === 0)));
-            } catch (e) { console.log('PARSEERR', e.message, all.slice(0, 2000)); }
-            const types = await get('/umbraco/delivery/api/v2/content?take=1&fields=properties[]');
-            console.log('ANY', types.slice(0, 1500));
-            await b.close();
+            const [s, t] = await get('content?filter=contentType:cryptocurrencyWallet&take=5000');
+            console.log('STATUS', s, t.length, 'HEADERS');
+            const j = JSON.parse(t);
+            const nonNull = {};
+            for (const it of j.items) for (const [k, v] of Object.entries(it.properties)) if (v !== null && !(Array.isArray(v) && v.length === 0)) nonNull[k] = (nonNull[k] || 0) + 1;
+            console.log('NONNULL', JSON.stringify(nonNull));
+            const vc = (k) => { const m = {}; for (const it of j.items) { const v = JSON.stringify(it.properties[k]); m[v] = (m[v] || 0) + 1; } return Object.entries(m).sort((a, b) => b[1] - a[1]); };
+            for (const k of ['coinType', 'network', 'seizureReason', 'seizureDate', 'assetType', 'valueCurrency', 'location']) console.log('VC', k, JSON.stringify(vc(k).slice(0, 40)));
+            const cnt = (k) => { const m = {}; for (const it of j.items) { const n = (it.properties[k] || []).length; m[n] = (m[n] || 0) + 1; } return JSON.stringify(m); };
+            for (const k of ['designatedOperatives', 'designatedOrganizations', 'nonDesignatedOperatives', 'nonDesignatedOrganizations']) console.log('CNT', k, cnt(k));
+            const ops = new Map(); for (const it of j.items) for (const o of (it.properties.designatedOperatives || [])) ops.set(o.id, o.name);
+            const orgs = new Map(); for (const it of j.items) for (const o of (it.properties.designatedOrganizations || [])) orgs.set(o.id, o.name);
+            console.log('DISTINCT ops', ops.size, 'orgs', orgs.size, JSON.stringify([...orgs.values()].slice(0, 30)));
+            const none = j.items.filter(it => !(it.properties.designatedOperatives || []).length && !(it.properties.designatedOrganizations || []).length);
+            console.log('NOHOLDER', none.length, JSON.stringify(none.slice(0, 3)));
+            const nd = j.items.filter(it => (it.properties.nonDesignatedOperatives || []).length || (it.properties.nonDesignatedOrganizations || []).length);
+            console.log('NONDES', nd.length, JSON.stringify(nd.slice(0, 3).map(x => x.properties)));
+            const withDesc = j.items.filter(it => it.properties.description || it.properties.seizureComments || it.properties.seizureReason);
+            console.log('DESC', withDesc.length, JSON.stringify(withDesc.slice(0, 4).map(x => x.properties)));
+            const dup = {}; for (const it of j.items) { const a = it.properties.walletAddress; (dup[a] = dup[a] || []).push(it); }
+            const dups = Object.entries(dup).filter(([a, l]) => l.length > 1);
+            console.log('DUPS', dups.length, JSON.stringify(dups.slice(0, 3).map(([a, l]) => l.map(x => [x.properties.coinType, x.properties.designatedOperatives]))));
+            const samples = {}; for (const it of j.items) { const c = it.properties.coinType; if (!samples[c]) samples[c] = it.properties.walletAddress; }
+            console.log('ADDRSAMPLES', JSON.stringify(samples));
+            console.log('DATES', JSON.stringify(vc('x')), JSON.stringify([...new Set(j.items.map(i => i.createDate.slice(0, 10)))].slice(0, 30)), JSON.stringify([...new Set(j.items.map(i => i.updateDate.slice(0, 10)))].slice(0, 30)));
+            const opId = [...ops.keys()][0];
+            const [s2, t2] = await get('content/item/' + opId);
+            console.log('OPITEM', s2, t2.slice(0, 4000));
+            const orgId = [...orgs.keys()][0];
+            if (orgId) { const [s3, t3] = await get('content/item/' + orgId); console.log('ORGITEM', s3, t3.slice(0, 3000)); }
+            const [s4, t4] = await get('content?filter=contentType:designatedOperative&take=2');
+            console.log('OPLIST', s4, t4.slice(0, 3000));
           })();
           JS
           node probe.js
