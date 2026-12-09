@@ -24,8 +24,47 @@ function snapshotData(): Plugin {
   };
 }
 
+/**
+ * The onboarding scan's models and OCR engine, served from the site itself under vendor/ so no
+ * image leaves the browser and no third-party CDN is called: served from node_modules in dev and
+ * copied into dist/vendor/ on build.
+ */
+function onboardingAssets(): Plugin {
+  const nm = (p: string) => path.resolve(__dirname, 'node_modules', p);
+  const files: Record<string, string> = {};
+  for (const m of ['tiny_face_detector_model', 'face_landmark_68_model', 'face_recognition_model']) {
+    files[`face/${m}-weights_manifest.json`] = nm(`@vladmandic/face-api/model/${m}-weights_manifest.json`);
+    files[`face/${m}.bin`] = nm(`@vladmandic/face-api/model/${m}.bin`);
+  }
+  files['ocr/worker.min.js'] = nm('tesseract.js/dist/worker.min.js');
+  for (const v of ['', '-simd', '-relaxedsimd']) files[`ocr/tesseract-core${v}-lstm.wasm.js`] = nm(`tesseract.js-core/tesseract-core${v}-lstm.wasm.js`);
+  files['ocr/eng.traineddata.gz'] = nm('@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz');
+  const type = (f: string) => (f.endsWith('.js') ? 'text/javascript' : f.endsWith('.json') ? 'application/json' : 'application/octet-stream');
+  const serve = (server: { middlewares: { use: (p: string, h: (req: { url?: string }, res: NodeJS.WritableStream & { setHeader: (k: string, v: string) => void }, next: () => void) => void) => void } }) =>
+    server.middlewares.use('/vendor', (req, res, next) => {
+      const f = files[decodeURIComponent((req.url ?? '').split('?')[0]).replace(/^\//, '')];
+      if (!f) return next();
+      res.setHeader('Content-Type', type(f));
+      fs.createReadStream(f).pipe(res);
+    });
+  let outDir = 'dist';
+  return {
+    name: 'sieve-onboarding-assets',
+    configResolved(c) { outDir = path.resolve(c.root, c.build.outDir); },
+    configureServer(server) { serve(server); },
+    configurePreviewServer(server) { serve(server); },
+    closeBundle() {
+      for (const [to, from] of Object.entries(files)) {
+        const dest = path.join(outDir, 'vendor', to);
+        fs.mkdirSync(path.dirname(dest), { recursive: true });
+        fs.copyFileSync(from, dest);
+      }
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), snapshotData()],
+  plugins: [react(), snapshotData(), onboardingAssets()],
   base: './',
   server: { proxy: { '/api': 'http://localhost:8080' } },
 });
