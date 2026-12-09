@@ -6,7 +6,7 @@
 //
 // A Sieve server is used for screening when the page is opened with ?api=https://host.
 import { localIdentity } from './local-identity';
-import { localScreening } from './local-screening';
+import { faceHints, localScreening, outcome } from './local-screening';
 import type { CustomerProfile, IdentityProvider, ScreeningOutcome, ScreeningProvider } from './types';
 
 type Listener = () => void;
@@ -23,17 +23,22 @@ export function onProvidersChanged(l: Listener): () => void { listeners.add(l); 
 
 /**
  * Screens on a Sieve server: POST {api}/api/v1/onboarding/screen with the profile, answered with a
- * ScreeningOutcome. Faces are not sent.
+ * ScreeningOutcome. Faces are not sent: the look-alike hint is still worked out in this browser.
  */
 export function serverScreening(api: string): ScreeningProvider {
   const base = api.replace(/\/+$/, '');
   return {
     id: `sieve-server:${base}`,
     label: `Sieve server at ${new URL(base).host}`,
-    async screen(profile: CustomerProfile, { threshold }) {
+    async screen(profile: CustomerProfile, { threshold, face }) {
       const r = await fetch(`${base}/api/v1/onboarding/screen`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...profile, threshold }) });
       if (!r.ok) throw new Error(`Sieve server answered HTTP ${r.status}`);
-      return (await r.json()) as ScreeningOutcome;
+      const s = (await r.json()) as ScreeningOutcome;
+      const hints = face ? await faceHints(face) : [];
+      if (!hints.length) return s;
+      // Add the hint to the server's verdict and reasons, as the in-browser screening does
+      const withHint = outcome([], hints, s.threshold, s.dataset);
+      return { ...s, faceHints: hints, verdict: s.verdict === 'clear' ? 'review' : s.verdict, reasons: [...s.reasons.filter(x => !x.startsWith('No party or wallet')), ...withHint.reasons] };
     },
   };
 }

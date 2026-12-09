@@ -255,6 +255,15 @@ curl -X POST http://localhost:8080/api/v1/screen \
   -H "Content-Type: application/json" \
   -d '{"name": "John Doe", "dateOfBirth": "1970", "country": "GB", "identifiers": ["AB123456"]}'
 
+# Onboarding scan (Spring server): a customer, its owners and directors, and its wallets in one call.
+# Returns clear, review or match with the reasons, and appends the scan to data/onboarding-cases.jsonl
+curl -X POST http://localhost:8080/api/v1/onboarding/screen \
+  -H "Content-Type: application/json" \
+  -d '{"customer": {"type": "company", "name": "Acme Trading LLC", "country": "CY"},
+       "relatedParties": [{"role": "owner", "name": "John Doe", "dateOfBirth": "1970-05-12", "ownership": 60}],
+       "wallets": ["0x098B716B8Aaf21512996dC57EB0615e2383E2f96"]}'
+curl http://localhost:8080/api/v1/onboarding/cases/<caseId>
+
 # List status
 curl http://localhost:8080/api/v1/lists
 

@@ -93,7 +93,7 @@ export function loadFaces() {
 /** Stricter than the same-person cut-off: a hint must look very alike before a reviewer sees it. */
 const HINT_DISTANCE = 0.45;
 
-async function faceHints(face: FaceSample): Promise<FaceHint[]> {
+export async function faceHints(face: FaceSample): Promise<FaceHint[]> {
   const all = await loadFaces();
   return all.map(f => ({ f, c: compare(face.descriptor, f.d) })).filter(x => x.c.distance < HINT_DISTANCE).sort((a, b) => a.c.distance - b.c.distance).slice(0, 3)
     .map(({ f, c }) => ({ key: f.key, name: f.name, source: f.source, imageUrl: f.url, similarity: c.similarity }));
