@@ -7,6 +7,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
@@ -123,15 +124,22 @@ class BehaviouralRiskScorerTest {
 
     @Test
     void shouldFlagListedCounterpartyWhenScreenerMatches() {
-        List<Transaction> txs =
-                List.of(tx("s1", "Listed Trading LLC", "AE", "730.25", 0, Direction.OUT));
+        Locale originalLocale = Locale.getDefault(Locale.Category.FORMAT);
+        try {
+            Locale.setDefault(Locale.Category.FORMAT, Locale.FRANCE);
 
-        RiskAssessment assessment = scorer.assess("s1", txs);
+            List<Transaction> txs =
+                    List.of(tx("s1", "Listed Trading LLC", "AE", "730.25", 0, Direction.OUT));
 
-        assertThat(rules(assessment)).containsExactly("listed-counterparty");
-        assertThat(assessment.level()).isEqualTo(RiskLevel.HIGH);
-        assertThat(assessment.signals().get(0).detail())
-                .isEqualTo("Listed Trading LLC matches LISTED TRADING LLC on OFAC_SDN (1.00)");
+            RiskAssessment assessment = scorer.assess("s1", txs);
+
+            assertThat(rules(assessment)).containsExactly("listed-counterparty");
+            assertThat(assessment.level()).isEqualTo(RiskLevel.HIGH);
+            assertThat(assessment.signals().get(0).detail())
+                    .isEqualTo("Listed Trading LLC matches LISTED TRADING LLC on OFAC_SDN (1.00)");
+        } finally {
+            Locale.setDefault(Locale.Category.FORMAT, originalLocale);
+        }
     }
 
     @Test

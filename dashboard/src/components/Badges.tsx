@@ -8,7 +8,7 @@ export const Chip = ({ children, accent }: { children: ReactNode; accent?: boole
   <span className="chip" style={accent ? { borderColor: 'transparent', background: 'var(--accent-soft)', color: 'var(--accent-text)' } : undefined}>{children}</span>
 );
 
-export const STATUS_LABEL: Record<Status, string> = { loaded: 'Loaded', empty: 'Empty', failed: 'Failed', 'needs-key': 'Needs key', skipped: 'Skipped' };
+export const STATUS_LABEL: Record<Status, string> = { loaded: 'Loaded', empty: 'Empty', failed: 'Failed', stale: 'Stale', 'needs-key': 'Needs key', skipped: 'Skipped' };
 export const StatusDot = ({ status }: { status: Status }) => <span className={'dot ' + status}>{STATUS_LABEL[status]}</span>;
 
 export const Badge = ({ children, variant, cc }: { children: ReactNode; variant?: 'acc' | 'red' | 'type'; cc?: string }) => (
