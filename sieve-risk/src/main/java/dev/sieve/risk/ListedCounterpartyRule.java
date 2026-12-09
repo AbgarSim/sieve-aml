@@ -3,6 +3,7 @@ package dev.sieve.risk;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 
@@ -31,6 +32,7 @@ final class ListedCounterpartyRule implements RiskRule {
                             hit ->
                                     hits.add(
                                             String.format(
+                                                    Locale.ROOT,
                                                     "%s matches %s on %s (%.2f)",
                                                     hit.counterparty(),
                                                     hit.matchedName(),
