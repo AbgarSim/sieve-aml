@@ -1,0 +1,21 @@
+name: probe
+on:
+  push:
+    branches: [claude/failing-lists-179677941021905]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: probe
+        shell: bash {0}
+        run: |
+          mvn -B -ntp -q package -pl sieve-cli -am -DskipTests
+          java -cp "sieve-cli/target/lib/*:sieve-cli/target/classes" .github/probe/Carry.java 2>&1 | grep -v " INFO \| DEBUG " | tail -60
+          pip install -q openpyxl playwright >/dev/null 2>&1 && python -m playwright install chromium >/dev/null 2>&1
+          python .github/probe/il.py 2>&1 | tail -60
