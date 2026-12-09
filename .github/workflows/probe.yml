@@ -1,0 +1,18 @@
+name: probe
+on:
+  push:
+    branches: [claude/failing-lists-179677941021905]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: probe
+        shell: bash {0}
+        run: |
+          p() { echo "=== $1"; shift; curl -sS -m 60 -A 'sieve-aml/1.0' -c /tmp/jar -b /tmp/jar -o /tmp/b -w 'HTTP %{http_code} %{size_download}B %{time_total}s ip=%{remote_ip}\n' "$@"; }
+          for i in 1 2 3; do p LEIE -I 'https://oig.hhs.gov/exclusions/downloadables/UPDATED.csv'; p LEIE4 -4 -I 'https://oig.hhs.gov/exclusions/downloadables/UPDATED.csv'; done
+          getent ahosts oig.hhs.gov | head -4
+          for i in 1 2; do p QA 'https://portal.moi.gov.qa/wps/portal/NCTC/sanctionlist/unifiedsanctionlist'; head -c 120 /tmp/b; echo; done
+          for i in 1 2; do p TW 'https://publicinfo.trade.gov.tw/icp/Download.action?file=ZgPKOWuRLCD%2B8S4%2FZhAeuw%3D%3D'; done
+          pip install -q openpyxl playwright >/dev/null 2>&1 && python -m playwright install chromium >/dev/null 2>&1
+          python .github/il_probe.py 2>&1 | tail -40
