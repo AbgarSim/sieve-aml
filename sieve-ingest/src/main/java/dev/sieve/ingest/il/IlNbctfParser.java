@@ -338,6 +338,9 @@ final class IlNbctfParser {
     /** The id column of the older layout, also served again since December 2026. */
     private static final String LEGACY_ID = "internal seq. id";
 
+    /** "Cancelled" in Hebrew, the stem of both forms the older layout writes. */
+    private static final String CANCELLED_HE = "בוטל";
+
     private static Map<Integer, String> headers(Row header, DataFormatter formatter) {
         Map<Integer, String> names = new HashMap<>();
         if (header != null) {
@@ -355,7 +358,8 @@ final class IlNbctfParser {
      * Reads the older workbook layout, which the NBCTF served until October 2026 and again from 8
      * December 2026: a Hebrew header row, then an English one, one column per alias, and "----"
      * where a cell is empty. Each row is translated to the column names of the newer layout, so
-     * the rest of the parser reads both alike. This layout has no status column.
+     * the rest of the parser reads both alike. This layout has no status column: a cancelled
+     * designation says so in Hebrew in one of its date cells, and is marked cancelled here.
      */
     private static List<Map<String, String>> legacyRows(
             Sheet sheet, int headerRow, Map<Integer, String> names, DataFormatter formatter) {
@@ -384,6 +388,12 @@ final class IlNbctfParser {
                     }
                     value = ids.toString().strip();
                 } else if (key.endsWith("Date") || key.equals("Dates of Birth")) {
+                    if (value.contains(CANCELLED_HE)) {
+                        // A cancelled designation says so in its date cell: "בוטל ביום
+                        // 21/01/2013" (cancelled on) or "הכרזה בוטלה" (designation cancelled)
+                        values.put("Status", "Cancelled");
+                        continue;
+                    }
                     value = isoDate(value);
                 }
                 values.merge(key, value, (a, b) -> a + "\n" + b);
