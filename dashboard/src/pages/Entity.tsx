@@ -16,12 +16,13 @@ import { useToast } from '../lib/useToast';
 import { entityPath } from './Search';
 import { AssociationGraph } from '../components/AssociationGraph';
 import { loadNews, type NewsArticle } from '../data/news';
+import { walletFormat } from '../data/wallet';
 
 const SCRIPTS = ['LATIN', 'CYRILLIC', 'ARABIC', 'CJK', 'OTHER'];
 const SCRIPT_LABEL: Record<string, string> = { LATIN: 'Latin', CYRILLIC: 'Cyrillic', ARABIC: 'Arabic', CJK: 'CJK', OTHER: 'Other script' };
 const NAME_TYPE: Record<string, string> = { AKA: 'a.k.a.', FKA: 'f.k.a.', MAIDEN: 'maiden name', PRIMARY: 'primary name' };
 const GENDER: Record<string, string> = { MALE: 'Male', FEMALE: 'Female', OTHER: 'Other' };
-const ID_TYPE: Record<string, string> = { PASSPORT: 'Passport', NATIONAL_ID: 'National ID', TAX_ID: 'Tax ID', IMO_NUMBER: 'IMO number', MMSI: 'MMSI', REGISTRATION_NUMBER: 'Registration number', SWIFT_BIC: 'SWIFT/BIC', LEI: 'LEI', BUSINESS_REGISTRATION: 'Business registration', OTHER: 'Other' };
+const ID_TYPE: Record<string, string> = { PASSPORT: 'Passport', NATIONAL_ID: 'National ID', TAX_ID: 'Tax ID', IMO_NUMBER: 'IMO number', MMSI: 'MMSI', REGISTRATION_NUMBER: 'Registration number', SWIFT_BIC: 'SWIFT/BIC', LEI: 'LEI', BUSINESS_REGISTRATION: 'Business registration', ISIN: 'ISIN', CRYPTO_ADDRESS: 'Crypto address', OTHER: 'Other' };
 /** How a relation reads from the holder's side and from the target's side. */
 const REL: Record<string, [string, string]> = {
   OWNERSHIP: ['Owns', 'Owned by'], DIRECTORSHIP: ['Director of', 'Director'], FAMILY: ['Family', 'Family'],
@@ -218,6 +219,19 @@ function Profile({ ix, entry, recs, toast }: { ix: Index; entry: Entry; recs: Re
 
       <div className="eprof">
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr)', gap: 20, minWidth: 0 }}>
+          {type === 'wallet' && <WalletCard addresses={ids.filter(i => i.v.type === 'CRYPTO_ADDRESS').map(i => i.v)} holders={rels.filter(r => r.other?.type !== 'wallet')} srcNames={srcNames} link={entityLink} toast={toast} />}
+          {type !== 'wallet' && rels.some(r => r.other?.type === 'wallet') && (
+            <div className="card">
+              <div className="card-h"><h3>Crypto wallets</h3><span className="xs muted">{rels.filter(r => r.other?.type === 'wallet').length} named by the lists as held by this {TYPE_LABEL[type].toLowerCase()}</span></div>
+              <div className="card-b" style={{ display: 'grid', gap: 8 }}>
+                {rels.filter(r => r.other?.type === 'wallet').map(r => { const f = walletFormat(r.other!.name); return (
+                  <div key={r.otherId} style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+                    <Link to={entityPath(r.other!)} className="num" style={{ wordBreak: 'break-all' }}>{r.other!.name}</Link>
+                    <span className="xs muted">{f?.chain ?? 'exchange account'} · {D.byId[r.other!.source]?.name ?? r.other!.source}</span>
+                  </div>); })}
+              </div>
+            </div>
+          )}
           <div className="card">
             <div className="card-h"><h3>Profile</h3><span className="xs muted">{recs.length > 1 ? `merged from ${recs.length} lists; numbers cite the sources stating a value when not all of them do` : `from ${srcNames[0]}`}</span></div>
             <table className="facts"><tbody>
@@ -344,6 +358,36 @@ function Profile({ ix, entry, recs, toast }: { ix: Index; entry: Entry; recs: Re
  * The entity's photo or logo, loaded from its publisher only when the page is open and without telling the publisher which
  * page asked, with the credit and licence the publisher requires.
  */
+type Holder = { other?: Entry; otherId: string; role?: string };
+
+/** The top of a wallet's page: the address to copy, its format, a block explorer link and who the list says holds it. */
+function WalletCard({ addresses, holders, srcNames, link, toast }: { addresses: { value: string; remarks?: string }[]; holders: Holder[]; srcNames: string[]; link: (o: Entry | undefined, fallback: string) => ReactNode; toast: ReturnType<typeof useToast> }) {
+  const copyAddr = async (v: string) => { try { await navigator.clipboard.writeText(v); toast.show('Address copied'); } catch { prompt('Copy address', v); } };
+  return (
+    <div className="card">
+      <div className="card-h"><h3>Wallet</h3><span className="xs muted">listed by {list(srcNames)}</span></div>
+      <div className="card-b" style={{ display: 'grid', gap: 14 }}>
+        {addresses.map(a => { const f = walletFormat(a.value); return (
+          <div key={a.value} style={{ display: 'grid', gap: 6 }}>
+            <div className="num" style={{ fontSize: 15, color: 'var(--heading)', wordBreak: 'break-all' }}>{a.value}</div>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+              {a.remarks && <Badge>{a.remarks}</Badge>}
+              <span className="xs muted">{f ? `Address format: ${f.chain}` : 'Account number at an exchange, not an on-chain address'}</span>
+              <button className="btn sm" onClick={() => copyAddr(a.value)}><Icon name="link" />Copy</button>
+              {f && <a className="btn sm" href={f.explorer} target="_blank" rel="noopener noreferrer">View on a block explorer</a>}
+            </div>
+          </div>); })}
+        <div>
+          <div className="xs muted" style={{ textTransform: 'uppercase', letterSpacing: '.04em', marginBottom: 6 }}>Held by</div>
+          {holders.length
+            ? <ul style={{ display: 'grid', gap: 6, margin: 0, paddingLeft: 0, listStyle: 'none' }}>{holders.map(h => <li key={h.otherId}>{link(h.other, h.otherId)} <span className="xs muted">as named by the list{h.other ? ` (${SIEVE.byId[h.other.source]?.name ?? h.other.source})` : ''}</span></li>)}</ul>
+            : <span className="small muted">The list names no holder for this wallet. Sieve does not guess one.</span>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function Photo({ img, name, logo }: { img: RawImage; name: string; logo: boolean }) {
   const [failed, setFailed] = useState(false);
   if (failed) return null;
