@@ -27,6 +27,7 @@ import dev.sieve.ingest.europol.EuMostWantedProvider;
 import dev.sieve.ingest.fr.FrTresorProvider;
 import dev.sieve.ingest.gleif.GleifSanctionLinkedProvider;
 import dev.sieve.ingest.gleif.GleifStateOwnedProvider;
+import dev.sieve.ingest.il.IlCryptoSeizureProvider;
 import dev.sieve.ingest.il.IlWmdTerrorProvider;
 import dev.sieve.ingest.in.InMhaOrgProvider;
 import dev.sieve.ingest.in.InMhaProvider;
@@ -278,6 +279,7 @@ public final class SieveServer {
         providers.add(new IqAmlProvider());
         providers.add(new LtEntryBanProvider());
         providers.add(new BrSlaveLabourProvider());
+        providers.add(new IlCryptoSeizureProvider());
         log.info("Registered {} providers total", providers.size());
 
         return providers;

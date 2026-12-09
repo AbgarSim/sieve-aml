@@ -71,6 +71,7 @@ class SieveMcpServerTest {
                     .containsExactly(
                             "screen_name",
                             "screen_names",
+                            "screen_wallet",
                             "get_entity",
                             "get_associations",
                             "list_sources",

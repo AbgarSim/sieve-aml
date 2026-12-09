@@ -178,6 +178,22 @@ final class Snapshot {
     }
 
     /**
+     * Finds the published records that carry an identifier.
+     *
+     * @param identifierKey the identifier in the index's form: upper case letters and digits only
+     * @return the entries carrying it, in index order
+     */
+    List<IndexEntry> withIdentifier(String identifierKey) {
+        List<IndexEntry> found = new ArrayList<>();
+        for (IndexEntry entry : entries.values()) {
+            if (entry.identifiers().contains(identifierKey)) {
+                found.add(entry);
+            }
+        }
+        return found;
+    }
+
+    /**
      * The keys of the other published records matched to the same person or company on other lists.
      *
      * @param entry a record's index entry

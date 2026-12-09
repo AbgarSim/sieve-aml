@@ -15,6 +15,7 @@ import dev.sieve.ingest.europol.EuMostWantedProvider;
 import dev.sieve.ingest.fr.FrTresorProvider;
 import dev.sieve.ingest.gleif.GleifSanctionLinkedProvider;
 import dev.sieve.ingest.gleif.GleifStateOwnedProvider;
+import dev.sieve.ingest.il.IlCryptoSeizureProvider;
 import dev.sieve.ingest.il.IlWmdTerrorProvider;
 import dev.sieve.ingest.in.InMhaOrgProvider;
 import dev.sieve.ingest.in.InMhaProvider;
@@ -104,6 +105,7 @@ public final class ProviderRegistry {
                 new SaPcctProvider(),
                 new IqAmlProvider(),
                 new LtEntryBanProvider(),
-                new BrSlaveLabourProvider());
+                new BrSlaveLabourProvider(),
+                new IlCryptoSeizureProvider());
     }
 }
