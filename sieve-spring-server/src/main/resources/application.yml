@@ -30,6 +30,12 @@ sieve:
     retention-hours: 72       # gkg: how long articles are kept
     include-translated: true  # gkg: also read machine-translated non-English news
     name-threshold: 0.92      # gkg: least name similarity taken as the same name
+  # Onboarding scans at POST /api/v1/onboarding/screen. Each scan is appended to the case file
+  # (personal data: keep it under your customer due diligence retention rules); empty keeps none.
+  onboarding:
+    case-file: data/onboarding-cases.jsonl
+    allowed-origins: https://sieveaml.org   # pages allowed to call it from a browser
+    max-hits: 10
   address:
     libpostal-enabled: false
     libpostal-data-dir: /opt/libpostal-data
