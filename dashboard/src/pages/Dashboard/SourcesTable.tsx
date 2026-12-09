@@ -66,6 +66,7 @@ export function SourcesTable() {
                     {s.countsOnly && <div className="callout" style={{ marginTop: 14 }}><Icon name="info" size={18} /><span>{s.topics.map(([k]) => topicNoun(k)).join(' and ').replace(/^./, c => c.toUpperCase()) || 'These records'} are counted here, but their records are not published or searchable.</span></div>}
                     {s.status === 'needs-key' && <div className="callout" style={{ marginTop: 14 }}><Icon name="warn" size={18} /><span>Requires an API key from the authority. Set <span className="num">SIEVE_NSDC_API_KEY</span> for the nightly run and the list loads on the next snapshot.</span></div>}
                     {s.status === 'failed' && <div className="callout" style={{ marginTop: 14 }}><Icon name="warn" size={18} /><span>Tonight's fetch failed{s.error ? <>: <span className="num">{s.error}</span></> : '.'}</span></div>}
+                    {s.status === 'stale' && <div className="callout" style={{ marginTop: 14 }}><Icon name="warn" size={18} /><span>Tonight's fetch failed{s.error ? <>: <span className="num">{s.error}</span></> : ''}. These are the records as loaded on {s.staleSince ? s.staleSince.slice(0, 10) : 'an earlier night'}, kept until the list loads again.</span></div>}
                   </td></tr>
                 )}
               </Fragment>

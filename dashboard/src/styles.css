@@ -132,7 +132,7 @@ input[type=checkbox]{width:15px;height:15px;accent-color:var(--accent);flex:none
 .badge svg{width:12px;height:12px}
 .dot{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--text-2);white-space:nowrap}
 .dot::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
-.dot.loaded::before{background:var(--green)}.dot.failed::before{background:var(--red)}.dot.needs-key::before{background:var(--amber)}.dot.empty::before{background:var(--muted)}
+.dot.loaded::before{background:var(--green)}.dot.failed::before{background:var(--red)}.dot.needs-key::before{background:var(--amber)}.dot.stale::before{background:var(--amber)}.dot.empty::before{background:var(--muted)}
 .flag{width:16px;height:12px;border-radius:2px;object-fit:cover;flex:none;vertical-align:-1px;outline:1px solid var(--border)}
 .flag-txt{display:inline-block;width:16px;height:12px;border-radius:2px;background:var(--surface-3);font-size:7px;line-height:12px;text-align:center;color:var(--muted);font-family:'JetBrains Mono',monospace}
 
