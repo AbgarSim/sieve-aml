@@ -179,7 +179,7 @@ function DetailsStep({ kind, profile, setProfile, onScreen, busy }: { kind: Kind
           <PartyFields p={p} set={x => setParty(i, x)} kind={p.type} compact />
         </div>
       ))}
-      <button className="btn sm" onClick={() => setProfile({ ...profile, relatedParties: [...parties, emptyParty(kind === 'company' ? 'owner' : 'representative', 'person')] })}>+ Add a {kind === 'company' ? 'owner or director' : 'related person'}</button>
+      <button className="btn sm" onClick={() => setProfile({ ...profile, relatedParties: [...parties, emptyParty(kind === 'company' ? 'owner' : 'representative', 'person')] })}>+ Add {kind === 'company' ? 'an owner or director' : 'a related person'}</button>
       <h3 className="ob-h3">Crypto wallets <span className="xs muted">optional</span></h3>
       <textarea className="ob-wallets" rows={3} value={profile.wallets.join('\n')} onChange={e => setProfile({ ...profile, wallets: e.target.value.split('\n') })} placeholder="One address per line: Bitcoin, Ethereum, Tron…" spellCheck={false} />
       <div className="ob-actions"><button className="btn pri" disabled={busy || !profile.customer.name.trim()} onClick={onScreen}>{busy ? <><span className="spin" />Screening…</> : <><Icon name="search" />Screen</>}</button></div>
@@ -303,7 +303,7 @@ export default function Onboarding() {
       const { outcome, reasons } = overall(s, doc, faceMatch, live, kind);
       const { face: _f, ...liveness } = live ?? ({} as LivenessResult);
       const r: CaseRecord = {
-        caseId: crypto.randomUUID(), createdAt: new Date().toISOString(), identityProvider: identity.label, screeningProvider: screening.label,
+        caseId: s.caseId ?? crypto.randomUUID(), createdAt: new Date().toISOString(), identityProvider: identity.label, screeningProvider: screening.label,
         profile: clean, document: doc, documentFace: docFace ? { score: docFace.score } : undefined, faceMatch, liveness: live ? liveness : undefined, screening: s, outcome, outcomeReasons: reasons,
       };
       setRec(r); setStep('result');
