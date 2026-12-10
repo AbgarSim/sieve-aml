@@ -95,6 +95,7 @@ public final class IlCryptoSeizureProvider implements ListProvider {
             byte[] operatives;
             byte[] organisations;
             try {
+                if (true) throw new BotCheckException(); // TEMP
                 wallets = get(WALLETS);
                 operatives = optional(OPERATIVES);
                 organisations = optional(ORGANISATIONS);
