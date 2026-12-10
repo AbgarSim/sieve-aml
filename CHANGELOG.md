@@ -110,6 +110,7 @@ reconstructed afterwards from the existing code, so its dates are approximate.
 - A match that covers only part of a listed name (a lone first or family name, or a one-word query against a longer name) is discounted by 0.75 in the exact, fuzzy and phonetic engines, so it no longer scores 1.0 and falls below the default 0.80 threshold
 
 ### Fixed
+- IL NBCTF crypto seizures no longer fail when the NBCTF site's Imperva bot check answers a plain request with its HTML challenge page (HTTP 200), as on 9 December 2026: the provider retries, then makes the same API requests from a headless browser, which passes the check
 - IL WMD/Terror reads the NBCTF export again: from 8 December 2026 nbctf.mod.gov.il serves its older workbook layout (a Hebrew and an English header row, one column per alias, "----" in empty cells), so the parser now reads both that layout and the newer one. Designations that layout marks cancelled in a date cell ("בוטל ביום …" or "הכרזה בוטלה") are left out, as the newer layout's cancelled status is
 - Listed-counterparty risk signal scores now use a locale-independent decimal separator, so a score is formatted as `1.00` even when the JVM default locale uses a comma
 - IL WMD/Terror loads again: in early December 2026 matal.mod.gov.il became a different, sign-in-only application and the NBCTF sanctions page, with the same Excel export forms, is back on nbctf.mod.gov.il, so the provider now opens https://nbctf.mod.gov.il/en/sanctions/
