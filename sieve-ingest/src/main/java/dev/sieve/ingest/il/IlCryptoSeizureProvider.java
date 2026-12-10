@@ -6,6 +6,7 @@ import dev.sieve.core.model.SanctionedEntity;
 import dev.sieve.ingest.HttpClientFactory;
 import dev.sieve.ingest.ListMetadata;
 import dev.sieve.ingest.ListProvider;
+import dev.sieve.ingest.PlaywrightSupport;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -29,6 +30,11 @@ import org.slf4j.LoggerFactory;
  * the wallets (required) and the operative and organisation records (to add dates of birth and
  * identity documents to the holders; if either fails, holders keep the name the wallet record
  * gives). {@link IlCryptoSeizureParser} turns them into wallet and holder records.
+ *
+ * <p>The site sits behind Imperva. On some nights its bot check answers a plain request with an
+ * HTML challenge page (HTTP 200) instead of JSON, as on 9 December 2026. The provider then opens
+ * the site in a headless browser, which passes the check, and makes the same requests from the
+ * page.
  *
  * @see <a href="https://nbctf.mod.gov.il/en/sanctions/">NBCTF sanctions</a>
  */
@@ -85,9 +91,28 @@ public final class IlCryptoSeizureProvider implements ListProvider {
         Instant start = Instant.now();
         log.info("Fetching IL NBCTF crypto seizures [api={}]", api);
         try {
-            byte[] wallets = get(WALLETS);
-            byte[] operatives = optional(OPERATIVES);
-            byte[] organisations = optional(ORGANISATIONS);
+            byte[] wallets;
+            byte[] operatives;
+            byte[] organisations;
+            try {
+                wallets = get(WALLETS);
+                operatives = optional(OPERATIVES);
+                organisations = optional(ORGANISATIONS);
+            } catch (BotCheckException e) {
+                if (!PlaywrightSupport.isAvailable()) {
+                    throw new ListIngestionException(
+                            "IL NBCTF crypto API answered with the site's bot check page, and no"
+                                    + " headless browser is available to pass it",
+                            ListSource.IL_NBCTF_CRYPTO);
+                }
+                log.warn(
+                        "IL NBCTF crypto API answered with the bot check page; reading it through"
+                                + " a headless browser");
+                byte[][] all = viaBrowser(WALLETS, OPERATIVES, ORGANISATIONS);
+                wallets = all[0];
+                operatives = all[1];
+                organisations = all[2];
+            }
             List<SanctionedEntity> entities =
                     IlCryptoSeizureParser.parse(wallets, operatives, organisations, Instant.now());
             if (entities.isEmpty()) {
@@ -134,7 +159,7 @@ public final class IlCryptoSeizureProvider implements ListProvider {
     private byte[] optional(String path) throws InterruptedException {
         try {
             return get(path);
-        } catch (IOException | ListIngestionException e) {
+        } catch (IOException | ListIngestionException | BotCheckException e) {
             log.warn(
                     "IL NBCTF holder details unavailable, holders keep their names only [path={},"
                             + " error={}]",
@@ -159,7 +184,17 @@ public final class IlCryptoSeizureProvider implements ListProvider {
                 HttpResponse<byte[]> response =
                         client.send(request, HttpResponse.BodyHandlers.ofByteArray());
                 if (response.statusCode() == 200) {
-                    return response.body();
+                    if (isJson(response.body())) {
+                        return response.body();
+                    }
+                    if (attempt >= ATTEMPTS) {
+                        throw new BotCheckException();
+                    }
+                    log.warn(
+                            "IL NBCTF crypto API answered with HTML, retrying [attempt={}]",
+                            attempt);
+                    Thread.sleep(2000L * attempt);
+                    continue;
                 }
                 if (response.statusCode() < 500 || attempt >= ATTEMPTS) {
                     throw new ListIngestionException(
@@ -176,6 +211,79 @@ public final class IlCryptoSeizureProvider implements ListProvider {
                 }
             }
             Thread.sleep(2000L * attempt);
+        }
+    }
+
+    /** The API answered with something other than JSON: the site's bot check page. */
+    static final class BotCheckException extends RuntimeException {
+        BotCheckException() {
+            super("IL NBCTF crypto API answered with an HTML page instead of JSON");
+        }
+    }
+
+    static boolean isJson(byte[] body) {
+        for (byte b : body) {
+            if (!Character.isWhitespace(b)) {
+                return b == '{' || b == '[';
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Opens the site in a headless browser, which passes its bot check, and requests each path
+     * from the page. The first path is required; the others are left null if they fail.
+     */
+    private byte[][] viaBrowser(String... paths) throws ListIngestionException {
+        byte[][] out = new byte[paths.length][];
+        try (com.microsoft.playwright.Playwright pw = com.microsoft.playwright.Playwright.create();
+                com.microsoft.playwright.Browser browser =
+                        pw.chromium()
+                                .launch(
+                                        new com.microsoft.playwright.BrowserType.LaunchOptions()
+                                                .setHeadless(true))) {
+            RuntimeException last = null;
+            for (int attempt = 1; attempt <= ATTEMPTS; attempt++) {
+                com.microsoft.playwright.Page page = browser.newContext().newPage();
+                try {
+                    page.navigate(
+                            api.resolve("/en/").toString(),
+                            new com.microsoft.playwright.Page.NavigateOptions().setTimeout(90_000));
+                    for (int i = 0; i < paths.length; i++) {
+                        String text =
+                                (String)
+                                        page.evaluate(
+                                                "async (u) => { const r = await fetch(u, {headers:"
+                                                        + " {Accept: 'application/json'}}); return"
+                                                        + " r.ok ? await r.text() : ''; }",
+                                                api.resolve(paths[i]).toString());
+                        byte[] body =
+                                text == null
+                                        ? new byte[0]
+                                        : text.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                        out[i] = isJson(body) ? body : null;
+                    }
+                    if (out[0] != null) {
+                        return out;
+                    }
+                    last = new IllegalStateException("the page's request returned no JSON");
+                } catch (RuntimeException e) {
+                    last = e;
+                } finally {
+                    page.context().close();
+                }
+                log.warn(
+                        "IL NBCTF crypto: browser attempt {} of {} failed: {}",
+                        attempt,
+                        ATTEMPTS,
+                        last.getMessage());
+            }
+            throw new ListIngestionException(
+                    "IL NBCTF crypto API stayed behind the site's bot check, also from a headless"
+                            + " browser: "
+                            + last.getMessage(),
+                    ListSource.IL_NBCTF_CRYPTO,
+                    last);
         }
     }
 }
