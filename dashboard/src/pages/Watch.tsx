@@ -265,7 +265,7 @@ function Dossier({ cc, counts, watched, onWatch, exposure, onExposure }: { cc: s
   return (
     <div className="watch-dossier">
       <div className="watch-risk">
-        {risk.length ? risk.map((r, i) => <a key={i} className={'badge ' + (r.list.id === 'fatf-call' || r.list.id === 'us-sst' ? 'red' : r.list.id === 'eu-pending' || (r.list.id === 'fincen-311' && !r.text.includes('jurisdiction')) ? '' : 'amber')} href={r.list.url} target="_blank" rel="noopener" title={r.list.name + ' · as of ' + r.list.asOf + '. ' + r.list.note}>{r.text}</a>)
+        {risk.length ? risk.map((r, i) => <a key={i} className={'badge ' + (r.list.id === 'fatf-call' || r.list.id === 'us-sst' ? 'red' : r.list.id === 'eu-pending' || r.list.id === 'incsr' || (r.list.id === 'fincen-311' && !r.text.includes('jurisdiction')) ? '' : 'amber')} href={r.list.url} target="_blank" rel="noopener" title={r.list.name + ' · as of ' + r.list.asOf + '. ' + r.list.note}>{r.text}</a>)
           : <span className="xs muted">Not on the FATF, EU, US terrorism-sponsor or FinCEN country lists</span>}
         <button className="btn sm" aria-pressed={watched} onClick={onWatch}><Icon name="star" size={12} />{watched ? 'Following' : 'Follow'}</button>
       </div>
