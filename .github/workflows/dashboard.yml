@@ -128,6 +128,9 @@ jobs:
           cache-dependency-path: dashboard/package-lock.json
       - name: Build site
         working-directory: dashboard
+        env:
+          # Address of the live events service (sieve-events); empty keeps the site on nightly data only
+          VITE_EVENTS_URL: ${{ vars.SIEVE_EVENTS_URL }}
         run: |
           npm ci
           npm run build
