@@ -78,13 +78,6 @@ final class Feeds {
                         ABOUT_SANCTIONS,
                         official),
                 new Spec(
-                        "un-press",
-                        "UN",
-                        URI.create("https://press.un.org/en/rss.xml"),
-                        LiveEvent.Type.NOTICE,
-                        ABOUT_SANCTIONS,
-                        official),
-                new Spec(
                         "un-news",
                         "UN News",
                         URI.create("https://news.un.org/feed/subscribe/en/news/all/rss.xml"),

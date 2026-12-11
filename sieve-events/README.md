@@ -9,7 +9,7 @@ Sanctions watch page as they appear.
 | OFAC recent actions, FinCEN advisories, OFSI notices (GOV.UK) | Regulator notices: designations, removals, licences, advisories | 60 s |
 | DOJ press releases | Criminal cases about sanctions breaches | 60 s |
 | BIS news | Penalties and export or sanctions cases | 5 min |
-| EU Council press releases, UN press releases and UN News (RSS) | Sanctions announcements: new listings, renewals, committee decisions | 2 min |
+| EU Council press releases and UN News (RSS) | Sanctions announcements: new listings, renewals, committee decisions | 2 min |
 | GOV.UK: FCDO sanctions news, OTSI notices | UK designations and trade sanctions notices | 2 min |
 | GDELT news files | News of suspected breaches, **unverified** | checked every 60 s; GDELT publishes a file every 15 min |
 | Google News and Bing News searches (RSS) | News of suspected breaches, **unverified**, minutes after publication | 2 min |
