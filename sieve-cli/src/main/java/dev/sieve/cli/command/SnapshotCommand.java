@@ -1,7 +1,7 @@
 package dev.sieve.cli.command;
 
-import dev.sieve.cli.snapshot.EnforcementStep;
 import dev.sieve.cli.snapshot.CarryOver;
+import dev.sieve.cli.snapshot.EnforcementStep;
 import dev.sieve.cli.snapshot.FetchedSource;
 import dev.sieve.cli.snapshot.NewsStep;
 import dev.sieve.cli.snapshot.SnapshotFetcher;
@@ -12,6 +12,7 @@ import dev.sieve.core.model.ListSource;
 import dev.sieve.core.stats.DatasetStats;
 import dev.sieve.ingest.ProviderRegistry;
 import dev.sieve.ingest.enforcement.EnforcementFeed;
+import dev.sieve.ingest.enforcement.RegulatorNotices;
 import dev.sieve.ingest.media.GdeltBreachNews;
 import dev.sieve.ingest.media.GdeltGkgFeed;
 import dev.sieve.ingest.wikidata.WikidataLinks;
@@ -79,7 +80,7 @@ public class SnapshotCommand implements Callable<Integer> {
             names = "--no-enforcement",
             description =
                     "Skip fetching published sanctions enforcement actions from OFAC, OFSI, FinCEN,"
-                            + " the DOJ, HMRC and BIS, and news of suspected breaches (enforcement.json)")
+                            + " the DOJ, HMRC and BIS, regulator notices and news of suspected breaches (enforcement.json)")
     private boolean noEnforcement;
 
     @Option(
@@ -151,12 +152,21 @@ public class SnapshotCommand implements Callable<Integer> {
                     new EnforcementStep(
                             new EnforcementFeed(LocalDate.now(ZoneOffset.UTC).getYear()),
                             noNews ? List::of : () -> news.read(Duration.ofHours(24)),
+                            () -> RegulatorNotices.fetch(EnforcementFeed.http()),
                             Clock.systemUTC());
             EnforcementFeed.Result result = step.write(out);
             System.out.printf(
                     "%,d sanctions enforcement actions and %,d news articles of suspected breaches"
                             + " written%n",
                     result.actions().size(), step.newsCount());
+            System.out.printf("%,d regulator notices written%n", step.noticeCount());
+            step.noticeSources().stream()
+                    .filter(s -> s.error().isPresent())
+                    .forEach(
+                            s ->
+                                    System.out.printf(
+                                            "  %-6s notices FAILED: %s%n",
+                                            s.source(), s.error().get()));
             result.sources().stream()
                     .filter(s -> !s.loaded())
                     .forEach(
