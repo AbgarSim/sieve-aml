@@ -9,6 +9,7 @@ import dev.sieve.core.model.NameInfo;
 import dev.sieve.core.model.SanctionedEntity;
 import dev.sieve.core.model.SanctionsProgram;
 import dev.sieve.core.model.ScriptType;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -92,6 +93,14 @@ public final class StatsAggregator {
                 byCountry
                         .computeIfAbsent(code, c -> new CountryAccumulator())
                         .add(entity, byNationality.contains(code), byAddress.contains(code));
+            }
+            if (entity.vessel() != null && entity.vessel().flag() != null) {
+                Set<String> flag = new TreeSet<>();
+                resolveInto(List.of(entity.vessel().flag()), flag, unresolved);
+                flag.forEach(
+                        code ->
+                                byCountry.computeIfAbsent(code, c -> new CountryAccumulator())
+                                        .vesselsFlagged++);
             }
 
             Set<ProgramKey> entityPrograms = new HashSet<>();
@@ -249,6 +258,8 @@ public final class StatsAggregator {
         private int byAddress;
         private final Map<ListSource, Integer> bySource = new EnumMap<>(ListSource.class);
         private final Map<EntityType, Integer> byType = new EnumMap<>(EntityType.class);
+        private final Map<Integer, Integer> byListedYear = new TreeMap<>();
+        private int vesselsFlagged;
 
         void add(SanctionedEntity entity, boolean nationality, boolean address) {
             entities++;
@@ -256,10 +267,21 @@ public final class StatsAggregator {
             if (address) byAddress++;
             bySource.merge(entity.listSource(), 1, Integer::sum);
             byType.merge(entity.entityType(), 1, Integer::sum);
+            if (entity.listedDate() != null) {
+                byListedYear.merge(
+                        entity.listedDate().atZone(ZoneOffset.UTC).getYear(), 1, Integer::sum);
+            }
         }
 
         CountryStats toStats() {
-            return new CountryStats(entities, byNationality, byAddress, bySource, byType);
+            return new CountryStats(
+                    entities,
+                    byNationality,
+                    byAddress,
+                    bySource,
+                    byType,
+                    byListedYear,
+                    vesselsFlagged);
         }
     }
 

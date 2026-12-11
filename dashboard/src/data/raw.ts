@@ -50,6 +50,10 @@ export interface RawSources extends Header { sources: RawSource[] }
 export interface RawCountry {
   name: string; entities: number; byNationality?: number; byAddress?: number;
   bySource?: Record<string, number>; byType?: Partial<Record<RawType, number>>;
+  /** Entities by the year their list says they were first listed; absent before snapshots counted it. */
+  byListedYear?: Record<string, number>;
+  /** Listed vessels flying this country's flag. */
+  vesselsFlagged?: number;
 }
 export interface RawCountries extends Header {
   countries?: Record<string, RawCountry>;
