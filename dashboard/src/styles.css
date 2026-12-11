@@ -615,6 +615,8 @@ details.fold:not([open])>summary{border-bottom:0}
 .watch-kinds .xs{flex-basis:100%;line-height:1.35;margin-top:2px}
 .watch-arcs path:hover{stroke-opacity:.95}
 .watch-src{padding:0 10px 4px;line-height:1.4}
+.watch-ports circle{fill:var(--text-2);fill-opacity:.7;cursor:help}
+.watch-ports circle:hover{fill:var(--heading);fill-opacity:1}
 .watch-place-t{font-size:7px;font-weight:700;fill:var(--red);pointer-events:none}
 .watch-place-l{font-size:10px;fill:var(--heading);paint-order:stroke;stroke:var(--surface);stroke-width:3px;pointer-events:none}
 .watch-term .watch-kpis{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin:0}

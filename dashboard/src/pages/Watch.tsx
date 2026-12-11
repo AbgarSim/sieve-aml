@@ -47,8 +47,14 @@ function useExposure(want: boolean) {
 type F = Feature<Geometry, { name?: string }> & { id: string };
 type Layer = 'added' | 'removed' | 'enforcement' | 'news' | 'notices';
 /** Layers drawn over the map from their own files, off until switched on. */
-type Overlay = 'arcs' | 'flagarcs' | 'corridors' | 'chokepoints' | 'sts';
-const OVERLAYS: Overlay[] = ['arcs', 'flagarcs', 'corridors', 'chokepoints', 'sts'];
+type Overlay = 'arcs' | 'flagarcs' | 'corridors' | 'chokepoints' | 'sts' | 'ports';
+const OVERLAYS: Overlay[] = ['arcs', 'flagarcs', 'corridors', 'chokepoints', 'sts', 'ports'];
+/** World Port Index rows: name, country, latitude, longitude, harbour size (L, M, S, V). */
+type Port = [string, string, number, number, string];
+interface RawPorts { source: string; url: string; fetchedAt: string; ports: Port[] }
+const PORT_SIZE: Record<string, string> = { L: 'Large harbour', M: 'Medium harbour', S: 'Small harbour', V: 'Very small harbour' };
+let portsPending: Promise<RawPorts | null> | null = null;
+const loadPorts = () => (portsPending ??= fetchJson<RawPorts>('ports.json').catch(() => null));
 const CORRIDORS = corridorCounts();
 type Win = 7 | 30 | 90 | 365;
 type Shade = 'listed' | 'risk' | 'flags' | 'export' | 'owners';
@@ -181,6 +187,8 @@ export default function Watch() {
   useEffect(() => { if (view.on.has('arcs') && !arcsAll) loadRelations().then(r => setArcsAll(arcsOf(r))); }, [view.on, arcsAll]);
   useEffect(() => { if (view.on.has('flagarcs') && !flagArcs) loadRelations().then(r => setFlagArcs(flagArcsOf(r))); }, [view.on, flagArcs]);
   const flagShown = view.on.has('flagarcs') ? flagArcs : null;
+  const [ports, setPorts] = useState<RawPorts | null | undefined>(undefined);
+  useEffect(() => { if (view.on.has('ports') && ports === undefined) loadPorts().then(setPorts); }, [view.on, ports]);
   const arcs = useMemo(() => (arcsAll && view.on.has('arcs') ? arcsOfKinds(arcsAll, kinds) : null), [arcsAll, kinds, view.on]);
   const [mine, setMine] = useState(false);
   const watch = useWatchlist();
@@ -316,9 +324,11 @@ export default function Watch() {
                 <label className="watch-switch" title="Lines from the country of a listed vessel's owner, manager or other linked party to the flag the vessel flies: flag-hopping as the lists record it"><input type="checkbox" checked={view.on.has('flagarcs')} onChange={() => toggle('flagarcs')} /><span>Vessel owners → flags</span>{flagArcs && <span className="xs muted num">{fmt(flagArcs.reduce((a, x) => a + x.n, 0))}</span>}</label>
                 {view.on.has('flagarcs') && <div className="xs muted watch-src">{!flagArcs ? 'Loading links…' : flagArcs.length ? `From the lists' links between vessels and their owners, managers and other parties; a party in the flag's own country draws no line. ${cc ? 'Lines of ' + countryName(cc) + '.' : 'The 100 heaviest.'}` : 'Vessel flags arrive with the next nightly rebuild.'}</div>}
               </Group>
-              <Group title="Maritime" count={`${(['chokepoints', 'sts'] as const).filter(x => view.on.has(x)).length}/2`}>
+              <Group title="Maritime" count={`${(['chokepoints', 'sts', 'ports'] as const).filter(x => view.on.has(x)).length}/3`}>
                 <label className="watch-switch" title="Straits and canals most oil and goods by sea pass through"><input type="checkbox" checked={view.on.has('chokepoints')} onChange={() => toggle('chokepoints')} /><span>Chokepoints</span><span className="xs muted num">{CHOKEPOINTS.length}</span></label>
                 <label className="watch-switch" title="Sea areas official advisories name for ship-to-ship transfers that hide sanctioned cargo"><input type="checkbox" checked={view.on.has('sts')} onChange={() => toggle('sts')} /><span>Ship-to-ship transfer areas</span><span className="xs muted num">{STS_AREAS.length}</span></label>
+                <label className="watch-switch" title="Ports of the World Port Index; large and medium harbours first, the rest as you zoom in"><input type="checkbox" checked={view.on.has('ports')} onChange={() => toggle('ports')} /><span>Ports</span>{ports && <span className="xs muted num">{fmt(ports.ports.length)}</span>}</label>
+                {view.on.has('ports') && <div className="xs muted watch-src">{ports === undefined ? 'Loading ports…' : ports ? <>From the <a href={ports.url} target="_blank" rel="noopener">{ports.source}</a>, US government, read {ports.fetchedAt.slice(0, 10)}. Zoom in for smaller harbours.</> : 'Ports arrive with the next nightly rebuild.'}</div>}
               </Group>
               <Group title="Context" count={view.on.has('corridors') ? '1/1' : '0/1'}>
                 <label className="watch-switch" title="Countries that official US, UK and EU texts name as transshipment points for goods bound for Russia"><input type="checkbox" checked={view.on.has('corridors')} onChange={() => toggle('corridors')} /><span>Diversion corridors</span><span className="xs muted num">{Object.keys(CORRIDORS).length}</span></label>
@@ -327,7 +337,7 @@ export default function Watch() {
               {toast.node}
             </aside>
             <div className="card watch-map-card">
-              <WatchMap arcs={arcs} flagArcs={flagShown} overlays={view.on} counts={counts.per} on={on} cc={cc} onSelect={select} loading={loading || (shade === 'owners' && exposure === 'loading')} shade={shade} watched={watch.list} owned={typeof exposure === 'object' && exposure ? exposure.byCountry : null} />
+              <WatchMap arcs={arcs} flagArcs={flagShown} ports={view.on.has('ports') ? ports?.ports ?? null : null} overlays={view.on} counts={counts.per} on={on} cc={cc} onSelect={select} loading={loading || (shade === 'owners' && exposure === 'loading')} shade={shade} watched={watch.list} owned={typeof exposure === 'object' && exposure ? exposure.byCountry : null} />
             </div>
             <aside className="card watch-feed" aria-label="Latest events">
               <div className="card-h">
@@ -444,12 +454,12 @@ function Dossier({ cc, counts, watched, onWatch, exposure, onExposure }: { cc: s
   );
 }
 
-function WatchMap({ arcs, flagArcs, overlays, counts, on, cc, onSelect, loading, shade, watched, owned }: { arcs: Arc[] | null; flagArcs: FlagArc[] | null; overlays: Set<string>; counts: Record<Layer, Record<string, number>>; on: Set<Layer>; cc: string | null; onSelect: (c: string | null) => void; loading: boolean; shade: Shade; watched: Set<string>; owned: Record<string, Exposed[]> | null }) {
+function WatchMap({ arcs, flagArcs, ports, overlays, counts, on, cc, onSelect, loading, shade, watched, owned }: { arcs: Arc[] | null; flagArcs: FlagArc[] | null; ports: Port[] | null; overlays: Set<string>; counts: Record<Layer, Record<string, number>>; on: Set<Layer>; cc: string | null; onSelect: (c: string | null) => void; loading: boolean; shade: Shade; watched: Set<string>; owned: Record<string, Exposed[]> | null }) {
   const { theme } = useTheme();
   const wrap = useRef<HTMLDivElement>(null);
   const [features, setFeatures] = useState<F[] | null>(null);
   const [size, setSize] = useState({ w: 800, h: 460 });
-  const [tip, setTip] = useState<{ x: number; y: number; cc: string; arc?: Arc; flag?: FlagArc; place?: Place & { kind: string } } | null>(null);
+  const [tip, setTip] = useState<{ x: number; y: number; cc: string; arc?: Arc; flag?: FlagArc; place?: Place & { kind: string }; port?: Port } | null>(null);
   // Zoom and pan: wheel or pinch, drag, and the +/− buttons. Markers and borders keep their size.
   const svgRef = useRef<SVGSVGElement>(null);
   const zoomRef = useRef<d3.ZoomBehavior<SVGSVGElement, unknown> | null>(null);
@@ -510,6 +520,15 @@ function WatchMap({ arcs, flagArcs, overlays, counts, on, cc, onSelect, loading,
     const r = wrap.current.getBoundingClientRect(); let x = e.clientX - r.left + 14, y = e.clientY - r.top + 14;
     if (x > r.width - 240) x -= 254; if (y > r.height - 170) y -= 184;
     setTip({ x, y, cc: c, arc, place, flag });
+  };
+  // Ports projected once; smaller harbours appear as the map is zoomed in.
+  const portXY = useMemo(() => (geo && ports ? ports.map(p => ({ p, xy: geo.projection([p[3], p[2]]) })).filter(x => x.xy) as { p: Port; xy: [number, number] }[] : []), [geo, ports]);
+  const portMin = zt.k >= 4 ? 'LMSV' : zt.k >= 2 ? 'LMS' : 'LM';
+  const portTip = (e: React.MouseEvent, p: Port) => {
+    if (!wrap.current) return;
+    const r = wrap.current.getBoundingClientRect(); let x = e.clientX - r.left + 14, y = e.clientY - r.top + 14;
+    if (x > r.width - 240) x -= 254;
+    setTip({ x, y, cc: '', port: p });
   };
   const shownFlags = useMemo(() => {
     if (!flagArcs || !geo) return [];
@@ -596,6 +615,9 @@ function WatchMap({ arcs, flagArcs, overlays, counts, on, cc, onSelect, loading,
               })}
             </g>
           ))}
+          {portXY.length > 0 && <g className="watch-ports">
+            {portXY.filter(({ p }) => portMin.includes(p[4] || 'V')).map(({ p, xy }, i) => <circle key={i} cx={xy[0]} cy={xy[1]} r={(p[4] === 'L' ? 2.6 : p[4] === 'M' ? 1.9 : 1.3) / zt.k} onMouseMove={e => portTip(e, p)} onMouseLeave={() => setTip(null)} />)}
+          </g>}
           {places.map(p => (
             <g key={p.id} className={'watch-place ' + p.kind} transform={`translate(${p.x},${p.y}) scale(${1 / zt.k})`} onMouseMove={e => move(e, '', undefined, p)} onMouseLeave={() => setTip(null)} style={{ cursor: 'help' }}>
               {p.kind === 'sts'
@@ -622,6 +644,7 @@ function WatchMap({ arcs, flagArcs, overlays, counts, on, cc, onSelect, loading,
           : [3, 2, 1].map(l => <span key={l} className="watch-leg"><i className="wdot sq" style={{ background: RISK_FILL[l], opacity: RISK_OPACITY[l] }} />{['', 'Other official list', 'FATF call: EDD', 'FATF call: countermeasures'][l]}</span>)}
         {MAP_LAYERS.filter(l => on.has(l)).map(l => <span key={l} className="watch-leg"><i className={'wdot' + (l === 'news' ? ' ring' : l === 'enforcement' ? ' dia' : '')} style={{ background: l === 'news' ? 'transparent' : COLOR[l], borderColor: COLOR[l] }} />{LABEL[l].replace(' (unverified)', '')}</span>)}
         {overlays.has('corridors') && <span className="watch-leg"><i className="wdot sq" style={{ background: 'repeating-linear-gradient(45deg,var(--amber) 0 2px,transparent 2px 5px)' }} />Diversion corridors → Russia</span>}
+        {portXY.length > 0 && <span className="watch-leg"><i className="wdot" style={{ background: 'var(--text-2)', width: 5, height: 5 }} />Ports</span>}
         {overlays.has('chokepoints') && <span className="watch-leg"><i className="wdot dia" style={{ background: 'var(--surface)', borderColor: 'var(--heading)' }} />Chokepoints</span>}
         {overlays.has('sts') && <span className="watch-leg"><i className="wdot ring" style={{ borderColor: 'var(--red)', borderStyle: 'dashed' }} />Ship-to-ship transfer areas</span>}
         {shownFlags.length > 0 && <span className="watch-leg"><i style={{ display: 'inline-block', width: 14, height: 3, borderRadius: 2, background: 'var(--violet)' }} />Vessel owners → flags</span>}
@@ -633,6 +656,12 @@ function WatchMap({ arcs, flagArcs, overlays, counts, on, cc, onSelect, loading,
           <div className="row"><span>{tip.place.kind === 'sts' ? 'Ship-to-ship transfer area' : 'Chokepoint'}</span></div>
           <div className="xs" style={{ whiteSpace: 'normal' }}>{tip.place.note}</div>
           <div className="xs muted" style={{ whiteSpace: 'normal', marginTop: 4 }}>{tip.place.source.name}, {tip.place.source.asOf}</div>
+        </div>
+      )}
+      {tip?.port && (
+        <div className="tip on" style={{ left: tip.x, top: tip.y }}>
+          <div className="t">{tip.port[0]}</div>
+          <div className="row"><span>{tip.port[1]}</span><span>{PORT_SIZE[tip.port[4]] ?? ''}</span></div>
         </div>
       )}
       {tip?.flag && (
@@ -649,7 +678,7 @@ function WatchMap({ arcs, flagArcs, overlays, counts, on, cc, onSelect, loading,
           {(Object.entries(tip.arc.by) as [RelType, number][]).sort((p, q) => q[1] - p[1]).map(([t, n]) => <div key={t} className="row"><span><i className="wdot" style={{ background: `var(--rel-${t})` }} /> {REL_LABEL[t]}</span><span className="num">{fmt(n)}</span></div>)}
         </div>
       )}
-      {tip && !tip.arc && !tip.place && !tip.flag && (
+      {tip && !tip.arc && !tip.place && !tip.flag && !tip.port && (
         <div className="tip on" style={{ left: tip.x, top: tip.y }}>
           <div className="t"><Flag cc={tip.cc} />{countryName(tip.cc)}</div>
           <div className="row"><span>Listed entities</span><span className="num">{fmt(SIEVE.countryByCc[tip.cc]?.total ?? 0)}</span></div>
