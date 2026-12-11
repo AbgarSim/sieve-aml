@@ -519,6 +519,9 @@ tr[aria-expanded="true"] .cv{transform:rotate(90deg)}
 @media (prefers-reduced-motion:reduce){.watch-pulse{animation:none;display:none}}
 .watch-feed{display:flex;flex-direction:column;max-height:clamp(420px,68vh,760px);overflow:hidden}
 .watch-feed .card-h h3{display:flex;align-items:center;gap:7px}
+.watch-feed-tools{display:flex;align-items:center;gap:8px}
+.watch-rss{font-weight:600;letter-spacing:.04em;color:#c2410c;border:1px solid currentColor;border-radius:4px;padding:1px 5px;text-decoration:none}
+.watch-rss:hover{background:color-mix(in srgb,#c2410c 12%,transparent)}
 .watch-list{list-style:none;overflow-y:auto;flex:1;min-height:0}
 .watch-list li{display:flex;gap:10px;padding:10px 16px;border-bottom:1px solid var(--border);font-size:13px}
 .watch-list li>.wdot{margin-top:5px}
