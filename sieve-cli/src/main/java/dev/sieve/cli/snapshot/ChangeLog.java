@@ -15,7 +15,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -26,8 +28,11 @@ import org.slf4j.LoggerFactory;
  * <p>A record is new when its key was not in the previous night's {@code seen.json}, removed when
  * it was there, its list loaded tonight and the key is no longer published, and changed when its
  * content digest differs from the previous night's. A list that did not load tonight contributes
- * nothing, so a failed fetch never reads as a mass delisting. Counts are exact; the records listed
- * under {@code records} are capped at {@value #LISTED} per kind, in list order and then by name.
+ * nothing, so a failed fetch never reads as a mass delisting. Records of a list loaded for the
+ * first time, and records back on their list within days of leaving it, are not counted as new but
+ * noted per night ({@code firstLoad}, {@code restored}); a list that lost more than half its
+ * records in one night is named under {@code suspect}. Counts are exact; the records listed under
+ * {@code records} are capped at {@value #LISTED} per kind, in list order and then by name.
  *
  * <p>Format: {@code {formatVersion, generatedAt, nights: [{date, added, removed, changed, bySource:
  * {LIST: [added, removed, changed]}, records: {added: [{k, n, t, c, p}], removed: [...], changed:
@@ -73,7 +78,36 @@ final class ChangeLog {
         }
     }
 
+    /**
+     * What tonight's counts leave out, so a reader can tell list events from designations.
+     *
+     * @param firstLoads records of lists loaded for the first time, per list; not counted as added
+     * @param restored records back on their list within days of leaving it; not counted as added
+     * @param suspect lists that lost more than half their records tonight, most often a partial
+     *     download; their removals are counted, and readers may leave them out
+     */
+    record Notes(Map<String, Integer> firstLoads, int restored, Set<String> suspect) {
+
+        static final Notes NONE = new Notes(Map.of(), 0, Set.of());
+
+        Notes {
+            firstLoads = firstLoads == null ? Map.of() : Map.copyOf(firstLoads);
+            suspect = suspect == null ? Set.of() : Set.copyOf(suspect);
+        }
+    }
+
     private ChangeLog() {}
+
+    static void write(
+            ObjectMapper mapper,
+            Path file,
+            Instant now,
+            List<Entry> added,
+            List<Entry> removed,
+            List<Entry> changed)
+            throws IOException {
+        write(mapper, file, now, added, removed, changed, Notes.NONE);
+    }
 
     /**
      * Adds tonight's changes to the file, replacing a night of the same date, and drops nights
@@ -85,6 +119,7 @@ final class ChangeLog {
      * @param added records first seen tonight
      * @param removed records of loaded lists seen before and no longer published
      * @param changed records seen before whose content changed tonight
+     * @param notes what the counts leave out
      * @throws IOException when the file cannot be written
      */
     static void write(
@@ -93,7 +128,8 @@ final class ChangeLog {
             Instant now,
             List<Entry> added,
             List<Entry> removed,
-            List<Entry> changed)
+            List<Entry> changed,
+            Notes notes)
             throws IOException {
         List<JsonNode> nights = new ArrayList<>();
         if (Files.exists(file)) {
@@ -124,6 +160,13 @@ final class ChangeLog {
                         .findFirst()
                         .map(earlier -> merged(earlier, today, added, removed, changed))
                         .orElseGet(() -> night(today, added, removed, changed));
+        annotate(
+                night,
+                nights.stream()
+                        .filter(n -> today.equals(n.path("date").asText()))
+                        .findFirst()
+                        .orElse(null),
+                notes);
         nights.removeIf(n -> today.equals(n.path("date").asText()));
         // Through bytes rather than valueToTree, which needs a newer jackson-core than the
         // classpath has
@@ -146,6 +189,34 @@ final class ChangeLog {
                 added.size(),
                 removed.size(),
                 changed.size());
+    }
+
+    /**
+     * Adds tonight's notes to the night, on top of an earlier run's of the same day: {@code
+     * firstLoad} (records per list loaded for the first time), {@code restored} and {@code suspect}
+     * (lists that lost more than half their records). Each is left out when empty.
+     */
+    private static void annotate(Map<String, Object> night, JsonNode earlier, Notes notes) {
+        Map<String, Integer> firstLoad = new TreeMap<>(notes.firstLoads());
+        int restored = notes.restored();
+        Set<String> suspect = new TreeSet<>(notes.suspect());
+        if (earlier != null) {
+            earlier.path("firstLoad")
+                    .fields()
+                    .forEachRemaining(
+                            f -> firstLoad.merge(f.getKey(), f.getValue().asInt(), Integer::sum));
+            restored += earlier.path("restored").asInt();
+            earlier.path("suspect").forEach(v -> suspect.add(v.asText()));
+        }
+        if (!firstLoad.isEmpty()) {
+            night.put("firstLoad", firstLoad);
+        }
+        if (restored > 0) {
+            night.put("restored", restored);
+        }
+        if (!suspect.isEmpty()) {
+            night.put("suspect", suspect);
+        }
     }
 
     private static Map<String, Object> night(
