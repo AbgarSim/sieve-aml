@@ -22,7 +22,7 @@ import { useTheme } from '../lib/theme';
 type F = Feature<Geometry, { name?: string }> & { id: string };
 type Layer = 'added' | 'removed' | 'enforcement' | 'news';
 type Win = 7 | 30 | 90 | 365;
-type Shade = 'listed' | 'risk';
+type Shade = 'listed' | 'risk' | 'flags';
 
 /** One thing that happened, placed on the map by the countries it concerns. */
 interface Event { id: string; date: string; layer: Layer; countries: string[]; title: string; sub: string; to?: string; href?: string; tag?: string }
@@ -155,7 +155,7 @@ export default function Watch() {
 
           <div className="filters watch-bar">
             <div className="seg" role="group" aria-label="Time window">{WINDOWS.map(([w, l]) => <button key={w} aria-pressed={win === w} onClick={() => setWin(w)}>{l}</button>)}</div>
-            <div className="seg" role="group" aria-label="Shade countries by"><button aria-pressed={shade === 'listed'} onClick={() => setShade('listed')}>Listed entities</button><button aria-pressed={shade === 'risk'} onClick={() => setShade('risk')}>AML country risk</button></div>
+            <div className="seg" role="group" aria-label="Shade countries by"><button aria-pressed={shade === 'listed'} onClick={() => setShade('listed')}>Listed entities</button><button aria-pressed={shade === 'risk'} onClick={() => setShade('risk')}>AML country risk</button>{SIEVE.countries.some(c => c.vesselsFlagged) && <button aria-pressed={shade === 'flags'} onClick={() => setShade('flags')} title="Listed vessels by the flag they fly">Vessel flags</button>}</div>
             <button className="btn sm" aria-pressed={mine} disabled={!watch.list.size} title={watch.list.size ? 'Show only events about the countries you follow' : 'Follow a country from its profile first'} onClick={() => setMine(m => !m)}><Icon name="star" size={12} />My watchlist{watch.list.size ? ` · ${watch.list.size}` : ''}</button>
             <span className="sp" />
             <span className="small muted">Click a figure above to show or hide its layer · click a country to focus on it</span>
@@ -237,6 +237,8 @@ function Dossier({ cc, counts, watched, onWatch }: { cc: string; counts: Record<
         <div><span className="xs muted">Listed entities</span><b className="num">{fmt(c?.total ?? 0)}</b></div>
         {LAYERS.map(l => <div key={l}><span className="xs muted">{LABEL[l].replace(' (unverified)', '')}</span><b className="num" style={{ color: counts[l][cc] ? COLOR[l] : undefined }}>{fmt(counts[l][cc] ?? 0)}</b></div>)}
       </div>
+      {(c?.vesselsFlagged ?? 0) > 0 && <div className="small">Listed vessels flying its flag: <b className="num">{fmt(c!.vesselsFlagged)}</b> <span className="xs muted">(counted once per list)</span></div>}
+      {c && c.byListedYear.length > 1 && <Timeline years={c.byListedYear} />}
       {issuers.length > 0 && <div className="watch-issuers"><div className="xs muted">Listed by ({issuers.length} {issuers.length === 1 ? 'authority' : 'authorities'})</div>
         {issuers.slice(0, 6).map(([j, n]) => <HBar key={j} label={<><Flag cc={j.toLowerCase()} />{issuerName(j)}</>} pct={(n / imax) * 100} value={fmt(n)} />)}
         {issuers.length > 6 && <div className="xs muted">and {issuers.slice(6).map(([j]) => issuerName(j)).join(', ')}</div>}</div>}
@@ -264,9 +266,11 @@ function WatchMap({ counts, on, cc, onSelect, loading, shade, watched }: { count
     const path = d3.geoPath(projection);
     const max = d3.max(SIEVE.countries, c => c.total) ?? 1;
     const base = d3.scaleSequentialSqrt(d3.interpolateRgbBasis([cssVar('--map-0'), cssVar('--map-1')])).domain([0, max]);
+    const fmax = d3.max(SIEVE.countries, c => c.vesselsFlagged) || 1;
+    const flags = d3.scaleSequentialSqrt(d3.interpolateRgbBasis([cssVar('--map-0'), cssVar('--violet')])).domain([0, fmax]);
     const centre: Record<string, [number, number]> = {};
     for (const f of features) { const c = ISO_BY_NUMERIC[f.id]; if (c) { const p = projection(d3.geoCentroid(f)); if (p) centre[c] = p; } }
-    return { path, base, centre, sphere: path({ type: 'Sphere' }) ?? '' };
+    return { path, base, flags, fmax, centre, sphere: path({ type: 'Sphere' }) ?? '' };
   }, [features, size, theme]);
 
   const markerMax = useMemo(() => Math.max(1, ...LAYERS.flatMap(l => Object.values(counts[l]))), [counts]);
@@ -287,7 +291,8 @@ function WatchMap({ counts, on, cc, onSelect, loading, shade, watched }: { count
           {features!.map((f, i) => {
             const c = ISO_BY_NUMERIC[f.id], total = c ? SIEVE.countryByCc[c]?.total ?? 0 : 0;
             const lvl = c ? riskLevel(c) : 0, w = c ? watched.has(c) : false;
-            const fill = shade === 'risk' ? (lvl ? RISK_FILL[lvl] : 'var(--map-empty)') : total ? geo.base(total) : 'var(--map-empty)';
+            const vf = c ? SIEVE.countryByCc[c]?.vesselsFlagged ?? 0 : 0;
+            const fill = shade === 'risk' ? (lvl ? RISK_FILL[lvl] : 'var(--map-empty)') : shade === 'flags' ? (vf ? geo.flags(vf) : 'var(--map-empty)') : total ? geo.base(total) : 'var(--map-empty)';
             return <path key={f.id || "u" + i} d={geo.path(f) ?? ''} fill={fill} fillOpacity={shade === 'risk' && lvl ? RISK_OPACITY[lvl] : 1} stroke={c && c === cc ? 'var(--heading)' : w ? 'var(--accent)' : 'var(--map-stroke)'} strokeWidth={c && c === cc ? 1.4 : w ? 1.2 : 0.5} strokeDasharray={w && c !== cc ? '3 2' : undefined}
               style={{ cursor: c ? 'pointer' : 'default' }} onMouseMove={e => c && move(e, c)} onMouseLeave={() => setTip(null)} onClick={() => c && onSelect(c === cc ? null : c)} />;
           })}
@@ -310,7 +315,8 @@ function WatchMap({ counts, on, cc, onSelect, loading, shade, watched }: { count
       )}
       {(!geo || loading) && <div className="empty"><div className="skl" style={{ width: 160, height: 12, margin: '0 auto' }} /></div>}
       <div className="legend">
-        {shade === 'listed' ? <><span>Listed entities</span><span className="bar" style={{ background: `linear-gradient(90deg,${cssVar('--map-0')},${cssVar('--map-1')})` }} /></>
+        {shade === 'flags' && geo ? <><span>Listed vessels by flag</span><span className="num">0</span><span className="bar" style={{ background: `linear-gradient(90deg,${cssVar('--map-0')},${cssVar('--violet')})` }} /><span className="num">{fmt(geo.fmax)}</span></>
+          : shade === 'listed' ? <><span>Listed entities</span><span className="bar" style={{ background: `linear-gradient(90deg,${cssVar('--map-0')},${cssVar('--map-1')})` }} /></>
           : [3, 2, 1].map(l => <span key={l} className="watch-leg"><i className="wdot sq" style={{ background: RISK_FILL[l], opacity: RISK_OPACITY[l] }} />{['', 'FATF grey or EU list', 'FATF call: EDD', 'FATF call: countermeasures'][l]}</span>)}
         {LAYERS.filter(l => on.has(l)).map(l => <span key={l} className="watch-leg"><i className={'wdot' + (l === 'news' ? ' ring' : l === 'enforcement' ? ' dia' : '')} style={{ background: l === 'news' ? 'transparent' : COLOR[l], borderColor: COLOR[l] }} />{LABEL[l].replace(' (unverified)', '')}</span>)}
       </div>
@@ -318,10 +324,33 @@ function WatchMap({ counts, on, cc, onSelect, loading, shade, watched }: { count
         <div className="tip on" style={{ left: tip.x, top: tip.y }}>
           <div className="t"><Flag cc={tip.cc} />{countryName(tip.cc)}</div>
           <div className="row"><span>Listed entities</span><span className="num">{fmt(SIEVE.countryByCc[tip.cc]?.total ?? 0)}</span></div>
+          {(SIEVE.countryByCc[tip.cc]?.vesselsFlagged ?? 0) > 0 && <div className="row"><span>Listed vessels under its flag</span><span className="num">{fmt(SIEVE.countryByCc[tip.cc].vesselsFlagged)}</span></div>}
           {riskLevel(tip.cc) > 0 && <div className="row"><span style={{ color: RISK_FILL[riskLevel(tip.cc)] }}>{RISK_LABEL[riskLevel(tip.cc)]}</span></div>}
           {LAYERS.map(l => counts[l][tip.cc] ? <div key={l} className="row"><span><i className="wdot" style={{ background: COLOR[l] }} /> {LABEL[l]}</span><span className="num">{fmt(counts[l][tip.cc])}</span></div> : null)}
         </div>
       )}
+    </div>
+  );
+}
+
+/** Entities linked to a country by the year their list first listed them, for the last 20 years. */
+function Timeline({ years }: { years: [number, number][] }) {
+  const last = years[years.length - 1][0], first = Math.max(years[0][0], last - 19);
+  const by = new Map(years);
+  const rows = Array.from({ length: last - first + 1 }, (_, i) => [first + i, by.get(first + i) ?? 0] as const);
+  const before = years.filter(([y]) => y < first).reduce((a, [, n]) => a + n, 0);
+  const max = Math.max(1, ...rows.map(r => r[1])), peak = rows.reduce((a, r) => (r[1] > a[1] ? r : a));
+  const W = 320, H = 64, bw = W / rows.length;
+  return (
+    <div className="watch-timeline">
+      <div className="xs muted">First listed, by year · peak {peak[0]} ({fmt(peak[1])}){before ? ` · ${fmt(before)} before ${first}` : ''}</div>
+      <svg viewBox={`0 0 ${W} ${H + 12}`} role="img" aria-label={`Listings per year from ${first} to ${last}, peak ${peak[0]}`}>
+        {rows.map(([y, n], i) => { const h = (n / max) * H; return (
+          <rect key={y} x={i * bw + 1} y={H - h} width={bw - 2} height={Math.max(h, n ? 1 : 0)} rx={1.5} fill={y === peak[0] ? 'var(--red)' : 'var(--map-1)'}><title>{y}: {fmt(n)}</title></rect>
+        ); })}
+        <text x={0} y={H + 11} className="tl-ax">{first}</text>
+        <text x={W} y={H + 11} textAnchor="end" className="tl-ax">{last}</text>
+      </svg>
     </div>
   );
 }

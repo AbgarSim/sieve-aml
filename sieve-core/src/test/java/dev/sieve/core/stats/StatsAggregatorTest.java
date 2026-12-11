@@ -13,9 +13,12 @@ import dev.sieve.core.model.NameType;
 import dev.sieve.core.model.SanctionedEntity;
 import dev.sieve.core.model.SanctionsProgram;
 import dev.sieve.core.model.ScriptType;
+import dev.sieve.core.model.VesselDetails;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class StatsAggregatorTest {
@@ -96,6 +99,67 @@ class StatsAggregatorTest {
         SanctionedEntity entity = sample().get(0);
 
         assertThat(aggregator.countryCodes(entity)).containsExactly("CY", "RU");
+    }
+
+    @Test
+    void shouldCountListingYearsAndVesselFlagsWhenListsGiveThem() {
+        SanctionedEntity tanker =
+                new SanctionedEntity(
+                        "4",
+                        EntityType.VESSEL,
+                        ListSource.UK_HMT,
+                        name("DARK STAR", ScriptType.LATIN),
+                        List.of(),
+                        List.of(),
+                        List.of(),
+                        List.of(),
+                        List.of(),
+                        List.of(),
+                        List.of(),
+                        null,
+                        null,
+                        null,
+                        List.of(),
+                        VesselDetails.of("Comoros", "Crude Oil Tanker", null, null, null),
+                        List.of(),
+                        Instant.parse("2023-05-19T00:00:00Z"),
+                        null,
+                        Set.of(),
+                        List.of(),
+                        List.of());
+        SanctionedEntity person =
+                new SanctionedEntity(
+                        "5",
+                        EntityType.INDIVIDUAL,
+                        ListSource.UK_HMT,
+                        name("Oleg Sidorov", ScriptType.LATIN),
+                        List.of(),
+                        List.of(),
+                        List.of(),
+                        List.of("Russia"),
+                        List.of(),
+                        List.of(),
+                        List.of(),
+                        null,
+                        null,
+                        null,
+                        List.of(),
+                        null,
+                        List.of(),
+                        Instant.parse("2022-02-24T12:00:00Z"),
+                        null,
+                        Set.of(),
+                        List.of(),
+                        List.of());
+
+        DatasetStats stats = aggregator.aggregate(List.of(tanker, person));
+
+        CountryStats comoros = stats.byCountry().get("KM");
+        assertThat(comoros.vesselsFlagged()).isEqualTo(1);
+        assertThat(comoros.entities()).isZero();
+        assertThat(stats.byCountry().get("RU").byListedYear()).containsExactly(Map.entry(2022, 1));
+        assertThat(stats.byCountry().get("RU").vesselsFlagged()).isZero();
+        assertThat(stats.linkedCountries()).isEqualTo(1);
     }
 
     private static List<SanctionedEntity> sample() {

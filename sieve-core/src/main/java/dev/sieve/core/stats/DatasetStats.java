@@ -45,4 +45,14 @@ public record DatasetStats(
                         ? new UnresolvedCountries(0, Map.of())
                         : unresolvedCountries;
     }
+
+    /**
+     * Counts the countries at least one entity is linked to by nationality, citizenship or address.
+     * A country that only flags listed vessels is in {@link #byCountry()} but not counted here.
+     *
+     * @return the number of linked countries
+     */
+    public int linkedCountries() {
+        return (int) byCountry.values().stream().filter(c -> c.entities() > 0).count();
+    }
 }
