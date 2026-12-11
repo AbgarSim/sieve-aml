@@ -125,6 +125,7 @@ class RelationGraphTest {
         assertThat(graph.edges().getFirst().relation().type()).isEqualTo(RelationType.OWNERSHIP);
         assertThat(graph.toJson().get("home"))
                 .isEqualTo(Map.of("OFAC_SDN/ofac-1", "IR", "OFAC_SDN/ofac-2", "PA"));
+        assertThat(graph.toJson().get("flags")).isEqualTo(Map.of("OFAC_SDN/ofac-2", "PA"));
     }
 
     @Test
