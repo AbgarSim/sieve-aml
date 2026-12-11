@@ -145,6 +145,9 @@ jobs:
       - name: Write RSS feeds
         # Last 30 days of listings, delistings, enforcement actions and regulator notices: one feed for all, one per country, one per program
         run: node dashboard/scripts/feeds.mjs dashboard/dist/data dashboard/dist/feeds https://sieveaml.org || echo "Feeds not written"
+      - name: Fetch the World Port Index
+        # NGA Pub. 150, US government, public domain: ports for the Sanctions watch map. Not reachable from the browser
+        run: node dashboard/scripts/ports.mjs dashboard/dist/data || echo "Ports not written"
       - name: Index faces in list photos
         # Face descriptors of the photos lists publish for listed people, for the onboarding scan's unverified look-alike hint
         working-directory: dashboard
