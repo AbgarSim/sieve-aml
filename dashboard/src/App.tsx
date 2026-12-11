@@ -8,6 +8,7 @@ import Sources from './pages/Sources';
 import Changes from './pages/Changes';
 import Downloads from './pages/Downloads';
 import Monitoring from './pages/Monitoring';
+import Watch from './pages/Watch';
 import Report from './pages/Report';
 import Onboarding from './pages/Onboarding';
 import ComponentSheet from './pages/ComponentSheet';
@@ -30,6 +31,7 @@ export default function App() {
       <Route path="/source/:id" element={<Source />} />
       <Route path="/changes" element={<Changes />} />
       <Route path="/downloads" element={<Downloads />} />
+      <Route path="/watch" element={<Watch />} />
       <Route path="/monitoring" element={<Monitoring />} />
       <Route path="/report" element={<Report />} />
       <Route path="/onboard" element={<Onboarding />} />
