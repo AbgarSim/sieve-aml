@@ -299,8 +299,9 @@ tr[aria-expanded="true"] .cv{transform:rotate(90deg)}
 .ftr .dis{flex-basis:100%;color:var(--text-2)}
 
 /* responsive */
-@media (max-width:1400px){.search{width:210px}}
-@media (max-width:1200px){.g6{grid-template-columns:repeat(3,minmax(0,1fr))}.g7,.g8{grid-template-columns:repeat(4,minmax(0,1fr))}.nav a{padding:6px 8px}.pill{display:none}.search{width:170px}}
+@media (max-width:1600px){.search{width:240px}}
+@media (max-width:1400px){.search{width:160px}.nav a{padding:6px 8px}}
+@media (max-width:1200px){.g6{grid-template-columns:repeat(3,minmax(0,1fr))}.g7,.g8{grid-template-columns:repeat(4,minmax(0,1fr))}.nav a{padding:6px 8px}.pill{display:none}.search{width:110px}}
 @media (max-width:1024px){.search{width:150px}.g3{grid-template-columns:repeat(2,minmax(0,1fr))}.g2-1,.g2{grid-template-columns:minmax(0,1fr)}.sgrid{grid-template-columns:200px minmax(0,1fr)}.egrid,.eprof{grid-template-columns:minmax(0,1fr)}.eside{position:static}}
 @media (max-width:1080px){
   .nav{display:none}.menu-btn{display:inline-flex}.pill{display:none}
@@ -491,3 +492,41 @@ tr[aria-expanded="true"] .cv{transform:rotate(90deg)}
 .ob-foot{margin-top:4px}
 .ob .card-h h3{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;word-break:break-all}
 @media (max-width:720px){.ob-start{grid-template-columns:1fr}.ob-fields,.ob-fields.compact{grid-template-columns:1fr!important}.ob-verdict-h{flex-direction:column;align-items:flex-start}.ob .tbl th:nth-child(3),.ob .tbl td:nth-child(3){min-width:160px}.ob .card{overflow-x:auto}}
+
+/* Sanctions watch: map-first view of recent listings, delistings, enforcement and breach news */
+.wdot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none;border:1.5px solid transparent;vertical-align:middle}
+.wdot.ring{border-width:2px}.wdot.dia{border-radius:1px;transform:rotate(45deg);width:8px;height:8px}
+.watch-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.watch-kpi{text-align:left;cursor:pointer;transition:opacity .15s,border-color .15s}
+.watch-kpi .l{display:flex;align-items:center;gap:7px}
+.watch-kpi:hover{border-color:var(--border-strong)}
+.watch-kpi.off{opacity:.45}
+.watch-bar{border:0;padding:0 0 12px}
+.watch-grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start}
+.watch-map-card{overflow:hidden}
+.watch-map.map-wrap{border-radius:12px;height:clamp(420px,68vh,760px)}
+.watch-map svg{cursor:default}
+.watch-map .legend{flex-wrap:wrap;max-width:calc(100% - 28px)}
+.watch-leg{display:inline-flex;align-items:center;gap:5px;margin-left:6px}
+.watch-pulse{transform-box:fill-box;transform-origin:center;animation:watchpulse 2.4s ease-out infinite;stroke-width:1.5}
+@keyframes watchpulse{0%{transform:scale(1);opacity:.9}100%{transform:scale(2.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){.watch-pulse{animation:none;display:none}}
+.watch-feed{display:flex;flex-direction:column;max-height:clamp(420px,68vh,760px);overflow:hidden}
+.watch-feed .card-h h3{display:flex;align-items:center;gap:7px}
+.watch-list{list-style:none;overflow-y:auto;flex:1;min-height:0}
+.watch-list li{display:flex;gap:10px;padding:10px 16px;border-bottom:1px solid var(--border);font-size:13px}
+.watch-list li>.wdot{margin-top:5px}
+.watch-row{min-width:0;flex:1;display:grid;gap:3px}
+.watch-row .nm{font-weight:500;color:var(--heading);overflow-wrap:anywhere}
+.watch-row .nm a{color:inherit}
+.watch-row .badge{height:18px;font-size:10px;padding:0 6px}
+.watch-tags{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.watch-tags button{color:var(--text-2);padding:1px 4px;border-radius:4px}
+.watch-tags button:hover{background:var(--surface-2)}
+.watch-dossier{padding:12px 16px;border-bottom:1px solid var(--border);display:grid;gap:10px}
+.watch-dossier-k{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+.watch-dossier-k div{display:grid;gap:2px}
+.watch-dossier-k b{font-size:18px;font-weight:500;color:var(--heading)}
+.watch-dossier .btn{justify-self:start}
+@media (max-width:1024px){.watch-grid{grid-template-columns:minmax(0,1fr)}.watch-feed{max-height:none}.watch-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:720px){.watch-map.map-wrap{height:300px}}
