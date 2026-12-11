@@ -159,6 +159,7 @@ class StatsAggregatorTest {
         assertThat(comoros.entities()).isZero();
         assertThat(stats.byCountry().get("RU").byListedYear()).containsExactly(Map.entry(2022, 1));
         assertThat(stats.byCountry().get("RU").vesselsFlagged()).isZero();
+        assertThat(stats.linkedCountries()).isEqualTo(1);
     }
 
     private static List<SanctionedEntity> sample() {

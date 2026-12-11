@@ -217,7 +217,7 @@ public final class SnapshotWriter {
                 stats.totalEntities(),
                 overlap.distinctEntities(),
                 graph.edges().size(),
-                stats.byCountry().size(),
+                stats.linkedCountries(),
                 published.stream().mapToInt(e -> e.relations().size()).sum(),
                 links.linkedFrom().size(),
                 seen.added().size(),
@@ -244,7 +244,7 @@ public final class SnapshotWriter {
         map.put("totalNames", stats.totalNames());
         map.put("sourcesTotal", ListSource.values().length);
         map.put("sourcesLoaded", loaded);
-        map.put("countries", stats.byCountry().size());
+        map.put("countries", stats.linkedCountries());
         map.put("distinctPrograms", stats.distinctPrograms());
         map.put("byType", stats.byType());
         map.put("byTopic", byTopic);
@@ -553,7 +553,7 @@ public final class SnapshotWriter {
         row.put("totalEntities", stats.totalEntities());
         row.put("distinctEntities", overlap.distinctEntities());
         row.put("totalNames", stats.totalNames());
-        row.put("countries", stats.byCountry().size());
+        row.put("countries", stats.linkedCountries());
         row.put("bySource", bySource);
         rows.add(row);
         rows.sort(Comparator.comparing(r -> String.valueOf(r.get("date"))));
