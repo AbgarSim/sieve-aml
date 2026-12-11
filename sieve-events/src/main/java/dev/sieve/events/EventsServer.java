@@ -23,6 +23,8 @@ import java.util.concurrent.CountDownLatch;
  *   <li>{@code SIEVE_EVENTS_NOTICES_SECONDS} (default 60), {@code SIEVE_EVENTS_DOJ_SECONDS} (60),
  *       {@code SIEVE_EVENTS_BIS_SECONDS} (300), {@code SIEVE_EVENTS_NEWS_SECONDS} (60): time
  *       between reads of each source; 0 turns a source off
+ *   <li>{@code SIEVE_EVENTS_FEEDS_SECONDS} (default 120): official feeds (EU Council, UN, FCDO,
+ *       OTSI); {@code SIEVE_EVENTS_NEWS_FEEDS_SECONDS} (default 120): news searches, unverified
  *   <li>{@code SIEVE_EVENTS_WINDOW_HOURS} (default 48): how long an item is kept
  * </ul>
  */
@@ -65,6 +67,18 @@ public final class EventsServer {
             sources.add(
                     Sources.gdelt(
                             new GdeltBreachNews(), Duration.ofSeconds(news), Duration.ofHours(24)));
+        }
+
+        long feeds = number(env, "SIEVE_EVENTS_FEEDS_SECONDS", 120);
+        long newsFeeds = number(env, "SIEVE_EVENTS_NEWS_FEEDS_SECONDS", 120);
+        for (Feeds.Spec spec :
+                Feeds.defaults(
+                        Duration.ofSeconds(Math.max(feeds, 1)),
+                        Duration.ofSeconds(Math.max(newsFeeds, 1)))) {
+            boolean isNews = spec.type() == LiveEvent.Type.NEWS;
+            if ((isNews ? newsFeeds : feeds) > 0) {
+                sources.add(Feeds.source(spec, fetcher, clock));
+            }
         }
 
         Poller poller = new Poller(sources, store, clock);

@@ -56,7 +56,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           grep -E "WARN|ERROR|New live items" events.log | grep -v '^\s*at ' | head -40 || true
       - name: Publish the image
-        if: github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: |
           echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
           IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/sieve-events
