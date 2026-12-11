@@ -49,6 +49,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -197,12 +198,18 @@ public final class SnapshotWriter {
                             .map(FetchedSource::source)
                             .toList());
         }
+        List<ChangeLog.Entry> removed = seen.removed();
         Map<String, Object> seenJson = header(now);
         seenJson.put("records", seen.rows());
         writeJson(seenFile, seenJson);
-        List<ChangeLog.Entry> removed = seen.removed();
         ChangeLog.write(
-                mapper, outDir.resolve("changes.json"), now, seen.added(), removed, seen.changed());
+                mapper,
+                outDir.resolve("changes.json"),
+                now,
+                seen.added(),
+                removed,
+                seen.changed(),
+                new ChangeLog.Notes(seen.firstLoads(), seen.restored(), seen.suspect()));
         writeHistory(outDir.resolve("history.json"), stats, everything, overlap, now);
         RelationGraph graph = RelationGraph.of(all, published, countries);
         Map<String, Object> relations = header(now);
@@ -703,15 +710,46 @@ public final class SnapshotWriter {
      */
     private static final class Seen {
 
+        /** Days a delisted record's row is kept, so that a record which comes back is not new. */
+        static final int TOMBSTONE_DAYS = 30;
+
+        /**
+         * A list that loses more than this share of its records in one night, and at least {@link
+         * #SUSPECT_MIN} of them, is marked suspect: more often a partial download than a delisting.
+         */
+        static final double SUSPECT_SHARE = 0.5;
+
+        static final int SUSPECT_MIN = 100;
+
         private final Map<String, List<String>> previous;
+        private final Map<String, List<String>> gone;
+        private final Set<String> knownSources = new HashSet<>();
         private final Map<String, List<String>> rows = new TreeMap<>();
         private final LocalDate today;
         private final List<ChangeLog.Entry> added = new ArrayList<>();
         private final List<ChangeLog.Entry> changed = new ArrayList<>();
+        private final Map<String, Integer> firstLoads = new TreeMap<>();
+        private final Set<String> suspect = new TreeSet<>();
+        private int restored;
+        private List<ChangeLog.Entry> removed;
 
-        private Seen(Map<String, List<String>> previous, LocalDate today) {
+        private Seen(
+                Map<String, List<String>> previous,
+                Map<String, List<String>> gone,
+                LocalDate today) {
             this.previous = previous;
+            this.gone = gone;
             this.today = today;
+            previous.keySet().forEach(k -> knownSources.add(sourceOf(k)));
+            gone.keySet().forEach(k -> knownSources.add(sourceOf(k)));
+        }
+
+        private static String sourceOf(String key) {
+            return key.substring(0, key.indexOf('/'));
+        }
+
+        private static boolean isTombstone(List<String> row) {
+            return row.size() > 5 && !row.get(5).isBlank();
         }
 
         /**
@@ -720,6 +758,7 @@ public final class SnapshotWriter {
         static Seen read(
                 ObjectMapper mapper, Path file, List<FetchedSource> fetched, LocalDate today) {
             Map<String, List<String>> previous = new HashMap<>();
+            Map<String, List<String>> gone = new HashMap<>();
             if (Files.exists(file)) {
                 try {
                     mapper.readTree(file.toFile())
@@ -730,21 +769,29 @@ public final class SnapshotWriter {
                                         List<String> row = new ArrayList<>();
                                         e.getValue().forEach(v -> row.add(v.asText()));
                                         if (row.size() >= 3 && e.getKey().contains("/")) {
-                                            previous.put(e.getKey(), row);
+                                            (isTombstone(row) ? gone : previous)
+                                                    .put(e.getKey(), row);
                                         }
                                     });
                 } catch (IOException e) {
                     log.warn("Ignoring unreadable record history [file={}]", file, e);
                 }
             }
-            Seen seen = new Seen(previous, today);
+            Seen seen = new Seen(previous, gone, today);
             Set<String> loaded = new HashSet<>();
             fetched.stream()
                     .filter(f -> f.status() == FetchedSource.Status.LOADED)
                     .forEach(f -> loaded.add(f.source().name()));
             previous.forEach(
                     (key, row) -> {
-                        if (!loaded.contains(key.substring(0, key.indexOf('/')))) {
+                        if (!loaded.contains(sourceOf(key))) {
+                            seen.rows.put(key, row);
+                        }
+                    });
+            String oldest = today.minusDays(TOMBSTONE_DAYS).toString();
+            gone.forEach(
+                    (key, row) -> {
+                        if (!loaded.contains(sourceOf(key)) || row.get(5).compareTo(oldest) > 0) {
                             seen.rows.put(key, row);
                         }
                     });
@@ -765,7 +812,15 @@ public final class SnapshotWriter {
             String now = today.toString();
             String first = old == null ? now : old.get(0);
             String change = old == null ? now : old.get(1);
-            if (old == null) {
+            List<String> tomb = old == null ? gone.get(key) : null;
+            if (tomb != null) {
+                // Back after a delisting within the last days: most often a list that briefly
+                // dropped records, so it keeps its first seen date and is not new
+                first = tomb.get(0);
+                restored++;
+            } else if (old == null && !knownSources.contains(entry.source())) {
+                firstLoads.merge(entry.source(), 1, Integer::sum);
+            } else if (old == null) {
                 added.add(entry);
             } else if (comparable(old.get(2)) && !digest.equals(old.get(2))) {
                 change = now;
@@ -792,24 +847,67 @@ public final class SnapshotWriter {
 
         /**
          * Records seen before, on a list that loaded tonight, that are no longer published: their
-         * name and type come from the previous row, when it kept them. Call after every record of
-         * the night has been stamped.
+         * name and type come from the previous row, when it kept them. Each is kept as a dated
+         * tombstone row for {@value #TOMBSTONE_DAYS} days, and a list that lost more than half its
+         * records is marked {@link #suspect() suspect}. Call after every record of the night has
+         * been stamped; later calls return the same list.
          */
         List<ChangeLog.Entry> removed() {
+            if (removed == null) {
+                removed = findRemoved();
+            }
+            return removed;
+        }
+
+        private List<ChangeLog.Entry> findRemoved() {
             List<ChangeLog.Entry> removed = new ArrayList<>();
+            Map<String, Integer> before = new HashMap<>();
+            Map<String, Integer> lost = new HashMap<>();
             previous.forEach(
                     (key, row) -> {
-                        if (!rows.containsKey(key)) {
-                            removed.add(
-                                    new ChangeLog.Entry(
-                                            key,
-                                            row.size() > 3 ? row.get(3) : null,
-                                            row.size() > 4 ? row.get(4) : null,
-                                            List.of(),
-                                            List.of()));
+                        before.merge(sourceOf(key), 1, Integer::sum);
+                        if (rows.containsKey(key)) {
+                            return;
+                        }
+                        String name = row.size() > 3 && !row.get(3).isEmpty() ? row.get(3) : null;
+                        String type = row.size() > 4 && !row.get(4).isEmpty() ? row.get(4) : null;
+                        removed.add(new ChangeLog.Entry(key, name, type, List.of(), List.of()));
+                        lost.merge(sourceOf(key), 1, Integer::sum);
+                    });
+            for (ChangeLog.Entry e : removed) {
+                List<String> row = previous.get(e.key());
+                rows.put(
+                        e.key(),
+                        List.of(
+                                row.get(0),
+                                row.get(1),
+                                row.get(2),
+                                e.name() == null ? "" : e.name(),
+                                e.type() == null ? "" : e.type(),
+                                today.toString()));
+            }
+            lost.forEach(
+                    (source, n) -> {
+                        if (n >= SUSPECT_MIN && n > SUSPECT_SHARE * before.get(source)) {
+                            suspect.add(source);
                         }
                     });
             return removed;
+        }
+
+        /** Records of lists Sieve had never loaded before tonight, per list: not new listings. */
+        Map<String, Integer> firstLoads() {
+            return firstLoads;
+        }
+
+        /** Records back on their list within {@value #TOMBSTONE_DAYS} days of leaving it. */
+        int restored() {
+            return restored;
+        }
+
+        /** Lists that lost more than half their records tonight. */
+        Set<String> suspect() {
+            return suspect;
         }
 
         LocalDate today() {
