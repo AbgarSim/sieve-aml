@@ -27,14 +27,15 @@ import java.util.TreeMap;
  * record it names, keyed by {@link SnapshotWriter#key snapshot key}. A target id is looked up in
  * the holder's own list first and then among every other list's records, where it must be unique.
  * Links to records that are never published (politically exposed persons and their relatives),
- * links to positions rather than entities, links a record has to itself and targets no list
- * carries are left out and counted in {@code dropped}. When a list states both a plain link and a
- * typed one between the same two records, as OFAC does for a vessel and its owner, only the typed
- * one is kept.
+ * links to positions rather than entities, links a record has to itself and targets no list carries
+ * are left out and counted in {@code dropped}. When a list states both a plain link and a typed one
+ * between the same two records, as OFAC does for a vessel and its owner, only the typed one is
+ * kept.
  *
  * <p>Every record at either end of an edge gets a home country in {@code home}, so the graph can
  * place it on the map: its first nationality or citizenship, else the country of its first address,
- * else a vessel's flag. Records with no resolvable country are left out of {@code home}.
+ * else a vessel's flag. Records with no resolvable country are left out of {@code home}. Vessels
+ * also get their flag in {@code flags}, so the map can draw owner-to-flag lines.
  */
 final class RelationGraph {
 
@@ -43,11 +44,17 @@ final class RelationGraph {
 
     private final List<Edge> edges;
     private final Map<String, String> home;
+    private final Map<String, String> flags;
     private final Map<String, Integer> dropped;
 
-    private RelationGraph(List<Edge> edges, Map<String, String> home, Map<String, Integer> dropped) {
+    private RelationGraph(
+            List<Edge> edges,
+            Map<String, String> home,
+            Map<String, String> flags,
+            Map<String, Integer> dropped) {
         this.edges = edges;
         this.home = home;
+        this.flags = flags;
         this.dropped = dropped;
     }
 
@@ -130,14 +137,17 @@ final class RelationGraph {
         Map<String, SanctionedEntity> byKey = new HashMap<>();
         published.forEach(e -> byKey.put(SnapshotWriter.key(e), e));
         Map<String, String> home = new TreeMap<>();
+        Map<String, String> flags = new TreeMap<>();
         for (Edge edge : edges) {
             for (String key : List.of(edge.from(), edge.to())) {
                 if (!home.containsKey(key)) {
-                    homeCountry(byKey.get(key), countries).ifPresent(cc -> home.put(key, cc));
+                    SanctionedEntity entity = byKey.get(key);
+                    homeCountry(entity, countries).ifPresent(cc -> home.put(key, cc));
+                    flagCountry(entity, countries).ifPresent(cc -> flags.put(key, cc));
                 }
             }
         }
-        return new RelationGraph(List.copyOf(edges), home, dropped);
+        return new RelationGraph(List.copyOf(edges), home, flags, dropped);
     }
 
     private static Optional<SanctionedEntity> resolve(
@@ -181,6 +191,25 @@ final class RelationGraph {
         return Optional.empty();
     }
 
+    /**
+     * Returns the flag a vessel flies, as an ISO code.
+     *
+     * @param entity the entity
+     * @return its flag, or empty when it is no vessel or the flag can't be resolved
+     */
+    static Optional<String> flagCountry(SanctionedEntity entity, CountryNormalizer countries) {
+        if (entity.vessel() == null || entity.vessel().flag() == null) {
+            return Optional.empty();
+        }
+        for (String part : countries.split(entity.vessel().flag())) {
+            Optional<String> code = countries.toIso2(part);
+            if (code.isPresent()) {
+                return code;
+            }
+        }
+        return Optional.empty();
+    }
+
     List<Edge> edges() {
         return edges;
     }
@@ -219,6 +248,7 @@ final class RelationGraph {
         map.put("stats", stats);
         map.put("edges", rows);
         map.put("home", home);
+        map.put("flags", flags);
         return map;
     }
 }
