@@ -18,6 +18,7 @@ import { cssVar, fmt, host } from '../lib/format';
 import { HBar } from '../components/HBar';
 import { RISK_LISTS, riskEntries, riskLevel } from '../data/jurisdictions';
 import { useTheme } from '../lib/theme';
+import { useToast } from '../lib/useToast';
 
 type F = Feature<Geometry, { name?: string }> & { id: string };
 type Layer = 'added' | 'removed' | 'enforcement' | 'news';
@@ -133,6 +134,8 @@ export default function Watch() {
     return Object.entries(by).sort((a, b) => b[1] - a[1]);
   }, [enforcement, start]);
 
+  const brief = useMemo(() => (loading ? [] : briefOf({ all, changes: changes ?? null, enforcement: enforcement ?? null, start, end, label: WINDOWS.find(w => w[0] === win)![1], cc })), [loading, all, changes, enforcement, start, end, win, cc]);
+
   const select = (c: string | null) => setParams(p => { const n = new URLSearchParams(p); if (c) n.set('country', c); else n.delete('country'); return n; }, { replace: true });
   const toggle = (l: Layer) => setOn(s => { const n = new Set(s); n.has(l) ? n.delete(l) : n.add(l); return n.size ? n : new Set(LAYERS); });
 
@@ -170,6 +173,7 @@ export default function Watch() {
                 {cc ? <h3 className="cl"><Flag cc={cc} />{countryName(cc)}</h3> : <h3>{mine ? 'My watchlist' : 'Latest'} · {WINDOWS.find(w => w[0] === win)![1]}</h3>}
                 {cc ? <button className="btn sm" onClick={() => select(null)}>All countries</button> : <span className="small muted num">{fmt(feed.length)}</span>}
               </div>
+              {brief.length > 0 && <Brief lines={brief} />}
               {cc && <Dossier cc={cc} counts={counts.per} watched={watch.list.has(cc)} onWatch={() => watch.toggle(cc)} />}
               {loading ? <div className="empty"><div className="skl" style={{ width: 160, height: 12, margin: '0 auto' }} /></div>
                 : !feed.length ? <div className="empty" style={{ padding: '32px 16px' }}><span className="small">Nothing in this window{cc ? ' for ' + countryName(cc) : ''}. Try a longer window.</span></div>
@@ -352,5 +356,63 @@ function Timeline({ years }: { years: [number, number][] }) {
         <text x={W} y={H + 11} textAnchor="end" className="tl-ax">{last}</text>
       </svg>
     </div>
+  );
+}
+
+const top = (m: Record<string, number>, k: number) => Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, k);
+const plural = (n: number, one: string, many = one + 's') => `${fmt(n)} ${n === 1 ? one : many}`;
+const joinAnd = (xs: string[]) => (xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1]);
+
+/** A short written summary of the window, for a briefing note: listings, where, which programs, enforcement, news. */
+function briefOf({ all, changes, enforcement, start, end, label, cc }: { all: Event[]; changes: RawChanges | null; enforcement: RawEnforcement | null; start: string; end: string; label: string; cc: string | null }): string[] {
+  const out: string[] = [];
+  const where = cc ? ` linked to ${countryName(cc)}` : '';
+  const evs = all.filter(e => e.date > start && (!cc || e.countries.includes(cc)));
+  const added = evs.filter(e => e.layer === 'added'), removed = evs.filter(e => e.layer === 'removed');
+  if (!cc) {
+    let a = 0, r = 0; const bySrc: Record<string, number> = {};
+    for (const n of nightsOf(changes)) if (n.date > start) { a += n.added; r += n.removed; for (const [id, v] of Object.entries(n.bySource ?? {})) bySrc[id] = (bySrc[id] ?? 0) + v[0]; }
+    const lists = top(bySrc, 3).filter(([, n]) => n > 0).map(([id, n]) => `${SIEVE.byId[id]?.name ?? id} (${fmt(n)})`);
+    out.push(`In the ${label} to ${end}: ${plural(a, 'new listing')} and ${plural(r, 'delisting')}.${lists.length ? ` Most new listings came from ${joinAnd(lists)}.` : ''}`);
+    const byC: Record<string, number> = {};
+    for (const e of added) for (const c of e.countries) byC[c] = (byC[c] ?? 0) + 1;
+    const cs = top(byC, 4).map(([c, n]) => `${countryName(c)} (${fmt(n)})`);
+    if (cs.length) out.push(`The countries most named in new listings were ${joinAnd(cs)}.`);
+  } else {
+    const lists = top(Object.fromEntries(Object.entries(added.reduce<Record<string, number>>((m, e) => ((m[e.sub] = (m[e.sub] ?? 0) + 1), m), {}))), 3).map(([l, n]) => `${l} (${fmt(n)})`);
+    out.push(`In the ${label} to ${end}: ${plural(added.length, 'new listing')} and ${plural(removed.length, 'delisting')}${where}.${lists.length ? ` New listings came from ${joinAnd(lists)}.` : ''}`);
+  }
+  const progs: Record<string, number> = {};
+  for (const e of added) if (e.tag) progs[e.tag] = (progs[e.tag] ?? 0) + 1;
+  const ps = top(progs, 3).map(([p, n]) => `${p} (${fmt(n)})`);
+  if (ps.length) out.push(`Leading programs: ${joinAnd(ps)}.`);
+  const acts = (enforcement?.actions ?? []).filter(a => a.date > start && (!cc || a.targets.includes(cc)));
+  if (acts.length) {
+    const big = acts.filter(a => a.amount).sort((x, y) => (y.amount ?? 0) - (x.amount ?? 0))[0];
+    out.push(`${plural(acts.length, 'enforcement action')} published${where ? ' over programs targeting ' + countryName(cc!) : ''}${big ? `; the largest, ${money(big.amount!, big.currency)} by ${big.source}${big.party ? ' against ' + big.party : ''}` : ''}.`);
+  } else out.push(`No enforcement action was published${where ? ' over programs targeting ' + countryName(cc!) : ''}.`);
+  const news = evs.filter(e => e.layer === 'news');
+  if (news.length) {
+    const byC: Record<string, number> = {};
+    for (const e of news) for (const c of e.countries) byC[c] = (byC[c] ?? 0) + 1;
+    const cs = cc ? [] : top(byC, 3).map(([c]) => countryName(c));
+    out.push(`${plural(news.length, 'press report')} of suspected breaches (unverified)${cs.length ? `, mostly about ${joinAnd(cs)}` : ''}.`);
+  }
+  return out;
+}
+
+function Brief({ lines }: { lines: string[] }) {
+  const toast = useToast();
+  const copy = () => {
+    const text = lines.join(' ') + '\n\nSource: Sieve, ' + location.href;
+    navigator.clipboard?.writeText(text).then(() => toast.show('Brief copied'), () => toast.show('Could not copy'));
+  };
+  return (
+    <details className="watch-brief">
+      <summary><b>Brief</b> <span>{lines[0]}</span></summary>
+      <p>{lines.slice(1).join(' ')}</p>
+      <button className="btn sm" onClick={copy}>Copy brief</button>
+      {toast.node}
+    </details>
   );
 }

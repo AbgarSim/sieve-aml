@@ -543,3 +543,9 @@ a.badge:hover{text-decoration:none;filter:brightness(1.1)}
 .watch-timeline{display:grid;gap:4px}
 .watch-timeline svg{width:100%;height:auto;display:block}
 .watch-timeline .tl-ax{font-size:9px;fill:var(--muted);font-family:'JetBrains Mono',monospace}
+.watch-brief{padding:10px 16px;border-bottom:1px solid var(--border);font-size:13px;color:var(--text-2)}
+.watch-brief summary{cursor:pointer;list-style:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.watch-brief summary::-webkit-details-marker{display:none}
+.watch-brief[open] summary{display:block}
+.watch-brief summary b{color:var(--accent-text);font-weight:600;margin-right:4px}
+.watch-brief p{margin:6px 0 8px}
