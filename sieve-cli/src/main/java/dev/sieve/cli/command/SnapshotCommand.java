@@ -128,7 +128,7 @@ public class SnapshotCommand implements Callable<Integer> {
                 fetched.stream().filter(f -> f.status() == FetchedSource.Status.LOADED).count();
         System.out.printf(
                 "Snapshot written to %s: %,d entities from %d lists, %d countries%n",
-                out.toAbsolutePath(), stats.totalEntities(), loaded, stats.byCountry().size());
+                out.toAbsolutePath(), stats.totalEntities(), loaded, stats.linkedCountries());
         fetched.stream()
                 .filter(f -> f.status() != FetchedSource.Status.LOADED)
                 .forEach(
