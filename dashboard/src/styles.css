@@ -569,3 +569,8 @@ details.fold:not([open])>summary{border-bottom:0}
 /* a line of figures under a page title, in place of a row of stat cards */
 .statline{display:flex;flex-wrap:wrap;gap:6px 20px;color:var(--text-2)}
 .statline b{color:var(--heading);font-weight:500}
+.emenu .card-b{display:grid;gap:2px;padding-top:8px;padding-bottom:8px}
+.emenu button{text-align:left;padding:6px 8px;border-radius:6px;font-size:13px;color:var(--text-2)}
+.emenu button:hover{background:var(--surface-2);color:var(--heading)}
+.eprof [id^="e-"]{scroll-margin-top:76px}
+@media (max-width:1024px){.emenu{display:none}}
