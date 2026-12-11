@@ -19,7 +19,7 @@ export default function Downloads() {
   useEffect(() => { document.title = 'Download the data — Sieve'; }, []);
   return (
     <>
-      <Header active="Downloads" />
+      <Header active="Data" />
       <main className="wrap page">
         <section className="blk">
           <div className="blk-h"><h1>Download the data</h1><p>Every published record as CSV and JSON Lines, rebuilt every night with the rest of the site. A daily changes file lists what was added, removed or changed.</p></div>

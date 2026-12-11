@@ -1,10 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import * as d3 from 'd3';
-import * as topojson from 'topojson-client';
-import type { Feature, Geometry } from 'geojson';
-import type { Topology, GeometryCollection } from 'topojson-specification';
-import WORLD from 'world-atlas/countries-110m.json?url';
 import { Header } from '../components/Header';
 import { Footer } from '../components/Footer';
 import { Flag } from '../components/Flag';
@@ -12,23 +7,17 @@ import { HBar } from '../components/HBar';
 import { StatTile } from '../components/StatTile';
 import { Chip, StatusDot } from '../components/Badges';
 import { Icon } from '../lib/icons';
-import { ISO_NUMERIC, UNNUMBERED_FEATURES, countryName } from '../data/iso';
+import { countryName } from '../data/iso';
 import { KIND_LABEL, loadEnforcement, money, type Authority, type EnforcementAction, type RawEnforcement, type SuspectedBreach } from '../data/enforcement';
 import { PROGRAM_BY_COUNTRY, loadReports, reportLink, type BreachReport } from '../data/reports';
-import { cssVar, fmt, host } from '../lib/format';
-import { useTheme } from '../lib/theme';
+import { fmt, host } from '../lib/format';
 
-type F = Feature<Geometry, { name?: string }> & { id: string };
 type Period = 'all' | '10y' | '5y' | '1y';
-type View = 'targets' | 'flows' | 'news' | 'reports';
-const ISO_BY_NUMERIC = Object.fromEntries(Object.entries(ISO_NUMERIC).map(([a, n]) => [n, a]));
 const AUTHORITIES: Authority[] = ['OFAC', 'OFSI', 'FINCEN', 'DOJ', 'HMRC', 'BIS'];
 const ACOL: Record<Authority, string> = { OFAC: 'var(--accent)', OFSI: 'var(--amber)', FINCEN: 'var(--violet)', DOJ: 'var(--red)', HMRC: 'var(--green)', BIS: 'var(--blue)' };
 const ALABEL: Record<Authority, string> = { OFAC: 'OFAC', OFSI: 'OFSI', FINCEN: 'FinCEN', DOJ: 'DOJ', HMRC: 'HMRC', BIS: 'BIS' };
 const PERIODS: [Period, string][] = [['all', 'All years'], ['10y', '10 years'], ['5y', '5 years'], ['1y', '12 months']];
 const PAGE = 50;
-const VIEW_LABEL: Record<View, string> = { targets: 'Targeted countries', flows: 'Authority to target', news: 'News reports (unverified)', reports: 'User reports (reviewed)' };
-const UNIT: Record<View, [string, string]> = { targets: ['actions', 'No published breach of a program targeting this country'], flows: ['actions', 'No published breach of a program targeting this country'], news: ['news reports, unverified', 'No news report of a breach of a program targeting this country'], reports: ['user reports, reviewed', 'No accepted user report involving this country'] };
 const NEWS_DAYS = 90;
 
 const since = (p: Period) => {
@@ -37,26 +26,22 @@ const since = (p: Period) => {
   return d.toISOString().slice(0, 10);
 };
 
-/** Sanctions breaches: published enforcement actions, mapped by the country each breached program targets. */
+/** Sanctions breaches: published enforcement actions, news of suspected breaches and reviewed user reports. Their map is a layer of Watch. */
 export default function Monitoring() {
   const [data, setData] = useState<RawEnforcement | null | undefined>(undefined);
   const [err, setErr] = useState<string | null>(null);
   const [reports, setReports] = useState<BreachReport[]>([]);
   useEffect(() => {
-    document.title = 'Monitoring — Sieve';
+    document.title = 'Enforcement — Sieve';
     loadEnforcement().then(setData).catch(e => setErr(String(e)));
     loadReports().then(r => setReports(r.reports)).catch(() => setReports([]));
   }, []);
   return (
     <>
-      <Header active="Monitoring" />
+      <Header active="Enforcement" />
       <main className="wrap page">
         <section className="blk">
-          <div className="blk-h"><h1>Sanctions breach monitoring</h1><p>Penalties, disclosures and criminal cases for sanctions breaches, as the enforcing authorities publish them{data?.generatedAt ? <> · checked {data.generatedAt.slice(0, 10)}</> : null}</p></div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 16 }}>
-              <Link className="btn pri" to={reportLink()}><Icon name="warn" size={16} />Report a suspected breach</Link>
-              <span className="small muted">Seen a breach the authorities have not published? Send it with public sources; reviewed reports are added below.</span>
-            </div>
+          <div className="blk-h"><h1>Sanctions enforcement</h1><p>Penalties, disclosures and criminal cases for sanctions breaches, as the enforcing authorities publish them{data?.generatedAt ? <> · checked {data.generatedAt.slice(0, 10)}</> : null}</p></div>
           {data === undefined && !err && <div className="card empty"><div className="skl" style={{ width: 160, height: 12, margin: '0 auto' }} /></div>}
           {err && <div className="card empty"><Icon name="warn" size={36} /><h3>Enforcement data unavailable</h3>{err}</div>}
           {data === null && <div className="card empty"><Icon name="info" size={36} /><h3>No enforcement data yet</h3>The nightly snapshot adds it from its next run.</div>}
@@ -85,13 +70,18 @@ function Body({ d, reports }: { d: RawEnforcement; reports: BreachReport[] }) {
   const usd = sum('USD'), gbp = sum('GBP');
   const located = shown.filter(a => a.targets.length).length;
   const news = d.suspected ?? [];
+  const targeted = useMemo(() => {
+    const by: Record<string, number> = {};
+    for (const a of shown) for (const c of a.targets) by[c] = (by[c] ?? 0) + 1;
+    return Object.entries(by).sort((a, b) => countryName(a[0]).localeCompare(countryName(b[0])));
+  }, [shown]);
   const toggle = (a: Authority) => setAuth(s => { const n = new Set(s); n.has(a) ? n.size > 1 && n.delete(a) : n.add(a); return n; });
 
   return (
     <>
       {d.sample && <div className="callout" style={{ marginBottom: 16, borderColor: 'var(--amber)' }}><Icon name="warn" size={18} /><span><b>Sample data.</b> Every name and number here is fictional.</span></div>}
       <div className="grid g6" style={{ marginBottom: 20 }}>
-        <StatTile label="Actions" value={fmt(shown.length)} note={`${fmt(located)} placed on the map${shown[0] ? `, latest ${shown[0].date}` : ''}`} />
+        <StatTile label="Actions" value={fmt(shown.length)} note={`${fmt(located)} tied to a country${shown[0] ? `, latest ${shown[0].date}` : ''}`} />
         <StatTile label="Last 12 months" value={fmt(shown.filter(a => a.date >= yearAgo).length)} note="published in the past year" />
         <StatTile label="US civil penalties" value={usd ? money(usd, 'USD') : '—'} note="OFAC, FinCEN and BIS, in USD" />
         <StatTile label="UK penalties" value={gbp ? money(gbp, 'GBP') : '—'} note="OFSI and HMRC, total in GBP" />
@@ -104,8 +94,12 @@ function Body({ d, reports }: { d: RawEnforcement; reports: BreachReport[] }) {
           <div className="seg" role="group" aria-label="Authority">{AUTHORITIES.map(a => <button key={a} aria-pressed={auth.has(a)} onClick={() => toggle(a)}><i style={{ display: 'inline-block', width: 8, height: 8, borderRadius: 2, background: ACOL[a], marginRight: 6 }} />{ALABEL[a]}</button>)}</div>
           <span className="sp" />
           <div className="seg" role="group" aria-label="Period">{PERIODS.map(([p, l]) => <button key={p} aria-pressed={period === p} onClick={() => setPeriod(p)}>{l}</button>)}</div>
+          <select className="sel" aria-label="Targeted country" value={country ?? ''} onChange={e => setCountry(e.target.value || null)}>
+            <option value="">All targeted countries</option>
+            {targeted.map(([cc, n]) => <option key={cc} value={cc}>{countryName(cc)} · {fmt(n)}</option>)}
+          </select>
+          <Link className="btn sm" to={country ? `/?country=${country}` : '/'}><Icon name="globe" size={12} />{country ? `${countryName(country)} on the map` : 'See on the map'}</Link>
         </div>
-        <BreachMap actions={shown} news={news} reports={reports} selected={country} onSelect={setCountry} />
       </div>
 
       <div className="grid g2" style={{ marginBottom: 20 }}>
@@ -150,98 +144,6 @@ function Body({ d, reports }: { d: RawEnforcement; reports: BreachReport[] }) {
             <tbody>{d.sources.map(s => <tr key={s.id}><td><span className="cl"><Flag cc={s.cc} />{s.name}</span></td><td>{s.authority}</td><td className="r num">{fmt(s.actions)}</td><td><StatusDot status={s.status === 'OK' ? 'loaded' : 'failed'} />{s.error && <span className="small muted"> {s.error}</span>}</td><td><a href={s.url} target="_blank" rel="noopener" className="cl">{host(s.url)} <Icon name="ext" size={12} /></a></td></tr>)}</tbody></table>
         </div>
         <div className="map-foot"><span>A breach is placed on the country its sanctions program targets, as the notice names it; programs against terrorism, narcotics, proliferation or cyber activity have no country. FinCEN enforces anti-money-laundering law, so its actions are counted but placed on the map only when the notice ties a country to sanctions. Criminal cases are the DOJ releases whose title is about breaking sanctions, and the BIS and HMRC releases about export or sanctions prosecutions. HMRC settles trade sanctions and export control offences together, and BIS enforces US export controls, so their actions are counted but placed on the map only when they name a sanctioned country.</span></div>
-      </div>
-    </>
-  );
-}
-
-function BreachMap({ actions, news, reports, selected, onSelect }: { actions: EnforcementAction[]; news: SuspectedBreach[]; reports: BreachReport[]; selected: string | null; onSelect: (cc: string | null) => void }) {
-  const { theme } = useTheme();
-  const [features, setFeatures] = useState<F[] | null>(null);
-  const [geoErr, setGeoErr] = useState(false);
-  const [view, setView] = useState<View>('targets');
-  const [tip, setTip] = useState<{ x: number; y: number; cc: string } | null>(null);
-  const wrap = useRef<HTMLDivElement>(null);
-  const svgRef = useRef<SVGSVGElement>(null);
-  const [size, setSize] = useState({ w: 800, h: 480 });
-  useEffect(() => { fetch(WORLD).then(r => r.json()).then((t: Topology) => setFeatures((topojson.feature(t, t.objects.countries as GeometryCollection) as unknown as { features: F[] }).features.map(f => ({ ...f, id: f.id ?? UNNUMBERED_FEATURES[f.properties?.name ?? ''] ?? '' })))).catch(() => setGeoErr(true)); }, []);
-  useEffect(() => { const el = wrap.current; if (!el) return; const ro = new ResizeObserver(() => setSize({ w: el.clientWidth, h: el.clientHeight })); ro.observe(el); return () => ro.disconnect(); }, []);
-
-  const byCountry = useMemo(() => {
-    const m: Record<string, { n: number; by: Record<string, number>; usd: number; gbp: number; last: string }> = {};
-    if (view === 'news') { for (const b of news) for (const cc of b.targets) { const r = (m[cc] ??= { n: 0, by: {}, usd: 0, gbp: 0, last: '' }); r.n++; if (b.seenAt.slice(0, 10) > r.last) r.last = b.seenAt.slice(0, 10); } return m; }
-    if (view === 'reports') { for (const b of reports) for (const cc of b.targets) { const r = (m[cc] ??= { n: 0, by: {}, usd: 0, gbp: 0, last: '' }); r.n++; if (b.acceptedAt > r.last) r.last = b.acceptedAt; } return m; }
-    for (const a of actions) for (const cc of a.targets) {
-      const r = (m[cc] ??= { n: 0, by: {}, usd: 0, gbp: 0, last: '' });
-      r.n++; r.by[a.source] = (r.by[a.source] ?? 0) + 1;
-      if (a.amount && a.kind === 'CIVIL_PENALTY') a.currency === 'GBP' ? (r.gbp += a.amount) : (r.usd += a.amount);
-      if (a.date > r.last) r.last = a.date;
-    }
-    return m;
-  }, [actions, news, reports, view]);
-  const flows = useMemo(() => { const m = new Map<string, number>(); actions.forEach(a => a.targets.forEach(t => { const k = a.cc + '>' + t; m.set(k, (m.get(k) ?? 0) + 1); })); return [...m].map(([k, n]) => [...k.split('>'), n] as [string, string, number]); }, [actions]);
-
-  const geo = useMemo(() => {
-    if (!features) return null;
-    const { w, h } = size;
-    const projection = d3.geoNaturalEarth1().fitExtent([[8, 8], [w - 8, h - 8]], { type: 'Sphere' });
-    const path = d3.geoPath(projection);
-    const max = Math.max(1, ...Object.values(byCountry).map(r => r.n));
-    const color = d3.scaleSequentialSqrt(d3.interpolateRgbBasis([cssVar('--map-0'), cssVar('--map-1'), cssVar('--map-2')])).domain([0, max]);
-    const cent: Record<string, [number, number]> = {}; features.forEach(f => { const cc = ISO_BY_NUMERIC[f.id]; if (cc) cent[cc] = d3.geoCentroid(f); });
-    const fl = flows.filter(f => cent[f[0]] && cent[f[1]]); const fmax = d3.max(fl, f => f[2]) ?? 1;
-    return { projection, path, max, color, cent, flows: fl, fmax, sphere: path({ type: 'Sphere' }) ?? '' };
-  }, [features, size, byCountry, flows, theme]);
-
-  useEffect(() => {
-    if (!svgRef.current || !geo) return;
-    const svg = d3.select(svgRef.current), g = svg.select<SVGGElement>('g.zoom');
-    svg.call(d3.zoom<SVGSVGElement, unknown>().scaleExtent([1, 8]).translateExtent([[0, 0], [size.w, size.h]]).on('zoom', e => g.attr('transform', e.transform)));
-  }, [geo, size]);
-
-  const onMove = (e: React.MouseEvent, cc: string | undefined) => {
-    if (!cc || !wrap.current) { setTip(null); return; }
-    const r = wrap.current.getBoundingClientRect(); let x = e.clientX - r.left + 14, y = e.clientY - r.top + 14;
-    if (x > r.width - 280) x -= 294; if (y > r.height - 180) y -= 194;
-    setTip({ x, y, cc });
-  };
-  const t = tip && byCountry[tip.cc];
-  return (
-    <>
-      <div className="tabs" role="tablist" style={{ padding: '0 16px' }}>
-        {(['targets', 'flows', 'news', 'reports'] as View[]).map(v => <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)}>{VIEW_LABEL[v]}</button>)}
-      </div>
-      <div className="map-wrap" ref={wrap}>
-        {geo && (
-          <svg ref={svgRef} viewBox={`0 0 ${size.w} ${size.h}`} role="img" aria-label="World map of sanctions breaches by targeted country">
-            <g className="zoom">
-              <path d={geo.sphere} fill="none" stroke="var(--border)" />
-              {features!.map(f => { const cc = ISO_BY_NUMERIC[f.id]; const v = cc ? byCountry[cc]?.n ?? 0 : 0; return (
-                <path key={f.id} d={geo.path(f) ?? ''} fill={v ? geo.color(v) : 'var(--map-empty)'} stroke={cc && cc === selected ? 'var(--heading)' : 'var(--map-stroke)'} strokeWidth={cc && cc === selected ? 1.5 : 0.5} opacity={view === 'flows' ? 0.55 : 1}
-                  style={{ cursor: v ? 'pointer' : 'default' }} onMouseMove={e => onMove(e, cc)} onMouseLeave={() => setTip(null)} onClick={() => v && onSelect(cc === selected ? null : cc!)} />
-              ); })}
-              {view === 'flows' && <>
-                {geo.flows.map((f, i) => <path key={i} d={geo.path({ type: 'LineString', coordinates: [geo.cent[f[0]], geo.cent[f[1]]] }) ?? ''} fill="none" stroke={f[0] === 'GB' ? 'var(--amber)' : 'var(--accent)'} strokeWidth={0.6 + (4 * f[2]) / geo.fmax} strokeOpacity={0.7} strokeLinecap="round" />)}
-                {[...new Set(geo.flows.map(f => f[0]))].map(c => { const p = geo.projection(geo.cent[c])!; return <circle key={c} cx={p[0]} cy={p[1]} r={4} fill={c === 'GB' ? 'var(--amber)' : 'var(--accent)'} />; })}
-              </>}
-            </g>
-          </svg>
-        )}
-        {!geo && !geoErr && <div className="empty"><div className="skl" style={{ width: 160, height: 12, margin: '0 auto' }} /></div>}
-        {geoErr && <div className="empty"><Icon name="globe" size={36} /><h3>Map geometry unavailable</h3></div>}
-        {geo && <div className="legend"><span className="num">0</span><span className="bar" style={{ background: `linear-gradient(90deg,${cssVar('--map-0')},${cssVar('--map-1')},${cssVar('--map-2')})` }} /><span className="num">{fmt(geo.max)}</span><span>{UNIT[view][0].split(',')[0]}</span></div>}
-        {tip && (
-          <div className="tip on" style={{ left: tip.x, top: tip.y }}>
-            <div className="t"><Flag cc={tip.cc} />{countryName(tip.cc)}</div>
-            <div className="n num">{fmt(t?.n ?? 0)}<span className="small muted" style={{ fontSize: 12 }}> {UNIT[view][0]}</span></div>
-            {t ? <>
-              {AUTHORITIES.filter(a => t.by[a]).map(a => <div key={a} className="row"><span>{ALABEL[a]}</span><span className="num">{fmt(t.by[a])}</span></div>)}
-              {t.usd > 0 && <div className="row"><span>Penalties (USD)</span><span className="num">{money(t.usd, 'USD')}</span></div>}
-              {t.gbp > 0 && <div className="row"><span>Penalties (GBP)</span><span className="num">{money(t.gbp, 'GBP')}</span></div>}
-              <div className="row"><span>Latest</span><span className="num">{t.last}</span></div>
-            </> : <div className="muted">{UNIT[view][1]}</div>}
-          </div>
-        )}
       </div>
     </>
   );

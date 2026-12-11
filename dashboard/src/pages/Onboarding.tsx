@@ -347,5 +347,5 @@ export default function Onboarding() {
     </main>
   );
   if (embed) return body;
-  return <><Header active="Onboarding" />{body}<Footer /></>;
+  return <><Header active="Screen" />{body}<Footer /></>;
 }

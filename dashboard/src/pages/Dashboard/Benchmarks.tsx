@@ -30,10 +30,10 @@ export function Benchmarks() {
         <Card t="Concurrency scaling" s="v3 throughput, 1 → 200 concurrent" foot={docs}><LineChart xLog series={[{ pts: B.rampUp.map(r => [r[0], r[1]]), color: 'var(--map-1)' }]} yLabel="req/s" xLabel="concurrency" xFmt={String} /></Card>
         <Card t="Latency p50 / p99" s="per request incl. HTTP, ms" foot={docs}><LineChart xLog yLog series={[{ pts: B.rampUp.map(r => [r[0], r[2]]), color: 'var(--map-1)', label: 'p50' }, { pts: B.rampUp.map(r => [r[0], r[3]]), color: 'var(--amber)', label: 'p99' }]} yLabel="ms" xLabel="concurrency" xFmt={String} yFmt={String} /></Card>
         <Card t="Threshold sensitivity" s="v3 throughput by match threshold" foot={docs}>
-          <table className="tbl" style={{ fontSize: 12 }}>
+          <div style={{ overflowX: 'auto' }}><table className="tbl" style={{ fontSize: 12 }}>
             <thead><tr><th>Threshold</th><th className="r">req/s</th><th className="r">avg ms</th><th className="r">p99 ms</th></tr></thead>
             <tbody>{B.thresholds.map(r => <tr key={r[0]}><td className="num" style={{ color: 'var(--heading)' }}>{r[0].toFixed(2)}</td><td className="r num">{fmt(r[1])}</td><td className="r num">{r[2]}</td><td className="r num">{r[3]}</td></tr>)}</tbody>
-          </table>
+          </table></div>
         </Card>
       </div>
     </>

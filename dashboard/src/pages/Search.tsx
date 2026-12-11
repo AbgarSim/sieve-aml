@@ -101,7 +101,7 @@ export default function Search() {
 
   return (
     <>
-      <Header active="Search" hideSearch />
+      <Header active="Screen" hideSearch />
       <main className="wrap page">
         <div style={{ maxWidth: 760, margin: '0 auto 28px' }}>
           <h1 style={{ marginBottom: 12 }}>Screen a name</h1>
