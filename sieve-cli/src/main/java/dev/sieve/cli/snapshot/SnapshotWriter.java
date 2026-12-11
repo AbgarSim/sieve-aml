@@ -343,6 +343,12 @@ public final class SnapshotWriter {
         row.put("byAddress", country.byAddress());
         row.put("bySource", country.bySource());
         row.put("byType", country.byType());
+        if (!country.byListedYear().isEmpty()) {
+            row.put("byListedYear", new TreeMap<>(country.byListedYear()));
+        }
+        if (country.vesselsFlagged() > 0) {
+            row.put("vesselsFlagged", country.vesselsFlagged());
+        }
         return row;
     }
 

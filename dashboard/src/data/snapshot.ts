@@ -74,6 +74,10 @@ export interface Country {
   /** Entities linked by nationality or address. */
   total: number; nationality: number; address: number;
   bySource: Record<string, number>; byType: Record<EntityType, number>;
+  /** [year, entities first listed that year], oldest first; empty when the snapshot has no listing years. */
+  byListedYear: [number, number][];
+  /** Listed vessels flying this country's flag. */
+  vesselsFlagged: number;
 }
 
 export interface Snapshot {
@@ -151,6 +155,8 @@ function adapt(o: RawOverview, s: RawSources, c: RawCountries, history: RawHisto
     cc, num: ISO_NUMERIC[cc] ?? cc, name: r.name || countryName(cc),
     total: r.entities, nationality: r.byNationality ?? 0, address: r.byAddress ?? 0,
     bySource: r.bySource ?? {}, byType: typeCounts(r.byType),
+    byListedYear: Object.entries(r.byListedYear ?? {}).map(([y, n]) => [Number(y), n] as [number, number]).sort((a, b) => a[0] - b[0]),
+    vesselsFlagged: r.vesselsFlagged ?? 0,
   }));
 
   const authorities: Record<string, string[]> = {};
