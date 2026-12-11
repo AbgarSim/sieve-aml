@@ -223,7 +223,10 @@ export default function Watch() {
             <aside className="card watch-feed" aria-label="Latest events">
               <div className="card-h">
                 {cc ? <h3 className="cl"><Flag cc={cc} />{countryName(cc)}</h3> : <h3>{program ? REGIME_BY_ID[program].label + ' program' : mine ? 'My watchlist' : 'Latest'} · {WINDOWS.find(w => w[0] === win)![1]}</h3>}
-                {cc ? <button className="btn sm" onClick={() => select(null)}>All countries</button> : program ? <button className="btn sm" onClick={() => pick(null)}>All programs</button> : <span className="small muted num">{fmt(feed.length)}</span>}
+                <span className="watch-feed-tools">
+                  <a className="watch-rss xs" href={'feeds/' + (cc ? 'country/' + cc : program ? 'program/' + program : 'all') + '.xml'} title={'RSS feed of the last 30 days' + (cc ? ' for ' + countryName(cc) : program ? ' under the ' + REGIME_BY_ID[program].label + ' program' : '')}>RSS</a>
+                  {cc ? <button className="btn sm" onClick={() => select(null)}>All countries</button> : program ? <button className="btn sm" onClick={() => pick(null)}>All programs</button> : <span className="small muted num">{fmt(feed.length)}</span>}
+                </span>
               </div>
               {brief.length > 0 && <Brief lines={brief} />}
               {cc && <Dossier cc={cc} counts={counts.per} watched={watch.list.has(cc)} onWatch={() => watch.toggle(cc)} exposure={exposure} onExposure={() => setWantExposure(true)} />}

@@ -13,6 +13,7 @@ import { countryName, ISO_NUMERIC } from '../data/iso';
 import { FIELD_LABEL, hasCriteria, parseDate, type Criteria, type FieldMatch } from '../data/evidence';
 import { fmt } from '../lib/format';
 import { jaroWinkler as jw, normalize as norm, tokens } from '../lib/jw';
+import { ScreeningRecord } from '../components/ScreeningRecord';
 
 type FacetKey = 'source' | 'topic' | 'type' | 'country' | 'program';
 type Filters = Record<FacetKey, Set<string>>;
@@ -97,6 +98,10 @@ export default function Search() {
     ['program', 'Program', count('program', e => e.programs), k => <span className="num" style={{ fontSize: 12 }}>{k}</span>],
   ];
   const set = (v: string) => { setQ(v); inp.current?.focus(); };
+  const [printedAt, setPrintedAt] = useState<Date | null>(null);
+  const printRecord = () => { setPrintedAt(new Date()); setTimeout(() => window.print(), 50); };
+  const LABELS: Record<FacetKey, string> = { source: 'List', topic: 'Topic', type: 'Type', country: 'Country', program: 'Program' };
+  const activeFilters = (Object.keys(f) as FacetKey[]).filter(k => f[k].size).map(k => [LABELS[k], [...f[k]].map(v => k === 'source' ? D.byId[v]?.name ?? v : v)] as [string, string[]]);
   const examples = D.snapshot.sample ? EXAMPLES : [];
 
   return (
@@ -150,10 +155,10 @@ export default function Search() {
             ) : !shown.length && wallet ? (
               <div className="empty"><Icon name="wallet" size={36} /><h3>This address is not on any list Sieve covers</h3><p>Only wallet addresses that authorities publish are covered: US OFAC's sanctions lists and Israel's NBCTF seizure orders. Not being listed does not mean a wallet is clean; it can still have traded with listed wallets.</p></div>
             ) : !shown.length ? (
-              <div className="empty"><Icon name="funnel" size={36} /><h3>No matches{debounced && ` for “${debounced}”`}</h3><p>{weighed && <>A name match whose date of birth, country or gender differs from what you entered scores lower. </>}Lower the confidence under filters, check the spelling, or <button className="xs" style={{ color: 'var(--link)' }} onClick={() => setF({ source: new Set(), topic: new Set(), type: new Set(), country: new Set(), program: new Set() })}>clear filters</button>.</p></div>
+              <div className="empty"><Icon name="funnel" size={36} /><h3>No matches{debounced && ` for “${debounced}”`}</h3>{searching && <button className="btn sm no-print" style={{ margin: '4px auto 10px' }} onClick={printRecord}><Icon name="download" size={12} />Print a no-match record</button>}<p>{weighed && <>A name match whose date of birth, country or gender differs from what you entered scores lower. </>}Lower the confidence under filters, check the spelling, or <button className="xs" style={{ color: 'var(--link)' }} onClick={() => setF({ source: new Set(), topic: new Set(), type: new Set(), country: new Set(), program: new Set() })}>clear filters</button>.</p></div>
             ) : (
               <>
-                <div className="card-h"><h3>{searching ? 'Results' : 'Filtered records'}</h3><span className="xs muted">{shown.length > SHOWN ? `first ${SHOWN} of ${fmt(shown.length)}` : `${shown.length} shown`}{debounced && ' · sorted by score'}</span></div>
+                <div className="card-h"><h3>{searching ? 'Results' : 'Filtered records'}</h3>{searching && <button className="btn sm no-print" onClick={printRecord} title="Print or save as PDF a dated record of this screening for your files"><Icon name="download" size={12} />Screening record</button>}<span className="xs muted">{shown.length > SHOWN ? `first ${SHOWN} of ${fmt(shown.length)}` : `${shown.length} shown`}{debounced && ' · sorted by score'}</span></div>
                 {shown.slice(0, SHOWN).map(({ e, s, name, all, nameScore, evidence }) => { const alias = debounced && name !== e.name ? name : null; const countries = [...new Set(all.flatMap(x => x.countries))], topics = all.flatMap(x => x.topics), programs = [...new Set(all.flatMap(x => x.programs))]; return (
                   <div className="res" key={e.key}>
                     <div className="ic" title={TYPE_LABEL[e.type]}><Icon name={TYPE_ICON[e.type]} /></div>
@@ -171,6 +176,7 @@ export default function Search() {
           </div>
         </div>
       </main>
+      {searching && !loading && <ScreeningRecord query={debounced.trim()} criteria={critD} threshold={th} filters={activeFilters} hits={shown} at={printedAt ?? new Date()} />}
       <Footer />
     </>
   );
