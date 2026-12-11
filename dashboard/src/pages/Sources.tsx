@@ -19,7 +19,7 @@ export default function Sources() {
   const authorities = new Set(D.sources.map(s => s.authority)).size;
   return (
     <>
-      <Header active="Sources" />
+      <Header active="Data" />
       <main className="wrap page">
         <section className="blk">
           <div className="blk-h"><h1>Sources</h1><p>{D.sources.length} official lists from {authorities} authorities, fetched every night. Click a row for fetch details and the publisher's link; click a list's name for its page. The lists whose terms allow it are also <Link to="/downloads">downloadable</Link> as CSV and JSON Lines.</p></div>

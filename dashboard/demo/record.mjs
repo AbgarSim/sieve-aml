@@ -148,7 +148,7 @@ async function walkthrough() {
   });
 
   await step('overview', 'Overview', `${fmt(overview.totalEntities)} records from ${manifestSources()} lists, fetched and counted overnight`, async () => {
-    await go('#/');
+    await go('#/data');
     await page.waitForSelector('#overview .kpi');
     await pause(2500);
     const shotName = await shot('overview.png');
@@ -251,7 +251,7 @@ async function walkthrough() {
   });
 
   await step('light', 'Rebuilt every night', 'Rebuilt every night from the current code, in dark and light', async () => {
-    await go('#/');
+    await go('#/data');
     await page.waitForSelector('#overview .kpi');
     await pause(1200);
     const toggle = page.locator('button[aria-label="Toggle theme"]');

@@ -202,7 +202,7 @@ export default function Watch() {
             </aside>
           </div>
           <p className="xs muted" style={{ marginTop: 12 }}>
-            Listings are counted exactly per night; markers place the first 200 records of each kind per night by the countries they are linked to. Enforcement actions are placed on the countries the breached program targets. Breach news is what an article says, not a finding by any authority. AML country risk: {RISK_LISTS.map((l, i) => <span key={l.id}>{i ? ', ' : ''}<a href={l.url} target="_blank" rel="noopener">{l.short}</a> ({l.asOf})</span>)}. Details: <Link to="/changes">What changed</Link> · <Link to="/monitoring">Monitoring</Link>.
+            Listings are counted exactly per night; markers place the first 200 records of each kind per night by the countries they are linked to. Enforcement actions are placed on the countries the breached program targets. Breach news is what an article says, not a finding by any authority. AML country risk: {RISK_LISTS.map((l, i) => <span key={l.id}>{i ? ', ' : ''}<a href={l.url} target="_blank" rel="noopener">{l.short}</a> ({l.asOf})</span>)}. Details: <Link to="/changes">Changes by night</Link> · <Link to="/monitoring">Enforcement</Link>.
           </p>
         </section>
       </main>
@@ -268,7 +268,10 @@ function Dossier({ cc, counts, watched, onWatch, exposure, onExposure }: { cc: s
       {issuers.length > 0 && <div className="watch-issuers"><div className="xs muted">Listed by ({issuers.length} {issuers.length === 1 ? 'authority' : 'authorities'})</div>
         {issuers.slice(0, 6).map(([j, n]) => <HBar key={j} label={<><Flag cc={j.toLowerCase()} />{issuerName(j)}</>} pct={(n / imax) * 100} value={fmt(n)} />)}
         {issuers.length > 6 && <div className="xs muted">and {issuers.slice(6).map(([j]) => issuerName(j)).join(', ')}</div>}</div>}
-      <Link className="btn sm" to={`/search?country=${cc}`}>Entities linked to {countryName(cc)} <Icon name="right" size={12} /></Link>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <Link className="btn sm" to={`/search?country=${cc}`}>Entities linked to {countryName(cc)} <Icon name="right" size={12} /></Link>
+        {(counts.enforcement[cc] ?? 0) > 0 && <Link className="btn sm" to={`/monitoring?country=${cc}`}>Enforcement <Icon name="right" size={12} /></Link>}
+      </div>
     </div>
   );
 }

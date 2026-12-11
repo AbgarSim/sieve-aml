@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Header } from '../components/Header';
 import { Footer } from '../components/Footer';
 import { Flag } from '../components/Flag';
@@ -11,6 +11,7 @@ import { SIEVE } from '../data/snapshot';
 import { nightsOf, useChanges } from '../data/changes';
 import { KIND_LABEL as ACTION_LABEL, loadEnforcement, money, type RawEnforcement } from '../data/enforcement';
 import { fmt, ms } from '../lib/format';
+import { Benchmarks } from './Dashboard/Benchmarks';
 
 /** Portrait shown in the author card; the initials stand in until the file is there. */
 const PHOTO = 'about/abgar-simonean.jpg';
@@ -37,6 +38,9 @@ const More = ({ to, children }: { to: string; children: ReactNode }) => <Link to
 export default function About() {
   const D = SIEVE, S = D.snapshot;
   const nav = useNavigate();
+  const [params] = useSearchParams();
+  const section = params.get('section');
+  useEffect(() => { if (section) document.getElementById(section)?.scrollIntoView(); }, [section]);
   const q = useRef<HTMLInputElement>(null);
   const [photo, setPhoto] = useState(true);
   const { changes } = useChanges();
@@ -73,8 +77,8 @@ export default function About() {
             <Icon name="search" size={20} /><input id="big-q" ref={q} placeholder={`Screen a name against ${online.length} lists…`} autoComplete="off" aria-label="Screen a name" /><button type="submit" className="btn pri sm">Screen</button>
           </form>
           <div className="about-cta">
-            <Link className="btn" to="/">Open the overview</Link>
-            <Link className="btn" to="/changes">What changed tonight</Link>
+            <Link className="btn" to="/">Open the sanctions watch</Link>
+            <Link className="btn" to="/data">See the data</Link>
             <a className="btn" href="https://github.com/AbgarSim/sieve-aml" target="_blank" rel="noopener">Source code on GitHub</a>
           </div>
         </section>
@@ -103,7 +107,7 @@ export default function About() {
               <StatTile label="Distinct entities" value={D.distinctEntities == null ? '—' : fmt(D.distinctEntities)} note="matched across lists" />
               <StatTile label="Countries" value={fmt(S.countries)} note="by nationality or address" />
             </div>
-            <More to="/">See the overview: map, composition and data quality</More>
+            <More to="/data">See the data: coverage, composition and quality</More>
           </Chapter>
 
           <Chapter n="03" eyebrow="What changed tonight" title={night ? `${fmt(night.added)} new, ${fmt(night.removed)} delisted, ${fmt(night.changed)} changed` : 'New listings, delistings and changes'} id="tonight" aside={
@@ -147,10 +151,19 @@ export default function About() {
                 <StatTile label="UK penalties" value={gbp ? money(gbp, 'GBP') : '—'} note="OFSI and HMRC, total in GBP" />
               </div>
             ) : <p className="muted">Enforcement data arrives with the next nightly run.</p>}
-            <More to="/monitoring">Open the monitoring map</More>
+            <More to="/monitoring">Open enforcement: actions, news and reports</More>
           </Chapter>
 
-          <Chapter n="05" eyebrow="Open source" title="Run it, read it, improve it" id="open">
+          <section className="chapter" id="benchmarks" aria-labelledby="benchmarks-h">
+            <div className="chapter-text" style={{ gridColumn: '1 / -1' }}>
+              <div className="eyebrow num">05 · Speed</div>
+              <h2 id="benchmarks-h">Benchmarks</h2>
+              <p className="muted" style={{ marginBottom: 16 }}>Screening performance from <span className="num">sieve-benchmark</span> against OFAC SDN (~20k entities, ~100k names). Tonight's fetch times are on the <Link to="/sources">Sources</Link> page.</p>
+            </div>
+            <div style={{ gridColumn: '1 / -1', minWidth: 0 }}><Benchmarks /></div>
+          </section>
+
+          <Chapter n="06" eyebrow="Open source" title="Run it, read it, improve it" id="open">
             <p>Everything on this site comes from the public repository: the loaders for every list, the matching, the nightly pipeline that rebuilds this database, the screening API and the site itself, under the MIT licence. Sieve is a screening tool, not legal advice; each authority's own publication is authoritative.</p>
             <div className="about-cta" style={{ justifyContent: 'flex-start', marginTop: 16 }}>
               <Link className="btn pri" to="/search">Screen a name</Link>

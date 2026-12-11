@@ -4,15 +4,27 @@ import { Icon } from '../lib/icons';
 import { useTheme } from '../lib/theme';
 import { SIEVE } from '../data/snapshot';
 
-/** The pages of the site; the overview's sections are reached from its own sub-menu. */
-const LINKS: [string, string][] = [['Search', '/search'], ['Overview', '/'], ['Watch', '/watch'], ['Sources', '/sources'], ['Downloads', '/downloads'], ['Monitoring', '/monitoring'], ['Onboarding', '/onboard'], ['About', '/about']];
+/** The five sections of the site, by the job an analyst comes to do. */
+const LINKS: [string, string][] = [['Screen', '/search'], ['Watch', '/'], ['Enforcement', '/monitoring'], ['Data', '/data'], ['About', '/about']];
+
+/** The pages inside each section, shown as tabs under the header. */
+const TABS: Record<string, [string, string][]> = {
+  Screen: [['Name or wallet', '/search'], ['Onboard a customer', '/onboard']],
+  Watch: [['Map', '/'], ['Changes by night', '/changes']],
+  Enforcement: [['Actions and news', '/monitoring'], ['Report a breach', '/report']],
+  Data: [['Overview', '/data'], ['Sources', '/sources'], ['Downloads', '/downloads']],
+};
 
 /** A link to a section of the overview page. The app uses hash routing, so sections are a query parameter. */
 export function SectionLink({ id, className, children, onClick, ...rest }: { id: string; className?: string; children: ReactNode; onClick?: () => void; 'aria-current'?: 'page' }) {
-  return <Link to={`/?section=${id}`} className={className} onClick={() => { onClick?.(); document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }); }} {...rest}>{children}</Link>;
+  return <Link to={`/data?section=${id}`} className={className} onClick={() => { onClick?.(); document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }); }} {...rest}>{children}</Link>;
 }
 
-export function Header({ active, hideSearch, subnav, activeSection }: { active?: string; hideSearch?: boolean; subnav?: [string, string][]; activeSection?: string }) {
+/**
+ * The site header. `active` names the section; `tab` marks a section tab as current for a page beneath it (a source page under Sources);
+ * `subnav` adds in-page anchors after the section tabs.
+ */
+export function Header({ active, tab, hideSearch, subnav, activeSection }: { active?: string; tab?: string; hideSearch?: boolean; subnav?: [string, string][]; activeSection?: string }) {
   const { theme, toggle } = useTheme();
   const nav = useNavigate();
   const [menu, setMenu] = useState(false);
@@ -28,7 +40,7 @@ export function Header({ active, hideSearch, subnav, activeSection }: { active?:
         <div className="wrap hdr-in">
           <Link className="logo" to="/"><img src="sieve-aml-icon.svg" alt="" /><span className="logo-t">SIEVE<span className="byline">by Abgar Simonean</span></span></Link>
           <nav className="nav" aria-label="Primary" onClick={() => setMenu(false)}>
-            {LINKS.map(([l, to]) => <NavLink key={l} to={to} end aria-current={l === active ? 'page' : undefined}>{l}</NavLink>)}
+            {LINKS.map(([l, to]) => <Link key={l} to={to} aria-current={l === active ? 'page' : undefined}>{l}</Link>)}
           </nav>
           <div className="hdr-right">
             {SIEVE.snapshot.sample && <span className="pill warn" title="Fictional sample data for local development"><span className="d" />Sample data</span>}
@@ -43,10 +55,12 @@ export function Header({ active, hideSearch, subnav, activeSection }: { active?:
           </div>
         </div>
       </header>
-      {subnav && (
-        <div className="subnav"><div className="wrap subnav-in">
-          {subnav.map(([l, id]) => <SectionLink key={id} id={id} className={activeSection === id ? 'on' : ''}>{l}</SectionLink>)}
-        </div></div>
+      {active && TABS[active] && (
+        <div className="subnav"><nav className="wrap subnav-in" aria-label={active}>
+          {TABS[active].map(([l, to]) => <NavLink key={to} to={to} end className={({ isActive }) => (isActive || to === tab ? 'on' : '')}>{l}</NavLink>)}
+          {subnav && <span className="subnav-sep" aria-hidden="true" />}
+          {subnav?.map(([l, id]) => <SectionLink key={id} id={id} className={'sec' + (activeSection === id ? ' on' : '')}>{l}</SectionLink>)}
+        </nav></div>
       )}
     </>
   );
