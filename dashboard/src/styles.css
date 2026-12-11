@@ -663,3 +663,12 @@ details.fold:not([open])>summary{border-bottom:0}
   .no-print{display:none !important}
   @page{margin:14mm}
 }
+/* Live events on the watch feed */
+.badge.live{background:var(--green-soft, var(--accent-soft));border-color:transparent;color:var(--green);font-variant-numeric:tabular-nums}
+.watch-live{display:inline-flex;align-items:center;gap:5px;color:var(--muted)}
+.watch-live i{width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.watch-live.live{color:var(--green)}
+.watch-live.live i{background:var(--green);animation:watch-live-pulse 2s ease-in-out infinite}
+.watch-live.down i{background:var(--amber)}
+@keyframes watch-live-pulse{0%,100%{opacity:1}50%{opacity:.35}}
+@media (prefers-reduced-motion: reduce){.watch-live.live i{animation:none}}

@@ -26,6 +26,7 @@ import { arcsOf, arcsOfKinds, type Arc } from '../data/arcs';
 import { CORRIDOR_SOURCES, corridorCounts, corridorSourcesOf } from '../data/corridors';
 import { CHOKEPOINTS, STS_AREAS, type Place } from '../data/maritime';
 import { atLeastHalf, exposureOf, type Exposed } from '../data/exposure';
+import { clock, useLive, type Live, type LiveItem } from '../data/live';
 
 interface Exposure { ix: Index; all: Exposed[]; byCountry: Record<string, Exposed[]> }
 /** Loads the search index and the association links once, on first use, and works out ownership exposure. */
@@ -53,7 +54,7 @@ type Win = 7 | 30 | 90 | 365;
 type Shade = 'listed' | 'risk' | 'flags' | 'export' | 'owners';
 
 /** One thing that happened, placed on the map by the countries it concerns. */
-interface Event { id: string; date: string; layer: Layer; countries: string[]; title: string; sub: string; to?: string; href?: string; tag?: string; regimes: string[] }
+interface Event { id: string; date: string; layer: Layer; countries: string[]; title: string; sub: string; to?: string; href?: string; tag?: string; regimes: string[]; live?: LiveItem }
 
 const ISO_BY_NUMERIC = Object.fromEntries(Object.entries(ISO_NUMERIC).map(([a, n]) => [n, a]));
 const LAYERS: Layer[] = ['added', 'removed', 'enforcement', 'news', 'notices'];
@@ -136,8 +137,28 @@ function eventsOf(changes: RawChanges | null, enforcement: RawEnforcement | null
   for (const n of enforcement?.notices ?? []) {
     out.push({ id: 'notice:' + n.url, date: n.date, layer: 'notices', countries: n.targets, title: n.title, sub: PUBLISHER[n.source] ?? n.source, tag: n.programs[0], href: n.url, regimes: regimesOf(n.programs) });
   }
-  return out.sort((a, b) => b.date.localeCompare(a.date) || a.layer.localeCompare(b.layer));
+  return out;
 }
+
+const LIVE_LAYER: Record<LiveItem['type'], Layer> = { NOTICE: 'notices', ENFORCEMENT: 'enforcement', NEWS: 'news' };
+const LIVE_SUB: Record<string, string> = { ...PUBLISHER, DOJ: 'DOJ · Criminal case', BIS: 'BIS' };
+
+/** Items the live service saw today that the nightly snapshot doesn't hold yet, under the same ids. */
+function liveEventsOf(items: LiveItem[], known: Set<string>): Event[] {
+  const out: Event[] = [];
+  for (const it of items) {
+    const id = it.type === 'ENFORCEMENT' ? 'enf:' + it.id.replace(/^action:/, '') : it.id;
+    if (known.has(id)) continue;
+    out.push({
+      id, date: it.published ?? it.seenAt.slice(0, 10), layer: LIVE_LAYER[it.type], countries: it.targets, title: it.title,
+      sub: it.type === 'NEWS' ? it.source : LIVE_SUB[it.source] ?? it.source, tag: it.programs[0], href: it.url, regimes: regimesOf(it.programs), live: it,
+    });
+  }
+  return out;
+}
+
+/** Newest day first; within a day, live items by the time they were seen, then the nightly ones. */
+const byRecency = (a: Event, b: Event) => b.date.localeCompare(a.date) || (b.live?.seenAt ?? '').localeCompare(a.live?.seenAt ?? '') || a.layer.localeCompare(b.layer);
 
 /**
  * A map-first view of what moved in sanctions: listings and delistings from the nightly change log,
@@ -171,7 +192,12 @@ export default function Watch() {
   useEffect(() => setShown(40), [cc, win, on, mine, program]);
 
   const loading = changes === undefined || enforcement === undefined;
-  const all = useMemo(() => (loading ? [] : eventsOf(changes ?? null, enforcement ?? null)), [loading, changes, enforcement]);
+  const nightly = useMemo(() => (loading ? [] : eventsOf(changes ?? null, enforcement ?? null)), [loading, changes, enforcement]);
+  const live = useLive();
+  const all = useMemo(() => {
+    const known = new Set(nightly.map(e => e.id));
+    return [...nightly, ...liveEventsOf(live.items, known)].sort(byRecency);
+  }, [nightly, live.items]);
   // The window ends at the latest night the snapshot knows, so a stale build still shows its own week.
   const end = useMemo(() => [SIEVE.snapshot.date, ...all.map(e => e.date)].sort().pop()!, [all]);
   const start = minus(end, win);
@@ -302,6 +328,7 @@ export default function Watch() {
               <div className="card-h">
                 {cc ? <h3 className="cl"><Flag cc={cc} />{countryName(cc)}</h3> : <h3>{program ? REGIME_BY_ID[program].label + ' program' : mine ? 'My watchlist' : 'Latest'} · {WINDOWS.find(w => w[0] === win)![1]}</h3>}
                 <span className="watch-feed-tools">
+                  <LiveStatus live={live} />
                   <a className="watch-rss xs" href={'feeds/' + (cc ? 'country/' + cc : program ? 'program/' + program : 'all') + '.xml'} title={'RSS feed of the last 30 days' + (cc ? ' for ' + countryName(cc) : program ? ' under the ' + REGIME_BY_ID[program].label + ' program' : '')}>RSS</a>
                   {cc ? <button className="btn sm" onClick={() => select(null)}>All countries</button> : program ? <button className="btn sm" onClick={() => pick(null)}>All programs</button> : <span className="small muted num">{fmt(feed.length)}</span>}
                 </span>
@@ -315,7 +342,7 @@ export default function Watch() {
             </aside>
           </div>
           <p className="xs muted" style={{ marginTop: 12 }}>
-            Listings are counted exactly per night; markers place the first 200 records of each kind per night by the countries they are linked to. Enforcement actions are placed on the countries the breached program targets. Breach news is what an article says, not a finding by any authority. Country risk: {RISK_LISTS.map((l, i) => <span key={l.id}>{i ? ', ' : ''}<a href={l.url} target="_blank" rel="noopener">{l.short}</a> ({l.asOf})</span>)}. Details: <Link to="/changes">Changes by night</Link> · <Link to="/monitoring">Enforcement</Link>.
+            Listings are counted exactly per night; markers place the first 200 records of each kind per night by the countries they are linked to. Enforcement actions are placed on the countries the breached program targets. Breach news is what an article says, not a finding by any authority. Items marked Live were seen during the day and join the nightly data at the next run; the lists themselves update nightly. Country risk: {RISK_LISTS.map((l, i) => <span key={l.id}>{i ? ', ' : ''}<a href={l.url} target="_blank" rel="noopener">{l.short}</a> ({l.asOf})</span>)}. Details: <Link to="/changes">Changes by night</Link> · <Link to="/monitoring">Enforcement</Link>.
           </p>
         </section>
       </main>
@@ -344,6 +371,17 @@ function Kpi({ layer, label, value, note, on, onClick }: { layer: Layer; label: 
   );
 }
 
+/** Whether the feed is following the live service right now. Hidden when the site is built without one. */
+function LiveStatus({ live }: { live: Live }) {
+  if (live.state === 'off') return null;
+  const n = live.items.length;
+  const label = live.state === 'live' ? 'Live' : live.state === 'connecting' ? 'Connecting' : 'Live paused';
+  const title = live.state === 'live'
+    ? `Regulator notices checked every minute and news every 15 minutes; ${n} item${n === 1 ? '' : 's'} in the last 48 hours. Sanctions lists still update nightly.`
+    : live.state === 'down' ? 'The live service can\'t be reached; retrying. The feed shows the nightly data.' : 'Connecting to the live service';
+  return <span className={'watch-live xs ' + live.state} title={title}><i />{label}</span>;
+}
+
 function Row({ e, onCountry }: { e: Event; onCountry: (c: string) => void }) {
   const title = e.to ? <Link to={e.to}>{e.title}</Link> : e.href ? <a href={e.href} target="_blank" rel="noopener">{e.title}</a> : e.title;
   return (
@@ -352,6 +390,7 @@ function Row({ e, onCountry }: { e: Event; onCountry: (c: string) => void }) {
       <div className="watch-row">
         <div className="nm">{title}</div>
         <div className="xs muted">
+          {e.live && <><span className="badge live" title={e.live.seeded ? 'Published ' + (e.live.published ?? 'today') + '; seen by the live service, not yet in the nightly data' : 'Seen by the live service at ' + clock(e.live.seenAt) + '; not yet in the nightly data'}>Live{e.live.seeded ? '' : ' ' + clock(e.live.seenAt)}</span> · </>}
           <span className="num">{e.date}</span> · {LABEL[e.layer].replace(' (unverified)', '')} · {e.sub}
           {e.layer === 'news' && <> · <Badge>unverified</Badge></>}
         </div>
