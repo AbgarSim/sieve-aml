@@ -17,6 +17,7 @@ import { loadEnforcement, money, KIND_LABEL as ACTION_LABEL, type RawEnforcement
 import { cssVar, fmt, host } from '../lib/format';
 import { HBar } from '../components/HBar';
 import { RISK_LISTS, riskEntries, riskLevel } from '../data/jurisdictions';
+import { REGIMES, REGIME_BY_ID, regimesOf } from '../data/regimes';
 import { useTheme } from '../lib/theme';
 import { useToast } from '../lib/useToast';
 import { loadIndex, type Index } from '../data/search';
@@ -45,7 +46,7 @@ type Win = 7 | 30 | 90 | 365;
 type Shade = 'listed' | 'risk' | 'flags' | 'export' | 'owners';
 
 /** One thing that happened, placed on the map by the countries it concerns. */
-interface Event { id: string; date: string; layer: Layer; countries: string[]; title: string; sub: string; to?: string; href?: string; tag?: string }
+interface Event { id: string; date: string; layer: Layer; countries: string[]; title: string; sub: string; to?: string; href?: string; tag?: string; regimes: string[] }
 
 const ISO_BY_NUMERIC = Object.fromEntries(Object.entries(ISO_NUMERIC).map(([a, n]) => [n, a]));
 const LAYERS: Layer[] = ['added', 'removed', 'enforcement', 'news', 'notices'];
@@ -85,7 +86,7 @@ function eventsOf(changes: RawChanges | null, enforcement: RawEnforcement | null
         out.push({
           id: `${layer}:${night.date}:${r.k}`, date: night.date, layer, countries: r.c ?? [],
           title: r.n ?? r.k.slice(r.k.indexOf('/') + 1), sub: src?.name ?? sourceOf(r.k), tag: r.p?.[0],
-          to: layer === 'added' ? recordPath(r.k) : undefined,
+          to: layer === 'added' ? recordPath(r.k) : undefined, regimes: regimesOf(r.p),
         });
       }
     }
@@ -94,14 +95,14 @@ function eventsOf(changes: RawChanges | null, enforcement: RawEnforcement | null
     out.push({
       id: 'enf:' + a.id, date: a.date, layer: 'enforcement', countries: a.targets,
       title: a.party ?? ACTION_LABEL[a.kind], sub: `${a.source} · ${ACTION_LABEL[a.kind]}${a.amount ? ' · ' + money(a.amount, a.currency) : ''}`,
-      tag: a.programs[0], href: a.url,
+      tag: a.programs[0], href: a.url, regimes: regimesOf(a.programs),
     });
   }
   for (const s of enforcement?.suspected ?? []) {
-    out.push({ id: 'news:' + s.url, date: s.seenAt.slice(0, 10), layer: 'news', countries: s.targets, title: s.title, sub: s.domain || host(s.url), tag: s.programs[0], href: s.url });
+    out.push({ id: 'news:' + s.url, date: s.seenAt.slice(0, 10), layer: 'news', countries: s.targets, title: s.title, sub: s.domain || host(s.url), tag: s.programs[0], href: s.url, regimes: regimesOf(s.programs) });
   }
   for (const n of enforcement?.notices ?? []) {
-    out.push({ id: 'notice:' + n.url, date: n.date, layer: 'notices', countries: n.targets, title: n.title, sub: PUBLISHER[n.source] ?? n.source, tag: n.programs[0], href: n.url });
+    out.push({ id: 'notice:' + n.url, date: n.date, layer: 'notices', countries: n.targets, title: n.title, sub: PUBLISHER[n.source] ?? n.source, tag: n.programs[0], href: n.url, regimes: regimesOf(n.programs) });
   }
   return out.sort((a, b) => b.date.localeCompare(a.date) || a.layer.localeCompare(b.layer));
 }
@@ -113,6 +114,7 @@ function eventsOf(changes: RawChanges | null, enforcement: RawEnforcement | null
 export default function Watch() {
   const [params, setParams] = useSearchParams();
   const cc = params.get('country')?.toUpperCase() ?? null;
+  const program = REGIME_BY_ID[params.get('program') ?? ''] ? params.get('program') : null;
   const [changes, setChanges] = useState<RawChanges | null | undefined>(undefined);
   const [enforcement, setEnforcement] = useState<RawEnforcement | null | undefined>(undefined);
   const [win, setWin] = useState<Win>(30);
@@ -129,26 +131,33 @@ export default function Watch() {
     loadChanges().then(setChanges, () => setChanges(null));
     loadEnforcement().then(setEnforcement, () => setEnforcement(null));
   }, []);
-  useEffect(() => setShown(40), [cc, win, on, mine]);
+  useEffect(() => setShown(40), [cc, win, on, mine, program]);
 
   const loading = changes === undefined || enforcement === undefined;
   const all = useMemo(() => (loading ? [] : eventsOf(changes ?? null, enforcement ?? null)), [loading, changes, enforcement]);
   // The window ends at the latest night the snapshot knows, so a stale build still shows its own week.
   const end = useMemo(() => [SIEVE.snapshot.date, ...all.map(e => e.date)].sort().pop()!, [all]);
   const start = minus(end, win);
-  const inWin = useMemo(() => all.filter(e => e.date > start && on.has(e.layer)), [all, start, on]);
+  // A program focus narrows every layer to the events that name that regime.
+  const scoped = useMemo(() => (program ? all.filter(e => e.regimes.includes(program)) : all), [all, program]);
+  const regimeCounts = useMemo(() => {
+    const m: Record<string, number> = {};
+    for (const e of all) if (e.date > start) for (const g of e.regimes) m[g] = (m[g] ?? 0) + 1;
+    return m;
+  }, [all, start]);
+  const inWin = useMemo(() => scoped.filter(e => e.date > start && on.has(e.layer)), [scoped, start, on]);
   const feed = useMemo(() => (cc ? inWin.filter(e => e.countries.includes(cc)) : mine ? inWin.filter(e => e.countries.some(c => watch.list.has(c))) : inWin), [inWin, cc, mine, watch.list]);
 
   const counts = useMemo(() => {
     const per: Record<Layer, Record<string, number>> = { added: {}, removed: {}, enforcement: {}, news: {}, notices: {} };
     const tot: Record<Layer, number> = { added: 0, removed: 0, enforcement: 0, news: 0, notices: 0 };
-    for (const e of all) {
+    for (const e of scoped) {
       if (e.date <= start) continue;
       tot[e.layer]++;
       for (const c of e.countries) per[e.layer][c] = (per[e.layer][c] ?? 0) + 1;
     }
     return { per, tot };
-  }, [all, start]);
+  }, [scoped, start]);
   // Exact listing counts per night (the per-record lists are capped at 200 per kind).
   // Removals from a list that lost over half its records in one night are left out of the headline: most often a partial download.
   const exact = useMemo(() => {
@@ -158,16 +167,19 @@ export default function Watch() {
       const sus = (n.suspect ?? []).reduce((a, s) => a + (n.bySource?.[s]?.[1] ?? 0), 0);
       removed += n.removed - sus; held += sus;
     }
+    // Program counts come from the records, which are capped at 200 per kind per night.
+    if (program) return { added: counts.tot.added, removed: counts.tot.removed, held: 0 };
     return { added, removed, held };
-  }, [changes, start]);
+  }, [changes, start, program, counts]);
   const penalties = useMemo(() => {
     const by: Record<string, number> = {};
-    for (const a of enforcement?.actions ?? []) if (a.date > start && a.amount) by[a.currency] = (by[a.currency] ?? 0) + a.amount;
+    for (const a of enforcement?.actions ?? []) if (a.date > start && a.amount && (!program || regimesOf(a.programs).includes(program))) by[a.currency] = (by[a.currency] ?? 0) + a.amount;
     return Object.entries(by).sort((a, b) => b[1] - a[1]);
-  }, [enforcement, start]);
+  }, [enforcement, start, program]);
 
-  const brief = useMemo(() => (loading ? [] : briefOf({ all, changes: changes ?? null, enforcement: enforcement ?? null, start, end, label: WINDOWS.find(w => w[0] === win)![1], cc })), [loading, all, changes, enforcement, start, end, win, cc]);
+  const brief = useMemo(() => (loading ? [] : briefOf({ all: scoped, changes: changes ?? null, enforcement: enforcement ?? null, start, end, label: WINDOWS.find(w => w[0] === win)![1], cc, program })), [loading, scoped, changes, enforcement, start, end, win, cc, program]);
 
+  const pick = (g: string | null) => setParams(p => { const n = new URLSearchParams(p); if (g) n.set('program', g); else n.delete('program'); return n; }, { replace: true });
   const select = (c: string | null) => setParams(p => { const n = new URLSearchParams(p); if (c) n.set('country', c); else n.delete('country'); return n; }, { replace: true });
   const toggle = (l: Layer) => setOn(s => { const n = new Set(s); n.has(l) ? n.delete(l) : n.add(l); return n.size ? n : new Set(LAYERS); });
 
@@ -182,7 +194,7 @@ export default function Watch() {
           </div>
 
           <div className="watch-kpis">
-            <Kpi layer="added" label="New listings" value={fmt(exact.added)} on={on} onClick={toggle} />
+            <Kpi layer="added" label="New listings" value={fmt(exact.added)} note={program ? 'Records naming ' + REGIME_BY_ID[program].label + ', up to 200 a night' : undefined} on={on} onClick={toggle} />
             <Kpi layer="removed" label="Delistings" value={fmt(exact.removed)} note={exact.held ? `${fmt(exact.held)} more from lists that lost over half their records in a night, left out` : undefined} on={on} onClick={toggle} />
             <Kpi layer="enforcement" label="Enforcement actions" value={fmt(counts.tot.enforcement)} note={penalties.length ? penalties.map(([c, n]) => money(n, c)).join(' + ') + ' in penalties' : undefined} on={on} onClick={toggle} />
             <Kpi layer="news" label="Breach news" value={fmt(counts.tot.news)} note="Unverified press reports" on={on} onClick={toggle} />
@@ -192,6 +204,10 @@ export default function Watch() {
           <div className="filters watch-bar">
             <div className="seg" role="group" aria-label="Time window">{WINDOWS.map(([w, l]) => <button key={w} aria-pressed={win === w} onClick={() => setWin(w)}>{l}</button>)}</div>
             <div className="seg" role="group" aria-label="Shade countries by"><button aria-pressed={shade === 'listed'} onClick={() => setShade('listed')}>Listed entities</button><button aria-pressed={shade === 'risk'} onClick={() => setShade('risk')}>Country risk</button>{SIEVE.countries.some(c => c.vesselsFlagged) && <button aria-pressed={shade === 'flags'} onClick={() => setShade('flags')} title="Listed vessels by the flag they fly">Vessel flags</button>}{SIEVE.countries.some(c => c.byTopic.EXPORT_CONTROL) && <button aria-pressed={shade === 'export'} onClick={() => setShade('export')} title="Entities on export-control lists, such as entity and end-user lists">Export controls</button>}<button aria-pressed={shade === 'owners'} onClick={() => setShade('owners')} title="Companies that sanctioned parties own, as the lists state it">Ownership</button></div>
+            <select className="sel watch-program" aria-label="Sanctions program" value={program ?? ''} onChange={e => pick(e.target.value || null)}>
+              <option value="">All programs</option>
+              {REGIMES.filter(g => regimeCounts[g.id] || g.id === program).sort((a, b) => (regimeCounts[b.id] ?? 0) - (regimeCounts[a.id] ?? 0)).map(g => <option key={g.id} value={g.id}>{g.label} · {fmt(regimeCounts[g.id] ?? 0)}</option>)}
+            </select>
             <button className="btn sm" aria-pressed={mine} disabled={!watch.list.size} title={watch.list.size ? 'Show only events about the countries you follow' : 'Follow a country from its profile first'} onClick={() => setMine(m => !m)}><Icon name="star" size={12} />My watchlist{watch.list.size ? ` · ${watch.list.size}` : ''}</button>
 
           </div>
@@ -202,13 +218,13 @@ export default function Watch() {
             </div>
             <aside className="card watch-feed" aria-label="Latest events">
               <div className="card-h">
-                {cc ? <h3 className="cl"><Flag cc={cc} />{countryName(cc)}</h3> : <h3>{mine ? 'My watchlist' : 'Latest'} · {WINDOWS.find(w => w[0] === win)![1]}</h3>}
-                {cc ? <button className="btn sm" onClick={() => select(null)}>All countries</button> : <span className="small muted num">{fmt(feed.length)}</span>}
+                {cc ? <h3 className="cl"><Flag cc={cc} />{countryName(cc)}</h3> : <h3>{program ? REGIME_BY_ID[program].label + ' program' : mine ? 'My watchlist' : 'Latest'} · {WINDOWS.find(w => w[0] === win)![1]}</h3>}
+                {cc ? <button className="btn sm" onClick={() => select(null)}>All countries</button> : program ? <button className="btn sm" onClick={() => pick(null)}>All programs</button> : <span className="small muted num">{fmt(feed.length)}</span>}
               </div>
               {brief.length > 0 && <Brief lines={brief} />}
               {cc && <Dossier cc={cc} counts={counts.per} watched={watch.list.has(cc)} onWatch={() => watch.toggle(cc)} exposure={exposure} onExposure={() => setWantExposure(true)} />}
               {loading ? <div className="empty"><div className="skl" style={{ width: 160, height: 12, margin: '0 auto' }} /></div>
-                : !feed.length ? <div className="empty" style={{ padding: '32px 16px' }}><span className="small">Nothing in this window{cc ? ' for ' + countryName(cc) : ''}. Try a longer window.</span></div>
+                : !feed.length ? <div className="empty" style={{ padding: '32px 16px' }}><span className="small">Nothing in this window{cc ? ' for ' + countryName(cc) : ''}{program ? ' under the ' + REGIME_BY_ID[program].label + ' program' : ''}. Try a longer window.</span></div>
                 : <ul className="watch-list">{feed.slice(0, shown).map(e => <Row key={e.id} e={e} onCountry={select} />)}</ul>}
               {feed.length > shown && <div className="map-foot"><span>Showing {shown} of {fmt(feed.length)}</span><button className="btn sm" onClick={() => setShown(s => s + 60)}>Show more</button></div>}
             </aside>
@@ -410,12 +426,14 @@ const plural = (n: number, one: string, many = one + 's') => `${fmt(n)} ${n === 
 const joinAnd = (xs: string[]) => (xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1]);
 
 /** A short written summary of the window, for a briefing note: listings, where, which programs, enforcement, news. */
-function briefOf({ all, changes, enforcement, start, end, label, cc }: { all: Event[]; changes: RawChanges | null; enforcement: RawEnforcement | null; start: string; end: string; label: string; cc: string | null }): string[] {
+function briefOf({ all, changes, enforcement, start, end, label, cc, program }: { all: Event[]; changes: RawChanges | null; enforcement: RawEnforcement | null; start: string; end: string; label: string; cc: string | null; program: string | null }): string[] {
   const out: string[] = [];
-  const where = cc ? ` linked to ${countryName(cc)}` : '';
+  const under = program ? ` under the ${REGIME_BY_ID[program].label} program` : '';
+  const where = under + (cc ? ` linked to ${countryName(cc)}` : '');
+  const target = (cc ? ` over programs targeting ${countryName(cc)}` : '') + under;
   const evs = all.filter(e => e.date > start && (!cc || e.countries.includes(cc)));
   const added = evs.filter(e => e.layer === 'added'), removed = evs.filter(e => e.layer === 'removed');
-  if (!cc) {
+  if (!cc && !program) {
     let a = 0, r = 0, held = 0; const bySrc: Record<string, number> = {};
     for (const n of nightsOf(changes)) if (n.date > start) {
       a += n.added; r += n.removed;
@@ -437,11 +455,11 @@ function briefOf({ all, changes, enforcement, start, end, label, cc }: { all: Ev
   for (const e of added) if (e.tag) progs[e.tag] = (progs[e.tag] ?? 0) + 1;
   const ps = top(progs, 3).map(([p, n]) => `${p} (${fmt(n)})`);
   if (ps.length) out.push(`Leading programs: ${joinAnd(ps)}.`);
-  const acts = (enforcement?.actions ?? []).filter(a => a.date > start && (!cc || a.targets.includes(cc)));
+  const acts = (enforcement?.actions ?? []).filter(a => a.date > start && (!cc || a.targets.includes(cc)) && (!program || regimesOf(a.programs).includes(program)));
   if (acts.length) {
     const big = acts.filter(a => a.amount).sort((x, y) => (y.amount ?? 0) - (x.amount ?? 0))[0];
-    out.push(`${plural(acts.length, 'enforcement action')} published${where ? ' over programs targeting ' + countryName(cc!) : ''}${big ? `; the largest, ${money(big.amount!, big.currency)} by ${big.source}${big.party ? ' against ' + big.party : ''}` : ''}.`);
-  } else out.push(`No enforcement action was published${where ? ' over programs targeting ' + countryName(cc!) : ''}.`);
+    out.push(`${plural(acts.length, 'enforcement action')} published${target}${big ? `; the largest, ${money(big.amount!, big.currency)} by ${big.source}${big.party ? ' against ' + big.party : ''}` : ''}.`);
+  } else out.push(`No enforcement action was published${target}.`);
   const news = evs.filter(e => e.layer === 'news');
   if (news.length) {
     const byC: Record<string, number> = {};
@@ -452,7 +470,7 @@ function briefOf({ all, changes, enforcement, start, end, label, cc }: { all: Ev
   const notices = evs.filter(e => e.layer === 'notices');
   if (notices.length) {
     const by = top(notices.reduce<Record<string, number>>((m, e) => ((m[e.sub] = (m[e.sub] ?? 0) + 1), m), {}), 3).map(([p, n]) => `${p} ${fmt(n)}`);
-    out.push(`${plural(notices.length, 'regulator notice')} published${where ? ' naming programs that target ' + countryName(cc!) : ''} (${by.join(', ')}).`);
+    out.push(`${plural(notices.length, 'regulator notice')} published${cc ? ' naming programs that target ' + countryName(cc) : ''}${under} (${by.join(', ')}).`);
   }
   return out;
 }
