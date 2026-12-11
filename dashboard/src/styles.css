@@ -549,3 +549,4 @@ a.badge:hover{text-decoration:none;filter:brightness(1.1)}
 .watch-brief[open] summary{display:block}
 .watch-brief summary b{color:var(--accent-text);font-weight:600;margin-right:4px}
 .watch-brief p{margin:6px 0 8px}
+.watch-topics{display:flex;gap:6px;flex-wrap:wrap}.watch-topics b{font-weight:600}
