@@ -7,6 +7,7 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import dev.sieve.ingest.enforcement.EnforcementAction;
 import dev.sieve.ingest.enforcement.EnforcementFeed;
+import dev.sieve.ingest.enforcement.RegulatorNotices;
 import dev.sieve.ingest.enforcement.SuspectedBreach;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -57,8 +58,15 @@ public final class EnforcementStep {
     /** News articles kept at most, newest first. */
     static final int NEWS_MAX = 3000;
 
+    /** Days a regulator notice stays in the file. */
+    static final int NOTICE_DAYS = 365;
+
+    /** Regulator notices kept at most, newest first. */
+    static final int NOTICE_MAX = 1500;
+
     private final EnforcementFeed feed;
     private final Supplier<List<SuspectedBreach>> news;
+    private final Supplier<List<RegulatorNotices.SourceResult>> notices;
     private final Clock clock;
 
     /**
@@ -70,8 +78,25 @@ public final class EnforcementStep {
      */
     public EnforcementStep(
             EnforcementFeed feed, Supplier<List<SuspectedBreach>> news, Clock clock) {
+        this(feed, news, List::of, clock);
+    }
+
+    /**
+     * Creates the step with regulator notices.
+     *
+     * @param feed the feed
+     * @param news tonight's news of suspected breaches; empty when the news is not read
+     * @param notices tonight's regulator notices (advisories, recent actions); empty when not read
+     * @param clock the clock
+     */
+    public EnforcementStep(
+            EnforcementFeed feed,
+            Supplier<List<SuspectedBreach>> news,
+            Supplier<List<RegulatorNotices.SourceResult>> notices,
+            Clock clock) {
         this.feed = Objects.requireNonNull(feed, "feed must not be null");
         this.news = Objects.requireNonNull(news, "news must not be null");
+        this.notices = Objects.requireNonNull(notices, "notices must not be null");
         this.clock = Objects.requireNonNull(clock, "clock must not be null");
     }
 
@@ -148,12 +173,95 @@ public final class EnforcementStep {
             }
         }
         lastNewsCount = suspected.size();
+        writeNotices(root, file);
         Files.createDirectories(outDir);
         mapper.writeValue(file.toFile(), root);
         return result;
     }
 
     private int lastNewsCount;
+    private int lastNoticeCount;
+    private List<RegulatorNotices.SourceResult> lastNoticeSources = List.of();
+
+    /** The number of regulator notices the last {@link #write} kept. */
+    public int noticeCount() {
+        return lastNoticeCount;
+    }
+
+    /** Tonight's regulator notice sources, as the last {@link #write} read them. */
+    public List<RegulatorNotices.SourceResult> noticeSources() {
+        return lastNoticeSources;
+    }
+
+    /**
+     * Adds {@code noticeSources} and {@code notices}: tonight's notices merged into the previous
+     * file's, one per address, newer than {@link #NOTICE_DAYS}, at most {@link #NOTICE_MAX}. A
+     * publisher that fails tonight keeps the notices read on earlier nights.
+     */
+    void writeNotices(ObjectNode root, Path file) {
+        List<RegulatorNotices.SourceResult> tonight;
+        try {
+            tonight = notices.get();
+        } catch (RuntimeException e) {
+            System.err.println("Regulator notices skipped: " + e.getMessage());
+            tonight = List.of();
+        }
+        lastNoticeSources = tonight;
+        List<RegulatorNotices.Notice> all = new ArrayList<>();
+        ArrayNode sources = root.putArray("noticeSources");
+        for (RegulatorNotices.SourceResult s : tonight) {
+            ObjectNode n = sources.addObject();
+            n.put("id", s.source());
+            n.put("status", s.error().isEmpty() ? "OK" : "FAILED");
+            n.put("notices", s.notices().size());
+            s.error().ifPresent(e -> n.put("error", e));
+            all.addAll(s.notices());
+        }
+        if (Files.exists(file)) {
+            try {
+                for (JsonNode n : mapper.readTree(file.toFile()).path("notices")) {
+                    all.add(
+                            new RegulatorNotices.Notice(
+                                    n.path("source").asText(),
+                                    LocalDate.parse(n.path("date").asText()),
+                                    n.path("title").asText(),
+                                    n.path("url").asText(),
+                                    n.hasNonNull("kind") ? n.path("kind").asText() : null,
+                                    strings(n.path("programs")),
+                                    strings(n.path("targets"))));
+                }
+            } catch (IOException | RuntimeException e) {
+                System.err.println("Previous regulator notices unreadable: " + e.getMessage());
+            }
+        }
+        LocalDate cutoff =
+                LocalDate.ofInstant(clock.instant(), java.time.ZoneOffset.UTC)
+                        .minusDays(NOTICE_DAYS);
+        Set<String> urls = new HashSet<>();
+        List<RegulatorNotices.Notice> kept =
+                all.stream()
+                        .filter(x -> urls.add(x.url()))
+                        .filter(x -> x.date().isAfter(cutoff))
+                        .sorted(Comparator.comparing(RegulatorNotices.Notice::date).reversed())
+                        .limit(NOTICE_MAX)
+                        .toList();
+        ArrayNode out = root.putArray("notices");
+        for (RegulatorNotices.Notice x : kept) {
+            ObjectNode n = out.addObject();
+            n.put("source", x.source());
+            n.put("date", x.date().toString());
+            n.put("title", x.title());
+            n.put("url", x.url());
+            if (x.kind() != null) {
+                n.put("kind", x.kind());
+            }
+            ArrayNode p = n.putArray("programs");
+            x.programs().forEach(p::add);
+            ArrayNode t = n.putArray("targets");
+            x.targets().forEach(t::add);
+        }
+        lastNoticeCount = kept.size();
+    }
 
     /** The number of news articles the last {@link #write} kept. */
     public int newsCount() {

@@ -29,7 +29,11 @@ export interface EnforcementSource { id: Authority; name: string; authority: str
 export interface SuspectedBreach { url: string; title: string; domain: string; seenAt: string; programs: string[]; targets: string[] }
 
 /** enforcement.json: newest first. */
-export interface RawEnforcement { formatVersion: number; generatedAt?: string; sample?: boolean; sources: EnforcementSource[]; actions: EnforcementAction[]; suspected?: SuspectedBreach[] }
+/** A notice a regulator published: OFAC's recent actions, FinCEN's advisories, OFSI's notices on GOV.UK. Kept 12 months. */
+export interface RegulatorNotice { source: 'OFAC' | 'FINCEN' | 'OFSI'; date: string; title: string; url: string; kind?: string; programs: string[]; targets: string[] }
+export interface NoticeSource { id: string; status: 'OK' | 'FAILED'; notices: number; error?: string }
+
+export interface RawEnforcement { formatVersion: number; generatedAt?: string; sample?: boolean; sources: EnforcementSource[]; actions: EnforcementAction[]; suspected?: SuspectedBreach[]; notices?: RegulatorNotice[]; noticeSources?: NoticeSource[] }
 
 export const KIND_LABEL: Record<Kind, string> = { CIVIL_PENALTY: 'Civil penalty', DISCLOSURE: 'Disclosure', CRIMINAL_CASE: 'Criminal case' };
 
