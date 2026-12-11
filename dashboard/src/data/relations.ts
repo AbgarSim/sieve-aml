@@ -19,6 +19,8 @@ export interface RawRelations {
   edges?: RawEdge[];
   /** Country each linked record is placed at: nationality, else address, else flag. */
   home?: Record<string, string>;
+  /** Flag of each linked vessel. Snapshots written before 12 Dec 2026 have none. */
+  flags?: Record<string, string>;
 }
 
 /** One link between two entities, from a to b for the directed kinds. */

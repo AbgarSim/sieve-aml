@@ -38,3 +38,30 @@ export function arcsOfKinds(arcs: Arc[], kinds: ReadonlySet<RelType>): Arc[] {
   return arcs.map(a => ({ ...a, n: Object.entries(a.by).reduce((s, [t, n]) => s + (kinds.has(t as RelType) ? n! : 0), 0) }))
     .filter(a => a.n > 0).sort((p, q) => q.n - p.n);
 }
+
+/** Owners, managers and other parties of listed vessels in one country, linked to vessels flying another country's flag. */
+export interface FlagArc { from: string; to: string; n: number }
+
+/**
+ * Lines from the country of a vessel's owner, manager or other linked party to the flag the vessel flies,
+ * counted once per party and vessel. A party in the flag's own country draws no line.
+ */
+export function flagArcsOf(raw: RawRelations): FlagArc[] {
+  const home = raw.home ?? {}, flags = raw.flags ?? {};
+  const seen = new Set<string>();
+  const by = new Map<string, FlagArc>();
+  for (const e of raw.edges ?? []) {
+    for (const [v, p] of [[e.t, e.f], [e.f, e.t]]) {
+      const flag = flags[v], at = home[p];
+      if (!flag || !at || flags[p] || at === flag) continue;
+      const id = p + '|' + v;
+      if (seen.has(id)) continue;
+      seen.add(id);
+      const k = at + '>' + flag;
+      let arc = by.get(k);
+      if (!arc) by.set(k, (arc = { from: at, to: flag, n: 0 }));
+      arc.n++;
+    }
+  }
+  return [...by.values()].sort((x, y) => y.n - x.n);
+}

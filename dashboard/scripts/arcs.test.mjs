@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { arcsOf, arcsOfKinds } from '../src/data/arcs.ts';
+import { arcsOf, arcsOfKinds, flagArcsOf } from '../src/data/arcs.ts';
 
 test('sums cross-border links per pair of countries, once per link', () => {
   const raw = {
@@ -19,4 +19,20 @@ test('sums cross-border links per pair of countries, once per link', () => {
   assert.deepEqual(arcs[0].by, { OWNERSHIP: 1, FAMILY: 1 });
   assert.equal(arcs[1].by.LINKED, 1);
   assert.deepEqual(arcsOfKinds(arcs, new Set(['FAMILY'])).map(a => [a.a, a.b, a.n]), [['AE', 'RU', 1]]);
+});
+
+test('draws owner-to-flag lines for listed vessels, once per party and vessel', () => {
+  const raw = {
+    home: { 'A/v1': 'PA', 'A/v2': 'CM', 'A/o1': 'AE', 'A/o2': 'PA', 'A/v3': 'GA' },
+    flags: { 'A/v1': 'PA', 'A/v2': 'CM', 'A/v3': 'GA' },
+    edges: [
+      { f: 'A/o1', t: 'A/v1', r: 'OWNERSHIP' },
+      { f: 'A/v1', t: 'A/o1', r: 'LINKED' }, // same party and vessel
+      { f: 'A/o1', t: 'A/v2', r: 'LINKED' },
+      { f: 'A/o2', t: 'A/v1', r: 'OWNERSHIP' }, // owner in the flag state: no line
+      { f: 'A/v2', t: 'A/v3', r: 'LINKED' }, // vessel to vessel: no line
+    ],
+  };
+  assert.deepEqual(flagArcsOf(raw).map(a => [a.from, a.to, a.n]), [['AE', 'PA', 1], ['AE', 'CM', 1]]);
+  assert.deepEqual(flagArcsOf({ edges: raw.edges, home: raw.home }), []);
 });
