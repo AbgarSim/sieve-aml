@@ -54,6 +54,8 @@ export interface RawCountry {
   byListedYear?: Record<string, number>;
   /** Listed vessels flying this country's flag. */
   vesselsFlagged?: number;
+  /** Entities by risk topic (SANCTION, EXPORT_CONTROL, ...); one entity counts once per topic. */
+  byTopic?: Record<string, number>;
 }
 export interface RawCountries extends Header {
   countries?: Record<string, RawCountry>;

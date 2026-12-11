@@ -10,6 +10,7 @@ import dev.sieve.core.model.IdentifierType;
 import dev.sieve.core.model.ListSource;
 import dev.sieve.core.model.NameInfo;
 import dev.sieve.core.model.NameType;
+import dev.sieve.core.model.RiskTopic;
 import dev.sieve.core.model.SanctionedEntity;
 import dev.sieve.core.model.SanctionsProgram;
 import dev.sieve.core.model.ScriptType;
@@ -124,7 +125,7 @@ class StatsAggregatorTest {
                         List.of(),
                         Instant.parse("2023-05-19T00:00:00Z"),
                         null,
-                        Set.of(),
+                        Set.of(RiskTopic.SANCTION),
                         List.of(),
                         List.of());
         SanctionedEntity person =
@@ -148,7 +149,7 @@ class StatsAggregatorTest {
                         List.of(),
                         Instant.parse("2022-02-24T12:00:00Z"),
                         null,
-                        Set.of(),
+                        Set.of(RiskTopic.SANCTION, RiskTopic.EXPORT_CONTROL),
                         List.of(),
                         List.of());
 
@@ -160,6 +161,10 @@ class StatsAggregatorTest {
         assertThat(stats.byCountry().get("RU").byListedYear()).containsExactly(Map.entry(2022, 1));
         assertThat(stats.byCountry().get("RU").vesselsFlagged()).isZero();
         assertThat(stats.linkedCountries()).isEqualTo(1);
+        assertThat(stats.byCountry().get("RU").byTopic())
+                .containsEntry(RiskTopic.SANCTION, 1)
+                .containsEntry(RiskTopic.EXPORT_CONTROL, 1);
+        assertThat(comoros.byTopic()).isEmpty();
     }
 
     private static List<SanctionedEntity> sample() {

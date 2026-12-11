@@ -2,6 +2,7 @@ package dev.sieve.core.stats;
 
 import dev.sieve.core.model.EntityType;
 import dev.sieve.core.model.ListSource;
+import dev.sieve.core.model.RiskTopic;
 import java.util.Map;
 
 /**
@@ -20,6 +21,8 @@ import java.util.Map;
  *     for entities whose list gives that date
  * @param vesselsFlagged listed vessels flying this country's flag, whether or not they are also
  *     linked to it by nationality or address
+ * @param byTopic {@code entities} split by risk topic; an entity with several topics counts once
+ *     for each
  */
 public record CountryStats(
         int entities,
@@ -28,12 +31,14 @@ public record CountryStats(
         Map<ListSource, Integer> bySource,
         Map<EntityType, Integer> byType,
         Map<Integer, Integer> byListedYear,
-        int vesselsFlagged) {
+        int vesselsFlagged,
+        Map<RiskTopic, Integer> byTopic) {
 
     public CountryStats {
         bySource = bySource == null ? Map.of() : Map.copyOf(bySource);
         byType = byType == null ? Map.of() : Map.copyOf(byType);
         byListedYear = byListedYear == null ? Map.of() : Map.copyOf(byListedYear);
+        byTopic = byTopic == null ? Map.of() : Map.copyOf(byTopic);
     }
 
     /** Stats without listing years or vessel flags. */
@@ -43,6 +48,6 @@ public record CountryStats(
             int byAddress,
             Map<ListSource, Integer> bySource,
             Map<EntityType, Integer> byType) {
-        this(entities, byNationality, byAddress, bySource, byType, Map.of(), 0);
+        this(entities, byNationality, byAddress, bySource, byType, Map.of(), 0, Map.of());
     }
 }
