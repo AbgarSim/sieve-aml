@@ -192,7 +192,7 @@ function Profile({ ix, entry, recs, toast }: { ix: Index; entry: Entry; recs: Re
   const srcNames = recs.map(x => x.src?.name ?? x.e.source);
   const born = isPerson && (dobs.length || pobs.length) ? ` born${dobs.length ? ` ${dobs[0].v}` : ''}${pobs.length ? ` in ${pobs[0].v}` : ''}` : '';
   const natTxt = nats.length ? `${isPerson ? ', national of' : ', of'} ${list(nats.slice(0, 3).map(n => n.v))}` : '';
-  const summary = `${TYPE_LABEL[type]}${born}${natTxt}. Listed by ${recs.length === 1 ? srcNames[0] : `${recs.length} sources: ${list(srcNames)}`}${programCount ? `, under ${programCount} program${programCount === 1 ? '' : 's'}` : ''}${firstListed ? `, since ${firstListed}` : ''}.`;
+  const summary = `${TYPE_LABEL[type]}${born}${natTxt}. Listed by ${recs.length === 1 ? srcNames[0] : recs.length <= 3 ? `${recs.length} sources: ${list(srcNames)}` : `${recs.length} sources`}${programCount ? `, under ${programCount} program${programCount === 1 ? '' : 's'}` : ''}${firstListed ? `, since ${firstListed}` : ''}.`;
 
   const copy = async () => { const u = location.href; try { await navigator.clipboard.writeText(u); toast.show('Permalink copied'); } catch { prompt('Copy permalink', u); } };
   const download = () => { const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([JSON.stringify(recs.map(x => x.r), null, 2)], { type: 'application/json' })), download: `${entry.source}-${entry.id}.json` }); a.click(); URL.revokeObjectURL(a.href); toast.show('Downloading JSON'); };
@@ -336,7 +336,7 @@ function Profile({ ix, entry, recs, toast }: { ix: Index; entry: Entry; recs: Re
           <div className="card">
             <div className="card-h"><h3>Sources</h3><span className="xs muted">{recs.length}</span></div>
             <div className="card-b" style={{ display: 'grid', gap: 10, paddingTop: 12, paddingBottom: 12 }}>
-              {recs.map(x => <button key={x.e.key} className="srcl" onClick={() => goTo(x.n)}>{recs.length > 1 && <span className="refs"><span>{x.n}</span></span>}<Flag cc={x.src?.cc} /><span style={{ flex: 1, minWidth: 0 }}>{x.src?.name ?? x.e.source}<span className="xs muted num" style={{ display: 'block' }}>{x.e.id}</span></span></button>)}
+              {recs.map(x => <button key={x.e.key} className="srcl" onClick={() => goTo(x.n)}>{recs.length > 1 && <span className="refs"><span>{x.n}</span></span>}<Flag cc={x.src?.cc} /><span style={{ flex: 1, minWidth: 0 }}>{x.src?.name ?? x.e.source}<span className="xs muted num" style={{ display: 'block', overflowWrap: 'anywhere' }}>{x.e.id}</span></span></button>)}
             </div>
           </div>
           <div className="card"><div className="card-b" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
