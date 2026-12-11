@@ -550,3 +550,7 @@ a.badge:hover{text-decoration:none;filter:brightness(1.1)}
 .watch-brief summary b{color:var(--accent-text);font-weight:600;margin-right:4px}
 .watch-brief p{margin:6px 0 8px}
 .watch-topics{display:flex;gap:6px;flex-wrap:wrap}.watch-topics b{font-weight:600}
+.watch-own{display:grid;gap:4px}
+.watch-own ul{list-style:none;display:grid;gap:3px;font-size:13px}
+.watch-own a{color:var(--heading)}
+.watch-own-btn{justify-self:start}
