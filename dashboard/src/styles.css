@@ -610,3 +610,25 @@ details.fold:not([open])>summary{border-bottom:0}
 .watch-zoom .btn{width:30px;height:30px;padding:0;justify-content:center;font-size:16px;background:var(--surface)}
 .watch-map svg{touch-action:none}
 @media (max-width:720px){.watch-term .watch-map.map-wrap{height:340px}}
+/* Printable screening record: hidden on screen, the only thing printed when present */
+.print-record{display:none}
+@media print{
+  body:has(.print-record) #root > *:not(.print-record){display:none !important}
+  .print-record{display:block;color:#000;background:#fff;font:10.5pt/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:0}
+  .print-record h1{font-size:16pt;margin:0 0 8px;color:#000}
+  .print-record h2{font-size:11.5pt;margin:14px 0 6px;color:#000;border-bottom:1px solid #999;padding-bottom:2px}
+  .print-record table{width:100%;border-collapse:collapse;page-break-inside:auto}
+  .print-record tr{page-break-inside:avoid}
+  .print-record th,.print-record td{text-align:left;vertical-align:top;padding:3px 6px;border:1px solid #bbb;color:#000}
+  .print-record .pr-meta th{width:22%;background:#f2f2f2;font-weight:600}
+  .print-record .pr-tbl th{background:#f2f2f2;font-weight:600;font-size:9.5pt}
+  .print-record .pr-tbl td{font-size:9.5pt}
+  .print-record .pr-lists td,.print-record .pr-lists th{font-size:8.5pt;padding:2px 5px}
+  .print-record .pr-ev{font-size:8.5pt;color:#333}
+  .print-record .pr-sign th{width:22%;background:#f2f2f2}
+  .print-record .pr-sign td{height:26px}
+  .print-record .pr-foot{font-size:8.5pt;color:#333;margin-top:10px}
+  .print-record .num{font-family:ui-monospace,Menlo,monospace}
+  .no-print{display:none !important}
+  @page{margin:14mm}
+}
