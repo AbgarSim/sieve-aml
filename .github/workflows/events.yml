@@ -1,0 +1,64 @@
+name: Live events
+
+# Builds the live events service (sieve-events), runs it for two minutes against the real
+# sources to show what it reads, and on main publishes the image to
+# ghcr.io/abgarsim/sieve-events. The host that runs the image pulls :latest.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'sieve-events/**'
+      - 'sieve-ingest/**'
+      - 'sieve-core/**'
+      - 'pom.xml'
+      - 'Dockerfile.events'
+      - '.github/workflows/events.yml'
+  pull_request:
+    paths:
+      - 'sieve-events/**'
+      - 'Dockerfile.events'
+      - '.github/workflows/events.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Build and test
+        run: mvn -B -ntp -q package -pl sieve-events -am
+      - name: Read the real sources for two minutes
+        run: |
+          PORT=8080 java -jar sieve-events/target/sieve-events.jar > events.log 2>&1 &
+          for i in $(seq 1 24); do sleep 5; curl -sf localhost:8080/health > /dev/null && break; done
+          sleep 120
+          curl -s localhost:8080/events > events.json
+          kill %1 || true
+          {
+            echo '### Live sources after two minutes'
+            echo '| Source | Every | Items | Last good read | Error |'
+            echo '| --- | ---: | ---: | --- | --- |'
+            jq -r '.sources[] | "| \(.id) | \(.intervalSeconds)s | \(.items) | \(.lastOk // "") | \(.error // "" | .[0:120]) |"' events.json
+            echo
+            echo "### Newest items ($(jq '.items | length' events.json) held)"
+            jq -r '.items[:25][] | "- \(.type) · \(.source) · \(.published // .seenAt[0:16]) · \(.title | .[0:140])"' events.json
+          } >> "$GITHUB_STEP_SUMMARY"
+          grep -E "WARN|ERROR|New live items" events.log | grep -v '^\s*at ' | head -40 || true
+      - name: Publish the image
+        if: github.event_name != 'pull_request'
+        run: |
+          echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/sieve-events
+          docker build -f Dockerfile.events -t "$IMAGE:latest" -t "$IMAGE:${GITHUB_SHA::7}" .
+          docker push --all-tags "$IMAGE"

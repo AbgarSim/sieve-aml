@@ -100,6 +100,27 @@ public final class GdeltBreachNews {
         return new ArrayList<>(byUrl.values());
     }
 
+    /**
+     * Reads the one file published at a time, as {@link #latest()} returns it: what a reader that
+     * follows the feed every 15 minutes needs.
+     *
+     * @param slot the file time
+     * @return the articles in that file
+     * @throws IOException if the file cannot be read
+     */
+    public List<SuspectedBreach> readSlot(Instant slot) throws IOException {
+        URI file =
+                base.resolve(
+                        FILE_TIME.format(LocalDateTime.ofInstant(slot, ZoneOffset.UTC))
+                                + ".gkg.csv.zip");
+        try {
+            return readFile(file);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IOException("interrupted", e);
+        }
+    }
+
     private List<SuspectedBreach> readFile(URI file) throws IOException, InterruptedException {
         try (ZipInputStream zip = new ZipInputStream(downloader.open(file))) {
             if (zip.getNextEntry() == null) {
@@ -137,7 +158,12 @@ public final class GdeltBreachNews {
         }
     }
 
-    private Optional<Instant> latest() {
+    /**
+     * The time of the newest published file, as {@code lastupdate.txt} names it.
+     *
+     * @return the time, empty when the index cannot be read
+     */
+    public Optional<Instant> latest() {
         try (InputStream in = downloader.open(base.resolve("lastupdate.txt"))) {
             Matcher m = LATEST_GKG.matcher(new String(in.readAllBytes(), StandardCharsets.UTF_8));
             if (m.find()) {

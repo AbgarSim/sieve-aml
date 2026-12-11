@@ -1,0 +1,21 @@
+# Sieve live events service: follows regulator notices, enforcement releases and breach news
+# during the day and pushes new items to the dashboard as Server-Sent Events.
+#
+#   docker build -f Dockerfile.events -t sieve-events .
+#   docker run -p 8080:8080 sieve-events
+#
+# Settings are environment variables; see sieve-events/README.md. The published image is
+# ghcr.io/abgarsim/sieve-events (built by .github/workflows/events.yml).
+FROM maven:3.9-eclipse-temurin-21 AS build
+WORKDIR /app
+COPY . .
+RUN mvn -B -ntp -q -DskipTests package -pl sieve-events -am
+
+FROM eclipse-temurin:21-jre
+WORKDIR /app
+COPY --from=build /app/sieve-events/target/sieve-events.jar app.jar
+EXPOSE 8080
+# A small heap is plenty: the service holds two days of items; GDELT files are streamed
+ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 -XX:+UseSerialGC"
+HEALTHCHECK --interval=60s --timeout=5s CMD ["sh", "-c", "exec 3<>/dev/tcp/127.0.0.1/${PORT:-8080} && printf 'GET /health HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q ok <&3"]
+ENTRYPOINT ["java", "-jar", "app.jar"]
