@@ -346,6 +346,11 @@ public final class SnapshotWriter {
         if (!country.byListedYear().isEmpty()) {
             row.put("byListedYear", new TreeMap<>(country.byListedYear()));
         }
+        if (!country.byTopic().isEmpty()) {
+            Map<String, Integer> topics = new LinkedHashMap<>();
+            new EnumMap<>(country.byTopic()).forEach((t, n) -> topics.put(t.name(), n));
+            row.put("byTopic", topics);
+        }
         if (country.vesselsFlagged() > 0) {
             row.put("vesselsFlagged", country.vesselsFlagged());
         }
