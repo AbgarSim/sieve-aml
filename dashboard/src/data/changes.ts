@@ -1,6 +1,7 @@
 // The nightly change log written by `sieve snapshot`: per night, the records that appeared on a list, left it or changed.
 import { useEffect, useState } from 'react';
-import { fetchJson } from './snapshot';
+import { fetchJson, SIEVE } from './snapshot';
+import { inferNotes } from './night-notes';
 
 /** A record that appeared, left or changed: key, name, type code of the search index, countries and program codes. */
 export interface ChangeRecord { k: string; n?: string; t?: 'I' | 'E' | 'V' | 'A' | 'C' | 'O' | 'W' | 'S'; c?: string[]; p?: string[] }
@@ -14,6 +15,8 @@ export interface Night {
   restored?: number;
   /** Lists that lost more than half their records that night, most often a partial download. */
   suspect?: string[];
+  /** The notes above were inferred from history.json, for a night written before the snapshot made them. */
+  inferred?: boolean;
 }
 export interface RawChanges { formatVersion: number; generatedAt: string; sample?: boolean; nights?: Night[] }
 
@@ -41,7 +44,8 @@ export function useChanges(): { changes: RawChanges | null | undefined; error: s
 }
 
 /** The nights, newest first. */
-export const nightsOf = (c: RawChanges | null | undefined): Night[] => [...(c?.nights ?? [])].sort((a, b) => b.date.localeCompare(a.date));
+/** Nights newest first. Nights written before the snapshot noted list events get those notes inferred from history.json. */
+export const nightsOf = (c: RawChanges | null | undefined): Night[] => inferNotes(c?.nights ?? [], SIEVE?.history ?? []).sort((a, b) => b.date.localeCompare(a.date));
 
 export const sourceOf = (key: string) => key.slice(0, key.indexOf('/'));
 /** The entity page of a record that is still published. */
