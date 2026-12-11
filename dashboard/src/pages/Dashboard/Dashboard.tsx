@@ -3,7 +3,7 @@ import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { Header } from '../../components/Header';
 import { Footer } from '../../components/Footer';
 import { Kpis } from './Kpis';
-import { WorldMap } from './WorldMap';
+import { CountriesTable } from './CountriesTable';
 import { Composition } from './Composition';
 import { Quality } from './Quality';
 import { SIEVE } from '../../data/snapshot';
@@ -27,8 +27,8 @@ export default function Dashboard() {
           <Kpis />
         </section>
         <section className="blk" id="map">
-          <div className="blk-h"><h2>Coverage by country</h2><p>Entities linked to each country by nationality or address, per list and type. What moved recently is on <Link to="/">Watch</Link>.</p></div>
-          <WorldMap />
+          <div className="blk-h"><h2>Coverage by country</h2><p>Entities linked to each country by nationality or address, by type and by the lists that carry them. The map, with recent events and risk ratings, is on <Link to="/">Watch</Link>.</p></div>
+          <CountriesTable />
         </section>
         <section className="blk" id="composition">
           <div className="blk-h"><h2>Composition</h2><p>Entities per source, entity type mix, risk topics and the largest programs.</p></div>
