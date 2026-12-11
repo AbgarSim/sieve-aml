@@ -17,8 +17,8 @@ The site is static. At runtime it reads the files written by `sieve snapshot` fr
 | `search-index.json` | search, loaded on first use |
 | `entities/SOURCE/N.json` | entity profiles |
 | `relations.json` | association graph on the entity page, loaded on first use |
-| `enforcement.json` | Monitoring page: published sanctions enforcement actions (OFAC civil penalties, OFSI penalties and disclosures, FinCEN actions, DOJ criminal cases) with the programs breached and the countries they target, and news of suspected breaches (`suspected`, unverified), loaded on first use |
-| `changes.json` | What changed page and the About and Overview strips: per night, the records that appeared, left or changed (counts per list, the first 200 records of each kind), last 30 nights, loaded on first use |
+| `enforcement.json` | Enforcement page and the Watch map: published sanctions enforcement actions (OFAC civil penalties, OFSI penalties and disclosures, FinCEN actions, DOJ criminal cases) with the programs breached and the countries they target, and news of suspected breaches (`suspected`, unverified), loaded on first use |
+| `changes.json` | Watch (map and Changes by night) and the About story: per night, the records that appeared, left or changed (counts per list, the first 200 records of each kind), last 30 nights, loaded on first use |
 | `seen.json` | not read by the UI: when each record was first seen and last changed, with its name and type, carried from night to night |
 
 
@@ -71,6 +71,6 @@ It needs `ffmpeg` and the Chromium that `npx playwright install chromium` fetche
 
 `.github/workflows/dashboard.yml` runs nightly at 03:00 UTC: it fetches every list, writes the snapshot, builds this site and deploys it to GitHub Pages. It needs **Settings → Pages → Source: GitHub Actions**. A run with the `sources` input set builds but does not deploy.
 
-Routes: `/` (about the project and its author), `/overview?section=`, `/search?q=&source=&topic=&country=`, `/entity/SOURCE/id`, `/source/SOURCE`, `/components`. The author's photo is `public/about/abgar-simonean.jpg`; the About page shows initials until it is there.
+Routes, in five sections: Screen (`/search?q=&source=&topic=&country=`, `/onboard`, `/entity/SOURCE/id`), Watch (`/` with `?country=`, `/changes`), Enforcement (`/monitoring?country=`, `/report`), Data (`/data?section=`, `/sources`, `/source/SOURCE`, `/downloads`) and About (`/about`, with the benchmarks); `/components` is the component sheet. Old addresses redirect: `/watch` to `/`, `/overview` and `/?section=` to `/data`. The author's photo is `public/about/abgar-simonean.jpg`; the About page shows initials until it is there.
 
 Sieve is a screening tool, not legal advice. Official lists are authoritative.

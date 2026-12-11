@@ -32,7 +32,7 @@ export default function Report() {
 
   return (
     <>
-      <Header active="Monitoring" />
+      <Header active="Enforcement" />
       <main className="wrap page" style={{ maxWidth: 760 }}>
         <section className="blk">
           <div className="blk-h"><h1>Report a suspected breach</h1></div>

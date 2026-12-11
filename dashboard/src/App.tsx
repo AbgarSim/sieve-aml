@@ -13,17 +13,25 @@ import Report from './pages/Report';
 import Onboarding from './pages/Onboarding';
 import ComponentSheet from './pages/ComponentSheet';
 
-/** The site opens on the overview; /overview links from when About was the opening page land there too. */
-function OldOverview() {
+/** Sends an old address to where its page lives now, keeping the query. */
+function Moved({ to }: { to: string }) {
   const { search } = useLocation();
-  return <Navigate to={'/' + search} replace />;
+  return <Navigate to={to + search} replace />;
+}
+
+/** The site opens on Watch; links from when the overview was the opening page (`/?section=map`) land on the Data overview. */
+function Home() {
+  const { search } = useLocation();
+  return new URLSearchParams(search).has('section') ? <Navigate to={'/data' + search} replace /> : <Watch />;
 }
 
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<Dashboard />} />
-      <Route path="/overview" element={<OldOverview />} />
+      <Route path="/" element={<Home />} />
+      <Route path="/watch" element={<Moved to="/" />} />
+      <Route path="/data" element={<Dashboard />} />
+      <Route path="/overview" element={<Moved to="/data" />} />
       <Route path="/about" element={<About />} />
       <Route path="/search" element={<Search />} />
       <Route path="/entity/:source/:id" element={<Entity />} />
@@ -31,7 +39,6 @@ export default function App() {
       <Route path="/source/:id" element={<Source />} />
       <Route path="/changes" element={<Changes />} />
       <Route path="/downloads" element={<Downloads />} />
-      <Route path="/watch" element={<Watch />} />
       <Route path="/monitoring" element={<Monitoring />} />
       <Route path="/report" element={<Report />} />
       <Route path="/onboard" element={<Onboarding />} />

@@ -108,7 +108,7 @@ function differences(x: Rec, recs: Rec[]): Diff[] {
 }
 
 function Shell({ children }: { children: ReactNode }) {
-  return <><Header active="Search" /><main className="wrap page">{children}</main><Footer /></>;
+  return <><Header active="Screen" tab="/search" /><main className="wrap page">{children}</main><Footer /></>;
 }
 
 export default function Entity() {
