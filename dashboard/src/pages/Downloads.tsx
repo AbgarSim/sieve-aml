@@ -2,7 +2,6 @@ import { useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Header } from '../components/Header';
 import { Footer } from '../components/Footer';
-import { StatTile } from '../components/StatTile';
 import { Icon } from '../lib/icons';
 import { downloadUrl, size, useDownloads, type DownloadIndex, type DownloadSource } from '../data/downloads';
 import { fmt } from '../lib/format';
@@ -40,12 +39,12 @@ function Body({ index }: { index: DownloadIndex }) {
   const shareAlike = included.filter(s => /BY-SA/.test(s.licence) && s.records > 0);
   return (
     <>
-      <div className="grid g4" style={{ marginBottom: 16 }}>
-        <StatTile label="Records" value={fmt(index.records)} note={`from ${included.filter(s => s.records > 0).length} lists`} />
-        <StatTile label="Lists included" value={<>{included.length}<small>/{index.sources.length}</small></>} note="their terms allow republishing" />
-        <StatTile label="Built" value={index.date} note="every night at 03:00 UTC" />
-        <StatTile label="Format" value="CSV · JSONL" note="UTF-8, one record per row or line" />
-      </div>
+      <p className="statline small" style={{ marginBottom: 16 }}>
+        <span><b className="num">{fmt(index.records)}</b> records from {included.filter(s => s.records > 0).length} lists</span>
+        <span><b className="num">{included.length}</b> of {index.sources.length} lists included, as their terms allow republishing</span>
+        <span>built <b className="num">{index.date}</b>, every night at 03:00 UTC</span>
+        <span>CSV and JSON Lines, UTF-8</span>
+      </p>
 
       <div className="card" style={{ marginBottom: 20 }}>
         <div className="card-h"><h3>Files</h3></div>
@@ -66,19 +65,22 @@ function Body({ index }: { index: DownloadIndex }) {
         <div className="card-f">Stable link: <a href={downloadUrl('targets.csv')}>sieveaml.org/data/downloads/targets.csv</a> · file list and checksums in <a href={downloadUrl('index.json')}>index.json</a></div>
       </div>
 
-      <div className="grid g2" style={{ marginBottom: 20 }}>
+      <details className="card fold" style={{ marginBottom: 20 }}>
+        <summary className="card-h"><h3>File format</h3><span className="xs muted">columns of the records and changes files</span></summary>
+        <div className="grid g2" style={{ padding: 16 }}>
         <div className="card"><div className="card-h"><h3>CSV columns</h3></div><div className="card-b">
           <p className="small" style={{ marginBottom: 8 }}>A record's <b>key</b> is <span className="num">SOURCE/id</span> and stays the same from night to night. Fields with several values are joined with "; ". Dates are ISO 8601. <b>first_seen</b> and <b>last_change</b> are when Sieve first read the record and last saw it change.</p>
           <p className="num small muted" style={{ wordBreak: 'break-word' }}>{index.columns.targets.join(', ')}</p>
         </div></div>
         <div className="card"><div className="card-h"><h3>Changes file</h3></div><div className="card-b">
-          <p className="small" style={{ marginBottom: 8 }}>Tonight's records that were <b>added</b> to a list, <b>removed</b> from it or <b>changed</b>, compared with the night before. A list that failed to load counts as unchanged. Earlier nights are on <Link to="/changes">What changed</Link>.</p>
+          <p className="small" style={{ marginBottom: 8 }}>Tonight's records that were <b>added</b> to a list, <b>removed</b> from it or <b>changed</b>, compared with the night before. A list that failed to load counts as unchanged. Earlier nights are on <Link to="/changes">Changes by night</Link>.</p>
           <p className="num small muted">{index.columns.changes.join(', ')}</p>
         </div></div>
-      </div>
+        </div>
+      </details>
 
-      <div className="card" style={{ marginBottom: 20 }}>
-        <div className="card-h"><h3>Licences and credit</h3></div>
+      <details className="card fold" style={{ marginBottom: 20 }}>
+        <summary className="card-h"><h3>Licences and credit</h3><span className="xs muted">give the credit shown for the lists you use</span></summary>
         <div className="card-b"><p className="small">Each list stays under its publisher's terms. When you reuse the files, give the credit shown for the lists you use.{shareAlike.length > 0 && <> Rows from {shareAlike.map(s => s.displayName).join(', ')} are under CC BY-SA 4.0, so a work that adapts them has to be shared under the same terms.</>} Sieve's own code is under the MIT licence.</p></div>
         <table className="tbl cards">
           <thead><tr><th>List</th><th>Licence</th><th>Credit</th><th className="r">Records</th></tr></thead>
@@ -93,11 +95,11 @@ function Body({ index }: { index: DownloadIndex }) {
             ))}
           </tbody>
         </table>
-      </div>
+      </details>
 
       {excluded.length > 0 && (
-        <div className="card">
-          <div className="card-h"><h3>Not in the files</h3></div>
+        <details className="card fold">
+          <summary className="card-h"><h3>Not in the files</h3><span className="xs muted">{excluded.length} lists whose terms are unclear</span></summary>
           <div className="card-b"><p className="small">These lists are searchable on the site but left out of the bulk files, because their publishers' terms don't clearly allow republishing. They are added once the terms are confirmed. Politically exposed persons are never published, so they are not in the files either.</p></div>
           <table className="tbl cards">
             <thead><tr><th>List</th><th>Why</th></tr></thead>
@@ -110,7 +112,7 @@ function Body({ index }: { index: DownloadIndex }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </details>
       )}
     </>
   );
