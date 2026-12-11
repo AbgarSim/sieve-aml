@@ -5,6 +5,7 @@ import dev.sieve.core.model.Address;
 import dev.sieve.core.model.EntityType;
 import dev.sieve.core.model.IdentifierType;
 import dev.sieve.core.model.ListSource;
+import dev.sieve.core.model.RiskTopic;
 import dev.sieve.core.model.NameInfo;
 import dev.sieve.core.model.SanctionedEntity;
 import dev.sieve.core.model.SanctionsProgram;
@@ -260,6 +261,7 @@ public final class StatsAggregator {
         private final Map<EntityType, Integer> byType = new EnumMap<>(EntityType.class);
         private final Map<Integer, Integer> byListedYear = new TreeMap<>();
         private int vesselsFlagged;
+        private final Map<RiskTopic, Integer> byTopic = new EnumMap<>(RiskTopic.class);
 
         void add(SanctionedEntity entity, boolean nationality, boolean address) {
             entities++;
@@ -267,6 +269,7 @@ public final class StatsAggregator {
             if (address) byAddress++;
             bySource.merge(entity.listSource(), 1, Integer::sum);
             byType.merge(entity.entityType(), 1, Integer::sum);
+            entity.topics().forEach(t -> byTopic.merge(t, 1, Integer::sum));
             if (entity.listedDate() != null) {
                 byListedYear.merge(
                         entity.listedDate().atZone(ZoneOffset.UTC).getYear(), 1, Integer::sum);
@@ -281,7 +284,8 @@ public final class StatsAggregator {
                     bySource,
                     byType,
                     byListedYear,
-                    vesselsFlagged);
+                    vesselsFlagged,
+                    byTopic);
         }
     }
 

@@ -78,6 +78,8 @@ export interface Country {
   byListedYear: [number, number][];
   /** Listed vessels flying this country's flag. */
   vesselsFlagged: number;
+  /** Entities by risk topic; empty in snapshots written before it. */
+  byTopic: Record<string, number>;
 }
 
 export interface Snapshot {
@@ -157,6 +159,7 @@ function adapt(o: RawOverview, s: RawSources, c: RawCountries, history: RawHisto
     bySource: r.bySource ?? {}, byType: typeCounts(r.byType),
     byListedYear: Object.entries(r.byListedYear ?? {}).map(([y, n]) => [Number(y), n] as [number, number]).sort((a, b) => a[0] - b[0]),
     vesselsFlagged: r.vesselsFlagged ?? 0,
+    byTopic: r.byTopic ?? {},
   }));
 
   const authorities: Record<string, string[]> = {};

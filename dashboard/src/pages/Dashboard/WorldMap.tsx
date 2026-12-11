@@ -26,7 +26,7 @@ const NONE = Object.fromEntries(TYPES.map(t => [t, 0])) as Record<EntityType, nu
 /** The snapshot row of a map feature, or an empty row for a country no list links to. */
 const countryOf = (f: F): Country | undefined => {
   const c = SIEVE.countryByNum[f.id]; if (c) return c;
-  const cc = ISO_BY_NUMERIC[f.id]; return cc ? { cc, num: f.id, name: countryName(cc), total: 0, nationality: 0, address: 0, bySource: {}, byType: NONE, byListedYear: [], vesselsFlagged: 0 } : undefined;
+  const cc = ISO_BY_NUMERIC[f.id]; return cc ? { cc, num: f.id, name: countryName(cc), total: 0, nationality: 0, address: 0, bySource: {}, byType: NONE, byListedYear: [], vesselsFlagged: 0, byTopic: {} } : undefined;
 };
 
 /** Entities of a country on the selected basis, all sources and types. */
