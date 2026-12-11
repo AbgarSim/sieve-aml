@@ -4,7 +4,7 @@
 // few times a year, so they are kept here by hand, each with its date and official source. Update
 // them after every FATF plenary (February, June, October), every EU delegated act amending
 // 2016/1675, every EU tax list revision (February, October), a State Department designation or
-// rescission, and every FinCEN special measure.
+// rescission, every FinCEN special measure and each March INCSR.
 
 export type RiskLevel = 'countermeasures' | 'call' | 'monitored' | 'eu';
 
@@ -46,6 +46,19 @@ export const FINCEN_311: RiskList = {
   url: 'https://www.fincen.gov/resources/statutes-and-regulations/special-measures',
   note: 'FinCEN finds a jurisdiction or institution of primary money laundering concern and restricts US correspondent accounts with it. A proposed rule is not yet binding; a final rule or order is.',
 };
+
+export const INCSR: RiskList = {
+  id: 'incsr', name: 'US State Department major money laundering jurisdictions (INCSR Volume II)', short: 'US major money laundering jurisdiction', asOf: '2025-03-01',
+  url: 'https://www.state.gov/international-narcotics-control-strategy-reports/',
+  note: 'Countries whose financial institutions handle significant amounts of proceeds of serious crime, from the March 2025 report. The report says this is not an assessment of a country\'s AML laws or cooperation, so it does not shade the map. Taken from a secondary copy of the list (a compliance chart dated 9 September 2025); the State Department site could not be reached to check it, and no 2026 edition was found.',
+};
+
+/** INCSR 2025 Volume II major money laundering jurisdictions, as a secondary copy of the list gives them. Shown in the country profile only. */
+export const INCSR_MAJOR = new Set([
+  'AF', 'AL', 'DZ', 'AG', 'AR', 'AW', 'BS', 'BB', 'BZ', 'BO', 'BR', 'VG', 'MM', 'CV', 'CA', 'KY', 'CN', 'CO', 'CR', 'CW', 'CY', 'DM', 'DO', 'EC', 'SV', 'DE',
+  'GH', 'GT', 'GW', 'GY', 'HT', 'HN', 'HK', 'IN', 'ID', 'IR', 'IQ', 'IT', 'JM', 'KZ', 'KE', 'KG', 'LA', 'LR', 'MO', 'MY', 'MX', 'MZ', 'NL', 'NI', 'NG', 'PK',
+  'PA', 'PY', 'PE', 'PH', 'SN', 'ZA', 'ES', 'KN', 'LC', 'SX', 'VC', 'SR', 'CH', 'TW', 'TJ', 'TZ', 'TH', 'TT', 'TR', 'TM', 'UA', 'AE', 'GB', 'US', 'UZ', 'VE', 'VN',
+]);
 
 /** EU non-cooperative tax jurisdictions, Annex I, after the Council revision of 9 October 2026. */
 export const EU_TAX_LIST = new Set(['AS', 'AI', 'GU', 'PW', 'RU', 'TC', 'VI', 'VU']);
@@ -104,7 +117,8 @@ export function riskEntries(cc: string): { list: RiskList; text: string }[] {
   if (FINCEN_JURISDICTIONS[cc]) out.push({ list: FINCEN_311, text: `FinCEN special measure: the jurisdiction (${FINCEN_JURISDICTIONS[cc].slice(0, 4)})` });
   for (const m of FINCEN_INSTITUTIONS) if (m.cc.includes(cc)) out.push({ list: FINCEN_311, text: `FinCEN ${m.status === 'final' ? 'measure' : 'proposed measure'}: ${m.name} (${m.date.slice(0, 4)})` });
   if (EU_TAX_LIST.has(cc)) out.push({ list: EU_TAX, text: 'EU tax non-cooperative (Annex I)' });
+  if (INCSR_MAJOR.has(cc)) out.push({ list: INCSR, text: 'US major money laundering jurisdiction (2025)' });
   return out;
 }
 
-export const RISK_LISTS = [FATF_CALL, FATF_GREY, EU_HIGH_RISK, EU_PENDING, US_SST, FINCEN_311, EU_TAX];
+export const RISK_LISTS = [FATF_CALL, FATF_GREY, EU_HIGH_RISK, EU_PENDING, US_SST, FINCEN_311, EU_TAX, INCSR];
