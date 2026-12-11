@@ -19,7 +19,7 @@ export default function Changes() {
   const nights = useMemo(() => nightsOf(changes), [changes]);
   return (
     <>
-      <Header active="Changes" />
+      <Header active="Watch" />
       <main className="wrap page">
         <section className="blk">
           <div className="blk-h"><h1>What changed tonight</h1><p>New listings, delistings and changed records, night by night, as Sieve reads the lists{nights.length ? ` · last ${nights.length} night${nights.length === 1 ? '' : 's'}` : ''}</p></div>

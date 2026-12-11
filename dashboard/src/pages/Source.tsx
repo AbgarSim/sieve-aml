@@ -12,7 +12,7 @@ import { clock, fmt, host, ms } from '../lib/format';
 export default function Source() {
   const { id = '' } = useParams();
   const D = SIEVE, s = D.byId[id];
-  if (!s) return <><Header active="Sources" /><main className="wrap page"><div className="card empty"><Icon name="warn" size={36} /><h3>No source {id}</h3><p><Link to="/sources">All sources</Link></p></div></main><Footer /></>;
+  if (!s) return <><Header active="Data" tab="/sources" /><main className="wrap page"><div className="card empty"><Icon name="warn" size={36} /><h3>No source {id}</h3><p><Link to="/sources">All sources</Link></p></div></main><Footer /></>;
   document.title = `${s.name} — Sieve`;
   const none = !s.entities;
   const topics = [...s.topics].sort((a, b) => byTopicOrder(a[0], b[0]));
@@ -21,7 +21,7 @@ export default function Source() {
   const Fact = ({ l, children }: { l: string; children: React.ReactNode }) => <div><dt>{l}</dt><dd>{children}</dd></div>;
   return (
     <>
-      <Header active="Sources" />
+      <Header active="Data" tab="/sources" />
       <main className="wrap page">
         <nav className="small muted" style={{ marginBottom: 14 }} aria-label="Breadcrumb"><Link to="/sources">Sources</Link> <span style={{ margin: '0 6px' }}>/</span> <span>{s.name}</span></nav>
         <div className="ehd">

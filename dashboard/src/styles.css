@@ -67,6 +67,8 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 1px}
 .subnav a{padding:0 12px;height:40px;display:flex;align-items:center;font-size:13px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
 .subnav a:hover{color:var(--text);text-decoration:none}
 .subnav a.on{color:var(--heading);border-color:var(--accent)}
+.subnav-sep{width:1px;height:18px;background:var(--border);margin:0 8px;flex:none}
+.subnav a.sec{font-size:12px}
 
 /* layout */
 .page{padding-top:28px;padding-bottom:64px}
@@ -325,6 +327,7 @@ tr[aria-expanded="true"] .cv{transform:rotate(90deg)}
   .map-wrap{height:clamp(300px,55vh,480px)}
   .kpi .v{font-size:22px}
   .res .dt{display:none}
+  .watch-bar>.small.muted{display:none}
 }
 @media (max-width:420px){.g3{grid-template-columns:minmax(0,1fr)}.kpi{padding:12px}.kpi .v{font-size:20px}.kpi .r>svg{display:none}.search .kbd{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
