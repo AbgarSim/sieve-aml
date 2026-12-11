@@ -328,7 +328,10 @@ tr[aria-expanded="true"] .cv{transform:rotate(90deg)}
   .kpi .v{font-size:22px}
   .res .dt{display:none}
   .watch-bar>.small.muted{display:none}
+  .tbl.cards tbody tr.row td.ph-hide{display:none}
 }
+.ph-only{display:none}
+@media (max-width:720px){.tbl .ph-only,.kv .ph-only{display:block}}
 @media (max-width:420px){.g3{grid-template-columns:minmax(0,1fr)}.kpi{padding:12px}.kpi .v{font-size:20px}.kpi .r>svg{display:none}.search .kbd{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
@@ -557,3 +560,17 @@ a.badge:hover{text-decoration:none;filter:brightness(1.1)}
 .watch-own ul{list-style:none;display:grid;gap:3px;font-size:13px}
 .watch-own a{color:var(--heading)}
 .watch-own-btn{justify-self:start}
+/* a card that opens on demand, for reference text */
+details.fold>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary h3::before{content:'▸';display:inline-block;width:14px;color:var(--muted);transition:transform .15s}
+details.fold[open]>summary h3::before{transform:rotate(90deg)}
+details.fold:not([open])>summary{border-bottom:0}
+/* a line of figures under a page title, in place of a row of stat cards */
+.statline{display:flex;flex-wrap:wrap;gap:6px 20px;color:var(--text-2)}
+.statline b{color:var(--heading);font-weight:500}
+.emenu .card-b{display:grid;gap:2px;padding-top:8px;padding-bottom:8px}
+.emenu button{text-align:left;padding:6px 8px;border-radius:6px;font-size:13px;color:var(--text-2)}
+.emenu button:hover{background:var(--surface-2);color:var(--heading)}
+.eprof [id^="e-"]{scroll-margin-top:76px}
+@media (max-width:1024px){.emenu{display:none}}

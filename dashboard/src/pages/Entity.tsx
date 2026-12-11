@@ -221,7 +221,7 @@ function Profile({ ix, entry, recs, toast }: { ix: Index; entry: Entry; recs: Re
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr)', gap: 20, minWidth: 0 }}>
           {type === 'wallet' && <WalletCard addresses={ids.filter(i => i.v.type === 'CRYPTO_ADDRESS').map(i => i.v)} holders={rels.filter(r => r.other?.type !== 'wallet')} srcNames={srcNames} link={entityLink} toast={toast} />}
           {type !== 'wallet' && rels.some(r => r.other?.type === 'wallet') && (
-            <div className="card">
+            <div className="card" id="e-wallets">
               <div className="card-h"><h3>Crypto wallets</h3><span className="xs muted">{rels.filter(r => r.other?.type === 'wallet').length} named by the lists as held by this {TYPE_LABEL[type].toLowerCase()}</span></div>
               <div className="card-b" style={{ display: 'grid', gap: 8 }}>
                 {rels.filter(r => r.other?.type === 'wallet').map(r => { const f = walletFormat(r.other!.name); return (
@@ -232,7 +232,7 @@ function Profile({ ix, entry, recs, toast }: { ix: Index; entry: Entry; recs: Re
               </div>
             </div>
           )}
-          <div className="card">
+          <div className="card" id="e-profile">
             <div className="card-h"><h3>Profile</h3><span className="xs muted">{recs.length > 1 ? `merged from ${recs.length} lists; numbers cite the sources stating a value when not all of them do` : `from ${srcNames[0]}`}</span></div>
             <table className="facts"><tbody>
               <Row k="Type">{TYPE_LABEL[type]}</Row>
@@ -253,7 +253,7 @@ function Profile({ ix, entry, recs, toast }: { ix: Index; entry: Entry; recs: Re
             </tbody></table>
           </div>
 
-          <div className="card">
+          <div className="card" id="e-listings">
             <div className="card-h"><h3>Sanctions and listings</h3><span className="xs muted">{listings.length} listing{listings.length === 1 ? '' : 's'} on {recs.length} list{recs.length === 1 ? '' : 's'}</span></div>
             <div style={{ overflowX: 'auto' }}>
               <table className="tbl lst">
@@ -272,7 +272,7 @@ function Profile({ ix, entry, recs, toast }: { ix: Index; entry: Entry; recs: Re
           </div>
 
           {pageGroups.length > 0 && (
-            <div className="card">
+            <div className="card" id="e-pages">
               <div className="card-h"><h3>Sources and articles</h3><span className="xs muted">{pages.length} page{pages.length === 1 ? '' : 's'} about this {TYPE_LABEL[type].toLowerCase()}</span></div>
               <div className="card-b links">{pageGroups.map(([label, xs]) => (
                 <div key={label}>
@@ -290,7 +290,7 @@ function Profile({ ix, entry, recs, toast }: { ix: Index; entry: Entry; recs: Re
           )}
 
           {mentions.length > 0 && (
-            <div className="card">
+            <div className="card" id="e-news">
               <div className="card-h"><h3>Recent news mentions</h3><span className="xs muted">{mentions.length} article{mentions.length === 1 ? '' : 's'} in the last {news.days ?? 30} days</span></div>
               <div className="card-b links">
                 <p className="xs muted news-note"><Badge>Unverified</Badge> Found by name only, in news that uses words such as fraud or sanctions. An article may be about someone else with the same name.</p>
@@ -306,7 +306,7 @@ function Profile({ ix, entry, recs, toast }: { ix: Index; entry: Entry; recs: Re
           )}
 
           {rels.length > 0 && (
-            <div className="card">
+            <div className="card" id="e-relations">
               <div className="card-h"><h3>Relations</h3><span className="xs muted">{rels.length} link{rels.length === 1 ? '' : 's'} stated by the lists</span></div>
               <div style={{ overflowX: 'auto' }}>
                 <table className="tbl lst">
@@ -324,21 +324,30 @@ function Profile({ ix, entry, recs, toast }: { ix: Index; entry: Entry; recs: Re
             </div>
           )}
 
-          <AssociationGraph entry={entry} ix={ix} />
+          <div id="e-graph"><AssociationGraph entry={entry} ix={ix} /></div>
 
-          <section>
+          <section id="e-sources">
             <div className="blk-h" style={{ marginBottom: 12 }}><h2>Data sources</h2><p>{recs.length > 1 ? `One line per list; a line names the fields on which that list differs from the others. Open it for the list's full record.` : `What ${srcNames[0]} publishes on this ${TYPE_LABEL[type].toLowerCase()}, as tonight's snapshot read it.`}</p></div>
             <div style={{ display: 'grid', gap: 12 }}>{recs.map(x => <SourceRecord key={x.e.key} x={x} many={recs.length > 1} current={x === here} open={open.has(x.n)} onToggle={() => toggle(x.n)} diffs={differences(x, recs)} />)}</div>
           </section>
         </div>
 
         <aside className="eside">
-          <div className="card">
-            <div className="card-h"><h3>Sources</h3><span className="xs muted">{recs.length}</span></div>
-            <div className="card-b" style={{ display: 'grid', gap: 10, paddingTop: 12, paddingBottom: 12 }}>
-              {recs.map(x => <button key={x.e.key} className="srcl" onClick={() => goTo(x.n)}>{recs.length > 1 && <span className="refs"><span>{x.n}</span></span>}<Flag cc={x.src?.cc} /><span style={{ flex: 1, minWidth: 0 }}>{x.src?.name ?? x.e.source}<span className="xs muted num" style={{ display: 'block', overflowWrap: 'anywhere' }}>{x.e.id}</span></span></button>)}
+          <nav className="card emenu" aria-label="On this page">
+            <div className="card-h"><h3>On this page</h3></div>
+            <div className="card-b">
+              {([
+                [type !== 'wallet' && rels.some(r => r.other?.type === 'wallet'), 'e-wallets', 'Crypto wallets'],
+                [true, 'e-profile', 'Profile'],
+                [true, 'e-listings', `Sanctions and listings · ${listings.length}`],
+                [pageGroups.length > 0, 'e-pages', 'Sources and articles'],
+                [mentions.length > 0, 'e-news', `News mentions · ${mentions.length}`],
+                [rels.length > 0, 'e-relations', `Relations · ${rels.length}`],
+                [true, 'e-graph', 'Associations'],
+                [true, 'e-sources', `Data sources · ${recs.length}`],
+              ] as [boolean, string, string][]).filter(x => x[0]).map(([, id, l]) => <button key={id} onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })}>{l}</button>)}
             </div>
-          </div>
+          </nav>
           <div className="card"><div className="card-b" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
             <Stat l="First listed" v={firstListed} />
             <Stat l="Last updated" v={maxOf(recs.map(x => day(x.r.lastUpdated)))} />
