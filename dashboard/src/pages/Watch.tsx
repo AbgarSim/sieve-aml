@@ -47,8 +47,12 @@ function useExposure(want: boolean) {
 type F = Feature<Geometry, { name?: string }> & { id: string };
 type Layer = 'added' | 'removed' | 'enforcement' | 'news' | 'notices';
 /** Layers drawn over the map from their own files, off until switched on. */
-type Overlay = 'arcs' | 'flagarcs' | 'corridors' | 'chokepoints' | 'sts' | 'ports' | 'mines';
-const OVERLAYS: Overlay[] = ['arcs', 'flagarcs', 'corridors', 'chokepoints', 'sts', 'ports', 'mines'];
+type Overlay = 'arcs' | 'flagarcs' | 'corridors' | 'lanes' | 'chokepoints' | 'sts' | 'ports' | 'mines';
+const OVERLAYS: Overlay[] = ['arcs', 'flagarcs', 'corridors', 'lanes', 'chokepoints', 'sts', 'ports', 'mines'];
+/** Shipping lane segments with how often routes use them, from a static file shipped with the site. */
+interface RawLanes { source: string; lanes: [number, [number, number][]][] }
+let lanesPending: Promise<RawLanes | null> | null = null;
+const loadLanes = () => (lanesPending ??= fetch('maritime/lanes.json').then(r => (r.ok ? (r.json() as Promise<RawLanes>) : null)).catch(() => null));
 /** USGS critical-mineral sites: name, mineral, deposit type, place, latitude, longitude. */
 type Mine = [string, string, string, string, number, number];
 interface RawMines { source: string; url: string; fetchedAt: string; mines: Mine[] }
@@ -194,6 +198,8 @@ export default function Watch() {
   const flagShown = view.on.has('flagarcs') ? flagArcs : null;
   const [ports, setPorts] = useState<RawPorts | null | undefined>(undefined);
   useEffect(() => { if (view.on.has('ports') && ports === undefined) loadPorts().then(setPorts); }, [view.on, ports]);
+  const [lanes, setLanes] = useState<RawLanes | null | undefined>(undefined);
+  useEffect(() => { if (view.on.has('lanes') && lanes === undefined) loadLanes().then(setLanes); }, [view.on, lanes]);
   const [mines, setMines] = useState<RawMines | null | undefined>(undefined);
   useEffect(() => { if (view.on.has('mines') && mines === undefined) loadMines().then(setMines); }, [view.on, mines]);
   const arcs = useMemo(() => (arcsAll && view.on.has('arcs') ? arcsOfKinds(arcsAll, kinds) : null), [arcsAll, kinds, view.on]);
@@ -331,7 +337,9 @@ export default function Watch() {
                 <label className="watch-switch" title="Lines from the country of a listed vessel's owner, manager or other linked party to the flag the vessel flies: flag-hopping as the lists record it"><input type="checkbox" checked={view.on.has('flagarcs')} onChange={() => toggle('flagarcs')} /><span>Vessel owners → flags</span>{flagArcs && <span className="xs muted num">{fmt(flagArcs.reduce((a, x) => a + x.n, 0))}</span>}</label>
                 {view.on.has('flagarcs') && <div className="xs muted watch-src">{!flagArcs ? 'Loading links…' : flagArcs.length ? `From the lists' links between vessels and their owners, managers and other parties; a party in the flag's own country draws no line. ${cc ? 'Lines of ' + countryName(cc) + '.' : 'The 100 heaviest.'}` : 'Vessel flags arrive with the next nightly rebuild.'}</div>}
               </Group>
-              <Group title="Maritime" count={`${(['chokepoints', 'sts', 'ports'] as const).filter(x => view.on.has(x)).length}/3`}>
+              <Group title="Maritime" count={`${(['lanes', 'chokepoints', 'sts', 'ports'] as const).filter(x => view.on.has(x)).length}/4`}>
+                <label className="watch-switch" title="Sea routes, heavier where more routes use them; the least used appear as you zoom in"><input type="checkbox" checked={view.on.has('lanes')} onChange={() => toggle('lanes')} /><span>Shipping lanes</span></label>
+                {view.on.has('lanes') && <div className="xs muted watch-src">{lanes === undefined ? 'Loading lanes…' : lanes ? <>From the {lanes.source}. No licence is stated for it.</> : 'Lanes could not be loaded.'}</div>}
                 <label className="watch-switch" title="Straits and canals most oil and goods by sea pass through"><input type="checkbox" checked={view.on.has('chokepoints')} onChange={() => toggle('chokepoints')} /><span>Chokepoints</span><span className="xs muted num">{CHOKEPOINTS.length}</span></label>
                 <label className="watch-switch" title="Sea areas official advisories name for ship-to-ship transfers that hide sanctioned cargo"><input type="checkbox" checked={view.on.has('sts')} onChange={() => toggle('sts')} /><span>Ship-to-ship transfer areas</span><span className="xs muted num">{STS_AREAS.length}</span></label>
                 <label className="watch-switch" title="Ports of the World Port Index; large and medium harbours first, the rest as you zoom in"><input type="checkbox" checked={view.on.has('ports')} onChange={() => toggle('ports')} /><span>Ports</span>{ports && <span className="xs muted num">{fmt(ports.ports.length)}</span>}</label>
@@ -348,7 +356,7 @@ export default function Watch() {
               {toast.node}
             </aside>
             <div className="card watch-map-card">
-              <WatchMap arcs={arcs} flagArcs={flagShown} ports={view.on.has('ports') ? ports?.ports ?? null : null} mines={view.on.has('mines') ? mines?.mines ?? null : null} overlays={view.on} counts={counts.per} on={on} cc={cc} onSelect={select} loading={loading || (shade === 'owners' && exposure === 'loading')} shade={shade} watched={watch.list} owned={typeof exposure === 'object' && exposure ? exposure.byCountry : null} />
+              <WatchMap arcs={arcs} flagArcs={flagShown} ports={view.on.has('ports') ? ports?.ports ?? null : null} mines={view.on.has('mines') ? mines?.mines ?? null : null} lanes={view.on.has('lanes') ? lanes ?? null : null} overlays={view.on} counts={counts.per} on={on} cc={cc} onSelect={select} loading={loading || (shade === 'owners' && exposure === 'loading')} shade={shade} watched={watch.list} owned={typeof exposure === 'object' && exposure ? exposure.byCountry : null} />
             </div>
             <aside className="card watch-feed" aria-label="Latest events">
               <div className="card-h">
@@ -465,7 +473,7 @@ function Dossier({ cc, counts, watched, onWatch, exposure, onExposure }: { cc: s
   );
 }
 
-function WatchMap({ arcs, flagArcs, ports, mines, overlays, counts, on, cc, onSelect, loading, shade, watched, owned }: { arcs: Arc[] | null; flagArcs: FlagArc[] | null; ports: Port[] | null; mines: Mine[] | null; overlays: Set<string>; counts: Record<Layer, Record<string, number>>; on: Set<Layer>; cc: string | null; onSelect: (c: string | null) => void; loading: boolean; shade: Shade; watched: Set<string>; owned: Record<string, Exposed[]> | null }) {
+function WatchMap({ arcs, flagArcs, ports, mines, lanes, overlays, counts, on, cc, onSelect, loading, shade, watched, owned }: { arcs: Arc[] | null; flagArcs: FlagArc[] | null; ports: Port[] | null; mines: Mine[] | null; lanes: RawLanes | null; overlays: Set<string>; counts: Record<Layer, Record<string, number>>; on: Set<Layer>; cc: string | null; onSelect: (c: string | null) => void; loading: boolean; shade: Shade; watched: Set<string>; owned: Record<string, Exposed[]> | null }) {
   const { theme } = useTheme();
   const wrap = useRef<HTMLDivElement>(null);
   const [features, setFeatures] = useState<F[] | null>(null);
@@ -534,6 +542,13 @@ function WatchMap({ arcs, flagArcs, ports, mines, overlays, counts, on, cc, onSe
   };
   // Ports projected once; smaller harbours appear as the map is zoomed in.
   const portXY = useMemo(() => (geo && ports ? ports.map(p => ({ p, xy: geo.projection([p[3], p[2]]) })).filter(x => x.xy) as { p: Port; xy: [number, number] }[] : []), [geo, ports]);
+  // Lanes in three bands by route frequency, one path each, so 8,000 segments stay light.
+  const lanePaths = useMemo(() => {
+    if (!geo || !lanes) return [];
+    const bands: [number, number][][][] = [[], [], []];
+    for (const [f, line] of lanes.lanes) bands[f >= 100_000 ? 0 : f >= 1_000 ? 1 : 2].push(line);
+    return bands.map((b, i) => ({ i, d: geo.path({ type: 'MultiLineString', coordinates: b } as d3.GeoPermissibleObjects) ?? '' }));
+  }, [geo, lanes]);
   const mineXY = useMemo(() => (geo && mines ? mines.map(m => ({ m, xy: geo.projection([m[5], m[4]]) })).filter(x => x.xy) as { m: Mine; xy: [number, number] }[] : []), [geo, mines]);
   const mineTip = (e: React.MouseEvent, m: Mine) => {
     if (!wrap.current) return;
@@ -606,6 +621,9 @@ function WatchMap({ arcs, flagArcs, ports, mines, overlays, counts, on, cc, onSe
             return <path key={f.id || "u" + i} d={geo.path(f) ?? ''} fill={fill} fillOpacity={shade === 'risk' && lvl ? RISK_OPACITY[lvl] : 1} stroke={c && c === cc ? 'var(--heading)' : w ? 'var(--accent)' : 'var(--map-stroke)'} strokeWidth={c && c === cc ? 1.4 : w ? 1.2 : 0.5} strokeDasharray={w && c !== cc ? '3 2' : undefined} vectorEffect="non-scaling-stroke"
               style={{ cursor: c ? 'pointer' : 'default' }} onMouseMove={e => c && move(e, c)} onMouseLeave={() => setTip(null)} onClick={() => c && onSelect(c === cc ? null : c)} />;
           })}
+          {lanePaths.length > 0 && <g className="watch-lanes" pointerEvents="none">
+            {lanePaths.filter(({ i }) => i < 2 || zt.k >= 3).map(({ i, d }) => <path key={i} d={d} fill="none" stroke="var(--blue)" strokeOpacity={[0.6, 0.3, 0.18][i]} strokeWidth={[1.4, 0.8, 0.5][i]} vectorEffect="non-scaling-stroke" />)}
+          </g>}
           {overlays.has('corridors') && <g className="watch-corridors" pointerEvents="none">
             {geo.features.filter(f => CORRIDORS[ISO_BY_NUMERIC[f.id]]).map(f => <path key={f.id} d={geo.path(f) ?? ''} fill="url(#watch-hatch)" fillOpacity={0.35 + 0.2 * CORRIDORS[ISO_BY_NUMERIC[f.id]]} stroke="var(--amber)" strokeWidth={0.8} vectorEffect="non-scaling-stroke" />)}
             {corridorArrows.map(a => <path key={a.c} d={a.d} fill="none" stroke="var(--amber)" strokeOpacity={0.6} strokeWidth={1.2} strokeDasharray="4 3" vectorEffect="non-scaling-stroke" markerEnd="url(#watch-arrow)" />)}
@@ -665,6 +683,7 @@ function WatchMap({ arcs, flagArcs, ports, mines, overlays, counts, on, cc, onSe
           : [3, 2, 1].map(l => <span key={l} className="watch-leg"><i className="wdot sq" style={{ background: RISK_FILL[l], opacity: RISK_OPACITY[l] }} />{['', 'Other official list', 'FATF call: EDD', 'FATF call: countermeasures'][l]}</span>)}
         {MAP_LAYERS.filter(l => on.has(l)).map(l => <span key={l} className="watch-leg"><i className={'wdot' + (l === 'news' ? ' ring' : l === 'enforcement' ? ' dia' : '')} style={{ background: l === 'news' ? 'transparent' : COLOR[l], borderColor: COLOR[l] }} />{LABEL[l].replace(' (unverified)', '')}</span>)}
         {overlays.has('corridors') && <span className="watch-leg"><i className="wdot sq" style={{ background: 'repeating-linear-gradient(45deg,var(--amber) 0 2px,transparent 2px 5px)' }} />Diversion corridors → Russia</span>}
+        {lanePaths.length > 0 && <span className="watch-leg"><i style={{ display: 'inline-block', width: 14, height: 2, background: 'var(--blue)', opacity: 0.75 }} />Shipping lanes</span>}
         {mineXY.length > 0 && <span className="watch-leg"><svg viewBox="-5 -5 10 10" style={{ width: 9, height: 9, flex: "none" }}><path d="M0,-4 L3.6,2.6 L-3.6,2.6 Z" fill="var(--green)" /></svg>Critical minerals</span>}
         {portXY.length > 0 && <span className="watch-leg"><i className="wdot" style={{ background: 'var(--text-2)', width: 5, height: 5 }} />Ports</span>}
         {overlays.has('chokepoints') && <span className="watch-leg"><i className="wdot dia" style={{ background: 'var(--surface)', borderColor: 'var(--heading)' }} />Chokepoints</span>}
