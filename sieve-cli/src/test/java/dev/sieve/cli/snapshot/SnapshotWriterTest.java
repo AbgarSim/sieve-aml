@@ -454,7 +454,8 @@ class SnapshotWriterTest {
         JsonNode firstNight = read("changes.json").get("nights");
         assertThat(firstNight).hasSize(1);
         assertThat(firstNight.get(0).get("date").asText()).isEqualTo("2026-10-01");
-        assertThat(firstNight.get(0).get("added").asInt()).isEqualTo(3);
+        assertThat(firstNight.get(0).get("added").asInt()).isZero();
+        assertThat(firstNight.get(0).get("firstLoad").get("OFAC_SDN").asInt()).isEqualTo(2);
         assertThat(firstNight.get(0).get("removed").asInt()).isZero();
 
         SanctionedEntity after = entity("1", ListSource.OFAC_SDN, "Ivan Petrov", "Belarus");
@@ -491,6 +492,56 @@ class SnapshotWriterTest {
         assertThat(records.get("removed").get(0).get("k").asText()).isEqualTo("OFAC_SDN/2");
         assertThat(records.get("removed").get(0).get("n").asText()).isEqualTo("Acme Ltd");
         assertThat(records.get("changed").get(0).get("k").asText()).isEqualTo("OFAC_SDN/1");
+    }
+
+    @Test
+    void shouldNotCountAListsFirstLoadOrABrieflyMissingRecordAsNewListings() throws IOException {
+        List<SanctionedEntity> full = new ArrayList<>();
+        for (int i = 0; i < 300; i++) {
+            full.add(entity("r" + i, ListSource.OFAC_SDN, "Person " + i, "RU"));
+        }
+        SanctionedEntity un = entity("u1", ListSource.UN_CONSOLIDATED, "Oleg Sidorov", "RU");
+        write(
+                List.of(
+                        loaded(ListSource.OFAC_SDN, full.toArray(SanctionedEntity[]::new)),
+                        loaded(ListSource.UN_CONSOLIDATED, un)),
+                Instant.parse("2026-10-01T03:00:00Z"));
+
+        // A partial download: 200 of 300 records missing, and a list loaded for the first time
+        SanctionedEntity eu = entity("e1", ListSource.EU_CONSOLIDATED, "Petr Ivanov", "RU");
+        write(
+                List.of(
+                        loaded(
+                                ListSource.OFAC_SDN,
+                                full.subList(0, 100).toArray(SanctionedEntity[]::new)),
+                        loaded(ListSource.UN_CONSOLIDATED, un),
+                        loaded(ListSource.EU_CONSOLIDATED, eu)),
+                NOW);
+        JsonNode second = read("changes.json").get("nights").get(1);
+        assertThat(second.get("removed").asInt()).isEqualTo(200);
+        assertThat(second.get("suspect")).extracting(JsonNode::asText).containsExactly("OFAC_SDN");
+        assertThat(second.get("added").asInt()).isZero();
+        assertThat(second.get("firstLoad").get("EU_CONSOLIDATED").asInt()).isEqualTo(1);
+
+        // The full list is back the next night: its records are restored, not new
+        SanctionedEntity fresh = entity("r999", ListSource.OFAC_SDN, "Someone New", "IR");
+        List<SanctionedEntity> back = new ArrayList<>(full);
+        back.add(fresh);
+        write(
+                List.of(
+                        loaded(ListSource.OFAC_SDN, back.toArray(SanctionedEntity[]::new)),
+                        loaded(ListSource.UN_CONSOLIDATED, un),
+                        loaded(ListSource.EU_CONSOLIDATED, eu)),
+                NOW.plus(Duration.ofDays(1)));
+        JsonNode third = read("changes.json").get("nights").get(2);
+        assertThat(third.get("added").asInt()).isEqualTo(1);
+        assertThat(third.get("records").get("added").get(0).get("k").asText())
+                .isEqualTo("OFAC_SDN/r999");
+        assertThat(third.get("restored").asInt()).isEqualTo(200);
+        assertThat(third.has("suspect")).isFalse();
+        JsonNode seen = read("seen.json").get("records");
+        assertThat(seen.get("OFAC_SDN/r150").get(0).asText()).isEqualTo("2026-10-01");
+        assertThat(seen.get("OFAC_SDN/r150").size()).isEqualTo(5);
     }
 
     @Test

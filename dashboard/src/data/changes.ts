@@ -6,7 +6,15 @@ import { fetchJson } from './snapshot';
 export interface ChangeRecord { k: string; n?: string; t?: 'I' | 'E' | 'V' | 'A' | 'C' | 'O' | 'W' | 'S'; c?: string[]; p?: string[] }
 export type ChangeKind = 'added' | 'removed' | 'changed';
 /** One night: exact counts, counts per list as [added, removed, changed], and the first records of each kind. */
-export interface Night { date: string; added: number; removed: number; changed: number; bySource?: Record<string, [number, number, number]>; records?: Partial<Record<ChangeKind, ChangeRecord[]>> }
+export interface Night {
+  date: string; added: number; removed: number; changed: number; bySource?: Record<string, [number, number, number]>; records?: Partial<Record<ChangeKind, ChangeRecord[]>>;
+  /** Records of lists loaded for the first time that night, per list: not counted as added. */
+  firstLoad?: Record<string, number>;
+  /** Records back on their list within 30 days of leaving it: not counted as added. */
+  restored?: number;
+  /** Lists that lost more than half their records that night, most often a partial download. */
+  suspect?: string[];
+}
 export interface RawChanges { formatVersion: number; generatedAt: string; sample?: boolean; nights?: Night[] }
 
 export const KINDS: ChangeKind[] = ['added', 'removed', 'changed'];

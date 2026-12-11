@@ -144,10 +144,15 @@ export default function Watch() {
     return { per, tot };
   }, [all, start]);
   // Exact listing counts per night (the per-record lists are capped at 200 per kind).
+  // Removals from a list that lost over half its records in one night are left out of the headline: most often a partial download.
   const exact = useMemo(() => {
-    let added = 0, removed = 0;
-    for (const n of nightsOf(changes)) if (n.date > start) { added += n.added; removed += n.removed; }
-    return { added, removed };
+    let added = 0, removed = 0, held = 0;
+    for (const n of nightsOf(changes)) if (n.date > start) {
+      added += n.added;
+      const sus = (n.suspect ?? []).reduce((a, s) => a + (n.bySource?.[s]?.[1] ?? 0), 0);
+      removed += n.removed - sus; held += sus;
+    }
+    return { added, removed, held };
   }, [changes, start]);
   const penalties = useMemo(() => {
     const by: Record<string, number> = {};
@@ -172,7 +177,7 @@ export default function Watch() {
 
           <div className="watch-kpis">
             <Kpi layer="added" label="New listings" value={fmt(exact.added)} on={on} onClick={toggle} />
-            <Kpi layer="removed" label="Delistings" value={fmt(exact.removed)} on={on} onClick={toggle} />
+            <Kpi layer="removed" label="Delistings" value={fmt(exact.removed)} note={exact.held ? `${fmt(exact.held)} more from lists that lost over half their records in a night, left out` : undefined} on={on} onClick={toggle} />
             <Kpi layer="enforcement" label="Enforcement actions" value={fmt(counts.tot.enforcement)} note={penalties.length ? penalties.map(([c, n]) => money(n, c)).join(' + ') + ' in penalties' : undefined} on={on} onClick={toggle} />
             <Kpi layer="news" label="Breach news" value={fmt(counts.tot.news)} note="Unverified press reports" on={on} onClick={toggle} />
           </div>
@@ -404,10 +409,15 @@ function briefOf({ all, changes, enforcement, start, end, label, cc }: { all: Ev
   const evs = all.filter(e => e.date > start && (!cc || e.countries.includes(cc)));
   const added = evs.filter(e => e.layer === 'added'), removed = evs.filter(e => e.layer === 'removed');
   if (!cc) {
-    let a = 0, r = 0; const bySrc: Record<string, number> = {};
-    for (const n of nightsOf(changes)) if (n.date > start) { a += n.added; r += n.removed; for (const [id, v] of Object.entries(n.bySource ?? {})) bySrc[id] = (bySrc[id] ?? 0) + v[0]; }
+    let a = 0, r = 0, held = 0; const bySrc: Record<string, number> = {};
+    for (const n of nightsOf(changes)) if (n.date > start) {
+      a += n.added; r += n.removed;
+      for (const s of n.suspect ?? []) held += n.bySource?.[s]?.[1] ?? 0;
+      for (const [id, v] of Object.entries(n.bySource ?? {})) bySrc[id] = (bySrc[id] ?? 0) + v[0];
+    }
+    r -= held;
     const lists = top(bySrc, 3).filter(([, n]) => n > 0).map(([id, n]) => `${SIEVE.byId[id]?.name ?? id} (${fmt(n)})`);
-    out.push(`In the ${label} to ${end}: ${plural(a, 'new listing')} and ${plural(r, 'delisting')}.${lists.length ? ` Most new listings came from ${joinAnd(lists)}.` : ''}`);
+    out.push(`In the ${label} to ${end}: ${plural(a, 'new listing')} and ${plural(r, 'delisting')}.${lists.length ? ` Most new listings came from ${joinAnd(lists)}.` : ''}${held ? ` A further ${plural(held, 'removal')} from lists that lost over half their records in one night are left out as likely partial downloads.` : ''}`);
     const byC: Record<string, number> = {};
     for (const e of added) for (const c of e.countries) byC[c] = (byC[c] ?? 0) + 1;
     const cs = top(byC, 4).map(([c, n]) => `${countryName(c)} (${fmt(n)})`);
