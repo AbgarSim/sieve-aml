@@ -500,7 +500,12 @@ public final class EnforcementFeed {
         return new String(fetcher.get(uri), StandardCharsets.UTF_8);
     }
 
-    private static Fetcher http() {
+    /**
+     * The HTTP fetcher the feed uses: 30 s timeout, one retry, 404 not retried.
+     *
+     * @return a fetcher
+     */
+    public static Fetcher http() {
         HttpClient client = HttpClientFactory.createTrustAllClient(Duration.ofSeconds(30));
         return uri -> {
             HttpRequest req =

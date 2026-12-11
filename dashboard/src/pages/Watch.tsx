@@ -40,7 +40,7 @@ function useExposure(want: boolean) {
 }
 
 type F = Feature<Geometry, { name?: string }> & { id: string };
-type Layer = 'added' | 'removed' | 'enforcement' | 'news';
+type Layer = 'added' | 'removed' | 'enforcement' | 'news' | 'notices';
 type Win = 7 | 30 | 90 | 365;
 type Shade = 'listed' | 'risk' | 'flags' | 'export' | 'owners';
 
@@ -48,11 +48,14 @@ type Shade = 'listed' | 'risk' | 'flags' | 'export' | 'owners';
 interface Event { id: string; date: string; layer: Layer; countries: string[]; title: string; sub: string; to?: string; href?: string; tag?: string }
 
 const ISO_BY_NUMERIC = Object.fromEntries(Object.entries(ISO_NUMERIC).map(([a, n]) => [n, a]));
-const LAYERS: Layer[] = ['added', 'removed', 'enforcement', 'news'];
-const LABEL: Record<Layer, string> = { added: 'New listings', removed: 'Delistings', enforcement: 'Enforcement actions', news: 'Breach news (unverified)' };
-const COLOR: Record<Layer, string> = { added: 'var(--red)', removed: 'var(--green)', enforcement: 'var(--blue)', news: 'var(--violet)' };
+const LAYERS: Layer[] = ['added', 'removed', 'enforcement', 'news', 'notices'];
+/** Regulator notices are listed in the feed only: most name a program, not a party, and would crowd the map. */
+const MAP_LAYERS: Layer[] = ['added', 'removed', 'enforcement', 'news'];
+const PUBLISHER: Record<string, string> = { OFAC: 'OFAC', FINCEN: 'FinCEN', OFSI: 'OFSI' };
+const LABEL: Record<Layer, string> = { added: 'New listings', removed: 'Delistings', enforcement: 'Enforcement actions', news: 'Breach news (unverified)', notices: 'Regulator notices' };
+const COLOR: Record<Layer, string> = { added: 'var(--red)', removed: 'var(--green)', enforcement: 'var(--blue)', news: 'var(--violet)', notices: 'var(--muted)' };
 /** Markers of different layers on one country sit side by side. */
-const OFFSET: Record<Layer, [number, number]> = { added: [0, 0], removed: [9, 7], enforcement: [-9, 7], news: [0, -10] };
+const OFFSET: Record<Layer, [number, number]> = { added: [0, 0], removed: [9, 7], enforcement: [-9, 7], news: [0, -10], notices: [0, 0] };
 const WINDOWS: [Win, string][] = [[7, '7 days'], [30, '30 days'], [90, '90 days'], [365, '12 months']];
 
 const RISK_FILL = ['', 'var(--amber)', 'var(--amber)', 'var(--amber)'];
@@ -97,6 +100,9 @@ function eventsOf(changes: RawChanges | null, enforcement: RawEnforcement | null
   for (const s of enforcement?.suspected ?? []) {
     out.push({ id: 'news:' + s.url, date: s.seenAt.slice(0, 10), layer: 'news', countries: s.targets, title: s.title, sub: s.domain || host(s.url), tag: s.programs[0], href: s.url });
   }
+  for (const n of enforcement?.notices ?? []) {
+    out.push({ id: 'notice:' + n.url, date: n.date, layer: 'notices', countries: n.targets, title: n.title, sub: PUBLISHER[n.source] ?? n.source, tag: n.programs[0], href: n.url });
+  }
   return out.sort((a, b) => b.date.localeCompare(a.date) || a.layer.localeCompare(b.layer));
 }
 
@@ -134,8 +140,8 @@ export default function Watch() {
   const feed = useMemo(() => (cc ? inWin.filter(e => e.countries.includes(cc)) : mine ? inWin.filter(e => e.countries.some(c => watch.list.has(c))) : inWin), [inWin, cc, mine, watch.list]);
 
   const counts = useMemo(() => {
-    const per: Record<Layer, Record<string, number>> = { added: {}, removed: {}, enforcement: {}, news: {} };
-    const tot: Record<Layer, number> = { added: 0, removed: 0, enforcement: 0, news: 0 };
+    const per: Record<Layer, Record<string, number>> = { added: {}, removed: {}, enforcement: {}, news: {}, notices: {} };
+    const tot: Record<Layer, number> = { added: 0, removed: 0, enforcement: 0, news: 0, notices: 0 };
     for (const e of all) {
       if (e.date <= start) continue;
       tot[e.layer]++;
@@ -172,7 +178,7 @@ export default function Watch() {
         <section className="blk">
           <div className="blk-h">
             <h1>Sanctions watch</h1>
-            <p>What moved in sanctions, on one map: new listings and delistings across {SIEVE.sources.filter(s => s.entities).length} official lists, enforcement actions and news of suspected breaches. Rebuilt every night at 03:00 UTC · latest night {end}</p>
+            <p>What moved in sanctions, on one map: new listings and delistings across {SIEVE.sources.filter(s => s.entities).length} official lists, enforcement actions, regulator notices and news of suspected breaches. Rebuilt every night at 03:00 UTC · latest night {end}</p>
           </div>
 
           <div className="watch-kpis">
@@ -180,6 +186,7 @@ export default function Watch() {
             <Kpi layer="removed" label="Delistings" value={fmt(exact.removed)} note={exact.held ? `${fmt(exact.held)} more from lists that lost over half their records in a night, left out` : undefined} on={on} onClick={toggle} />
             <Kpi layer="enforcement" label="Enforcement actions" value={fmt(counts.tot.enforcement)} note={penalties.length ? penalties.map(([c, n]) => money(n, c)).join(' + ') + ' in penalties' : undefined} on={on} onClick={toggle} />
             <Kpi layer="news" label="Breach news" value={fmt(counts.tot.news)} note="Unverified press reports" on={on} onClick={toggle} />
+            <Kpi layer="notices" label="Regulator notices" value={fmt(counts.tot.notices)} note="OFAC, FinCEN and OFSI, in the feed" on={on} onClick={toggle} />
           </div>
 
           <div className="filters watch-bar">
@@ -218,7 +225,7 @@ export default function Watch() {
 
 function Kpi({ layer, label, value, note, on, onClick }: { layer: Layer; label: string; value: string; note?: string; on: Set<Layer>; onClick: (l: Layer) => void }) {
   return (
-    <button className={'card kpi watch-kpi' + (on.has(layer) ? '' : ' off')} aria-pressed={on.has(layer)} title={(on.has(layer) ? 'Hide' : 'Show') + ' this layer on the map'} onClick={() => onClick(layer)}>
+    <button className={'card kpi watch-kpi' + (on.has(layer) ? '' : ' off')} aria-pressed={on.has(layer)} title={(on.has(layer) ? 'Hide' : 'Show') + (MAP_LAYERS.includes(layer) ? ' this layer on the map' : ' these in the feed')} onClick={() => onClick(layer)}>
       <span className="l"><i className="wdot" style={{ background: COLOR[layer] }} />{label}</span>
       <span className="v num">{value}</span>
       {note && <span className="xs muted">{note}</span>}
@@ -311,7 +318,7 @@ function WatchMap({ counts, on, cc, onSelect, loading, shade, watched, owned }: 
     return { path, base, flags, fmax, exp, emax, own, omax, centre, sphere: path({ type: 'Sphere' }) ?? '' };
   }, [features, size, theme, owned]);
 
-  const markerMax = useMemo(() => Math.max(1, ...LAYERS.flatMap(l => Object.values(counts[l]))), [counts]);
+  const markerMax = useMemo(() => Math.max(1, ...MAP_LAYERS.flatMap(l => Object.values(counts[l]))), [counts]);
   const radius = (n: number) => 3 + 13 * Math.sqrt(n / markerMax);
 
   const move = (e: React.MouseEvent, c: string) => {
@@ -336,7 +343,7 @@ function WatchMap({ counts, on, cc, onSelect, loading, shade, watched, owned }: 
             return <path key={f.id || "u" + i} d={geo.path(f) ?? ''} fill={fill} fillOpacity={shade === 'risk' && lvl ? RISK_OPACITY[lvl] : 1} stroke={c && c === cc ? 'var(--heading)' : w ? 'var(--accent)' : 'var(--map-stroke)'} strokeWidth={c && c === cc ? 1.4 : w ? 1.2 : 0.5} strokeDasharray={w && c !== cc ? '3 2' : undefined}
               style={{ cursor: c ? 'pointer' : 'default' }} onMouseMove={e => c && move(e, c)} onMouseLeave={() => setTip(null)} onClick={() => c && onSelect(c === cc ? null : c)} />;
           })}
-          {LAYERS.filter(l => on.has(l)).map(l => (
+          {MAP_LAYERS.filter(l => on.has(l)).map(l => (
             <g key={l} className={'watch-layer ' + l}>
               {Object.entries(counts[l]).filter(([c]) => geo.centre[c]).sort((a, b) => b[1] - a[1]).map(([c, n]) => {
                 const [x, y] = geo.centre[c], [dx, dy] = OFFSET[l], r = radius(n);
@@ -360,7 +367,7 @@ function WatchMap({ counts, on, cc, onSelect, loading, shade, watched, owned }: 
           : shade === 'flags' && geo ? <><span>Listed vessels by flag</span><span className="num">0</span><span className="bar" style={{ background: `linear-gradient(90deg,${cssVar('--map-0')},${cssVar('--violet')})` }} /><span className="num">{fmt(geo.fmax)}</span></>
           : shade === 'listed' ? <><span>Listed entities</span><span className="bar" style={{ background: `linear-gradient(90deg,${cssVar('--map-0')},${cssVar('--map-1')})` }} /></>
           : [3, 2, 1].map(l => <span key={l} className="watch-leg"><i className="wdot sq" style={{ background: RISK_FILL[l], opacity: RISK_OPACITY[l] }} />{['', 'FATF grey or EU list', 'FATF call: EDD', 'FATF call: countermeasures'][l]}</span>)}
-        {LAYERS.filter(l => on.has(l)).map(l => <span key={l} className="watch-leg"><i className={'wdot' + (l === 'news' ? ' ring' : l === 'enforcement' ? ' dia' : '')} style={{ background: l === 'news' ? 'transparent' : COLOR[l], borderColor: COLOR[l] }} />{LABEL[l].replace(' (unverified)', '')}</span>)}
+        {MAP_LAYERS.filter(l => on.has(l)).map(l => <span key={l} className="watch-leg"><i className={'wdot' + (l === 'news' ? ' ring' : l === 'enforcement' ? ' dia' : '')} style={{ background: l === 'news' ? 'transparent' : COLOR[l], borderColor: COLOR[l] }} />{LABEL[l].replace(' (unverified)', '')}</span>)}
       </div>
       {tip && (
         <div className="tip on" style={{ left: tip.x, top: tip.y }}>
@@ -441,6 +448,11 @@ function briefOf({ all, changes, enforcement, start, end, label, cc }: { all: Ev
     for (const e of news) for (const c of e.countries) byC[c] = (byC[c] ?? 0) + 1;
     const cs = cc ? [] : top(byC, 3).map(([c]) => countryName(c));
     out.push(`${plural(news.length, 'press report')} of suspected breaches (unverified)${cs.length ? `, mostly about ${joinAnd(cs)}` : ''}.`);
+  }
+  const notices = evs.filter(e => e.layer === 'notices');
+  if (notices.length) {
+    const by = top(notices.reduce<Record<string, number>>((m, e) => ((m[e.sub] = (m[e.sub] ?? 0) + 1), m), {}), 3).map(([p, n]) => `${p} ${fmt(n)}`);
+    out.push(`${plural(notices.length, 'regulator notice')} published${where ? ' naming programs that target ' + countryName(cc!) : ''} (${by.join(', ')}).`);
   }
   return out;
 }
