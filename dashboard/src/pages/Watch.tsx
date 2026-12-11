@@ -161,15 +161,16 @@ export default function Watch() {
   // Exact listing counts per night (the per-record lists are capped at 200 per kind).
   // Removals from a list that lost over half its records in one night are left out of the headline: most often a partial download.
   const exact = useMemo(() => {
-    let added = 0, removed = 0, held = 0;
+    let added = 0, removed = 0, held = 0, back = 0;
     for (const n of nightsOf(changes)) if (n.date > start) {
       added += n.added;
+      back += (n.restored ?? 0) + Object.values(n.firstLoad ?? {}).reduce((a, v) => a + v, 0);
       const sus = (n.suspect ?? []).reduce((a, s) => a + (n.bySource?.[s]?.[1] ?? 0), 0);
       removed += n.removed - sus; held += sus;
     }
     // Program counts come from the records, which are capped at 200 per kind per night.
-    if (program) return { added: counts.tot.added, removed: counts.tot.removed, held: 0 };
-    return { added, removed, held };
+    if (program) return { added: counts.tot.added, removed: counts.tot.removed, held: 0, back: 0 };
+    return { added, removed, held, back };
   }, [changes, start, program, counts]);
   const penalties = useMemo(() => {
     const by: Record<string, number> = {};
@@ -207,7 +208,7 @@ export default function Watch() {
             <aside className="watch-rail" aria-label="Map layers">
               <div className="watch-rail-h">Layers</div>
               <div className="watch-kpis">
-            <Kpi layer="added" label="New listings" value={fmt(exact.added)} note={program ? 'Records naming ' + REGIME_BY_ID[program].label + ', up to 200 a night' : undefined} on={on} onClick={toggle} />
+            <Kpi layer="added" label="New listings" value={fmt(exact.added)} note={program ? 'Records naming ' + REGIME_BY_ID[program].label + ', up to 200 a night' : exact.back ? `${fmt(exact.back)} more from newly added lists or back after an outage, left out` : undefined} on={on} onClick={toggle} />
             <Kpi layer="removed" label="Delistings" value={fmt(exact.removed)} note={exact.held ? `${fmt(exact.held)} more from lists that lost over half their records in a night, left out` : undefined} on={on} onClick={toggle} />
             <Kpi layer="enforcement" label="Enforcement actions" value={fmt(counts.tot.enforcement)} note={penalties.length ? penalties.map(([c, n]) => money(n, c)).join(' + ') + ' in penalties' : undefined} on={on} onClick={toggle} />
             <Kpi layer="news" label="Breach news" value={fmt(counts.tot.news)} note="Unverified press reports" on={on} onClick={toggle} />
