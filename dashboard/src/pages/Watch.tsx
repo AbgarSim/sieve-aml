@@ -60,7 +60,7 @@ const WINDOWS: [Win, string][] = [[7, '7 days'], [30, '30 days'], [90, '90 days'
 
 const RISK_FILL = ['', 'var(--amber)', 'var(--amber)', 'var(--amber)'];
 const RISK_OPACITY = [0, 0.3, 0.6, 0.95];
-const RISK_LABEL = ['Not on an AML risk list', 'FATF grey list or EU high-risk list', 'FATF call for action: enhanced due diligence', 'FATF call for action: countermeasures'];
+const RISK_LABEL = ['Not on an AML risk list', 'On an official country risk list: FATF grey, EU high-risk or tax, US State Sponsor of Terrorism, or a FinCEN measure', 'FATF call for action: enhanced due diligence', 'FATF call for action: countermeasures'];
 const WATCH_KEY = 'sieve-watchlist';
 
 /** Countries the reader follows, kept in this browser only. */
@@ -191,7 +191,7 @@ export default function Watch() {
 
           <div className="filters watch-bar">
             <div className="seg" role="group" aria-label="Time window">{WINDOWS.map(([w, l]) => <button key={w} aria-pressed={win === w} onClick={() => setWin(w)}>{l}</button>)}</div>
-            <div className="seg" role="group" aria-label="Shade countries by"><button aria-pressed={shade === 'listed'} onClick={() => setShade('listed')}>Listed entities</button><button aria-pressed={shade === 'risk'} onClick={() => setShade('risk')}>AML country risk</button>{SIEVE.countries.some(c => c.vesselsFlagged) && <button aria-pressed={shade === 'flags'} onClick={() => setShade('flags')} title="Listed vessels by the flag they fly">Vessel flags</button>}{SIEVE.countries.some(c => c.byTopic.EXPORT_CONTROL) && <button aria-pressed={shade === 'export'} onClick={() => setShade('export')} title="Entities on export-control lists, such as entity and end-user lists">Export controls</button>}<button aria-pressed={shade === 'owners'} onClick={() => setShade('owners')} title="Companies that sanctioned parties own, as the lists state it">Ownership</button></div>
+            <div className="seg" role="group" aria-label="Shade countries by"><button aria-pressed={shade === 'listed'} onClick={() => setShade('listed')}>Listed entities</button><button aria-pressed={shade === 'risk'} onClick={() => setShade('risk')}>Country risk</button>{SIEVE.countries.some(c => c.vesselsFlagged) && <button aria-pressed={shade === 'flags'} onClick={() => setShade('flags')} title="Listed vessels by the flag they fly">Vessel flags</button>}{SIEVE.countries.some(c => c.byTopic.EXPORT_CONTROL) && <button aria-pressed={shade === 'export'} onClick={() => setShade('export')} title="Entities on export-control lists, such as entity and end-user lists">Export controls</button>}<button aria-pressed={shade === 'owners'} onClick={() => setShade('owners')} title="Companies that sanctioned parties own, as the lists state it">Ownership</button></div>
             <button className="btn sm" aria-pressed={mine} disabled={!watch.list.size} title={watch.list.size ? 'Show only events about the countries you follow' : 'Follow a country from its profile first'} onClick={() => setMine(m => !m)}><Icon name="star" size={12} />My watchlist{watch.list.size ? ` · ${watch.list.size}` : ''}</button>
 
           </div>
@@ -214,7 +214,7 @@ export default function Watch() {
             </aside>
           </div>
           <p className="xs muted" style={{ marginTop: 12 }}>
-            Listings are counted exactly per night; markers place the first 200 records of each kind per night by the countries they are linked to. Enforcement actions are placed on the countries the breached program targets. Breach news is what an article says, not a finding by any authority. AML country risk: {RISK_LISTS.map((l, i) => <span key={l.id}>{i ? ', ' : ''}<a href={l.url} target="_blank" rel="noopener">{l.short}</a> ({l.asOf})</span>)}. Details: <Link to="/changes">Changes by night</Link> · <Link to="/monitoring">Enforcement</Link>.
+            Listings are counted exactly per night; markers place the first 200 records of each kind per night by the countries they are linked to. Enforcement actions are placed on the countries the breached program targets. Breach news is what an article says, not a finding by any authority. Country risk: {RISK_LISTS.map((l, i) => <span key={l.id}>{i ? ', ' : ''}<a href={l.url} target="_blank" rel="noopener">{l.short}</a> ({l.asOf})</span>)}. Details: <Link to="/changes">Changes by night</Link> · <Link to="/monitoring">Enforcement</Link>.
           </p>
         </section>
       </main>
@@ -265,8 +265,8 @@ function Dossier({ cc, counts, watched, onWatch, exposure, onExposure }: { cc: s
   return (
     <div className="watch-dossier">
       <div className="watch-risk">
-        {risk.length ? risk.map((r, i) => <a key={i} className={'badge ' + (r.list.id === 'fatf-call' ? 'red' : r.list.id === 'eu-pending' ? '' : 'amber')} href={r.list.url} target="_blank" rel="noopener" title={r.list.name + ' · as of ' + r.list.asOf + '. ' + r.list.note}>{r.text}</a>)
-          : <span className="xs muted">Not on the FATF or EU AML risk lists</span>}
+        {risk.length ? risk.map((r, i) => <a key={i} className={'badge ' + (r.list.id === 'fatf-call' || r.list.id === 'us-sst' ? 'red' : r.list.id === 'eu-pending' || (r.list.id === 'fincen-311' && !r.text.includes('jurisdiction')) ? '' : 'amber')} href={r.list.url} target="_blank" rel="noopener" title={r.list.name + ' · as of ' + r.list.asOf + '. ' + r.list.note}>{r.text}</a>)
+          : <span className="xs muted">Not on the FATF, EU, US terrorism-sponsor or FinCEN country lists</span>}
         <button className="btn sm" aria-pressed={watched} onClick={onWatch}><Icon name="star" size={12} />{watched ? 'Following' : 'Follow'}</button>
       </div>
       <div className="watch-dossier-k">
@@ -366,7 +366,7 @@ function WatchMap({ counts, on, cc, onSelect, loading, shade, watched, owned }: 
           : shade === 'export' && geo ? <><span>Entities under export controls</span><span className="num">0</span><span className="bar" style={{ background: `linear-gradient(90deg,${cssVar('--map-0')},${cssVar('--blue')})` }} /><span className="num">{fmt(geo.emax)}</span></>
           : shade === 'flags' && geo ? <><span>Listed vessels by flag</span><span className="num">0</span><span className="bar" style={{ background: `linear-gradient(90deg,${cssVar('--map-0')},${cssVar('--violet')})` }} /><span className="num">{fmt(geo.fmax)}</span></>
           : shade === 'listed' ? <><span>Listed entities</span><span className="bar" style={{ background: `linear-gradient(90deg,${cssVar('--map-0')},${cssVar('--map-1')})` }} /></>
-          : [3, 2, 1].map(l => <span key={l} className="watch-leg"><i className="wdot sq" style={{ background: RISK_FILL[l], opacity: RISK_OPACITY[l] }} />{['', 'FATF grey or EU list', 'FATF call: EDD', 'FATF call: countermeasures'][l]}</span>)}
+          : [3, 2, 1].map(l => <span key={l} className="watch-leg"><i className="wdot sq" style={{ background: RISK_FILL[l], opacity: RISK_OPACITY[l] }} />{['', 'Other official list', 'FATF call: EDD', 'FATF call: countermeasures'][l]}</span>)}
         {MAP_LAYERS.filter(l => on.has(l)).map(l => <span key={l} className="watch-leg"><i className={'wdot' + (l === 'news' ? ' ring' : l === 'enforcement' ? ' dia' : '')} style={{ background: l === 'news' ? 'transparent' : COLOR[l], borderColor: COLOR[l] }} />{LABEL[l].replace(' (unverified)', '')}</span>)}
       </div>
       {tip && (

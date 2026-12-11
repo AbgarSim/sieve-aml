@@ -529,7 +529,7 @@ tr[aria-expanded="true"] .cv{transform:rotate(90deg)}
 .watch-tags{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .watch-tags button{color:var(--text-2);padding:1px 4px;border-radius:4px}
 .watch-tags button:hover{background:var(--surface-2)}
-.watch-dossier{padding:12px 16px;border-bottom:1px solid var(--border);display:grid;gap:10px}
+.watch-dossier{padding:12px 16px;border-bottom:1px solid var(--border);display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .watch-dossier-k{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
 .watch-dossier-k div{display:grid;gap:2px}
 .watch-dossier-k b{font-size:18px;font-weight:500;color:var(--heading)}
@@ -541,6 +541,7 @@ tr[aria-expanded="true"] .cv{transform:rotate(90deg)}
 a.badge:hover{text-decoration:none;filter:brightness(1.1)}
 .watch-risk{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .watch-risk .btn{margin-left:auto}
+.watch-risk .badge{white-space:normal;height:auto;min-height:22px;padding:2px 8px;max-width:100%}
 .watch-issuers{display:grid;gap:4px}
 .btn[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent-text);border-color:transparent}
 .btn[aria-pressed="true"] svg{fill:currentColor}
