@@ -148,6 +148,9 @@ jobs:
       - name: Fetch the World Port Index
         # NGA Pub. 150, US government, public domain: ports for the Sanctions watch map. Not reachable from the browser
         run: node dashboard/scripts/ports.mjs dashboard/dist/data || echo "Ports not written"
+      - name: Fetch critical-mineral sites
+        # USGS data release (2017), US government, public domain, served by DOE NETL's map service
+        run: node dashboard/scripts/mines.mjs dashboard/dist/data || echo "Critical-mineral sites not written"
       - name: Index faces in list photos
         # Face descriptors of the photos lists publish for listed people, for the onboarding scan's unverified look-alike hint
         working-directory: dashboard
