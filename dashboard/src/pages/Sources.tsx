@@ -2,7 +2,6 @@ import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Header } from '../components/Header';
 import { Footer } from '../components/Footer';
-import { StatTile } from '../components/StatTile';
 import { IngestChart } from '../components/IngestChart';
 import { SourcesTable } from './Dashboard/SourcesTable';
 import { SIEVE } from '../data/snapshot';
@@ -23,12 +22,12 @@ export default function Sources() {
       <main className="wrap page">
         <section className="blk">
           <div className="blk-h"><h1>Sources</h1><p>{D.sources.length} official lists from {authorities} authorities, fetched every night. Click a row for fetch details and the publisher's link; click a list's name for its page. The lists whose terms allow it are also <Link to="/downloads">downloadable</Link> as CSV and JSON Lines.</p></div>
-          <div className="grid g4" style={{ marginBottom: 16 }}>
-            <StatTile label="Lists online" value={<>{S.sourcesLoaded}<small>/{S.sourcesTotal}</small></>} note={failed ? `${failed} failed tonight` : stale ? `${stale} kept from an earlier night` : waiting ? `${waiting} waiting for an API key` : 'all fetches succeeded'} />
-            <StatTile label="Records published" value={fmt(published)} note={D.unpublished > 0 ? `plus ${fmt(D.unpublished)} counted only` : 'searchable, with a profile each'} />
-            <StatTile label="Distinct entities" value={D.distinctEntities == null ? '—' : fmt(D.distinctEntities)} note={D.onSeveralLists ? `${fmt(D.onSeveralLists)} on several lists` : 'matched across lists'} />
-            <StatTile label="Longest fetch" value={S.ingestMs == null ? '—' : ms(S.ingestMs)} note="lists are fetched in parallel" />
-          </div>
+          <p className="statline small" style={{ marginBottom: 16 }}>
+            <span><b className="num">{S.sourcesLoaded}</b> of {S.sourcesTotal} lists online{failed ? `, ${failed} failed tonight` : stale ? `, ${stale} kept from an earlier night` : waiting ? `, ${waiting} waiting for an API key` : ''}</span>
+            <span><b className="num">{fmt(published)}</b> records published{D.unpublished > 0 ? `, plus ${fmt(D.unpublished)} counted only` : ''}</span>
+            {D.distinctEntities != null && <span><b className="num">{fmt(D.distinctEntities)}</b> distinct entities{D.onSeveralLists ? `, ${fmt(D.onSeveralLists)} on several lists` : ''}</span>}
+            {S.ingestMs != null && <span>longest fetch <b className="num">{ms(S.ingestMs)}</b>, lists fetched in parallel</span>}
+          </p>
           <SourcesTable />
         </section>
         <section className="blk" id="ingest">
