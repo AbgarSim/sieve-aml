@@ -38,21 +38,24 @@ export function SourcesTable() {
             {rows.map(s => { const o = open.has(s.id), none = !s.entities; return (
               <Fragment key={s.id}>
                 <tr className="row" aria-expanded={o} tabIndex={0} onClick={() => toggle(s.id)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(s.id); } }}>
-                  <td style={{ paddingRight: 0 }}><Icon name="right" size={12} className="cv" /></td>
-                  <td className="full" data-l="List"><span className="cl"><Flag cc={s.cc} /><Link to={`/source/${s.id}`} onClick={e => e.stopPropagation()} style={{ color: 'var(--heading)', fontWeight: 600 }}>{s.name}</Link>{s.countsOnly && <Chip>counts only</Chip>}</span></td>
-                  <td data-l="Authority" style={{ minWidth: 220 }}><span className="small" style={{ color: 'var(--text-2)' }}>{s.authority}</span></td>
-                  <td data-l="Format"><Chip>{s.format}</Chip></td>
+                  <td className="ph-hide" style={{ paddingRight: 0 }}><Icon name="right" size={12} className="cv" /></td>
+                  <td className="full" data-l="List"><span className="cl"><Flag cc={s.cc} /><Link to={`/source/${s.id}`} onClick={e => e.stopPropagation()} style={{ color: 'var(--heading)', fontWeight: 600 }}>{s.name}</Link>{s.countsOnly && <Chip>counts only</Chip>}</span><div className="small muted ph-only">{s.authority}</div></td>
+                  <td className="ph-hide" data-l="Authority" style={{ minWidth: 220 }}><span className="small" style={{ color: 'var(--text-2)' }}>{s.authority}</span></td>
+                  <td className="ph-hide" data-l="Format"><Chip>{s.format}</Chip></td>
                   <td className="r num" data-l="Entities">{none ? <span className="muted">—</span> : fmt(s.entities)}</td>
-                  {hist && <td data-l="30 days"><span style={{ color: 'var(--muted)' }}>{s.spark && <Sparkline data={s.spark} w={80} h={20} />}</span></td>}
+                  {hist && <td className="ph-hide" data-l="30 days"><span style={{ color: 'var(--muted)' }}>{s.spark && <Sparkline data={s.spark} w={80} h={20} />}</span></td>}
                   <td data-l="Status"><StatusDot status={s.status} /></td>
-                  <td className="num" data-l="Fetched">{s.lastFetched ? clock(s.lastFetched) : <span className="muted">—</span>}</td>
-                  {hist && <td className="num" data-l="Count changed">{s.changedDays == null ? <span className="muted">—</span> : ago(s.changedDays)}</td>}
-                  <td className="r num" data-l="Fetch time">{s.fetchMs == null ? <span className="muted">—</span> : ms(s.fetchMs)}</td>
+                  <td className="num ph-hide" data-l="Fetched">{s.lastFetched ? clock(s.lastFetched) : <span className="muted">—</span>}</td>
+                  {hist && <td className="num ph-hide" data-l="Count changed">{s.changedDays == null ? <span className="muted">—</span> : ago(s.changedDays)}</td>}
+                  <td className="r num ph-hide" data-l="Fetch time">{s.fetchMs == null ? <span className="muted">—</span> : ms(s.fetchMs)}</td>
                 </tr>
                 {o && (
                   <tr className="exp"><td colSpan={cols.length + 1}>
                     <dl className="kv">
                       <div><dt>Region</dt><dd>{s.region}</dd></div>
+                      <div className="ph-only"><dt>Format</dt><dd>{s.format}</dd></div>
+                      <div className="ph-only"><dt>Fetch time</dt><dd className="num">{s.fetchMs == null ? '—' : ms(s.fetchMs)}</dd></div>
+                      <div className="ph-only"><dt>Fetched</dt><dd className="num">{s.lastFetched ? clock(s.lastFetched) : '—'}</dd></div>
                       <div><dt>Names (incl. aliases)</dt><dd className="num">{none ? '—' : fmt(s.names)}</dd></div>
                       <div><dt>Records published</dt><dd className="num">{none ? '—' : fmt(s.published)}</dd></div>
                       {SIEVE.distinctEntities != null && !s.countsOnly && <div><dt>Also on other lists</dt><dd className="num">{none ? '—' : fmt(s.onOtherLists)}</dd></div>}
