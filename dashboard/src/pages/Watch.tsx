@@ -186,33 +186,36 @@ export default function Watch() {
   return (
     <>
       <Header active="Watch" />
-      <main className="wrap page watch">
+      <main className="page watch watch-term">
         <section className="blk">
-          <div className="blk-h">
-            <h1>Sanctions watch</h1>
-            <p>What moved in sanctions, on one map: new listings and delistings across {SIEVE.sources.filter(s => s.entities).length} official lists, enforcement actions, regulator notices and news of suspected breaches. Rebuilt every night at 03:00 UTC · latest night {end}</p>
+          <div className="watch-top">
+            <div className="watch-title">
+              <h1>Sanctions watch</h1>
+              <p className="xs muted">{SIEVE.sources.filter(s => s.entities).length} official lists, enforcement, regulator notices and breach news · rebuilt nightly 03:00 UTC · latest night <span className="num">{end}</span></p>
+            </div>
+            <div className="watch-ctl">
+              <div className="seg" role="group" aria-label="Time window">{WINDOWS.map(([w, l]) => <button key={w} aria-pressed={win === w} onClick={() => setWin(w)}>{l}</button>)}</div>
+              <select className="sel watch-program" aria-label="Sanctions program" value={program ?? ''} onChange={e => pick(e.target.value || null)}>
+              <option value="">All programs</option>
+              {REGIMES.filter(g => regimeCounts[g.id] || g.id === program).sort((a, b) => (regimeCounts[b.id] ?? 0) - (regimeCounts[a.id] ?? 0)).map(g => <option key={g.id} value={g.id}>{g.label} · {fmt(regimeCounts[g.id] ?? 0)}</option>)}
+            </select>
+              <button className="btn sm" aria-pressed={mine} disabled={!watch.list.size} title={watch.list.size ? 'Show only events about the countries you follow' : 'Follow a country from its profile first'} onClick={() => setMine(m => !m)}><Icon name="star" size={12} />My watchlist{watch.list.size ? ` · ${watch.list.size}` : ''}</button>
+            </div>
           </div>
 
-          <div className="watch-kpis">
+          <div className="watch-grid">
+            <aside className="watch-rail" aria-label="Map layers">
+              <div className="watch-rail-h">Layers</div>
+              <div className="watch-kpis">
             <Kpi layer="added" label="New listings" value={fmt(exact.added)} note={program ? 'Records naming ' + REGIME_BY_ID[program].label + ', up to 200 a night' : undefined} on={on} onClick={toggle} />
             <Kpi layer="removed" label="Delistings" value={fmt(exact.removed)} note={exact.held ? `${fmt(exact.held)} more from lists that lost over half their records in a night, left out` : undefined} on={on} onClick={toggle} />
             <Kpi layer="enforcement" label="Enforcement actions" value={fmt(counts.tot.enforcement)} note={penalties.length ? penalties.map(([c, n]) => money(n, c)).join(' + ') + ' in penalties' : undefined} on={on} onClick={toggle} />
             <Kpi layer="news" label="Breach news" value={fmt(counts.tot.news)} note="Unverified press reports" on={on} onClick={toggle} />
             <Kpi layer="notices" label="Regulator notices" value={fmt(counts.tot.notices)} note="OFAC, FinCEN and OFSI, in the feed" on={on} onClick={toggle} />
           </div>
-
-          <div className="filters watch-bar">
-            <div className="seg" role="group" aria-label="Time window">{WINDOWS.map(([w, l]) => <button key={w} aria-pressed={win === w} onClick={() => setWin(w)}>{l}</button>)}</div>
-            <div className="seg" role="group" aria-label="Shade countries by"><button aria-pressed={shade === 'listed'} onClick={() => setShade('listed')}>Listed entities</button><button aria-pressed={shade === 'risk'} onClick={() => setShade('risk')}>Country risk</button>{SIEVE.countries.some(c => c.vesselsFlagged) && <button aria-pressed={shade === 'flags'} onClick={() => setShade('flags')} title="Listed vessels by the flag they fly">Vessel flags</button>}{SIEVE.countries.some(c => c.byTopic.EXPORT_CONTROL) && <button aria-pressed={shade === 'export'} onClick={() => setShade('export')} title="Entities on export-control lists, such as entity and end-user lists">Export controls</button>}<button aria-pressed={shade === 'owners'} onClick={() => setShade('owners')} title="Companies that sanctioned parties own, as the lists state it">Ownership</button></div>
-            <select className="sel watch-program" aria-label="Sanctions program" value={program ?? ''} onChange={e => pick(e.target.value || null)}>
-              <option value="">All programs</option>
-              {REGIMES.filter(g => regimeCounts[g.id] || g.id === program).sort((a, b) => (regimeCounts[b.id] ?? 0) - (regimeCounts[a.id] ?? 0)).map(g => <option key={g.id} value={g.id}>{g.label} · {fmt(regimeCounts[g.id] ?? 0)}</option>)}
-            </select>
-            <button className="btn sm" aria-pressed={mine} disabled={!watch.list.size} title={watch.list.size ? 'Show only events about the countries you follow' : 'Follow a country from its profile first'} onClick={() => setMine(m => !m)}><Icon name="star" size={12} />My watchlist{watch.list.size ? ` · ${watch.list.size}` : ''}</button>
-
-          </div>
-
-          <div className="watch-grid">
+              <div className="watch-rail-h">Shade countries by</div>
+              <div className="watch-shades" role="group" aria-label="Shade countries by"><button aria-pressed={shade === 'listed'} onClick={() => setShade('listed')}>Listed entities</button><button aria-pressed={shade === 'risk'} onClick={() => setShade('risk')}>Country risk</button>{SIEVE.countries.some(c => c.vesselsFlagged) && <button aria-pressed={shade === 'flags'} onClick={() => setShade('flags')} title="Listed vessels by the flag they fly">Vessel flags</button>}{SIEVE.countries.some(c => c.byTopic.EXPORT_CONTROL) && <button aria-pressed={shade === 'export'} onClick={() => setShade('export')} title="Entities on export-control lists, such as entity and end-user lists">Export controls</button>}<button aria-pressed={shade === 'owners'} onClick={() => setShade('owners')} title="Companies that sanctioned parties own, as the lists state it">Ownership</button></div>
+            </aside>
             <div className="card watch-map-card">
               <WatchMap counts={counts.per} on={on} cc={cc} onSelect={select} loading={loading || (shade === 'owners' && exposure === 'loading')} shade={shade} watched={watch.list} owned={typeof exposure === 'object' && exposure ? exposure.byCountry : null} />
             </div>
@@ -310,6 +313,10 @@ function WatchMap({ counts, on, cc, onSelect, loading, shade, watched, owned }: 
   const [features, setFeatures] = useState<F[] | null>(null);
   const [size, setSize] = useState({ w: 800, h: 460 });
   const [tip, setTip] = useState<{ x: number; y: number; cc: string } | null>(null);
+  // Zoom and pan: wheel or pinch, drag, and the +/− buttons. Markers and borders keep their size.
+  const svgRef = useRef<SVGSVGElement>(null);
+  const zoomRef = useRef<d3.ZoomBehavior<SVGSVGElement, unknown> | null>(null);
+  const [zt, setZt] = useState<d3.ZoomTransform>(d3.zoomIdentity);
 
   useEffect(() => {
     fetch(WORLD).then(r => r.json()).then((t: Topology) => setFeatures((topojson.feature(t, t.objects.countries as GeometryCollection) as unknown as { features: F[] }).features
@@ -319,7 +326,9 @@ function WatchMap({ counts, on, cc, onSelect, loading, shade, watched, owned }: 
 
   const geo = useMemo(() => {
     if (!features) return null;
-    const projection = d3.geoNaturalEarth1().fitExtent([[8, 8], [size.w - 8, size.h - 8]], { type: 'Sphere' });
+    // Mercator fitted to the land without Antarctica: a taller map that fills a wide screen.
+    const land = { type: 'FeatureCollection', features: features.filter(f => f.id !== '010') } as unknown as d3.ExtendedFeatureCollection;
+    const projection = d3.geoMercator().fitExtent([[8, 8], [size.w - 8, size.h - 8]], land);
     const path = d3.geoPath(projection);
     const max = d3.max(SIEVE.countries, c => c.total) ?? 1;
     const base = d3.scaleSequentialSqrt(d3.interpolateRgbBasis([cssVar('--map-0'), cssVar('--map-1')])).domain([0, max]);
@@ -331,8 +340,30 @@ function WatchMap({ counts, on, cc, onSelect, loading, shade, watched, owned }: 
     for (const f of features) { const c = ISO_BY_NUMERIC[f.id]; if (c) { const p = projection(d3.geoCentroid(f)); if (p) centre[c] = p; } }
     const omax = Math.max(1, ...Object.values(owned ?? {}).map(l => l.length));
     const own = d3.scaleSequentialSqrt(d3.interpolateRgbBasis([cssVar('--map-0'), cssVar('--red')])).domain([0, omax]);
-    return { path, base, flags, fmax, exp, emax, own, omax, centre, sphere: path({ type: 'Sphere' }) ?? '' };
+    return { path, base, flags, fmax, exp, emax, own, omax, centre, features: features.filter(f => f.id !== '010') };
   }, [features, size, theme, owned]);
+
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const z = d3.zoom<SVGSVGElement, unknown>().scaleExtent([1, 12]).translateExtent([[0, 0], [size.w, size.h]]).extent([[0, 0], [size.w, size.h]])
+      .on('zoom', e => { setZt(e.transform); setTip(null); });
+    zoomRef.current = z;
+    d3.select(svg).call(z).on('dblclick.zoom', null);
+    return () => { d3.select(svg).on('.zoom', null); };
+  }, [geo, size]);
+  const zoomBy = (k: number) => { const svg = svgRef.current, z = zoomRef.current; if (svg && z) d3.select(svg).transition().duration(250).call(z.scaleBy, k); };
+  const zoomReset = () => { const svg = svgRef.current, z = zoomRef.current; if (svg && z) d3.select(svg).transition().duration(250).call(z.transform, d3.zoomIdentity); };
+  // Zoom to the selected country.
+  useEffect(() => {
+    const svg = svgRef.current, z = zoomRef.current;
+    if (!svg || !z || !geo || !cc) return;
+    const f = geo.features.find(x => ISO_BY_NUMERIC[x.id] === cc);
+    if (!f) return;
+    const [[x0, y0], [x1, y1]] = geo.path.bounds(f);
+    const k = Math.min(6, Math.max(1, 0.35 / Math.max((x1 - x0) / size.w, (y1 - y0) / size.h)));
+    d3.select(svg).transition().duration(500).call(z.transform, d3.zoomIdentity.translate(size.w / 2, size.h / 2).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2));
+  }, [cc, geo, size]);
 
   const markerMax = useMemo(() => Math.max(1, ...MAP_LAYERS.flatMap(l => Object.values(counts[l]))), [counts]);
   const radius = (n: number) => 3 + 13 * Math.sqrt(n / markerMax);
@@ -347,16 +378,17 @@ function WatchMap({ counts, on, cc, onSelect, loading, shade, watched, owned }: 
   return (
     <div className="map-wrap watch-map" ref={wrap}>
       {geo && (
-        <svg viewBox={`0 0 ${size.w} ${size.h}`} role="img" aria-label="World map of recent sanctions events by country" onClick={e => { if (e.target === e.currentTarget) onSelect(null); }}>
-          <path d={geo.sphere} fill="none" stroke="var(--border)" />
-          {features!.map((f, i) => {
+        <svg ref={svgRef} viewBox={`0 0 ${size.w} ${size.h}`} role="img" aria-label="World map of recent sanctions events by country">
+          <rect width={size.w} height={size.h} fill="transparent" onClick={() => onSelect(null)} />
+          <g transform={zt.toString()}>
+          {geo.features.map((f, i) => {
             const c = ISO_BY_NUMERIC[f.id], total = c ? SIEVE.countryByCc[c]?.total ?? 0 : 0;
             const lvl = c ? riskLevel(c) : 0, w = c ? watched.has(c) : false;
             const vf = c ? SIEVE.countryByCc[c]?.vesselsFlagged ?? 0 : 0;
             const ex = c ? SIEVE.countryByCc[c]?.byTopic.EXPORT_CONTROL ?? 0 : 0;
             const ow = c ? owned?.[c]?.length ?? 0 : 0;
             const fill = shade === 'owners' ? (ow ? geo.own(ow) : 'var(--map-empty)') : shade === 'export' ? (ex ? geo.exp(ex) : 'var(--map-empty)') : shade === 'risk' ? (lvl ? RISK_FILL[lvl] : 'var(--map-empty)') : shade === 'flags' ? (vf ? geo.flags(vf) : 'var(--map-empty)') : total ? geo.base(total) : 'var(--map-empty)';
-            return <path key={f.id || "u" + i} d={geo.path(f) ?? ''} fill={fill} fillOpacity={shade === 'risk' && lvl ? RISK_OPACITY[lvl] : 1} stroke={c && c === cc ? 'var(--heading)' : w ? 'var(--accent)' : 'var(--map-stroke)'} strokeWidth={c && c === cc ? 1.4 : w ? 1.2 : 0.5} strokeDasharray={w && c !== cc ? '3 2' : undefined}
+            return <path key={f.id || "u" + i} d={geo.path(f) ?? ''} fill={fill} fillOpacity={shade === 'risk' && lvl ? RISK_OPACITY[lvl] : 1} stroke={c && c === cc ? 'var(--heading)' : w ? 'var(--accent)' : 'var(--map-stroke)'} strokeWidth={c && c === cc ? 1.4 : w ? 1.2 : 0.5} strokeDasharray={w && c !== cc ? '3 2' : undefined} vectorEffect="non-scaling-stroke"
               style={{ cursor: c ? 'pointer' : 'default' }} onMouseMove={e => c && move(e, c)} onMouseLeave={() => setTip(null)} onClick={() => c && onSelect(c === cc ? null : c)} />;
           })}
           {MAP_LAYERS.filter(l => on.has(l)).map(l => (
@@ -364,7 +396,7 @@ function WatchMap({ counts, on, cc, onSelect, loading, shade, watched, owned }: 
               {Object.entries(counts[l]).filter(([c]) => geo.centre[c]).sort((a, b) => b[1] - a[1]).map(([c, n]) => {
                 const [x, y] = geo.centre[c], [dx, dy] = OFFSET[l], r = radius(n);
                 return (
-                  <g key={c} transform={`translate(${x + dx},${y + dy})`} onMouseMove={e => move(e, c)} onMouseLeave={() => setTip(null)} onClick={() => onSelect(c === cc ? null : c)} style={{ cursor: 'pointer' }}>
+                  <g key={c} transform={`translate(${x + dx / zt.k},${y + dy / zt.k}) scale(${1 / zt.k})`} onMouseMove={e => move(e, c)} onMouseLeave={() => setTip(null)} onClick={() => onSelect(c === cc ? null : c)} style={{ cursor: 'pointer' }}>
                     {l === 'added' && <circle className="watch-pulse" r={r} fill="none" stroke={COLOR[l]} />}
                     {l === 'enforcement'
                       ? <rect x={-r * 0.8} y={-r * 0.8} width={r * 1.6} height={r * 1.6} transform="rotate(45)" fill={COLOR[l]} fillOpacity={0.75} stroke="var(--surface)" strokeWidth={0.8} />
@@ -374,7 +406,15 @@ function WatchMap({ counts, on, cc, onSelect, loading, shade, watched, owned }: 
               })}
             </g>
           ))}
+          </g>
         </svg>
+      )}
+      {geo && (
+        <div className="watch-zoom" role="group" aria-label="Zoom">
+          <button className="btn sm" onClick={() => zoomBy(1.6)} aria-label="Zoom in">+</button>
+          <button className="btn sm" onClick={() => zoomBy(1 / 1.6)} aria-label="Zoom out">−</button>
+          <button className="btn sm" onClick={zoomReset} disabled={zt.k === 1 && zt.x === 0 && zt.y === 0} aria-label="Whole world" title="Whole world">⟲</button>
+        </div>
       )}
       {(!geo || loading) && <div className="empty"><div className="skl" style={{ width: 160, height: 12, margin: '0 auto' }} /></div>}
       <div className="legend">
