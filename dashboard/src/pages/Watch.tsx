@@ -58,6 +58,26 @@ const COLOR: Record<Layer, string> = { added: 'var(--red)', removed: 'var(--gree
 /** Markers of different layers on one country sit side by side. */
 const OFFSET: Record<Layer, [number, number]> = { added: [0, 0], removed: [9, 7], enforcement: [-9, 7], news: [0, -10], notices: [0, 0] };
 const WINDOWS: [Win, string][] = [[7, '7 days'], [30, '30 days'], [90, '90 days'], [365, '12 months']];
+const SHADES: [Shade, string][] = [['listed', 'Listed entities'], ['risk', 'Country risk'], ['flags', 'Vessel flags'], ['export', 'Export controls'], ['owners', 'Ownership']];
+
+/** A saved view: one click sets the program, the shading, the layers and the window. */
+interface Preset { id: string; label: string; hint: string; program?: string; shade?: Shade; layers?: string[]; win?: Win }
+const PRESETS: Preset[] = [
+  { id: 'russia', label: 'Russia', hint: 'Russia program: listings, enforcement and notices, shaded by country risk', program: 'russia', shade: 'risk' },
+  { id: 'iran-fleet', label: 'Iran shadow fleet', hint: 'Iran program, countries shaded by the flags listed vessels fly', program: 'iran', shade: 'flags', win: 90 },
+  { id: 'export', label: 'Export controls', hint: 'Entities on export-control lists by country, with enforcement actions', shade: 'export', layers: ['enforcement', 'notices'], win: 90 },
+  { id: 'ownership', label: 'Ownership 50%', hint: 'Companies that sanctioned parties own, by country', shade: 'owners', layers: ['added', 'enforcement'] },
+];
+
+/** The view kept in the link: layers, shading and window, so a view can be shared. Defaults stay out of the URL. */
+function viewOf(params: URLSearchParams) {
+  const l = params.get('layers');
+  const on = new Set<string>(l == null ? LAYERS : l.split(',').filter(x => (LAYERS as string[]).includes(x)));
+  const shade = (SHADES.find(x => x[0] === params.get('shade'))?.[0] ?? 'listed') as Shade;
+  const win = (WINDOWS.find(x => String(x[0]) === params.get('win'))?.[0] ?? 30) as Win;
+  return { on, shade, win };
+}
+const layersParam = (on: Set<string>) => (LAYERS.length === on.size && LAYERS.every(x => on.has(x)) ? null : [...LAYERS].filter(x => on.has(x)).join(','));
 
 const RISK_FILL = ['', 'var(--amber)', 'var(--amber)', 'var(--amber)'];
 const RISK_OPACITY = [0, 0.3, 0.6, 0.95];
@@ -117,10 +137,11 @@ export default function Watch() {
   const program = REGIME_BY_ID[params.get('program') ?? ''] ? params.get('program') : null;
   const [changes, setChanges] = useState<RawChanges | null | undefined>(undefined);
   const [enforcement, setEnforcement] = useState<RawEnforcement | null | undefined>(undefined);
-  const [win, setWin] = useState<Win>(30);
-  const [on, setOn] = useState<Set<Layer>>(new Set(LAYERS));
+  const view = useMemo(() => viewOf(params), [params]);
+  const { win, shade } = view;
+  const on = view.on as Set<Layer>;
   const [shown, setShown] = useState(40);
-  const [shade, setShade] = useState<Shade>('listed');
+  const toast = useToast();
   const [mine, setMine] = useState(false);
   const watch = useWatchlist();
   const [wantExposure, setWantExposure] = useState(false);
@@ -182,7 +203,20 @@ export default function Watch() {
 
   const pick = (g: string | null) => setParams(p => { const n = new URLSearchParams(p); if (g) n.set('program', g); else n.delete('program'); return n; }, { replace: true });
   const select = (c: string | null) => setParams(p => { const n = new URLSearchParams(p); if (c) n.set('country', c); else n.delete('country'); return n; }, { replace: true });
-  const toggle = (l: Layer) => setOn(s => { const n = new Set(s); n.has(l) ? n.delete(l) : n.add(l); return n.size ? n : new Set(LAYERS); });
+  const set = (k: string, v: string | null) => setParams(p => { const n = new URLSearchParams(p); if (v == null) n.delete(k); else n.set(k, v); return n; }, { replace: true });
+  const toggle = (l: Layer) => { const n = new Set<string>(on); n.has(l) ? n.delete(l) : n.add(l); set('layers', layersParam(n)); };
+  const setShade = (x: Shade) => set('shade', x === 'listed' ? null : x);
+  const setWin = (w: Win) => set('win', w === 30 ? null : String(w));
+  const preset = PRESETS.find(x => (x.program ?? null) === program && (x.shade ?? 'listed') === shade && (x.win ?? 30) === win && layersParam(new Set(x.layers ?? LAYERS)) === layersParam(on));
+  const apply = (x: Preset | null) => setParams(() => {
+    const n = new URLSearchParams();
+    if (x?.program) n.set('program', x.program);
+    if (x?.shade && x.shade !== 'listed') n.set('shade', x.shade);
+    const lp = x?.layers ? layersParam(new Set(x.layers)) : null; if (lp != null) n.set('layers', lp);
+    if (x?.win && x.win !== 30) n.set('win', String(x.win));
+    return n;
+  }, { replace: true });
+  const share = () => navigator.clipboard?.writeText(location.href).then(() => toast.show('Link to this view copied'), () => toast.show('Could not copy'));
 
   return (
     <>
@@ -206,7 +240,17 @@ export default function Watch() {
 
           <div className="watch-grid">
             <aside className="watch-rail" aria-label="Map layers">
-              <div className="watch-rail-h">Layers</div>
+              <div className="watch-presets">
+                <div className="watch-rail-h">Views</div>
+                <div className="watch-preset-list" role="group" aria-label="Preset views">
+                  {PRESETS.map(x => <button key={x.id} className="chip-btn" aria-pressed={preset?.id === x.id} title={x.hint} onClick={() => apply(preset?.id === x.id ? null : x)}>{x.label}</button>)}
+                </div>
+                <div className="watch-preset-acts">
+                  <button className="link-btn xs" onClick={share} title="Copy a link that opens this same view: program, country, layers, shading and window">Copy link to this view</button>
+                  {params.toString() && <button className="link-btn xs" onClick={() => apply(null)}>Reset</button>}
+                </div>
+              </div>
+              <Group title="Events" count={`${LAYERS.filter(l => on.has(l)).length}/${LAYERS.length}`}>
               <div className="watch-kpis">
             <Kpi layer="added" label="New listings" value={fmt(exact.added)} note={program ? 'Records naming ' + REGIME_BY_ID[program].label + ', up to 200 a night' : exact.back ? `${fmt(exact.back)} more from newly added lists or back after an outage, left out` : undefined} on={on} onClick={toggle} />
             <Kpi layer="removed" label="Delistings" value={fmt(exact.removed)} note={exact.held ? `${fmt(exact.held)} more from lists that lost over half their records in a night, left out` : undefined} on={on} onClick={toggle} />
@@ -214,8 +258,11 @@ export default function Watch() {
             <Kpi layer="news" label="Breach news" value={fmt(counts.tot.news)} note="Unverified press reports" on={on} onClick={toggle} />
             <Kpi layer="notices" label="Regulator notices" value={fmt(counts.tot.notices)} note="OFAC, FinCEN and OFSI, in the feed" on={on} onClick={toggle} />
           </div>
-              <div className="watch-rail-h">Shade countries by</div>
+              </Group>
+              <Group title="Shade countries" count={SHADES.find(x => x[0] === shade)![1]}>
               <div className="watch-shades" role="group" aria-label="Shade countries by"><button aria-pressed={shade === 'listed'} onClick={() => setShade('listed')}>Listed entities</button><button aria-pressed={shade === 'risk'} onClick={() => setShade('risk')}>Country risk</button>{SIEVE.countries.some(c => c.vesselsFlagged) && <button aria-pressed={shade === 'flags'} onClick={() => setShade('flags')} title="Listed vessels by the flag they fly">Vessel flags</button>}{SIEVE.countries.some(c => c.byTopic.EXPORT_CONTROL) && <button aria-pressed={shade === 'export'} onClick={() => setShade('export')} title="Entities on export-control lists, such as entity and end-user lists">Export controls</button>}<button aria-pressed={shade === 'owners'} onClick={() => setShade('owners')} title="Companies that sanctioned parties own, as the lists state it">Ownership</button></div>
+              </Group>
+              {toast.node}
             </aside>
             <div className="card watch-map-card">
               <WatchMap counts={counts.per} on={on} cc={cc} onSelect={select} loading={loading || (shade === 'owners' && exposure === 'loading')} shade={shade} watched={watch.list} owned={typeof exposure === 'object' && exposure ? exposure.byCountry : null} />
@@ -243,6 +290,16 @@ export default function Watch() {
       </main>
       <Footer />
     </>
+  );
+}
+
+/** A foldable group of the layer panel; its summary says what in it is on. */
+function Group({ title, count, children }: { title: string; count: string; children: React.ReactNode }) {
+  return (
+    <details className="watch-group" open>
+      <summary><span className="watch-rail-h">{title}</span><span className="xs muted">{count}</span></summary>
+      {children}
+    </details>
   );
 }
 
