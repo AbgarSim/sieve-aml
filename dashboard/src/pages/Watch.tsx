@@ -19,11 +19,30 @@ import { HBar } from '../components/HBar';
 import { RISK_LISTS, riskEntries, riskLevel } from '../data/jurisdictions';
 import { useTheme } from '../lib/theme';
 import { useToast } from '../lib/useToast';
+import { loadIndex, type Index } from '../data/search';
+import { loadGraph } from '../data/relations';
+import { atLeastHalf, exposureOf, type Exposed } from '../data/exposure';
+
+interface Exposure { ix: Index; all: Exposed[]; byCountry: Record<string, Exposed[]> }
+/** Loads the search index and the association links once, on first use, and works out ownership exposure. */
+function useExposure(want: boolean) {
+  const [x, setX] = useState<Exposure | null | 'loading' | 'failed'>(null);
+  useEffect(() => {
+    if (!want || x !== null) return;
+    setX('loading');
+    loadIndex().then(ix => loadGraph(ix).then(g => {
+      const all = exposureOf(ix, g), byCountry: Record<string, Exposed[]> = {};
+      for (const e of all) if (e.country) (byCountry[e.country] ??= []).push(e);
+      setX({ ix, all, byCountry });
+    })).catch(() => setX('failed'));
+  }, [want, x]);
+  return x;
+}
 
 type F = Feature<Geometry, { name?: string }> & { id: string };
 type Layer = 'added' | 'removed' | 'enforcement' | 'news';
 type Win = 7 | 30 | 90 | 365;
-type Shade = 'listed' | 'risk' | 'flags' | 'export';
+type Shade = 'listed' | 'risk' | 'flags' | 'export' | 'owners';
 
 /** One thing that happened, placed on the map by the countries it concerns. */
 interface Event { id: string; date: string; layer: Layer; countries: string[]; title: string; sub: string; to?: string; href?: string; tag?: string }
@@ -96,6 +115,8 @@ export default function Watch() {
   const [shade, setShade] = useState<Shade>('listed');
   const [mine, setMine] = useState(false);
   const watch = useWatchlist();
+  const [wantExposure, setWantExposure] = useState(false);
+  const exposure = useExposure(wantExposure || shade === 'owners');
 
   useEffect(() => {
     document.title = 'Sanctions watch — Sieve';
@@ -158,15 +179,14 @@ export default function Watch() {
 
           <div className="filters watch-bar">
             <div className="seg" role="group" aria-label="Time window">{WINDOWS.map(([w, l]) => <button key={w} aria-pressed={win === w} onClick={() => setWin(w)}>{l}</button>)}</div>
-            <div className="seg" role="group" aria-label="Shade countries by"><button aria-pressed={shade === 'listed'} onClick={() => setShade('listed')}>Listed entities</button><button aria-pressed={shade === 'risk'} onClick={() => setShade('risk')}>AML country risk</button>{SIEVE.countries.some(c => c.vesselsFlagged) && <button aria-pressed={shade === 'flags'} onClick={() => setShade('flags')} title="Listed vessels by the flag they fly">Vessel flags</button>}{SIEVE.countries.some(c => c.byTopic.EXPORT_CONTROL) && <button aria-pressed={shade === 'export'} onClick={() => setShade('export')} title="Entities on export-control lists, such as entity and end-user lists">Export controls</button>}</div>
+            <div className="seg" role="group" aria-label="Shade countries by"><button aria-pressed={shade === 'listed'} onClick={() => setShade('listed')}>Listed entities</button><button aria-pressed={shade === 'risk'} onClick={() => setShade('risk')}>AML country risk</button>{SIEVE.countries.some(c => c.vesselsFlagged) && <button aria-pressed={shade === 'flags'} onClick={() => setShade('flags')} title="Listed vessels by the flag they fly">Vessel flags</button>}{SIEVE.countries.some(c => c.byTopic.EXPORT_CONTROL) && <button aria-pressed={shade === 'export'} onClick={() => setShade('export')} title="Entities on export-control lists, such as entity and end-user lists">Export controls</button>}<button aria-pressed={shade === 'owners'} onClick={() => setShade('owners')} title="Companies that sanctioned parties own, as the lists state it">Ownership</button></div>
             <button className="btn sm" aria-pressed={mine} disabled={!watch.list.size} title={watch.list.size ? 'Show only events about the countries you follow' : 'Follow a country from its profile first'} onClick={() => setMine(m => !m)}><Icon name="star" size={12} />My watchlist{watch.list.size ? ` · ${watch.list.size}` : ''}</button>
-            <span className="sp" />
-            <span className="small muted">Click a figure above to show or hide its layer · click a country to focus on it</span>
+
           </div>
 
           <div className="watch-grid">
             <div className="card watch-map-card">
-              <WatchMap counts={counts.per} on={on} cc={cc} onSelect={select} loading={loading} shade={shade} watched={watch.list} />
+              <WatchMap counts={counts.per} on={on} cc={cc} onSelect={select} loading={loading || (shade === 'owners' && exposure === 'loading')} shade={shade} watched={watch.list} owned={typeof exposure === 'object' && exposure ? exposure.byCountry : null} />
             </div>
             <aside className="card watch-feed" aria-label="Latest events">
               <div className="card-h">
@@ -174,7 +194,7 @@ export default function Watch() {
                 {cc ? <button className="btn sm" onClick={() => select(null)}>All countries</button> : <span className="small muted num">{fmt(feed.length)}</span>}
               </div>
               {brief.length > 0 && <Brief lines={brief} />}
-              {cc && <Dossier cc={cc} counts={counts.per} watched={watch.list.has(cc)} onWatch={() => watch.toggle(cc)} />}
+              {cc && <Dossier cc={cc} counts={counts.per} watched={watch.list.has(cc)} onWatch={() => watch.toggle(cc)} exposure={exposure} onExposure={() => setWantExposure(true)} />}
               {loading ? <div className="empty"><div className="skl" style={{ width: 160, height: 12, margin: '0 auto' }} /></div>
                 : !feed.length ? <div className="empty" style={{ padding: '32px 16px' }}><span className="small">Nothing in this window{cc ? ' for ' + countryName(cc) : ''}. Try a longer window.</span></div>
                 : <ul className="watch-list">{feed.slice(0, shown).map(e => <Row key={e.id} e={e} onCountry={select} />)}</ul>}
@@ -193,7 +213,7 @@ export default function Watch() {
 
 function Kpi({ layer, label, value, note, on, onClick }: { layer: Layer; label: string; value: string; note?: string; on: Set<Layer>; onClick: (l: Layer) => void }) {
   return (
-    <button className={'card kpi watch-kpi' + (on.has(layer) ? '' : ' off')} aria-pressed={on.has(layer)} onClick={() => onClick(layer)}>
+    <button className={'card kpi watch-kpi' + (on.has(layer) ? '' : ' off')} aria-pressed={on.has(layer)} title={(on.has(layer) ? 'Hide' : 'Show') + ' this layer on the map'} onClick={() => onClick(layer)}>
       <span className="l"><i className="wdot" style={{ background: COLOR[layer] }} />{label}</span>
       <span className="v num">{value}</span>
       {note && <span className="xs muted">{note}</span>}
@@ -223,7 +243,7 @@ function Row({ e, onCountry }: { e: Event; onCountry: (c: string) => void }) {
   );
 }
 
-function Dossier({ cc, counts, watched, onWatch }: { cc: string; counts: Record<Layer, Record<string, number>>; watched: boolean; onWatch: () => void }) {
+function Dossier({ cc, counts, watched, onWatch, exposure, onExposure }: { cc: string; counts: Record<Layer, Record<string, number>>; watched: boolean; onWatch: () => void; exposure: Exposure | null | 'loading' | 'failed'; onExposure: () => void }) {
   const c = SIEVE.countryByCc[cc];
   const risk = riskEntries(cc);
   // Entries per issuing authority: which jurisdictions sanction this country, and how heavily
@@ -244,6 +264,7 @@ function Dossier({ cc, counts, watched, onWatch }: { cc: string; counts: Record<
       {c && Object.keys(c.byTopic).length > 0 && <div className="watch-topics">{Object.entries(c.byTopic).sort((a, b) => byTopicOrder(a[0], b[0])).map(([t, n]) => <span key={t} className="badge tp" title={TOPIC_HINT[t]}>{topicLabel(t)} <b className="num">{fmt(n)}</b></span>)}</div>}
       {(c?.vesselsFlagged ?? 0) > 0 && <div className="small">Listed vessels flying its flag: <b className="num">{fmt(c!.vesselsFlagged)}</b> <span className="xs muted">(counted once per list)</span></div>}
       {c && c.byListedYear.length > 1 && <Timeline years={c.byListedYear} />}
+      <Ownership cc={cc} exposure={exposure} onLoad={onExposure} />
       {issuers.length > 0 && <div className="watch-issuers"><div className="xs muted">Listed by ({issuers.length} {issuers.length === 1 ? 'authority' : 'authorities'})</div>
         {issuers.slice(0, 6).map(([j, n]) => <HBar key={j} label={<><Flag cc={j.toLowerCase()} />{issuerName(j)}</>} pct={(n / imax) * 100} value={fmt(n)} />)}
         {issuers.length > 6 && <div className="xs muted">and {issuers.slice(6).map(([j]) => issuerName(j)).join(', ')}</div>}</div>}
@@ -252,7 +273,7 @@ function Dossier({ cc, counts, watched, onWatch }: { cc: string; counts: Record<
   );
 }
 
-function WatchMap({ counts, on, cc, onSelect, loading, shade, watched }: { counts: Record<Layer, Record<string, number>>; on: Set<Layer>; cc: string | null; onSelect: (c: string | null) => void; loading: boolean; shade: Shade; watched: Set<string> }) {
+function WatchMap({ counts, on, cc, onSelect, loading, shade, watched, owned }: { counts: Record<Layer, Record<string, number>>; on: Set<Layer>; cc: string | null; onSelect: (c: string | null) => void; loading: boolean; shade: Shade; watched: Set<string>; owned: Record<string, Exposed[]> | null }) {
   const { theme } = useTheme();
   const wrap = useRef<HTMLDivElement>(null);
   const [features, setFeatures] = useState<F[] | null>(null);
@@ -277,8 +298,10 @@ function WatchMap({ counts, on, cc, onSelect, loading, shade, watched }: { count
     const exp = d3.scaleSequentialSqrt(d3.interpolateRgbBasis([cssVar('--map-0'), cssVar('--blue')])).domain([0, emax]);
     const centre: Record<string, [number, number]> = {};
     for (const f of features) { const c = ISO_BY_NUMERIC[f.id]; if (c) { const p = projection(d3.geoCentroid(f)); if (p) centre[c] = p; } }
-    return { path, base, flags, fmax, exp, emax, centre, sphere: path({ type: 'Sphere' }) ?? '' };
-  }, [features, size, theme]);
+    const omax = Math.max(1, ...Object.values(owned ?? {}).map(l => l.length));
+    const own = d3.scaleSequentialSqrt(d3.interpolateRgbBasis([cssVar('--map-0'), cssVar('--red')])).domain([0, omax]);
+    return { path, base, flags, fmax, exp, emax, own, omax, centre, sphere: path({ type: 'Sphere' }) ?? '' };
+  }, [features, size, theme, owned]);
 
   const markerMax = useMemo(() => Math.max(1, ...LAYERS.flatMap(l => Object.values(counts[l]))), [counts]);
   const radius = (n: number) => 3 + 13 * Math.sqrt(n / markerMax);
@@ -300,7 +323,8 @@ function WatchMap({ counts, on, cc, onSelect, loading, shade, watched }: { count
             const lvl = c ? riskLevel(c) : 0, w = c ? watched.has(c) : false;
             const vf = c ? SIEVE.countryByCc[c]?.vesselsFlagged ?? 0 : 0;
             const ex = c ? SIEVE.countryByCc[c]?.byTopic.EXPORT_CONTROL ?? 0 : 0;
-            const fill = shade === 'export' ? (ex ? geo.exp(ex) : 'var(--map-empty)') : shade === 'risk' ? (lvl ? RISK_FILL[lvl] : 'var(--map-empty)') : shade === 'flags' ? (vf ? geo.flags(vf) : 'var(--map-empty)') : total ? geo.base(total) : 'var(--map-empty)';
+            const ow = c ? owned?.[c]?.length ?? 0 : 0;
+            const fill = shade === 'owners' ? (ow ? geo.own(ow) : 'var(--map-empty)') : shade === 'export' ? (ex ? geo.exp(ex) : 'var(--map-empty)') : shade === 'risk' ? (lvl ? RISK_FILL[lvl] : 'var(--map-empty)') : shade === 'flags' ? (vf ? geo.flags(vf) : 'var(--map-empty)') : total ? geo.base(total) : 'var(--map-empty)';
             return <path key={f.id || "u" + i} d={geo.path(f) ?? ''} fill={fill} fillOpacity={shade === 'risk' && lvl ? RISK_OPACITY[lvl] : 1} stroke={c && c === cc ? 'var(--heading)' : w ? 'var(--accent)' : 'var(--map-stroke)'} strokeWidth={c && c === cc ? 1.4 : w ? 1.2 : 0.5} strokeDasharray={w && c !== cc ? '3 2' : undefined}
               style={{ cursor: c ? 'pointer' : 'default' }} onMouseMove={e => c && move(e, c)} onMouseLeave={() => setTip(null)} onClick={() => c && onSelect(c === cc ? null : c)} />;
           })}
@@ -323,7 +347,8 @@ function WatchMap({ counts, on, cc, onSelect, loading, shade, watched }: { count
       )}
       {(!geo || loading) && <div className="empty"><div className="skl" style={{ width: 160, height: 12, margin: '0 auto' }} /></div>}
       <div className="legend">
-        {shade === 'export' && geo ? <><span>Entities under export controls</span><span className="num">0</span><span className="bar" style={{ background: `linear-gradient(90deg,${cssVar('--map-0')},${cssVar('--blue')})` }} /><span className="num">{fmt(geo.emax)}</span></>
+        {shade === 'owners' && geo ? <><span>Companies with sanctioned owners</span><span className="num">0</span><span className="bar" style={{ background: `linear-gradient(90deg,${cssVar('--map-0')},${cssVar('--red')})` }} /><span className="num">{fmt(geo.omax)}</span></>
+          : shade === 'export' && geo ? <><span>Entities under export controls</span><span className="num">0</span><span className="bar" style={{ background: `linear-gradient(90deg,${cssVar('--map-0')},${cssVar('--blue')})` }} /><span className="num">{fmt(geo.emax)}</span></>
           : shade === 'flags' && geo ? <><span>Listed vessels by flag</span><span className="num">0</span><span className="bar" style={{ background: `linear-gradient(90deg,${cssVar('--map-0')},${cssVar('--violet')})` }} /><span className="num">{fmt(geo.fmax)}</span></>
           : shade === 'listed' ? <><span>Listed entities</span><span className="bar" style={{ background: `linear-gradient(90deg,${cssVar('--map-0')},${cssVar('--map-1')})` }} /></>
           : [3, 2, 1].map(l => <span key={l} className="watch-leg"><i className="wdot sq" style={{ background: RISK_FILL[l], opacity: RISK_OPACITY[l] }} />{['', 'FATF grey or EU list', 'FATF call: EDD', 'FATF call: countermeasures'][l]}</span>)}
@@ -420,5 +445,26 @@ function Brief({ lines }: { lines: string[] }) {
       <button className="btn sm" onClick={copy}>Copy brief</button>
       {toast.node}
     </details>
+  );
+}
+
+/** Companies in a country that sanctioned parties own: the ones no list names are the ones the 50% rule reaches. */
+function Ownership({ cc, exposure, onLoad }: { cc: string; exposure: Exposure | null | 'loading' | 'failed'; onLoad: () => void }) {
+  if (exposure === null) return <button className="btn sm watch-own-btn" onClick={onLoad}>Check ownership exposure</button>;
+  if (exposure === 'loading') return <div className="xs muted">Working out ownership exposure…</div>;
+  if (exposure === 'failed') return <div className="xs muted">Ownership links could not be loaded.</div>;
+  const rows = exposure.byCountry[cc] ?? [];
+  if (!rows.length) return <div className="xs muted">No company here has a sanctioned owner in the lists' ownership links.</div>;
+  const half = rows.filter(atLeastHalf).length, unlisted = rows.filter(r => !r.listed).length;
+  const name = (g: string) => { const i = exposure.ix.byGroup.get(g)?.[0]; return i != null ? exposure.ix.entries[i] : undefined; };
+  return (
+    <div className="watch-own">
+      <div className="small">Companies with sanctioned owners: <b className="num">{fmt(rows.length)}</b> · <span title="Aggregate stated share of sanctioned owners">50% or more: <b className="num">{fmt(half)}</b></span> · <span title="Not sanctioned themselves: the companies ownership rules can reach">not listed themselves: <b className="num">{fmt(unlisted)}</b></span></div>
+      <ul>{rows.slice(0, 5).map(r => { const e = name(r.key); return (
+        <li key={r.key}>{e ? <Link to={`/entity/${e.source}/${encodeURIComponent(e.id)}`}>{e.name}</Link> : r.key}
+          <span className="xs muted"> · {r.share ? `${Math.round(r.share)}% stated` : 'share not stated'}{r.unknown && r.share ? ` + ${r.unknown} more` : ''} · {r.listed ? 'listed' : <b style={{ color: 'var(--red)' }}>not listed</b>}</span></li>
+      ); })}</ul>
+      <div className="xs muted">From the lists' own ownership links; a share no list states is not counted toward 50%.</div>
+    </div>
   );
 }
