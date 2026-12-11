@@ -10,7 +10,7 @@ import { Footer } from '../components/Footer';
 import { Flag } from '../components/Flag';
 import { Badge, Chip } from '../components/Badges';
 import { Icon } from '../lib/icons';
-import { SIEVE, TOPIC_HINT, byTopicOrder, topicLabel } from '../data/snapshot';
+import { SIEVE, TOPIC_HINT, byTopicOrder, fetchJson, topicLabel } from '../data/snapshot';
 import { ISO_NUMERIC, UNNUMBERED_FEATURES, countryName } from '../data/iso';
 import { loadChanges, nightsOf, recordPath, sourceOf, type RawChanges } from '../data/changes';
 import { loadEnforcement, money, KIND_LABEL as ACTION_LABEL, type RawEnforcement } from '../data/enforcement';
@@ -21,7 +21,8 @@ import { REGIMES, REGIME_BY_ID, regimesOf } from '../data/regimes';
 import { useTheme } from '../lib/theme';
 import { useToast } from '../lib/useToast';
 import { loadIndex, type Index } from '../data/search';
-import { loadGraph } from '../data/relations';
+import { loadGraph, REL_LABEL, REL_TYPES, type RawRelations, type RelType } from '../data/relations';
+import { arcsOf, arcsOfKinds, type Arc } from '../data/arcs';
 import { atLeastHalf, exposureOf, type Exposed } from '../data/exposure';
 
 interface Exposure { ix: Index; all: Exposed[]; byCountry: Record<string, Exposed[]> }
@@ -42,6 +43,9 @@ function useExposure(want: boolean) {
 
 type F = Feature<Geometry, { name?: string }> & { id: string };
 type Layer = 'added' | 'removed' | 'enforcement' | 'news' | 'notices';
+/** Layers drawn over the map from their own files, off until switched on. */
+type Overlay = 'arcs';
+const OVERLAYS: Overlay[] = ['arcs'];
 type Win = 7 | 30 | 90 | 365;
 type Shade = 'listed' | 'risk' | 'flags' | 'export' | 'owners';
 
@@ -72,12 +76,16 @@ const PRESETS: Preset[] = [
 /** The view kept in the link: layers, shading and window, so a view can be shared. Defaults stay out of the URL. */
 function viewOf(params: URLSearchParams) {
   const l = params.get('layers');
-  const on = new Set<string>(l == null ? LAYERS : l.split(',').filter(x => (LAYERS as string[]).includes(x)));
+  const on = new Set<string>(l == null ? LAYERS : l.split(',').filter(x => (LAYERS as string[]).includes(x) || (OVERLAYS as string[]).includes(x)));
   const shade = (SHADES.find(x => x[0] === params.get('shade'))?.[0] ?? 'listed') as Shade;
   const win = (WINDOWS.find(x => String(x[0]) === params.get('win'))?.[0] ?? 30) as Win;
   return { on, shade, win };
 }
-const layersParam = (on: Set<string>) => (LAYERS.length === on.size && LAYERS.every(x => on.has(x)) ? null : [...LAYERS].filter(x => on.has(x)).join(','));
+const layersParam = (on: Set<string>) => (LAYERS.length === on.size && LAYERS.every(x => on.has(x)) ? null : [...LAYERS, ...OVERLAYS].filter(x => on.has(x)).join(','));
+
+let arcsPending: Promise<Arc[]> | null = null;
+/** Loads relations.json once, on first use, and sums its links per pair of countries. */
+const loadArcs = () => (arcsPending ??= fetchJson<RawRelations>('relations.json').then(arcsOf, () => []));
 
 const RISK_FILL = ['', 'var(--amber)', 'var(--amber)', 'var(--amber)'];
 const RISK_OPACITY = [0, 0.3, 0.6, 0.95];
@@ -142,6 +150,10 @@ export default function Watch() {
   const on = view.on as Set<Layer>;
   const [shown, setShown] = useState(40);
   const toast = useToast();
+  const [arcsAll, setArcsAll] = useState<Arc[] | null>(null);
+  const [kinds, setKinds] = useState<Set<RelType>>(new Set(REL_TYPES));
+  useEffect(() => { if (view.on.has('arcs') && !arcsAll) loadArcs().then(setArcsAll); }, [view.on, arcsAll]);
+  const arcs = useMemo(() => (arcsAll && view.on.has('arcs') ? arcsOfKinds(arcsAll, kinds) : null), [arcsAll, kinds, view.on]);
   const [mine, setMine] = useState(false);
   const watch = useWatchlist();
   const [wantExposure, setWantExposure] = useState(false);
@@ -204,7 +216,7 @@ export default function Watch() {
   const pick = (g: string | null) => setParams(p => { const n = new URLSearchParams(p); if (g) n.set('program', g); else n.delete('program'); return n; }, { replace: true });
   const select = (c: string | null) => setParams(p => { const n = new URLSearchParams(p); if (c) n.set('country', c); else n.delete('country'); return n; }, { replace: true });
   const set = (k: string, v: string | null) => setParams(p => { const n = new URLSearchParams(p); if (v == null) n.delete(k); else n.set(k, v); return n; }, { replace: true });
-  const toggle = (l: Layer) => { const n = new Set<string>(on); n.has(l) ? n.delete(l) : n.add(l); set('layers', layersParam(n)); };
+  const toggle = (l: Layer | Overlay) => { const n = new Set<string>(on); n.has(l) ? n.delete(l) : n.add(l); set('layers', layersParam(n)); };
   const setShade = (x: Shade) => set('shade', x === 'listed' ? null : x);
   const setWin = (w: Win) => set('win', w === 30 ? null : String(w));
   const preset = PRESETS.find(x => (x.program ?? null) === program && (x.shade ?? 'listed') === shade && (x.win ?? 30) === win && layersParam(new Set(x.layers ?? LAYERS)) === layersParam(on));
@@ -262,10 +274,17 @@ export default function Watch() {
               <Group title="Shade countries" count={SHADES.find(x => x[0] === shade)![1]}>
               <div className="watch-shades" role="group" aria-label="Shade countries by"><button aria-pressed={shade === 'listed'} onClick={() => setShade('listed')}>Listed entities</button><button aria-pressed={shade === 'risk'} onClick={() => setShade('risk')}>Country risk</button>{SIEVE.countries.some(c => c.vesselsFlagged) && <button aria-pressed={shade === 'flags'} onClick={() => setShade('flags')} title="Listed vessels by the flag they fly">Vessel flags</button>}{SIEVE.countries.some(c => c.byTopic.EXPORT_CONTROL) && <button aria-pressed={shade === 'export'} onClick={() => setShade('export')} title="Entities on export-control lists, such as entity and end-user lists">Export controls</button>}<button aria-pressed={shade === 'owners'} onClick={() => setShade('owners')} title="Companies that sanctioned parties own, as the lists state it">Ownership</button></div>
               </Group>
+              <Group title="Networks" count={view.on.has('arcs') ? '1/1' : '0/1'}>
+                <label className="watch-switch" title="Lines between the countries of parties the lists link: owners, directors, family, associates. Thicker lines carry more links"><input type="checkbox" checked={view.on.has('arcs')} onChange={() => toggle('arcs')} /><span>Association arcs</span>{arcs && <span className="xs muted num">{fmt(arcs.reduce((a, x) => a + x.n, 0))}</span>}</label>
+                {view.on.has('arcs') && <div className="watch-kinds" role="group" aria-label="Kinds of link">
+                  {REL_TYPES.map(t => <button key={t} aria-pressed={kinds.has(t)} onClick={() => setKinds(k => { const n = new Set(k); n.has(t) ? n.delete(t) : n.add(t); return n.size ? n : new Set(REL_TYPES); })}><i className="wdot" style={{ background: `var(--rel-${t})` }} />{REL_LABEL[t]}</button>)}
+                  <span className="xs muted">{!arcsAll ? 'Loading links…' : `From the lists' own links between parties, placed by nationality, else address, else flag. ${cc ? 'Links of ' + countryName(cc) + '.' : 'All programs; the 120 heaviest pairs.'}`}</span>
+                </div>}
+              </Group>
               {toast.node}
             </aside>
             <div className="card watch-map-card">
-              <WatchMap counts={counts.per} on={on} cc={cc} onSelect={select} loading={loading || (shade === 'owners' && exposure === 'loading')} shade={shade} watched={watch.list} owned={typeof exposure === 'object' && exposure ? exposure.byCountry : null} />
+              <WatchMap arcs={arcs} counts={counts.per} on={on} cc={cc} onSelect={select} loading={loading || (shade === 'owners' && exposure === 'loading')} shade={shade} watched={watch.list} owned={typeof exposure === 'object' && exposure ? exposure.byCountry : null} />
             </div>
             <aside className="card watch-feed" aria-label="Latest events">
               <div className="card-h">
@@ -368,12 +387,12 @@ function Dossier({ cc, counts, watched, onWatch, exposure, onExposure }: { cc: s
   );
 }
 
-function WatchMap({ counts, on, cc, onSelect, loading, shade, watched, owned }: { counts: Record<Layer, Record<string, number>>; on: Set<Layer>; cc: string | null; onSelect: (c: string | null) => void; loading: boolean; shade: Shade; watched: Set<string>; owned: Record<string, Exposed[]> | null }) {
+function WatchMap({ arcs, counts, on, cc, onSelect, loading, shade, watched, owned }: { arcs: Arc[] | null; counts: Record<Layer, Record<string, number>>; on: Set<Layer>; cc: string | null; onSelect: (c: string | null) => void; loading: boolean; shade: Shade; watched: Set<string>; owned: Record<string, Exposed[]> | null }) {
   const { theme } = useTheme();
   const wrap = useRef<HTMLDivElement>(null);
   const [features, setFeatures] = useState<F[] | null>(null);
   const [size, setSize] = useState({ w: 800, h: 460 });
-  const [tip, setTip] = useState<{ x: number; y: number; cc: string } | null>(null);
+  const [tip, setTip] = useState<{ x: number; y: number; cc: string; arc?: Arc } | null>(null);
   // Zoom and pan: wheel or pinch, drag, and the +/− buttons. Markers and borders keep their size.
   const svgRef = useRef<SVGSVGElement>(null);
   const zoomRef = useRef<d3.ZoomBehavior<SVGSVGElement, unknown> | null>(null);
@@ -429,12 +448,24 @@ function WatchMap({ counts, on, cc, onSelect, loading, shade, watched, owned }: 
   const markerMax = useMemo(() => Math.max(1, ...MAP_LAYERS.flatMap(l => Object.values(counts[l]))), [counts]);
   const radius = (n: number) => 3 + 13 * Math.sqrt(n / markerMax);
 
-  const move = (e: React.MouseEvent, c: string) => {
+  const move = (e: React.MouseEvent, c: string, arc?: Arc) => {
     if (!wrap.current) return;
     const r = wrap.current.getBoundingClientRect(); let x = e.clientX - r.left + 14, y = e.clientY - r.top + 14;
     if (x > r.width - 240) x -= 254; if (y > r.height - 170) y -= 184;
-    setTip({ x, y, cc: c });
+    setTip({ x, y, cc: c, arc });
   };
+  // With a country selected, only its links; otherwise the heaviest pairs.
+  const shownArcs = useMemo(() => {
+    if (!arcs || !geo) return [];
+    const xs = arcs.filter(a => geo.centre[a.a] && geo.centre[a.b] && (!cc || a.a === cc || a.b === cc)).slice(0, cc ? 60 : 120);
+    const max = Math.max(1, ...xs.map(a => a.n));
+    return xs.map(a => {
+      const [x0, y0] = geo.centre[a.a], [x1, y1] = geo.centre[a.b], dx = x1 - x0, dy = y1 - y0;
+      const top = (Object.entries(a.by) as [RelType, number][]).sort((p, q) => q[1] - p[1])[0][0];
+      // A curve bowed to one side, so lines between the same hubs don't sit on top of each other.
+      return { a, d: `M${x0},${y0} Q${(x0 + x1) / 2 - dy * 0.2},${(y0 + y1) / 2 + dx * 0.2} ${x1},${y1}`, w: 0.8 + 5 * Math.sqrt(a.n / max), top };
+    }).reverse();
+  }, [arcs, geo, cc]);
 
   return (
     <div className="map-wrap watch-map" ref={wrap}>
@@ -452,6 +483,10 @@ function WatchMap({ counts, on, cc, onSelect, loading, shade, watched, owned }: 
             return <path key={f.id || "u" + i} d={geo.path(f) ?? ''} fill={fill} fillOpacity={shade === 'risk' && lvl ? RISK_OPACITY[lvl] : 1} stroke={c && c === cc ? 'var(--heading)' : w ? 'var(--accent)' : 'var(--map-stroke)'} strokeWidth={c && c === cc ? 1.4 : w ? 1.2 : 0.5} strokeDasharray={w && c !== cc ? '3 2' : undefined} vectorEffect="non-scaling-stroke"
               style={{ cursor: c ? 'pointer' : 'default' }} onMouseMove={e => c && move(e, c)} onMouseLeave={() => setTip(null)} onClick={() => c && onSelect(c === cc ? null : c)} />;
           })}
+          {shownArcs.length > 0 && <g className="watch-arcs">
+            {shownArcs.map(({ a, d, w, top }) => <path key={a.a + a.b} d={d} fill="none" stroke={`var(--rel-${top})`} strokeWidth={w} strokeOpacity={0.55} strokeLinecap="round" vectorEffect="non-scaling-stroke"
+              onMouseMove={e => move(e, a.a === cc ? a.b : a.a, a)} onMouseLeave={() => setTip(null)} onClick={() => onSelect(a.a === cc ? a.b : a.a)} style={{ cursor: 'pointer' }} />)}
+          </g>}
           {MAP_LAYERS.filter(l => on.has(l)).map(l => (
             <g key={l} className={'watch-layer ' + l}>
               {Object.entries(counts[l]).filter(([c]) => geo.centre[c]).sort((a, b) => b[1] - a[1]).map(([c, n]) => {
@@ -485,8 +520,16 @@ function WatchMap({ counts, on, cc, onSelect, loading, shade, watched, owned }: 
           : shade === 'listed' ? <><span>Listed entities</span><span className="bar" style={{ background: `linear-gradient(90deg,${cssVar('--map-0')},${cssVar('--map-1')})` }} /></>
           : [3, 2, 1].map(l => <span key={l} className="watch-leg"><i className="wdot sq" style={{ background: RISK_FILL[l], opacity: RISK_OPACITY[l] }} />{['', 'Other official list', 'FATF call: EDD', 'FATF call: countermeasures'][l]}</span>)}
         {MAP_LAYERS.filter(l => on.has(l)).map(l => <span key={l} className="watch-leg"><i className={'wdot' + (l === 'news' ? ' ring' : l === 'enforcement' ? ' dia' : '')} style={{ background: l === 'news' ? 'transparent' : COLOR[l], borderColor: COLOR[l] }} />{LABEL[l].replace(' (unverified)', '')}</span>)}
+        {shownArcs.length > 0 && <span className="watch-leg" title="Coloured by the most common kind of link between the two countries"><i style={{ display: 'inline-block', width: 14, height: 3, borderRadius: 2, background: 'var(--rel-OWNERSHIP)' }} />Association arcs</span>}
       </div>
-      {tip && (
+      {tip?.arc && (
+        <div className="tip on" style={{ left: tip.x, top: tip.y }}>
+          <div className="t"><Flag cc={tip.arc.a} />{countryName(tip.arc.a)} — <Flag cc={tip.arc.b} />{countryName(tip.arc.b)}</div>
+          <div className="row"><span>Links between listed parties</span><span className="num">{fmt(tip.arc.n)}</span></div>
+          {(Object.entries(tip.arc.by) as [RelType, number][]).sort((p, q) => q[1] - p[1]).map(([t, n]) => <div key={t} className="row"><span><i className="wdot" style={{ background: `var(--rel-${t})` }} /> {REL_LABEL[t]}</span><span className="num">{fmt(n)}</span></div>)}
+        </div>
+      )}
+      {tip && !tip.arc && (
         <div className="tip on" style={{ left: tip.x, top: tip.y }}>
           <div className="t"><Flag cc={tip.cc} />{countryName(tip.cc)}</div>
           <div className="row"><span>Listed entities</span><span className="num">{fmt(SIEVE.countryByCc[tip.cc]?.total ?? 0)}</span></div>
