@@ -499,7 +499,7 @@ tr[aria-expanded="true"] .cv{transform:rotate(90deg)}
 /* Sanctions watch: map-first view of recent listings, delistings, enforcement and breach news */
 .wdot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none;border:1.5px solid transparent;vertical-align:middle}
 .wdot.ring{border-width:2px}.wdot.dia{border-radius:1px;transform:rotate(45deg);width:8px;height:8px}
-.watch-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.watch-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:12px}
 .watch-kpi{text-align:left;cursor:pointer;transition:opacity .15s,border-color .15s}
 .watch-kpi .l{display:flex;align-items:center;gap:7px}
 .watch-kpi:hover{border-color:var(--border-strong)}
