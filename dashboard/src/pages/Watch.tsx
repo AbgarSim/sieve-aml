@@ -377,7 +377,7 @@ function LiveStatus({ live }: { live: Live }) {
   const n = live.items.length;
   const label = live.state === 'live' ? 'Live' : live.state === 'connecting' ? 'Connecting' : 'Live paused';
   const title = live.state === 'live'
-    ? `Regulator notices checked every minute and news every 15 minutes; ${n} item${n === 1 ? '' : 's'} in the last 48 hours. Sanctions lists still update nightly.`
+    ? `Official notices (OFAC, OFSI, FinCEN, DOJ, EU Council, UN, FCDO) checked every one to two minutes, news every two minutes; ${n} item${n === 1 ? '' : 's'} in the last 48 hours. Sanctions lists still update nightly.`
     : live.state === 'down' ? 'The live service can\'t be reached; retrying. The feed shows the nightly data.' : 'Connecting to the live service';
   return <span className={'watch-live xs ' + live.state} title={title}><i />{label}</span>;
 }
