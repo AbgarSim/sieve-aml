@@ -530,3 +530,13 @@ tr[aria-expanded="true"] .cv{transform:rotate(90deg)}
 .watch-dossier .btn{justify-self:start}
 @media (max-width:1024px){.watch-grid{grid-template-columns:minmax(0,1fr)}.watch-feed{max-height:none}.watch-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:720px){.watch-map.map-wrap{height:300px}}
+.wdot.sq{border-radius:2px}
+.badge.amber{background:var(--amber-soft);border-color:transparent;color:var(--amber)}
+a.badge:hover{text-decoration:none;filter:brightness(1.1)}
+.watch-risk{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.watch-risk .btn{margin-left:auto}
+.watch-issuers{display:grid;gap:4px}
+.btn[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent-text);border-color:transparent}
+.btn[aria-pressed="true"] svg{fill:currentColor}
+.watch-tags button.risk-1{box-shadow:inset 0 -2px 0 var(--amber)}
+.watch-tags button.risk-2,.watch-tags button.risk-3{box-shadow:inset 0 -2px 0 var(--red)}
