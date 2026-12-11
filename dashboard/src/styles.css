@@ -575,3 +575,4 @@ details.fold:not([open])>summary{border-bottom:0}
 .emenu button:hover{background:var(--surface-2);color:var(--heading)}
 .eprof [id^="e-"]{scroll-margin-top:76px}
 @media (max-width:1024px){.emenu{display:none}}
+.watch-program{height:30px;max-width:200px}
