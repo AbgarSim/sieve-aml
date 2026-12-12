@@ -9,6 +9,11 @@
   <img src="https://img.shields.io/badge/Java-21-orange.svg" alt="Java 21">
 </p>
 
+<p align="center">
+  <a href="https://sieveaml.org/"><img src="https://sieveaml.org/share/hero.png" alt="Sanctions watch: the latest listings drawn on a world map from each listing authority to the countries they concern" width="100%"></a>
+  <br><sub>The <a href="https://sieveaml.org/">Sanctions watch</a>, pictured every night from the live data.</sub>
+</p>
+
 **Open-source sanctions and risk-data screening platform.** A free, open alternative to commercial watchlist screening solutions. Sieve fetches sanctions, export-control, debarment, wanted-person and politically exposed person (PEP) lists from the bodies that publish them, normalizes them into one entity model with relations and provenance, and screens names against them through a CLI, two REST servers and a public dashboard.
 
 ## Project status

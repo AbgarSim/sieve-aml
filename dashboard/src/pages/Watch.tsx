@@ -83,7 +83,7 @@ const OFFSET: Record<Layer, [number, number]> = { added: [0, 0], removed: [9, 7]
 const WINDOWS: [Win, string][] = [[7, '7 days'], [30, '30 days'], [90, '90 days'], [365, '12 months']];
 const SHADES: [Shade, string][] = [['listed', 'Listed entities'], ['risk', 'Country risk'], ['flags', 'Vessel flags'], ['export', 'Export controls'], ['owners', 'Ownership']];
 
-/** A saved view: one click sets the program, the shading, the layers and the window. */
+/** A saved view: one click sets the program, the shading, the layers and the window. Mirrored in scripts/share-images.mjs (VIEWS). */
 interface Preset { id: string; label: string; hint: string; program?: string; shade?: Shade; layers?: string[]; win?: Win }
 const PRESETS: Preset[] = [
   { id: 'russia-oil', label: 'Russia oil', hint: 'Russia program with diversion corridors, chokepoints and ship-to-ship transfer areas, countries shaded by the flags listed vessels fly', program: 'russia', shade: 'flags', layers: ['added', 'enforcement', 'notices', 'flagarcs', 'corridors', 'chokepoints', 'sts'], win: 90 },
@@ -320,7 +320,9 @@ export default function Watch() {
     if (x?.win && x.win !== 30) n.set('win', String(x.win));
     return n;
   }, { replace: true });
-  const share = () => navigator.clipboard?.writeText(location.href).then(() => toast.show('Link to this view copied'), () => toast.show('Could not copy'));
+  // A story view without a country focus has its own page with a picture for link previews (written nightly by scripts/share-images.mjs).
+  const shareUrl = () => (preset && !cc && !mine && import.meta.env.PROD ? new URL(`v/${preset.id}.html`, location.href.split('#')[0]).href : location.href);
+  const share = () => navigator.clipboard?.writeText(shareUrl()).then(() => toast.show('Link to this view copied'), () => toast.show('Could not copy'));
 
   const lists = SIEVE.sources.filter(s => s.entities).length;
   const winLabel = WINDOWS.find(w => w[0] === win)![1];
@@ -339,7 +341,7 @@ export default function Watch() {
         <div className="watch-hud">
           <h1>Sanctions watch{program ? <span> · {REGIME_BY_ID[program].label}</span> : cc ? <span> · {countryName(cc)}</span> : null}</h1>
           <p className="watch-headline">{loading ? '\u00a0' : <><b className="num">{fmt(exact.added)}</b> new {exact.added === 1 ? 'listing' : 'listings'}{where ? <> in <b className="num">{fmt(where)}</b> {where === 1 ? 'country' : 'countries'}</> : null}, <b className="num">{fmt(exact.removed)}</b> {exact.removed === 1 ? 'delisting' : 'delistings'} and <b className="num">{fmt(counts.tot.enforcement)}</b> enforcement {counts.tot.enforcement === 1 ? 'action' : 'actions'} in the last {winLabel}</>}</p>
-          {intro && <p className={'watch-night' + (playing ? ' on' : '')}>
+          {intro && (playing || !params.toString()) && <p className={'watch-night' + (playing ? ' on' : '')}>
             <span className="watch-night-dot" />Latest new listings, <span className="num">{intro.date}</span>: <b className="num">{fmt(intro.added)}</b> by {intro.issuers.length === 1 ? issuerName(intro.issuers[0]) : `${intro.issuers.length} authorities`}{intro.targets ? <>, linked to <b className="num">{fmt(intro.targets)}</b> {intro.targets === 1 ? 'country' : 'countries'}</> : null}
             {!playing && intro.arcs.length > 0 && <button className="link-btn" onClick={() => setPlaying(p => p + 1)} title="Draw the latest night's listings again: a line from each authority to the countries the parties it listed are linked to">Replay</button>}
           </p>}
