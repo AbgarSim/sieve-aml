@@ -751,3 +751,21 @@ details.fold:not([open])>summary{border-bottom:0}
   .watch-panel,.watch-drawer{left:0;right:0;top:auto;bottom:0;width:auto;max-height:78%;border-radius:16px 16px 0 0}
 
 }
+
+/* Opening animation: the latest night's listings drawn as lines from each authority to the countries they concern */
+.watch-intro{animation:watch-intro-out 1.2s ease 7.4s forwards;filter:drop-shadow(0 0 3px color-mix(in srgb,var(--red) 70%,transparent))}
+.watch-intro path{stroke-dasharray:1;stroke-dashoffset:1;opacity:.9;animation:watch-draw 1.4s cubic-bezier(.3,.7,.2,1) forwards}
+.watch-intro-hub{opacity:0;animation:watch-hub-in .5s ease forwards}
+.watch-intro-hub circle{fill:var(--heading);stroke:var(--red);stroke-width:2}
+.watch-intro-hub text{font-size:10px;font-weight:700;fill:var(--heading);paint-order:stroke;stroke:var(--map-sea);stroke-width:3px;letter-spacing:.04em}
+@keyframes watch-draw{to{stroke-dashoffset:0}}
+@keyframes watch-hub-in{to{opacity:1}}
+@keyframes watch-intro-out{to{opacity:0}}
+.watch-night{margin:8px 0 0;font-size:13px;color:var(--text-2);pointer-events:auto}
+.watch-night b{color:var(--heading);font-weight:600}
+.watch-night-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin-right:6px;vertical-align:1px}
+.watch-night.on .watch-night-dot{animation:watch-live-pulse 1s ease-in-out infinite}
+.watch-night .link-btn{color:var(--accent);padding:0;margin-left:8px;background:none;border:0;cursor:pointer;font-size:12.5px}
+.watch-night .link-btn:hover{text-decoration:underline}
+@media (prefers-reduced-motion:reduce){.watch-intro{display:none}}
+@media (max-width:720px){.watch-night{font-size:12px;margin-top:6px}}
