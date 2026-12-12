@@ -12,6 +12,7 @@
     "demo": "node demo/record.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
     "@tesseract.js-data/eng": "^1.0.0",
     "@vladmandic/face-api": "^1.7.15",
     "d3": "^7.9.0",

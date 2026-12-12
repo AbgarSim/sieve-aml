@@ -7,7 +7,7 @@ import { Icon } from '../lib/icons';
 import { fmt } from '../lib/format';
 import { useToast } from '../lib/useToast';
 import { SIEVE } from '../data/snapshot';
-import { EXAMPLE_CSV, readCustomers, type Customer } from '../rescreen/csv';
+import { asParty, EXAMPLE_CSV, readCustomers, type Customer } from '../rescreen/csv';
 import { rescreen, seenOf, toCsv, type Rescreen as Result, type Scope } from '../rescreen/run';
 import { forget, loadStored, saveStored, type Stored } from '../rescreen/store';
 import type { Verdict } from '../onboarding/types';
@@ -17,6 +17,7 @@ const SCOPES: [Scope, string, string][] = [
   ['eu', 'EU financial sanctions', 'Only the EU consolidated list: the daily check the EU Instant Payments Regulation (Art. 5d) asks of payment providers'],
 ];
 type Show = 'hits' | 'new' | 'all';
+const COLUMN_LABEL: Record<string, string> = { ref: 'id', type: 'type', name: 'name', aliases: 'aliases', dateOfBirth: 'date of birth', country: 'country', identifiers: 'ID number', address: 'address' };
 const when = (iso?: string) => (iso ? new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '');
 
 /** Keep a customer file in this browser and rescreen it against each night's lists, seeing what is new since the last check. */
@@ -42,7 +43,7 @@ export default function Rescreen() {
       const s: Stored = { customers: r.customers, file, savedAt: new Date().toISOString() };
       const kept = saveStored(s);
       setStored(s);
-      setNote(`${fmt(r.customers.length)} customers read from ${r.columns.join(', ')}${r.skipped ? `; ${r.skipped} rows without a name skipped` : ''}${r.truncated ? '; only the first 5,000 kept' : ''}.${kept ? '' : ' The file is too large to keep in this browser, so it will be gone after a reload.'}`);
+      setNote(`${fmt(r.customers.length)} customers read from the columns ${r.columns.map(c => COLUMN_LABEL[c] ?? c).join(', ')}${r.skipped ? `; ${r.skipped} rows without a name skipped` : ''}${r.truncated ? '; only the first 5,000 kept' : ''}.${kept ? '' : ' The file is too large to keep in this browser, so it will be gone after a reload.'}`);
     } catch (e) { setError(e instanceof Error ? e.message : String(e)); }
   };
   const open = (f: File) => f.text().then(t => take(t, f.name));
@@ -170,7 +171,7 @@ function Row({ r }: { r: Result['rows'][number] }) {
         {c.dateOfBirth && <span className="num">born {c.dateOfBirth}</span>}
         {c.identifiers.length > 0 && <span className="num">ID {c.identifiers.join(', ')}</span>}
       </div>
-      {r.hits.length > 0 && <HitList hits={r.hits} />}
+      {r.hits.length > 0 && <HitList hits={r.hits} party={asParty(c)} />}
       {r.hits.some(h => h.isNew || h.listed) && <div className="rs-why xs">{r.hits.filter(h => h.isNew || h.listed).map(h => <span key={h.key}>{h.name}: {h.isNew ? 'new since the last check' : ''}{h.isNew && h.listed ? ', ' : ''}{h.listed ? `listed on the night of ${h.listed}` : ''}</span>)}</div>}
       {r.verdict !== 'clear' && r.notes.length > 0 && <p className="xs muted">{r.notes.join('. ')}.</p>}
     </li>
