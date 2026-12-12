@@ -16,6 +16,7 @@ import Review from './pages/Review';
 import Payment from './pages/Payment';
 import Rescreen from './pages/Rescreen';
 import Dossier from './pages/Dossier';
+import History from './pages/History';
 
 /** Sends an old address to where its page lives now, keeping the query. */
 function Moved({ to }: { to: string }) {
@@ -46,6 +47,7 @@ export default function App() {
       <Route path="/review" element={<Review />} />
       <Route path="/review/:year" element={<Review />} />
       <Route path="/downloads" element={<Downloads />} />
+      <Route path="/history" element={<History />} />
       <Route path="/monitoring" element={<Monitoring />} />
       <Route path="/report" element={<Report />} />
       <Route path="/onboard" element={<Onboarding />} />

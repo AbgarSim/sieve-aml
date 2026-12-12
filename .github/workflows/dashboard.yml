@@ -157,6 +157,9 @@ jobs:
       - name: Write the year in review
         # Listings the lists date to this year, enforcement actions and notices: review-<year>.json for the Watch "Year in review" tab
         run: node dashboard/scripts/review.mjs dashboard/dist/data || echo "Year in review not written"
+      - name: Extend the record history
+        # The nights each record was published, carried over from the published spans.json: the Data "History" tab
+        run: node dashboard/scripts/spans.mjs dashboard/dist/data https://sieveaml.org || echo "Record history not written"
       - name: Fetch the World Port Index
         # NGA Pub. 150, US government, public domain: ports for the Sanctions watch map. Not reachable from the browser
         run: node dashboard/scripts/ports.mjs dashboard/dist/data || echo "Ports not written"
