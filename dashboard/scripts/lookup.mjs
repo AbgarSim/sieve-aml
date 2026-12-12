@@ -1,10 +1,10 @@
-// Writes lookup/<xx>.json: the sanctioned records of the search index split by the first two letters
-// of each word of their names, so a spreadsheet function (sheets/Sieve.gs) can screen a name by
+// Writes lookup/<xxx>.json: the sanctioned records of the search index split by the first three letters
+// of each word of their names (two for a two-letter word), so a spreadsheet function (sheets/Sieve.gs) can screen a name by
 // fetching only the few small files its words point to instead of the whole index.
 //   lookup/index.json  { formatVersion, generatedAt, snapshot, records, buckets: { xx: rows } }
-//   lookup/<xx>.json   [[key, name, aliases, type, countries, birth dates, list], ...]
+//   lookup/<xxx>.json  [[key, name, aliases, type, countries, birth dates, list], ...]
 // Only Latin-script names and aliases are kept (a sheet types Latin names); a record is in the file of
-// every two-letter start of its words of two letters or more.
+// every start of its words of two letters or more.
 // Usage: node scripts/lookup.mjs <data dir>
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -12,8 +12,8 @@ import { join } from 'node:path';
 const MAX_ALIASES = 12;
 export const norm = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
 const latin = s => /^[\p{Script=Latin}\d\s.,'’&()\-/"]+$/u.test(s);
-/** The two-letter starts of a name's words, the file names a name is looked up in. */
-export const bucketsOf = name => [...new Set(norm(name).split(' ').filter(w => w.length >= 2 && /^[a-z0-9]{2}/.test(w)).map(w => w.slice(0, 2)))];
+/** The three-letter starts of a name's words (two for a two-letter word): the files a name is looked up in. */
+export const bucketsOf = name => [...new Set(norm(name).split(' ').filter(w => w.length >= 2 && /^[a-z0-9]{2}/.test(w)).map(w => (/^[a-z0-9]{3}/.test(w) ? w.slice(0, 3) : w.slice(0, 2))))];
 
 /** Rows by bucket from a search index (plain object, so a test can pass its own). */
 export function lookupOf(index) {

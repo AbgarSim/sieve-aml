@@ -15,9 +15,10 @@ const ix = { entries: [
 test('splits sanctioned Latin-script records by the two-letter starts of their words', () => {
   const { records, buckets } = lookupOf(ix);
   assert.equal(records, 3);
-  assert.deepEqual(bucketsOf('Viktor A. Dubrovin'), ['vi', 'du']);
-  assert.equal(buckets.get('du').length, 2);
-  assert.deepEqual(buckets.get('du')[0][2], ['Viktor Dubrovin']);
+  assert.deepEqual(bucketsOf('Viktor A. Dubrovin'), ['vik', 'dub']);
+  assert.deepEqual(bucketsOf('Al Burhan'), ['al', 'bur']);
+  assert.equal(buckets.get('dub').length, 2);
+  assert.deepEqual(buckets.get('dub')[0][2], ['Viktor Dubrovin']);
   assert.equal(buckets.has('so'), false);
 });
 
