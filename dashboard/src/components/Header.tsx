@@ -12,7 +12,7 @@ const TABS: Record<string, [string, string][]> = {
   Screen: [['Name or wallet', '/search'], ['Onboard a customer', '/onboard'], ['Payment message', '/payment'], ['Daily rescreen', '/rescreen']],
   Watch: [['Map', '/'], ['Changes by night', '/changes'], ['Year in review', '/review']],
   Enforcement: [['Actions and news', '/monitoring'], ['Report a breach', '/report']],
-  Data: [['Overview', '/data'], ['Sources', '/sources'], ['History', '/history'], ['Downloads', '/downloads']],
+  Data: [['Overview', '/data'], ['Sources', '/sources'], ['History', '/history'], ['Test data', '/testdata'], ['Downloads', '/downloads']],
 };
 
 /** A link to a section of the overview page. The app uses hash routing, so sections are a query parameter. */
