@@ -109,6 +109,8 @@ async function main([dir, site]) {
   const out = { ...spansOf(prev, seen, today), generatedAt: new Date().toISOString() };
   writeFileSync(join(dir, 'spans.json'), JSON.stringify(out));
   const n = Object.keys(out.records).length;
+  const rows = Object.values(seen.records ?? {});
+  console.log(`seen.json: ${rows.length} rows, ${rows.filter(r => goneOf(r)).length} of them records removed in the last 30 days`);
   console.log(`${n} record histories written (${Object.keys(out.names).length} no longer published), ${out.since} to ${out.through}${prev ? '' : ', started from seen.json'}`);
 }
 
