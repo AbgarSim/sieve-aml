@@ -335,7 +335,7 @@ export default function Watch() {
       <Header active="Watch" />
       <main className={'watch watch-stage' + (panel ? ' with-panel' : '') + (drawer ? ' with-drawer' : '')}>
         <div className="watch-mapbox">
-          <WatchMap arcs={arcs} flagArcs={flagShown} ports={view.on.has('ports') ? ports?.ports ?? null : null} mines={view.on.has('mines') ? mines?.mines ?? null : null} lanes={view.on.has('lanes') ? lanes ?? null : null} overlays={view.on} counts={counts.per} on={on} cc={cc} onSelect={select} loading={loading || (shade === 'owners' && exposure === 'loading')} shade={shade} watched={watch.list} owned={typeof exposure === 'object' && exposure ? exposure.byCountry : null} intro={playing && intro ? intro.arcs : null} introKey={playing} ember={!playing && intro && !params.toString() ? intro.arcs : null} />
+          <WatchMap arcs={arcs} flagArcs={flagShown} ports={view.on.has('ports') ? ports?.ports ?? null : null} mines={view.on.has('mines') ? mines?.mines ?? null : null} lanes={view.on.has('lanes') ? lanes ?? null : null} overlays={view.on} counts={counts.per} on={on} cc={cc} onSelect={select} loading={loading || (shade === 'owners' && exposure === 'loading')} shade={shade} watched={watch.list} owned={typeof exposure === 'object' && exposure ? exposure.byCountry : null} panelOpen={panel} drawerOpen={drawer} intro={playing && intro ? intro.arcs : null} introKey={playing} ember={!playing && intro && !params.toString() ? intro.arcs : null} />
         </div>
         <div className="watch-left">
         <div className="watch-hud">
@@ -535,7 +535,7 @@ function Dossier({ cc, counts, watched, onWatch, exposure, onExposure }: { cc: s
   );
 }
 
-function WatchMap({ arcs, flagArcs, ports, mines, lanes, overlays, counts, on, cc, onSelect, loading, shade, watched, owned, intro, introKey, ember }: { intro: IntroArc[] | null; introKey: number; ember: IntroArc[] | null; arcs: Arc[] | null; flagArcs: FlagArc[] | null; ports: Port[] | null; mines: Mine[] | null; lanes: RawLanes | null; overlays: Set<string>; counts: Record<Layer, Record<string, number>>; on: Set<Layer>; cc: string | null; onSelect: (c: string | null) => void; loading: boolean; shade: Shade; watched: Set<string>; owned: Record<string, Exposed[]> | null }) {
+function WatchMap({ arcs, flagArcs, ports, mines, lanes, overlays, counts, on, cc, onSelect, loading, shade, watched, owned, intro, introKey, ember, panelOpen, drawerOpen }: { panelOpen: boolean; drawerOpen: boolean; intro: IntroArc[] | null; introKey: number; ember: IntroArc[] | null; arcs: Arc[] | null; flagArcs: FlagArc[] | null; ports: Port[] | null; mines: Mine[] | null; lanes: RawLanes | null; overlays: Set<string>; counts: Record<Layer, Record<string, number>>; on: Set<Layer>; cc: string | null; onSelect: (c: string | null) => void; loading: boolean; shade: Shade; watched: Set<string>; owned: Record<string, Exposed[]> | null }) {
   const { theme } = useTheme();
   const wrap = useRef<HTMLDivElement>(null);
   const [features, setFeatures] = useState<F[] | null>(null);
@@ -587,17 +587,25 @@ function WatchMap({ arcs, flagArcs, ports, mines, lanes, overlays, counts, on, c
     return { sphere, graticule, land: landD, relief, projection, path, base, flags, fmax, exp, emax, own, omax, centre, features: features.filter(f => f.id !== '010') };
   }, [features, size, theme, owned]);
 
+  // What the layer panel (left), the feed drawer (right) or, on a phone, the bottom sheet cover of the map. The map's
+  // home view fits the part left free, and it can be dragged out from under them.
+  const phoneView = size.w < 720;
+  const cover = phoneView ? { l: 0, r: 0, b: panelOpen || drawerOpen ? Math.round(size.h * 0.5) : 0 } : { l: panelOpen ? 316 : 0, r: drawerOpen ? Math.min(396, size.w - 32) : 0, b: 0 };
+  const kMin = phoneView ? 1 : Math.max(0.4, Math.min(1, (size.w - cover.l - cover.r) / size.w));
+  const home = useMemo(() => (kMin >= 1 ? d3.zoomIdentity : d3.zoomIdentity.translate(cover.l, (size.h * (1 - kMin)) / 2).scale(kMin)), [kMin, cover.l, size.h]);
   useEffect(() => {
     const svg = svgRef.current;
     if (!svg) return;
-    // The map can be dragged as far as the globe's edge, or the frame when the globe fits inside it.
+    // The map can be dragged as far as the globe's edge, or the frame when the globe fits inside it, and further by
+    // the width of whatever covers it, so that no country stays hidden under a panel.
     const [[sx0, sy0], [sx1, sy1]] = geo ? geo.path.bounds({ type: 'Sphere' }) : [[0, 0], [size.w, size.h]];
-    const z = d3.zoom<SVGSVGElement, unknown>().scaleExtent([1, 12]).translateExtent([[Math.min(0, sx0), Math.min(0, sy0)], [Math.max(size.w, sx1), Math.max(size.h, sy1)]]).extent([[0, 0], [size.w, size.h]])
+    const z = d3.zoom<SVGSVGElement, unknown>().scaleExtent([kMin, 12])
+      .translateExtent([[Math.min(0, sx0) - cover.l / kMin, Math.min(0, sy0)], [Math.max(size.w, sx1) + cover.r / kMin, Math.max(size.h, sy1) + cover.b / kMin]]).extent([[0, 0], [size.w, size.h]])
       .on('zoom', e => { setZt(e.transform); setTip(null); });
     zoomRef.current = z;
     d3.select(svg).call(z).on('dblclick.zoom', null);
     return () => { d3.select(svg).on('.zoom', null); };
-  }, [geo, size]);
+  }, [geo, size, kMin, cover.l, cover.r, cover.b]);
   // Camera moves: every zoom eases in and out, and a jump to a country flies like a camera (d3's smooth zoom pulls back,
   // pans and dives in, slower the further it goes). Instant when the visitor asks for reduced motion.
   const still = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -615,24 +623,32 @@ function WatchMap({ arcs, flagArcs, ports, mines, lanes, overlays, counts, on, c
   const zoomBy = (k: number) => {
     const svg = svgRef.current;
     if (!svg) return;
-    const t = d3.zoomTransform(svg), cx = size.w / 2, cy = size.h / 2, nk = Math.max(1, Math.min(12, t.k * k));
+    const t = d3.zoomTransform(svg), cx = cover.l + (size.w - cover.l - cover.r) / 2, cy = (size.h - cover.b) / 2, nk = Math.max(kMin, Math.min(12, t.k * k));
     fly(d3.zoomIdentity.translate(cx, cy).scale(nk).translate(-(cx - t.x) / t.k, -(cy - t.y) / t.k), 500);
   };
-  const zoomReset = () => fly(d3.zoomIdentity, 900);
+  const zoomReset = () => fly(home, 900);
   // Fly to the selected country, and back out when it is cleared.
   const hadCc = useRef<string | null>(null);
   useEffect(() => {
     if (!geo || !zoomRef.current) return;
-    if (!cc) { if (hadCc.current) fly(d3.zoomIdentity, 1000); hadCc.current = null; return; }
+    if (!cc) { if (hadCc.current) fly(home, 1000); hadCc.current = null; return; }
     hadCc.current = cc;
     const f = geo.features.find(x => ISO_BY_NUMERIC[x.id] === cc);
     if (!f) return;
     const [[x0, y0], [x1, y1]] = geo.path.bounds(f);
-    // Land the country in the part of the map the drawer (desktop, right) or the sheet (phone, bottom) leaves free.
-    const phone = size.w < 720, fw = phone ? size.w : size.w - 396, fh = phone ? size.h * 0.55 : size.h;
+    // Land the country in the part of the map the panels (desktop, left and right) or the sheet (phone, bottom) leave free.
+    const phone = size.w < 720, fw = phone ? size.w : size.w - cover.l - Math.max(cover.r, 396), fh = phone ? size.h * 0.55 : size.h;
     const k = Math.min(6, Math.max(1, 0.4 / Math.max((x1 - x0) / fw, (y1 - y0) / fh)));
-    fly(d3.zoomIdentity.translate(fw / 2, phone ? fh / 2 + 40 : size.h / 2 + 30).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2), 1000);
+    fly(d3.zoomIdentity.translate(cover.l + fw / 2, phone ? fh / 2 + 40 : size.h / 2 + 30).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2), 1000);
   }, [cc, geo, size]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Opening or closing a panel with no country chosen moves the world into the space left free.
+  const homeKey = `${home.k.toFixed(3)},${home.x.toFixed(0)},${home.y.toFixed(0)}`;
+  const firstHome = useRef(true);
+  useEffect(() => {
+    if (!geo || !zoomRef.current) return;
+    if (firstHome.current) { firstHome.current = false; if (!cc && svgRef.current) d3.select(svgRef.current).call(zoomRef.current.transform, home); return; }
+    if (!cc) fly(home, 700);
+  }, [homeKey, geo]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** A country's colour under the current shading. */
   const fillOf = (c: string | undefined) => {
@@ -845,7 +861,7 @@ function WatchMap({ arcs, flagArcs, ports, mines, lanes, overlays, counts, on, c
         <div className="watch-zoom" role="group" aria-label="Zoom">
           <button className="btn sm" onClick={() => zoomBy(1.6)} aria-label="Zoom in">+</button>
           <button className="btn sm" onClick={() => zoomBy(1 / 1.6)} aria-label="Zoom out">−</button>
-          <button className="btn sm" onClick={zoomReset} disabled={zt.k === 1 && zt.x === 0 && zt.y === 0} aria-label="Whole world" title="Whole world">⟲</button>
+          <button className="btn sm" onClick={zoomReset} disabled={Math.abs(zt.k - home.k) < 1e-3 && Math.abs(zt.x - home.x) < 1 && Math.abs(zt.y - home.y) < 1} aria-label="Whole world" title="Whole world">⟲</button>
         </div>
       )}
       {(!geo || loading) && <div className="empty"><div className="skl" style={{ width: 160, height: 12, margin: '0 auto' }} /></div>}
