@@ -32,7 +32,7 @@ const countryRisk = (cc: string) => riskEntries(cc).filter(e => e.list !== INCSR
 const strip = (id: string) => id.replace(/^(BIC|LEI|Clearing)\s+/, '');
 
 /** The fields a name screening needs, from a payment party. */
-function asParty(p: PaymentParty, type: 'person' | 'company'): Party {
+export function asParty(p: PaymentParty, type: 'person' | 'company'): Party {
   const ids = new Set<string>();
   if (p.bic) { ids.add(p.bic); if (p.bic.length === 11) ids.add(p.bic.slice(0, 8)); }
   if (p.lei) ids.add(p.lei);
