@@ -9,7 +9,7 @@ const LINKS: [string, string][] = [['Screen', '/search'], ['Watch', '/'], ['Enfo
 
 /** The pages inside each section, shown as tabs under the header. */
 const TABS: Record<string, [string, string][]> = {
-  Screen: [['Name or wallet', '/search'], ['Onboard a customer', '/onboard'], ['Payment message', '/payment']],
+  Screen: [['Name or wallet', '/search'], ['Onboard a customer', '/onboard'], ['Payment message', '/payment'], ['Daily rescreen', '/rescreen']],
   Watch: [['Map', '/'], ['Changes by night', '/changes'], ['Year in review', '/review']],
   Enforcement: [['Actions and news', '/monitoring'], ['Report a breach', '/report']],
   Data: [['Overview', '/data'], ['Sources', '/sources'], ['Downloads', '/downloads']],
