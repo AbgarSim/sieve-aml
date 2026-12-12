@@ -204,6 +204,9 @@ export default function Watch() {
   useEffect(() => { if (view.on.has('mines') && mines === undefined) loadMines().then(setMines); }, [view.on, mines]);
   const arcs = useMemo(() => (arcsAll && view.on.has('arcs') ? arcsOfKinds(arcsAll, kinds) : null), [arcsAll, kinds, view.on]);
   const [mine, setMine] = useState(false);
+  // The layer panel opens on demand; the feed starts open only where the map keeps most of the screen.
+  const [panel, setPanel] = useState(false);
+  const [drawer, setDrawer] = useState(() => typeof window !== 'undefined' && window.innerWidth >= 1600);
   const watch = useWatchlist();
   const [wantExposure, setWantExposure] = useState(false);
   const exposure = useExposure(wantExposure || shade === 'owners');
@@ -214,6 +217,8 @@ export default function Watch() {
     loadEnforcement().then(setEnforcement, () => setEnforcement(null));
   }, []);
   useEffect(() => setShown(40), [cc, win, on, mine, program]);
+  // Picking a country opens its profile in the feed.
+  useEffect(() => { if (cc) setDrawer(true); }, [cc]);
 
   const loading = changes === undefined || enforcement === undefined;
   const nightly = useMemo(() => (loading ? [] : eventsOf(changes ?? null, enforcement ?? null)), [loading, changes, enforcement]);
@@ -284,37 +289,52 @@ export default function Watch() {
   }, { replace: true });
   const share = () => navigator.clipboard?.writeText(location.href).then(() => toast.show('Link to this view copied'), () => toast.show('Could not copy'));
 
+  const lists = SIEVE.sources.filter(s => s.entities).length;
+  const winLabel = WINDOWS.find(w => w[0] === win)![1];
+  const where = Object.keys(counts.per.added).length;
+  const layerCount = [...view.on].length + (shade === 'listed' ? 0 : 1);
+  const story = (x: Preset | null) => { apply(x); setPanel(false); };
+
   return (
     <>
       <Header active="Watch" />
-      <main className="page watch watch-term">
-        <section className="blk">
-          <div className="watch-top">
-            <div className="watch-title">
-              <h1>Sanctions watch</h1>
-              <p className="xs muted">{SIEVE.sources.filter(s => s.entities).length} official lists, enforcement, regulator notices and breach news · rebuilt nightly 03:00 UTC · latest night <span className="num">{end}</span></p>
+      <main className={'watch watch-stage' + (panel ? ' with-panel' : '') + (drawer ? ' with-drawer' : '')}>
+        <div className="watch-mapbox">
+          <WatchMap arcs={arcs} flagArcs={flagShown} ports={view.on.has('ports') ? ports?.ports ?? null : null} mines={view.on.has('mines') ? mines?.mines ?? null : null} lanes={view.on.has('lanes') ? lanes ?? null : null} overlays={view.on} counts={counts.per} on={on} cc={cc} onSelect={select} loading={loading || (shade === 'owners' && exposure === 'loading')} shade={shade} watched={watch.list} owned={typeof exposure === 'object' && exposure ? exposure.byCountry : null} />
+        </div>
+        <div className="watch-left">
+        <div className="watch-hud">
+          <h1>Sanctions watch{program ? <span> · {REGIME_BY_ID[program].label}</span> : cc ? <span> · {countryName(cc)}</span> : null}</h1>
+          <p className="watch-headline">{loading ? '\u00a0' : <><b className="num">{fmt(exact.added)}</b> new {exact.added === 1 ? 'listing' : 'listings'}{where ? <> in <b className="num">{fmt(where)}</b> {where === 1 ? 'country' : 'countries'}</> : null}, <b className="num">{fmt(exact.removed)}</b> {exact.removed === 1 ? 'delisting' : 'delistings'} and <b className="num">{fmt(counts.tot.enforcement)}</b> enforcement {counts.tot.enforcement === 1 ? 'action' : 'actions'} in the last {winLabel}</>}</p>
+          <p className="xs muted watch-sub">{lists} official lists, rebuilt nightly · latest night <span className="num">{end}</span></p>
+        </div>
+        <div className="watch-stories" role="group" aria-label="Stories">
+          <button className="watch-story" aria-pressed={!preset && !program && on.size === LAYERS.length && view.on.size === LAYERS.length && shade === 'listed'} onClick={() => story(null)} title="Everything that moved, shaded by listed entities">Everything</button>
+          {PRESETS.map(x => <button key={x.id} className="watch-story" aria-pressed={preset?.id === x.id} title={x.hint} onClick={() => story(preset?.id === x.id ? null : x)}>{x.label}</button>)}
+        </div>
+        </div>
+        <div className="watch-tools">
+          <div className="seg" role="group" aria-label="Time window">{WINDOWS.map(([w, l]) => <button key={w} aria-pressed={win === w} onClick={() => setWin(w)}>{l.replace(' days', 'd').replace('12 months', '1y')}</button>)}</div>
+          <button className="btn sm" aria-expanded={panel} onClick={() => setPanel(x => !x)} title="Layers, shading, program and watchlist"><Icon name="funnel" size={13} />Layers<span className="num watch-n">{layerCount}</span></button>
+          <button className="btn sm" aria-expanded={drawer} onClick={() => setDrawer(x => !x)} title="The latest events, newest first"><Icon name="list" size={13} />Latest<span className="num watch-n">{fmt(feed.length)}</span></button>
+        </div>
+        {panel && (
+          <aside className="card watch-panel" aria-label="Map layers">
+            <div className="watch-panel-h">
+              <span className="watch-rail-h">Customise the map</span>
+              <button className="btn sm watch-x" onClick={() => setPanel(false)} aria-label="Close layers"><Icon name="x" size={14} /></button>
             </div>
-            <div className="watch-ctl">
-              <div className="seg" role="group" aria-label="Time window">{WINDOWS.map(([w, l]) => <button key={w} aria-pressed={win === w} onClick={() => setWin(w)}>{l}</button>)}</div>
-              <select className="sel watch-program" aria-label="Sanctions program" value={program ?? ''} onChange={e => pick(e.target.value || null)}>
-              <option value="">All programs</option>
-              {REGIMES.filter(g => regimeCounts[g.id] || g.id === program).sort((a, b) => (regimeCounts[b.id] ?? 0) - (regimeCounts[a.id] ?? 0)).map(g => <option key={g.id} value={g.id}>{g.label} · {fmt(regimeCounts[g.id] ?? 0)}</option>)}
-            </select>
-              <button className="btn sm" aria-pressed={mine} disabled={!watch.list.size} title={watch.list.size ? 'Show only events about the countries you follow' : 'Follow a country from its profile first'} onClick={() => setMine(m => !m)}><Icon name="star" size={12} />My watchlist{watch.list.size ? ` · ${watch.list.size}` : ''}</button>
-            </div>
-          </div>
-
-          <div className="watch-grid">
-            <aside className="watch-rail" aria-label="Map layers">
-              <div className="watch-presets">
-                <div className="watch-rail-h">Views</div>
-                <div className="watch-preset-list" role="group" aria-label="Preset views">
-                  {PRESETS.map(x => <button key={x.id} className="chip-btn" aria-pressed={preset?.id === x.id} title={x.hint} onClick={() => apply(preset?.id === x.id ? null : x)}>{x.label}</button>)}
-                </div>
-                <div className="watch-preset-acts">
-                  <button className="link-btn xs" onClick={share} title="Copy a link that opens this same view: program, country, layers, shading and window">Copy link to this view</button>
-                  {params.toString() && <button className="link-btn xs" onClick={() => apply(null)}>Reset</button>}
-                </div>
+            <div className="watch-panel-b">
+              <div className="watch-panel-row">
+                <select className="sel watch-program" aria-label="Sanctions program" value={program ?? ''} onChange={e => pick(e.target.value || null)}>
+                  <option value="">All programs</option>
+                  {REGIMES.filter(g => regimeCounts[g.id] || g.id === program).sort((a, b) => (regimeCounts[b.id] ?? 0) - (regimeCounts[a.id] ?? 0)).map(g => <option key={g.id} value={g.id}>{g.label} · {fmt(regimeCounts[g.id] ?? 0)}</option>)}
+                </select>
+                <button className="btn sm" aria-pressed={mine} disabled={!watch.list.size} title={watch.list.size ? 'Show only events about the countries you follow' : 'Follow a country from its profile first'} onClick={() => setMine(m => !m)}><Icon name="star" size={12} />Watchlist{watch.list.size ? ` · ${watch.list.size}` : ''}</button>
+              </div>
+              <div className="watch-preset-acts">
+                <button className="link-btn xs" onClick={share} title="Copy a link that opens this same view: program, country, layers, shading and window">Copy link to this view</button>
+                {params.toString() && <button className="link-btn xs" onClick={() => apply(null)}>Reset</button>}
               </div>
               <Group title="Events" count={`${LAYERS.filter(l => on.has(l)).length}/${LAYERS.length}`}>
               <div className="watch-kpis">
@@ -353,18 +373,24 @@ export default function Watch() {
                 <label className="watch-switch" title="Countries that official US, UK and EU texts name as transshipment points for goods bound for Russia"><input type="checkbox" checked={view.on.has('corridors')} onChange={() => toggle('corridors')} /><span>Diversion corridors</span><span className="xs muted num">{Object.keys(CORRIDORS).length}</span></label>
                 {view.on.has('corridors') && <div className="xs muted watch-src">Named in {CORRIDOR_SOURCES.map((x, i) => <span key={x.id}>{i ? ', ' : ''}<a href={x.url} target="_blank" rel="noopener" title={x.name + '. ' + x.note}>{x.short}</a></span>)}. Being named is no finding about a country or anyone in it.</div>}
               </Group>
-              {toast.node}
-            </aside>
-            <div className="card watch-map-card">
-              <WatchMap arcs={arcs} flagArcs={flagShown} ports={view.on.has('ports') ? ports?.ports ?? null : null} mines={view.on.has('mines') ? mines?.mines ?? null : null} lanes={view.on.has('lanes') ? lanes ?? null : null} overlays={view.on} counts={counts.per} on={on} cc={cc} onSelect={select} loading={loading || (shade === 'owners' && exposure === 'loading')} shade={shade} watched={watch.list} owned={typeof exposure === 'object' && exposure ? exposure.byCountry : null} />
+              <details className="watch-group watch-about">
+                <summary><span className="watch-rail-h">About this map</span></summary>
+                <p className="xs muted">
+            Listings are counted exactly per night; markers place the first 200 records of each kind per night by the countries they are linked to. Enforcement actions are placed on the countries the breached program targets. Breach news is what an article says, not a finding by any authority. Items marked Live were seen during the day and join the nightly data at the next run; the lists themselves update nightly. Country risk: {RISK_LISTS.map((l, i) => <span key={l.id}>{i ? ', ' : ''}<a href={l.url} target="_blank" rel="noopener">{l.short}</a> ({l.asOf})</span>)}. Details: <Link to="/changes">Changes by night</Link> · <Link to="/monitoring">Enforcement</Link>.
+                </p>
+              </details>
             </div>
-            <aside className="card watch-feed" aria-label="Latest events">
+          </aside>
+        )}
+        {drawer && (
+          <aside className="card watch-feed watch-drawer" aria-label="Latest events">
               <div className="card-h">
                 {cc ? <h3 className="cl"><Flag cc={cc} />{countryName(cc)}</h3> : <h3>{program ? REGIME_BY_ID[program].label + ' program' : mine ? 'My watchlist' : 'Latest'} · {WINDOWS.find(w => w[0] === win)![1]}</h3>}
                 <span className="watch-feed-tools">
                   <LiveStatus live={live} />
                   <a className="watch-rss xs" href={'feeds/' + (cc ? 'country/' + cc : program ? 'program/' + program : 'all') + '.xml'} title={'RSS feed of the last 30 days' + (cc ? ' for ' + countryName(cc) : program ? ' under the ' + REGIME_BY_ID[program].label + ' program' : '')}>RSS</a>
                   {cc ? <button className="btn sm" onClick={() => select(null)}>All countries</button> : program ? <button className="btn sm" onClick={() => pick(null)}>All programs</button> : <span className="small muted num">{fmt(feed.length)}</span>}
+                  <button className="btn sm watch-x" onClick={() => setDrawer(false)} aria-label="Close the feed"><Icon name="x" size={14} /></button>
                 </span>
               </div>
               {brief.length > 0 && <Brief lines={brief} />}
@@ -373,12 +399,9 @@ export default function Watch() {
                 : !feed.length ? <div className="empty" style={{ padding: '32px 16px' }}><span className="small">Nothing in this window{cc ? ' for ' + countryName(cc) : ''}{program ? ' under the ' + REGIME_BY_ID[program].label + ' program' : ''}. Try a longer window.</span></div>
                 : <ul className="watch-list">{feed.slice(0, shown).map(e => <Row key={e.id} e={e} onCountry={select} />)}</ul>}
               {feed.length > shown && <div className="map-foot"><span>Showing {shown} of {fmt(feed.length)}</span><button className="btn sm" onClick={() => setShown(s => s + 60)}>Show more</button></div>}
-            </aside>
-          </div>
-          <p className="xs muted" style={{ marginTop: 12 }}>
-            Listings are counted exactly per night; markers place the first 200 records of each kind per night by the countries they are linked to. Enforcement actions are placed on the countries the breached program targets. Breach news is what an article says, not a finding by any authority. Items marked Live were seen during the day and join the nightly data at the next run; the lists themselves update nightly. Country risk: {RISK_LISTS.map((l, i) => <span key={l.id}>{i ? ', ' : ''}<a href={l.url} target="_blank" rel="noopener">{l.short}</a> ({l.asOf})</span>)}. Details: <Link to="/changes">Changes by night</Link> · <Link to="/monitoring">Enforcement</Link>.
-          </p>
-        </section>
+          </aside>
+        )}
+        {toast.node}
       </main>
       <Footer />
     </>
@@ -495,7 +518,13 @@ function WatchMap({ arcs, flagArcs, ports, mines, lanes, overlays, counts, on, c
     // Equal Earth, an equal-area projection: countries keep their true relative size (Mercator draws Russia three to four
     // times too large). Fitted to the land without Antarctica so the inhabited world fills the frame.
     const land = { type: 'FeatureCollection', features: features.filter(f => f.id !== '010') } as unknown as d3.ExtendedFeatureCollection;
-    const projection = d3.geoEqualEarth().fitExtent([[12, 12], [size.w - 12, size.h - 12]], land);
+    const phone = size.w < 720, top = phone ? 150 : size.w < 1100 ? 130 : 96, bottom = phone ? 112 : 56;
+    const projection = d3.geoEqualEarth().fitExtent([[12, top], [size.w - 12, Math.max(top + 120, size.h - bottom)]], land);
+    // On a narrow screen the whole world would be a thin strip: zoom in on Europe, Africa and Asia, where most listings are, and let it pan.
+    if (phone) {
+      const k = Math.min(2, (size.h - top - bottom) / (size.w * 0.55));
+      projection.rotate([-40, 0]).scale(projection.scale() * k).translate([size.w / 2, top + (size.h - top - bottom) / 2 + 20]);
+    }
     const path = d3.geoPath(projection);
     const max = d3.max(SIEVE.countries, c => c.total) ?? 1;
     const base = d3.scaleSequentialSqrt(d3.interpolateRgbBasis([cssVar('--map-0'), cssVar('--map-1')])).domain([0, max]);
@@ -514,7 +543,9 @@ function WatchMap({ arcs, flagArcs, ports, mines, lanes, overlays, counts, on, c
   useEffect(() => {
     const svg = svgRef.current;
     if (!svg) return;
-    const z = d3.zoom<SVGSVGElement, unknown>().scaleExtent([1, 12]).translateExtent([[0, 0], [size.w, size.h]]).extent([[0, 0], [size.w, size.h]])
+    // The map can be dragged as far as the globe's edge, or the frame when the globe fits inside it.
+    const [[sx0, sy0], [sx1, sy1]] = geo ? geo.path.bounds({ type: 'Sphere' }) : [[0, 0], [size.w, size.h]];
+    const z = d3.zoom<SVGSVGElement, unknown>().scaleExtent([1, 12]).translateExtent([[Math.min(0, sx0), Math.min(0, sy0)], [Math.max(size.w, sx1), Math.max(size.h, sy1)]]).extent([[0, 0], [size.w, size.h]])
       .on('zoom', e => { setZt(e.transform); setTip(null); });
     zoomRef.current = z;
     d3.select(svg).call(z).on('dblclick.zoom', null);
@@ -534,7 +565,8 @@ function WatchMap({ arcs, flagArcs, ports, mines, lanes, overlays, counts, on, c
   }, [cc, geo, size]);
 
   const markerMax = useMemo(() => Math.max(1, ...MAP_LAYERS.flatMap(l => Object.values(counts[l]))), [counts]);
-  const radius = (n: number) => 3 + 13 * Math.sqrt(n / markerMax);
+  // Markers scale with the map, so a phone isn't covered by them.
+  const radius = (n: number) => (3 + 13 * Math.sqrt(n / markerMax)) * Math.min(1, Math.max(0.5, size.w / 1200));
 
   const move = (e: React.MouseEvent, c: string, arc?: Arc, place?: Place & { kind: string }, flag?: FlagArc) => {
     if (!wrap.current) return;
