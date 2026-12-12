@@ -15,6 +15,7 @@ import ComponentSheet from './pages/ComponentSheet';
 import Review from './pages/Review';
 import Payment from './pages/Payment';
 import Rescreen from './pages/Rescreen';
+import Dossier from './pages/Dossier';
 
 /** Sends an old address to where its page lives now, keeping the query. */
 function Moved({ to }: { to: string }) {
@@ -38,6 +39,7 @@ export default function App() {
       <Route path="/about" element={<About />} />
       <Route path="/search" element={<Search />} />
       <Route path="/entity/:source/:id" element={<Entity />} />
+      <Route path="/entity/:source/:id/dossier" element={<Dossier />} />
       <Route path="/sources" element={<Sources />} />
       <Route path="/source/:id" element={<Source />} />
       <Route path="/changes" element={<Changes />} />

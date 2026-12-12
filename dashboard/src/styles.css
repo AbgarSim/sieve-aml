@@ -940,3 +940,45 @@ details.fold:not([open])>summary{border-bottom:0}
 .so2-conflict{display:flex;gap:6px;align-items:center;color:var(--amber);margin:0}
 .so2-answer p{margin:0}
 .so2-sent pre{white-space:pre-wrap;font-size:11px;background:var(--surface-2);padding:10px;border-radius:8px;max-height:260px;overflow:auto}
+
+/* Investigation dossier (#/entity/:source/:id/dossier): a paper document on screen that prints as a PDF */
+.dz-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.dz-doc{max-width:900px;margin:0 auto;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:40px 48px;box-shadow:0 20px 60px rgba(0,0,0,.25);animation:rs-in .4s ease both}
+.dz-kicker{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.dz-cover h1{font-size:34px;line-height:1.15;margin:8px 0 10px;color:var(--heading)}
+.dz-sum{font-size:15px;color:var(--text-2);margin:0 0 12px;max-width:68ch}
+.dz-meta{margin-top:16px;border-collapse:collapse;font-size:12px}
+.dz-meta th{text-align:left;color:var(--muted);font-weight:500;padding:2px 16px 2px 0}
+.dz-sec{margin-top:28px;break-inside:avoid-page}
+.dz-sec h2{font-size:15px;margin:0 0 10px;padding-bottom:6px;border-bottom:1px solid var(--border);color:var(--heading);display:flex;gap:10px;align-items:baseline}
+.dz-sec h2 .num{color:var(--accent-text);font-size:12px}
+.dz-tbl{width:100%;border-collapse:collapse;font-size:13px}
+.dz-tbl th,.dz-tbl td{text-align:left;vertical-align:top;padding:6px 8px;border-bottom:1px solid var(--border)}
+.dz-tbl th{width:24%;color:var(--muted);font-weight:500}
+.dz-grid th{width:auto;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.dz-tbl ul{margin:0;padding-left:16px}
+.dz-quote{font-size:13px;color:var(--text-2);border-left:3px solid var(--border-strong);padding-left:10px;margin:10px 0 0}
+.dz-yes{color:var(--red)}
+.dz-net{display:flex;flex-direction:column;gap:10px}
+.dz-map{width:100%;max-width:560px;align-self:center}
+.dz-map line{stroke:var(--border-strong)}
+.dz-map .dz-e2{stroke-dasharray:2 3;opacity:.7}
+.dz-map text{font-size:9.5px;fill:var(--text-2)}
+.dz-map text.me{font-size:11px;font-weight:700;fill:var(--heading)}
+.dz-n{stroke:var(--surface);stroke-width:1.5}
+.dz-n.me{fill:var(--accent)}.dz-n.listed{fill:var(--red)}.dz-n.risk{fill:var(--amber)}.dz-n.other{fill:var(--muted)}
+.dz-map .dz-n{animation:dz-pop .5s cubic-bezier(.34,1.56,.64,1) both;transform-box:fill-box;transform-origin:center}
+@keyframes dz-pop{from{transform:scale(0)}}
+.dz-wallets,.dz-news,.dz-src{margin:8px 0 0;padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:4px}
+.dz-wallets li{word-break:break-all}
+.dz-foot{margin-top:32px;padding-top:12px;border-top:1px solid var(--border);font-size:11px;color:var(--muted)}
+@media (max-width:720px){.dz-doc{padding:22px 18px;border-radius:10px}.dz-cover h1{font-size:26px}.dz-tbl th{width:32%}}
+@media (prefers-reduced-motion:reduce){.dz-doc,.dz-map .dz-n{animation:none}}
+@media print{
+  body:has(.print-dossier) .hdr,body:has(.print-dossier) .ftr,body:has(.print-dossier) .subnav{display:none !important}
+  .print-dossier{box-shadow:none;border:0;padding:0;max-width:none;background:#fff;color:#000;animation:none}
+  .print-dossier *{color:#000 !important}
+  .print-dossier .dz-tbl th,.print-dossier .dz-tbl td{border-color:#bbb}
+  .print-dossier a{text-decoration:none}
+  .print-dossier .dz-n.listed{fill:#c00}.print-dossier .dz-n.risk{fill:#d80}.print-dossier .dz-n.me{fill:#036}
+}
