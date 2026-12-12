@@ -14,6 +14,7 @@ import Onboarding from './pages/Onboarding';
 import ComponentSheet from './pages/ComponentSheet';
 import Review from './pages/Review';
 import Payment from './pages/Payment';
+import Rescreen from './pages/Rescreen';
 
 /** Sends an old address to where its page lives now, keeping the query. */
 function Moved({ to }: { to: string }) {
@@ -47,6 +48,7 @@ export default function App() {
       <Route path="/report" element={<Report />} />
       <Route path="/onboard" element={<Onboarding />} />
       <Route path="/payment" element={<Payment />} />
+      <Route path="/rescreen" element={<Rescreen />} />
       <Route path="/components" element={<ComponentSheet />} />
     </Routes>
   );
