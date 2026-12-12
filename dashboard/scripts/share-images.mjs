@@ -27,6 +27,13 @@ export const VIEWS = [
   { id: 'ownership', query: 'shade=owners&layers=added,enforcement', title: 'Ownership 50%: companies sanctioned parties own', text: 'Companies that sanctioned parties own, as the lists state it, by country.' },
 ];
 
+// The year in review, a page of its own (#/review): last year in January, as the page itself shows
+const now = new Date();
+const reviewYear = now.getUTCMonth() === 0 ? now.getUTCFullYear() - 1 : now.getUTCFullYear();
+export const PAGES = [
+  { id: 'review', path: 'review', ready: '.rv-hud h1', wait: 3600, title: `Sanctions ${reviewYear} in review`, text: `Every new sanctions listing of ${reviewYear} on one map: who listed whom, where they point, the biggest days and the largest penalties. Free and open source.` },
+];
+
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.gz': 'application/gzip', '.xml': 'application/xml' };
 const esc = s => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
@@ -51,23 +58,25 @@ await mkdir(join(dist, 'share'), { recursive: true });
 await mkdir(join(dist, 'v'), { recursive: true });
 let written = 0;
 try {
-  for (const v of VIEWS) {
-    const shots = v.id === 'watch'
-      ? [[`share/${v.id}.png`, 1200, 630, 1], ['og-image.jpg', 1200, 630, 1], ['share/hero.png', 1600, 900, 2]]
-      : [[`share/${v.id}.png`, 1200, 630, 1]];
-    for (const [out, width, height, scale] of shots) {
-      const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: scale, colorScheme: 'dark' });
-      await page.addInitScript(() => localStorage.setItem('sieve-theme', 'dark'));
-      await page.goto(url + '#/' + (v.query ? '?' + v.query : ''), { waitUntil: 'networkidle', timeout: 60_000 });
-      await page.waitForSelector('.watch-headline b', { timeout: 30_000 });
-      // The plain view: wait for the opening lines to be drawn; story views: let lazy layers load and draw.
-      if (v.id === 'watch') await page.waitForSelector('.watch-intro', { timeout: 10_000 }).then(() => page.waitForTimeout(3200), () => page.waitForTimeout(1500));
-      else await page.waitForTimeout(2500);
-      await page.screenshot({ path: join(dist, out), type: out.endsWith('.jpg') ? 'jpeg' : 'png', quality: out.endsWith('.jpg') ? 88 : undefined });
-      await page.close();
-    }
-    const target = `${site}/#/${v.query ? '?' + v.query : ''}`;
-    await writeFile(join(dist, 'v', v.id + '.html'), `<!doctype html>
+  for (const v of [...VIEWS, ...PAGES]) {
+    const route = v.path ?? (v.query ? '?' + v.query : '');
+    try {
+      const shots = v.id === 'watch'
+        ? [[`share/${v.id}.png`, 1200, 630, 1], ['og-image.jpg', 1200, 630, 1], ['share/hero.png', 1600, 900, 2]]
+        : [[`share/${v.id}.png`, 1200, 630, 1]];
+      for (const [out, width, height, scale] of shots) {
+        const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: scale, colorScheme: 'dark' });
+        await page.addInitScript(() => localStorage.setItem('sieve-theme', 'dark'));
+        await page.goto(url + '#/' + route, { waitUntil: 'networkidle', timeout: 60_000 });
+        await page.waitForSelector(v.ready ?? '.watch-headline b', { timeout: 30_000 });
+        // The plain view: wait for the opening lines to be drawn; story views: let lazy layers load and draw.
+        if (v.id === 'watch') await page.waitForSelector('.watch-intro', { timeout: 10_000 }).then(() => page.waitForTimeout(3200), () => page.waitForTimeout(1500));
+        else await page.waitForTimeout(v.wait ?? 2500);
+        await page.screenshot({ path: join(dist, out), type: out.endsWith('.jpg') ? 'jpeg' : 'png', quality: out.endsWith('.jpg') ? 88 : undefined });
+        await page.close();
+      }
+      const target = `${site}/#/${route}`;
+      await writeFile(join(dist, 'v', v.id + '.html'), `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <title>${esc(v.title)} · Sieve</title>
 <meta name="description" content="${esc(v.text)}">
@@ -81,7 +90,12 @@ try {
 <meta http-equiv="refresh" content="0; url=${esc(target)}">
 </head><body><p><a href="${esc(target)}">${esc(v.title)}</a></p></body></html>
 `);
-    written++;
+      written++;
+    } catch (e) {
+      // A page of its own (the review) may have no data tonight; the map views must not fail quietly
+      if (!v.path) throw e;
+      console.log(`No share picture of ${v.id}: ${e.message.split('\n')[0]}`);
+    }
   }
 } finally {
   await browser.close();

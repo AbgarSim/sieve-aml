@@ -12,6 +12,7 @@ import Watch from './pages/Watch';
 import Report from './pages/Report';
 import Onboarding from './pages/Onboarding';
 import ComponentSheet from './pages/ComponentSheet';
+import Review from './pages/Review';
 
 /** Sends an old address to where its page lives now, keeping the query. */
 function Moved({ to }: { to: string }) {
@@ -38,6 +39,8 @@ export default function App() {
       <Route path="/sources" element={<Sources />} />
       <Route path="/source/:id" element={<Source />} />
       <Route path="/changes" element={<Changes />} />
+      <Route path="/review" element={<Review />} />
+      <Route path="/review/:year" element={<Review />} />
       <Route path="/downloads" element={<Downloads />} />
       <Route path="/monitoring" element={<Monitoring />} />
       <Route path="/report" element={<Report />} />
