@@ -335,7 +335,7 @@ export default function Watch() {
       <Header active="Watch" />
       <main className={'watch watch-stage' + (panel ? ' with-panel' : '') + (drawer ? ' with-drawer' : '')}>
         <div className="watch-mapbox">
-          <WatchMap arcs={arcs} flagArcs={flagShown} ports={view.on.has('ports') ? ports?.ports ?? null : null} mines={view.on.has('mines') ? mines?.mines ?? null : null} lanes={view.on.has('lanes') ? lanes ?? null : null} overlays={view.on} counts={counts.per} on={on} cc={cc} onSelect={select} loading={loading || (shade === 'owners' && exposure === 'loading')} shade={shade} watched={watch.list} owned={typeof exposure === 'object' && exposure ? exposure.byCountry : null} intro={playing && intro ? intro.arcs : null} introKey={playing} />
+          <WatchMap arcs={arcs} flagArcs={flagShown} ports={view.on.has('ports') ? ports?.ports ?? null : null} mines={view.on.has('mines') ? mines?.mines ?? null : null} lanes={view.on.has('lanes') ? lanes ?? null : null} overlays={view.on} counts={counts.per} on={on} cc={cc} onSelect={select} loading={loading || (shade === 'owners' && exposure === 'loading')} shade={shade} watched={watch.list} owned={typeof exposure === 'object' && exposure ? exposure.byCountry : null} intro={playing && intro ? intro.arcs : null} introKey={playing} ember={!playing && intro && !params.toString() ? intro.arcs : null} />
         </div>
         <div className="watch-left">
         <div className="watch-hud">
@@ -415,7 +415,7 @@ export default function Watch() {
               <details className="watch-group watch-about">
                 <summary><span className="watch-rail-h">About this map</span></summary>
                 <p className="xs muted">
-            Listings are counted exactly per night; markers place the first 200 records of each kind per night by the countries they are linked to. Enforcement actions are placed on the countries the breached program targets. Breach news is what an article says, not a finding by any authority. Items marked Live were seen during the day and join the nightly data at the next run; the lists themselves update nightly. Country risk: {RISK_LISTS.map((l, i) => <span key={l.id}>{i ? ', ' : ''}<a href={l.url} target="_blank" rel="noopener">{l.short}</a> ({l.asOf})</span>)}. Details: <Link to="/changes">Changes by night</Link> · <Link to="/monitoring">Enforcement</Link>.
+            Listings are counted exactly per night; markers place the first 200 records of each kind per night by the countries they are linked to. Enforcement actions are placed on the countries the breached program targets. Breach news is what an article says, not a finding by any authority. Items marked Live were seen during the day and join the nightly data at the next run; the lists themselves update nightly. Country risk: {RISK_LISTS.map((l, i) => <span key={l.id}>{i ? ', ' : ''}<a href={l.url} target="_blank" rel="noopener">{l.short}</a> ({l.asOf})</span>)}. Relief shading from <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> (SRTM, GMTED2010, ETOPO1 and others). Details: <Link to="/changes">Changes by night</Link> · <Link to="/monitoring">Enforcement</Link>.
                 </p>
               </details>
             </div>
@@ -535,7 +535,7 @@ function Dossier({ cc, counts, watched, onWatch, exposure, onExposure }: { cc: s
   );
 }
 
-function WatchMap({ arcs, flagArcs, ports, mines, lanes, overlays, counts, on, cc, onSelect, loading, shade, watched, owned, intro, introKey }: { intro: IntroArc[] | null; introKey: number; arcs: Arc[] | null; flagArcs: FlagArc[] | null; ports: Port[] | null; mines: Mine[] | null; lanes: RawLanes | null; overlays: Set<string>; counts: Record<Layer, Record<string, number>>; on: Set<Layer>; cc: string | null; onSelect: (c: string | null) => void; loading: boolean; shade: Shade; watched: Set<string>; owned: Record<string, Exposed[]> | null }) {
+function WatchMap({ arcs, flagArcs, ports, mines, lanes, overlays, counts, on, cc, onSelect, loading, shade, watched, owned, intro, introKey, ember }: { intro: IntroArc[] | null; introKey: number; ember: IntroArc[] | null; arcs: Arc[] | null; flagArcs: FlagArc[] | null; ports: Port[] | null; mines: Mine[] | null; lanes: RawLanes | null; overlays: Set<string>; counts: Record<Layer, Record<string, number>>; on: Set<Layer>; cc: string | null; onSelect: (c: string | null) => void; loading: boolean; shade: Shade; watched: Set<string>; owned: Record<string, Exposed[]> | null }) {
   const { theme } = useTheme();
   const wrap = useRef<HTMLDivElement>(null);
   const [features, setFeatures] = useState<F[] | null>(null);
@@ -554,29 +554,37 @@ function WatchMap({ arcs, flagArcs, ports, mines, lanes, overlays, counts, on, c
 
   const geo = useMemo(() => {
     if (!features) return null;
-    // Equal Earth, an equal-area projection: countries keep their true relative size (Mercator draws Russia three to four
-    // times too large). Fitted to the land without Antarctica so the inhabited world fills the frame.
-    const land = { type: 'FeatureCollection', features: features.filter(f => f.id !== '010') } as unknown as d3.ExtendedFeatureCollection;
-    const phone = size.w < 720, top = phone ? 150 : size.w < 1100 ? 130 : 96, bottom = phone ? 112 : 56;
-    const projection = d3.geoEqualEarth().fitExtent([[12, top], [size.w - 12, Math.max(top + 120, size.h - bottom)]], land);
+    // The map has its own warmer colours (styles.css, .watch): read them where the map is, not from the page root.
+    const mapVar = (n: string) => (wrap.current ? getComputedStyle(wrap.current).getPropertyValue(n).trim() : '') || cssVar(n);
+    // Mercator: a flat, rectangular world, as an analyst's wall map; Antarctica is left out.
+    const phone = size.w < 720, top = phone ? 150 : size.w < 1100 ? 130 : 96, bottom = phone ? 112 : 40;
+    // Fitted to the inhabited band, 56°S to 76°N across all longitudes, so the map fills the width with no empty frame;
+    // the Arctic and the far south are a drag away.
+    const band = { type: 'MultiPoint', coordinates: [[-179.9, -56], [179.9, 76]] } as d3.GeoPermissibleObjects;
+    const projection = d3.geoMercator().fitExtent([[0, top], [size.w, Math.max(top + 120, size.h - bottom)]], band);
     // On a narrow screen the whole world would be a thin strip: zoom in on Europe, Africa and Asia, where most listings are, and let it pan.
     if (phone) {
-      const k = Math.min(2, (size.h - top - bottom) / (size.w * 0.55));
+      const k = Math.min(2, (size.h - top - bottom) / (size.w * 0.75));
       projection.rotate([-40, 0]).scale(projection.scale() * k).translate([size.w / 2, top + (size.h - top - bottom) / 2 + 20]);
     }
     const path = d3.geoPath(projection);
     const max = d3.max(SIEVE.countries, c => c.total) ?? 1;
-    const base = d3.scaleSequentialSqrt(d3.interpolateRgbBasis([cssVar('--map-0'), cssVar('--map-1')])).domain([0, max]);
+    const base = d3.scaleSequentialSqrt(d3.interpolateRgbBasis([mapVar('--map-0'), mapVar('--map-1')])).domain([0, max]);
     const fmax = d3.max(SIEVE.countries, c => c.vesselsFlagged) || 1;
-    const flags = d3.scaleSequentialSqrt(d3.interpolateRgbBasis([cssVar('--map-0'), cssVar('--violet')])).domain([0, fmax]);
+    const flags = d3.scaleSequentialSqrt(d3.interpolateRgbBasis([mapVar('--map-0'), mapVar('--violet')])).domain([0, fmax]);
     const emax = d3.max(SIEVE.countries, c => c.byTopic.EXPORT_CONTROL ?? 0) || 1;
-    const exp = d3.scaleSequentialSqrt(d3.interpolateRgbBasis([cssVar('--map-0'), cssVar('--blue')])).domain([0, emax]);
+    const exp = d3.scaleSequentialSqrt(d3.interpolateRgbBasis([mapVar('--map-0'), mapVar('--blue')])).domain([0, emax]);
     const centre: Record<string, [number, number]> = {};
     for (const f of features) { const c = ISO_BY_NUMERIC[f.id]; if (c) { const p = projection(d3.geoCentroid(f)); if (p) centre[c] = p; } }
     const omax = Math.max(1, ...Object.values(owned ?? {}).map(l => l.length));
-    const own = d3.scaleSequentialSqrt(d3.interpolateRgbBasis([cssVar('--map-0'), cssVar('--red')])).domain([0, omax]);
+    const own = d3.scaleSequentialSqrt(d3.interpolateRgbBasis([mapVar('--map-0'), mapVar('--red')])).domain([0, omax]);
     const sphere = path({ type: 'Sphere' }) ?? '', graticule = path(d3.geoGraticule10()) ?? '';
-    return { sphere, graticule, projection, path, base, flags, fmax, exp, emax, own, omax, centre, features: features.filter(f => f.id !== '010') };
+    // All land as one outline: drawn twice under the countries, as the edge of a raised sheet and its shadow on the sea.
+    const landD = features.filter(f => f.id !== '010').map(f => path(f) ?? '').join('');
+    // The shaded relief image covers the projection's whole outline (public/relief, made by scripts/relief.py).
+    const [[rx0, ry0], [rx1, ry1]] = path.bounds({ type: 'Sphere' });
+    const relief = { href: `${import.meta.env.BASE_URL}relief/relief-${phone ? 40 : 0}.jpg`, x: rx0, y: ry0, w: rx1 - rx0, h: ry1 - ry0 };
+    return { sphere, graticule, land: landD, relief, projection, path, base, flags, fmax, exp, emax, own, omax, centre, features: features.filter(f => f.id !== '010') };
   }, [features, size, theme, owned]);
 
   useEffect(() => {
@@ -590,19 +598,57 @@ function WatchMap({ arcs, flagArcs, ports, mines, lanes, overlays, counts, on, c
     d3.select(svg).call(z).on('dblclick.zoom', null);
     return () => { d3.select(svg).on('.zoom', null); };
   }, [geo, size]);
-  const zoomBy = (k: number) => { const svg = svgRef.current, z = zoomRef.current; if (svg && z) d3.select(svg).transition().duration(250).call(z.scaleBy, k); };
-  const zoomReset = () => { const svg = svgRef.current, z = zoomRef.current; if (svg && z) d3.select(svg).transition().duration(250).call(z.transform, d3.zoomIdentity); };
-  // Zoom to the selected country.
-  useEffect(() => {
+  // Camera moves: every zoom eases in and out, and a jump to a country flies like a camera (d3's smooth zoom pulls back,
+  // pans and dives in, slower the further it goes). Instant when the visitor asks for reduced motion.
+  const still = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fly = (t: d3.ZoomTransform, ms: number) => {
     const svg = svgRef.current, z = zoomRef.current;
-    if (!svg || !z || !geo || !cc) return;
+    if (!svg || !z) return;
+    const sel = d3.select(svg);
+    if (still()) { sel.call(z.transform, t); return; }
+    const from = d3.zoomTransform(svg);
+    const a: [number, number, number] = [(size.w / 2 - from.x) / from.k, (size.h / 2 - from.y) / from.k, size.w / from.k];
+    const b: [number, number, number] = [(size.w / 2 - t.x) / t.k, (size.h / 2 - t.y) / t.k, size.w / t.k];
+    const i = d3.interpolateZoom(a, b);
+    sel.transition().duration(Math.max(ms, Math.min(2200, i.duration * 0.9))).ease(d3.easeCubicInOut).call(z.transform, t);
+  };
+  const zoomBy = (k: number) => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const t = d3.zoomTransform(svg), cx = size.w / 2, cy = size.h / 2, nk = Math.max(1, Math.min(12, t.k * k));
+    fly(d3.zoomIdentity.translate(cx, cy).scale(nk).translate(-(cx - t.x) / t.k, -(cy - t.y) / t.k), 500);
+  };
+  const zoomReset = () => fly(d3.zoomIdentity, 900);
+  // Fly to the selected country, and back out when it is cleared.
+  const hadCc = useRef<string | null>(null);
+  useEffect(() => {
+    if (!geo || !zoomRef.current) return;
+    if (!cc) { if (hadCc.current) fly(d3.zoomIdentity, 1000); hadCc.current = null; return; }
+    hadCc.current = cc;
     const f = geo.features.find(x => ISO_BY_NUMERIC[x.id] === cc);
     if (!f) return;
     const [[x0, y0], [x1, y1]] = geo.path.bounds(f);
-    const k = Math.min(6, Math.max(1, 0.35 / Math.max((x1 - x0) / size.w, (y1 - y0) / size.h)));
-    d3.select(svg).transition().duration(500).call(z.transform, d3.zoomIdentity.translate(size.w / 2, size.h / 2).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2));
-  }, [cc, geo, size]);
+    // Land the country in the part of the map the drawer (desktop, right) or the sheet (phone, bottom) leaves free.
+    const phone = size.w < 720, fw = phone ? size.w : size.w - 396, fh = phone ? size.h * 0.55 : size.h;
+    const k = Math.min(6, Math.max(1, 0.4 / Math.max((x1 - x0) / fw, (y1 - y0) / fh)));
+    fly(d3.zoomIdentity.translate(fw / 2, phone ? fh / 2 + 40 : size.h / 2 + 30).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2), 1000);
+  }, [cc, geo, size]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  /** A country's colour under the current shading. */
+  const fillOf = (c: string | undefined) => {
+    if (!geo) return 'var(--map-empty)';
+    const total = c ? SIEVE.countryByCc[c]?.total ?? 0 : 0;
+    const lvl = c ? riskLevel(c) : 0;
+    const vf = c ? SIEVE.countryByCc[c]?.vesselsFlagged ?? 0 : 0;
+    const ex = c ? SIEVE.countryByCc[c]?.byTopic.EXPORT_CONTROL ?? 0 : 0;
+    const ow = c ? owned?.[c]?.length ?? 0 : 0;
+    const fill = shade === 'owners' ? (ow ? geo.own(ow) : 'var(--map-empty)') : shade === 'export' ? (ex ? geo.exp(ex) : 'var(--map-empty)') : shade === 'risk' ? (lvl ? RISK_FILL[lvl] : 'var(--map-empty)') : shade === 'flags' ? (vf ? geo.flags(vf) : 'var(--map-empty)') : total ? geo.base(total) : 'var(--map-empty)';
+    return fill;
+  };
+  // Markers, shadows and textures keep their size as the map zooms.
+  const vk = zt.k;
+  // The country under the pointer, or the selected one, rises off the map.
+  const lifted = (tip && !tip.arc && !tip.place && !tip.flag && !tip.port && !tip.mine && tip.cc) || cc;
   const markerMax = useMemo(() => Math.max(1, ...MAP_LAYERS.flatMap(l => Object.values(counts[l]))), [counts]);
   // Markers scale with the map, so a phone isn't covered by them.
   const radius = (n: number) => (3 + 13 * Math.sqrt(n / markerMax)) * Math.min(1, Math.max(0.5, size.w / 1200));
@@ -661,7 +707,9 @@ function WatchMap({ arcs, flagArcs, ports, mines, lanes, overlays, counts, on, c
     return out;
   }, [geo, overlays]);
   // The opening animation: a line from each authority to each country its new listings are linked to, bowed upwards.
-  const introArcs = useMemo(() => {
+  const introArcs = useMemo(() => arcsOfIntro(intro), [intro, geo]); // eslint-disable-line react-hooks/exhaustive-deps
+  const emberArcs = useMemo(() => arcsOfIntro(ember), [ember, geo]); // eslint-disable-line react-hooks/exhaustive-deps
+  function arcsOfIntro(intro: IntroArc[] | null) {
     if (!intro || !geo) return [];
     const xs = intro.filter(a => geo.centre[a.from] && geo.centre[a.to]);
     const max = Math.max(1, ...xs.map(a => a.n));
@@ -670,7 +718,7 @@ function WatchMap({ arcs, flagArcs, ports, mines, lanes, overlays, counts, on, c
       const bend = dx >= 0 ? 0.25 : -0.25;
       return { a, d: `M${x0},${y0} Q${(x0 + x1) / 2 + dy * bend},${(y0 + y1) / 2 - Math.abs(dx) * 0.25} ${x1},${y1}`, w: 1.6 + 3 * Math.sqrt(a.n / max) };
     });
-  }, [intro, geo]);
+  }
   const introHubs = useMemo(() => {
     if (!intro || !geo) return [];
     const by: Record<string, string> = {};
@@ -698,21 +746,45 @@ function WatchMap({ arcs, flagArcs, ports, mines, lanes, overlays, counts, on, c
             <pattern id="watch-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform={`rotate(45) scale(${1 / zt.k})`}><line x1="0" y1="0" x2="0" y2="6" stroke="var(--amber)" strokeWidth="2.2" /></pattern>
             <marker id="watch-arrow-v" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="var(--violet)" /></marker>
             <marker id="watch-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="var(--amber)" /></marker>
+            {/* A soft shadow under the raised land, and a stronger one under a lifted country */}
+            <filter id="watch-shadow" x="-5%" y="-5%" width="110%" height="115%"><feGaussianBlur stdDeviation={5 / vk} /></filter>
+            <filter id="watch-lift" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy={5 / vk} stdDeviation={4 / vk} floodColor="var(--map-shadow)" floodOpacity="0.9" /></filter>
+            {/* Halftone: a fine dot screen over the shaded countries, as in print */}
+            <clipPath id="watch-land-clip"><path d={geo.land} /></clipPath>
+            <pattern id="watch-dots" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform={`scale(${1 / vk}) rotate(30)`}><circle cx="2" cy="2" r="0.75" fill="var(--map-dot)" /></pattern>
           </defs>
           <rect width={size.w} height={size.h} fill="transparent" onClick={() => onSelect(null)} />
           <g transform={zt.toString()}>
           <path className="watch-sphere" d={geo.sphere} onClick={() => onSelect(null)} />
           <path className="watch-graticule" d={geo.graticule} vectorEffect="non-scaling-stroke" pointerEvents="none" />
+          <path className="watch-land-shadow" d={geo.land} transform={`translate(${3 / vk},${10 / vk})`} filter="url(#watch-shadow)" pointerEvents="none" />
+          <path className="watch-land-edge" d={geo.land} transform={`translate(0,${3.4 / vk})`} pointerEvents="none" />
+          <path className="watch-land-base" d={geo.land} pointerEvents="none" />
+          <g className={'watch-countries' + (cc ? ' dim' : '')}>
           {geo.features.map((f, i) => {
-            const c = ISO_BY_NUMERIC[f.id], total = c ? SIEVE.countryByCc[c]?.total ?? 0 : 0;
-            const lvl = c ? riskLevel(c) : 0, w = c ? watched.has(c) : false;
-            const vf = c ? SIEVE.countryByCc[c]?.vesselsFlagged ?? 0 : 0;
-            const ex = c ? SIEVE.countryByCc[c]?.byTopic.EXPORT_CONTROL ?? 0 : 0;
-            const ow = c ? owned?.[c]?.length ?? 0 : 0;
-            const fill = shade === 'owners' ? (ow ? geo.own(ow) : 'var(--map-empty)') : shade === 'export' ? (ex ? geo.exp(ex) : 'var(--map-empty)') : shade === 'risk' ? (lvl ? RISK_FILL[lvl] : 'var(--map-empty)') : shade === 'flags' ? (vf ? geo.flags(vf) : 'var(--map-empty)') : total ? geo.base(total) : 'var(--map-empty)';
+            const c = ISO_BY_NUMERIC[f.id], w = c ? watched.has(c) : false, lvl = c ? riskLevel(c) : 0, fill = fillOf(c);
             return <path key={f.id || "u" + i} d={geo.path(f) ?? ''} fill={fill} fillOpacity={shade === 'risk' && lvl ? RISK_OPACITY[lvl] : 1} stroke={c && c === cc ? 'var(--heading)' : w ? 'var(--accent)' : 'var(--map-stroke)'} strokeWidth={c && c === cc ? 1.4 : w ? 1.2 : 0.5} strokeDasharray={w && c !== cc ? '3 2' : undefined} vectorEffect="non-scaling-stroke"
               style={{ cursor: c ? 'pointer' : 'default' }} onMouseMove={e => c && move(e, c)} onMouseLeave={() => setTip(null)} onClick={() => c && onSelect(c === cc ? null : c)} />;
           })}
+          </g>
+          <image className="watch-relief" href={geo.relief.href} x={geo.relief.x} y={geo.relief.y} width={geo.relief.w} height={geo.relief.h} preserveAspectRatio="none" clipPath="url(#watch-land-clip)" pointerEvents="none" />
+          <g className="watch-halftone" pointerEvents="none">{geo.features.filter(f => (SIEVE.countryByCc[ISO_BY_NUMERIC[f.id]]?.total ?? 0) > 0).map(f => <path key={f.id} d={geo.path(f) ?? ''} fill="url(#watch-dots)" />)}</g>
+          {lifted && (() => {
+            const f = geo.features.find(x => ISO_BY_NUMERIC[x.id] === lifted);
+            if (!f) return null;
+            const d = geo.path(f) ?? '', lvl = riskLevel(lifted);
+            return (
+              <g key={'lift' + lifted} className={'watch-lifted' + (lifted === cc ? ' sel' : '')} transform={`translate(0,${(lifted === cc ? -6 : -3) / vk})`} filter="url(#watch-lift)" pointerEvents="none">
+                <path d={d} fill="var(--map-empty)" />
+                <path d={d} fill={fillOf(lifted)} fillOpacity={shade === 'risk' && lvl ? RISK_OPACITY[lvl] : 1} />
+                <path d={d} fill="url(#watch-dots)" />
+                <path d={d} className="watch-lifted-rim" fill="none" vectorEffect="non-scaling-stroke" />
+              </g>
+            );
+          })()}
+          {cc && geo.centre[cc] && <g key={'rip' + cc} className="watch-ripple" transform={`translate(${geo.centre[cc][0]},${geo.centre[cc][1]}) scale(${1 / vk})`} pointerEvents="none">
+            <circle r={10} /><circle r={10} style={{ animationDelay: '.45s' }} /><circle r={10} style={{ animationDelay: '.9s' }} />
+          </g>}
           {lanePaths.length > 0 && <g className="watch-lanes" pointerEvents="none">
             {lanePaths.filter(({ i }) => i < 2 || zt.k >= 3).map(({ i, d }) => <path key={i} d={d} fill="none" stroke="var(--lane)" strokeOpacity={[0.5, 0.22, 0.16][i]} strokeWidth={[1.1, 0.6, 0.45][i]} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />)}
           </g>}
@@ -723,10 +795,16 @@ function WatchMap({ arcs, flagArcs, ports, mines, lanes, overlays, counts, on, c
           {shownFlags.length > 0 && <g className="watch-arcs">
             {shownFlags.map(({ a, d, w }) => <path key={a.from + a.to} d={d} fill="none" stroke="var(--violet)" strokeWidth={w} strokeOpacity={0.6} strokeLinecap="round" vectorEffect="non-scaling-stroke" markerEnd="url(#watch-arrow-v)"
               onMouseMove={e => move(e, a.to, undefined, undefined, a)} onMouseLeave={() => setTip(null)} onClick={() => onSelect(a.from === cc ? a.to : a.from)} style={{ cursor: 'pointer' }} />)}
+            {shownFlags.map(({ a, d, w }, i) => <path key={'f' + a.from + a.to} className="watch-flow" d={d} pathLength={1} fill="none" stroke="var(--map-rim)" strokeWidth={Math.max(1, w * 0.7)} vectorEffect="non-scaling-stroke" pointerEvents="none" style={{ animationDelay: `${-(i * 0.37) % 3}s` }} />)}
           </g>}
           {shownArcs.length > 0 && <g className="watch-arcs">
             {shownArcs.map(({ a, d, w, top }) => <path key={a.a + a.b} d={d} fill="none" stroke={`var(--rel-${top})`} strokeWidth={w} strokeOpacity={0.55} strokeLinecap="round" vectorEffect="non-scaling-stroke"
               onMouseMove={e => move(e, a.a === cc ? a.b : a.a, a)} onMouseLeave={() => setTip(null)} onClick={() => onSelect(a.a === cc ? a.b : a.a)} style={{ cursor: 'pointer' }} />)}
+            {shownArcs.map(({ a, d, w }, i) => <path key={'f' + a.a + a.b} className="watch-flow slow" d={d} pathLength={1} fill="none" stroke="var(--map-rim)" strokeWidth={Math.max(1, w * 0.7)} vectorEffect="non-scaling-stroke" pointerEvents="none" style={{ animationDelay: `${-(i * 0.53) % 5}s` }} />)}
+          </g>}
+          {emberArcs.length > 0 && <g className="watch-ember" pointerEvents="none">
+            {emberArcs.map(({ a, d, w }) => <path key={a.from + a.to} d={d} fill="none" stroke="var(--red)" strokeOpacity={0.22} strokeWidth={w * 0.6} strokeLinecap="round" vectorEffect="non-scaling-stroke" />)}
+            {emberArcs.map(({ a, d, w }, i) => <path key={'f' + a.from + a.to} className="watch-flow ember" d={d} pathLength={1} fill="none" stroke="var(--red)" strokeWidth={Math.max(1.4, w * 0.8)} vectorEffect="non-scaling-stroke" style={{ animationDelay: `${(i * 0.9) % 6}s` }} />)}
           </g>}
           {introArcs.length > 0 && <g className="watch-intro" key={introKey} pointerEvents="none">
             {introArcs.map(({ a, d, w }, i) => <path key={a.from + a.to} d={d} pathLength={1} fill="none" stroke="var(--red)" strokeWidth={w} strokeLinecap="round" vectorEffect="non-scaling-stroke" style={{ animationDelay: `${300 + i * 70}ms` }} />)}
@@ -772,10 +850,10 @@ function WatchMap({ arcs, flagArcs, ports, mines, lanes, overlays, counts, on, c
       )}
       {(!geo || loading) && <div className="empty"><div className="skl" style={{ width: 160, height: 12, margin: '0 auto' }} /></div>}
       <div className="legend">
-        {shade === 'owners' && geo ? <><span>Companies with sanctioned owners</span><span className="num">0</span><span className="bar" style={{ background: `linear-gradient(90deg,${cssVar('--map-0')},${cssVar('--red')})` }} /><span className="num">{fmt(geo.omax)}</span></>
-          : shade === 'export' && geo ? <><span>Entities under export controls</span><span className="num">0</span><span className="bar" style={{ background: `linear-gradient(90deg,${cssVar('--map-0')},${cssVar('--blue')})` }} /><span className="num">{fmt(geo.emax)}</span></>
-          : shade === 'flags' && geo ? <><span>Listed vessels by flag</span><span className="num">0</span><span className="bar" style={{ background: `linear-gradient(90deg,${cssVar('--map-0')},${cssVar('--violet')})` }} /><span className="num">{fmt(geo.fmax)}</span></>
-          : shade === 'listed' ? <><span>Listed entities</span><span className="bar" style={{ background: `linear-gradient(90deg,${cssVar('--map-0')},${cssVar('--map-1')})` }} /></>
+        {shade === 'owners' && geo ? <><span>Companies with sanctioned owners</span><span className="num">0</span><span className="bar" style={{ background: `linear-gradient(90deg,var(--map-0),var(--red))` }} /><span className="num">{fmt(geo.omax)}</span></>
+          : shade === 'export' && geo ? <><span>Entities under export controls</span><span className="num">0</span><span className="bar" style={{ background: `linear-gradient(90deg,var(--map-0),var(--blue))` }} /><span className="num">{fmt(geo.emax)}</span></>
+          : shade === 'flags' && geo ? <><span>Listed vessels by flag</span><span className="num">0</span><span className="bar" style={{ background: `linear-gradient(90deg,var(--map-0),var(--violet))` }} /><span className="num">{fmt(geo.fmax)}</span></>
+          : shade === 'listed' ? <><span>Listed entities</span><span className="bar" style={{ background: `linear-gradient(90deg,var(--map-0),var(--map-1))` }} /></>
           : [3, 2, 1].map(l => <span key={l} className="watch-leg"><i className="wdot sq" style={{ background: RISK_FILL[l], opacity: RISK_OPACITY[l] }} />{['', 'Other official list', 'FATF call: EDD', 'FATF call: countermeasures'][l]}</span>)}
         {MAP_LAYERS.filter(l => on.has(l)).map(l => <span key={l} className="watch-leg"><i className={'wdot' + (l === 'news' ? ' ring' : l === 'enforcement' ? ' dia' : '')} style={{ background: l === 'news' ? 'transparent' : COLOR[l], borderColor: COLOR[l] }} />{LABEL[l].replace(' (unverified)', '')}</span>)}
         {overlays.has('corridors') && <span className="watch-leg"><i className="wdot sq" style={{ background: 'repeating-linear-gradient(45deg,var(--amber) 0 2px,transparent 2px 5px)' }} />Diversion corridors → Russia</span>}
