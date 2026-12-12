@@ -122,6 +122,31 @@ function useWatchlist() {
 /** Who issues a list: a country, or the EU or UN. */
 const issuerName = (cc: string) => ({ EU: 'European Union', UN: 'United Nations' } as Record<string, string>)[cc] ?? countryName(cc);
 
+/** Where an authority's lines start on the map: its own country; the EU from Belgium, the UN from the United States. */
+const ISSUER_AT: Record<string, string> = { EU: 'BE', UN: 'US' };
+/** One line of the opening animation: an authority that listed parties linked to a country on the latest night. */
+export interface IntroArc { from: string; to: string; n: number; issuer: string }
+interface Intro { date: string; added: number; issuers: string[]; targets: number; arcs: IntroArc[] }
+/** The latest night with new listings: who listed parties linked to which countries, as lines from the authority to the country. */
+function introOf(changes: RawChanges | null): Intro | null {
+  const night = nightsOf(changes).find(n => (n.records?.added ?? []).length > 0);
+  if (!night) return null;
+  const pairs: Record<string, IntroArc> = {}, issuers = new Set<string>(), targets = new Set<string>();
+  for (const r of night.records!.added!) {
+    const issuer = (SIEVE.byId[sourceOf(r.k)]?.cc ?? '').toUpperCase();
+    if (!issuer) continue;
+    issuers.add(issuer);
+    const from = ISSUER_AT[issuer] ?? issuer;
+    for (const to of r.c ?? []) {
+      targets.add(to);
+      if (to === from) continue;
+      (pairs[from + '>' + to] ??= { from, to, n: 0, issuer }).n++;
+    }
+  }
+  const arcs = Object.values(pairs).sort((a, b) => b.n - a.n).slice(0, 60);
+  return { date: night.date, added: night.added, issuers: [...issuers], targets: targets.size, arcs };
+}
+
 const minus = (date: string, days: number) => new Date(Date.parse(date) - days * 86_400_000).toISOString().slice(0, 10);
 
 /** Everything in the snapshot that has a date and a country: listings, delistings, enforcement, news of suspected breaches. */
@@ -221,6 +246,14 @@ export default function Watch() {
   useEffect(() => { if (cc) setDrawer(true); }, [cc]);
 
   const loading = changes === undefined || enforcement === undefined;
+  const intro = useMemo(() => (changes ? introOf(changes) : null), [changes]);
+  // The opening animation plays once per load on the plain view, unless the reader asked for less motion.
+  const [playing, setPlaying] = useState(0);
+  useEffect(() => {
+    if (!intro || params.toString() || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    setPlaying(1);
+  }, [intro]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!playing) return; const t = setTimeout(() => setPlaying(0), 9000); return () => clearTimeout(t); }, [playing]);
   const nightly = useMemo(() => (loading ? [] : eventsOf(changes ?? null, enforcement ?? null)), [loading, changes, enforcement]);
   const live = useLive();
   const all = useMemo(() => {
@@ -300,12 +333,16 @@ export default function Watch() {
       <Header active="Watch" />
       <main className={'watch watch-stage' + (panel ? ' with-panel' : '') + (drawer ? ' with-drawer' : '')}>
         <div className="watch-mapbox">
-          <WatchMap arcs={arcs} flagArcs={flagShown} ports={view.on.has('ports') ? ports?.ports ?? null : null} mines={view.on.has('mines') ? mines?.mines ?? null : null} lanes={view.on.has('lanes') ? lanes ?? null : null} overlays={view.on} counts={counts.per} on={on} cc={cc} onSelect={select} loading={loading || (shade === 'owners' && exposure === 'loading')} shade={shade} watched={watch.list} owned={typeof exposure === 'object' && exposure ? exposure.byCountry : null} />
+          <WatchMap arcs={arcs} flagArcs={flagShown} ports={view.on.has('ports') ? ports?.ports ?? null : null} mines={view.on.has('mines') ? mines?.mines ?? null : null} lanes={view.on.has('lanes') ? lanes ?? null : null} overlays={view.on} counts={counts.per} on={on} cc={cc} onSelect={select} loading={loading || (shade === 'owners' && exposure === 'loading')} shade={shade} watched={watch.list} owned={typeof exposure === 'object' && exposure ? exposure.byCountry : null} intro={playing && intro ? intro.arcs : null} introKey={playing} />
         </div>
         <div className="watch-left">
         <div className="watch-hud">
           <h1>Sanctions watch{program ? <span> · {REGIME_BY_ID[program].label}</span> : cc ? <span> · {countryName(cc)}</span> : null}</h1>
           <p className="watch-headline">{loading ? '\u00a0' : <><b className="num">{fmt(exact.added)}</b> new {exact.added === 1 ? 'listing' : 'listings'}{where ? <> in <b className="num">{fmt(where)}</b> {where === 1 ? 'country' : 'countries'}</> : null}, <b className="num">{fmt(exact.removed)}</b> {exact.removed === 1 ? 'delisting' : 'delistings'} and <b className="num">{fmt(counts.tot.enforcement)}</b> enforcement {counts.tot.enforcement === 1 ? 'action' : 'actions'} in the last {winLabel}</>}</p>
+          {intro && <p className={'watch-night' + (playing ? ' on' : '')}>
+            <span className="watch-night-dot" />Latest new listings, <span className="num">{intro.date}</span>: <b className="num">{fmt(intro.added)}</b> by {intro.issuers.length === 1 ? issuerName(intro.issuers[0]) : `${intro.issuers.length} authorities`}{intro.targets ? <>, linked to <b className="num">{fmt(intro.targets)}</b> {intro.targets === 1 ? 'country' : 'countries'}</> : null}
+            {!playing && intro.arcs.length > 0 && <button className="link-btn" onClick={() => setPlaying(p => p + 1)} title="Draw the latest night's listings again: a line from each authority to the countries the parties it listed are linked to">Replay</button>}
+          </p>}
           <p className="xs muted watch-sub">{lists} official lists, rebuilt nightly · latest night <span className="num">{end}</span></p>
         </div>
         <div className="watch-stories" role="group" aria-label="Stories">
@@ -496,7 +533,7 @@ function Dossier({ cc, counts, watched, onWatch, exposure, onExposure }: { cc: s
   );
 }
 
-function WatchMap({ arcs, flagArcs, ports, mines, lanes, overlays, counts, on, cc, onSelect, loading, shade, watched, owned }: { arcs: Arc[] | null; flagArcs: FlagArc[] | null; ports: Port[] | null; mines: Mine[] | null; lanes: RawLanes | null; overlays: Set<string>; counts: Record<Layer, Record<string, number>>; on: Set<Layer>; cc: string | null; onSelect: (c: string | null) => void; loading: boolean; shade: Shade; watched: Set<string>; owned: Record<string, Exposed[]> | null }) {
+function WatchMap({ arcs, flagArcs, ports, mines, lanes, overlays, counts, on, cc, onSelect, loading, shade, watched, owned, intro, introKey }: { intro: IntroArc[] | null; introKey: number; arcs: Arc[] | null; flagArcs: FlagArc[] | null; ports: Port[] | null; mines: Mine[] | null; lanes: RawLanes | null; overlays: Set<string>; counts: Record<Layer, Record<string, number>>; on: Set<Layer>; cc: string | null; onSelect: (c: string | null) => void; loading: boolean; shade: Shade; watched: Set<string>; owned: Record<string, Exposed[]> | null }) {
   const { theme } = useTheme();
   const wrap = useRef<HTMLDivElement>(null);
   const [features, setFeatures] = useState<F[] | null>(null);
@@ -621,6 +658,23 @@ function WatchMap({ arcs, flagArcs, ports, mines, lanes, overlays, counts, on, c
       for (const p of list) { const xy = geo.projection([p.lon, p.lat]); if (xy) out.push({ ...p, kind, x: xy[0], y: xy[1] }); }
     return out;
   }, [geo, overlays]);
+  // The opening animation: a line from each authority to each country its new listings are linked to, bowed upwards.
+  const introArcs = useMemo(() => {
+    if (!intro || !geo) return [];
+    const xs = intro.filter(a => geo.centre[a.from] && geo.centre[a.to]);
+    const max = Math.max(1, ...xs.map(a => a.n));
+    return xs.map(a => {
+      const [x0, y0] = geo.centre[a.from], [x1, y1] = geo.centre[a.to], dx = x1 - x0, dy = y1 - y0;
+      const bend = dx >= 0 ? 0.25 : -0.25;
+      return { a, d: `M${x0},${y0} Q${(x0 + x1) / 2 + dy * bend},${(y0 + y1) / 2 - Math.abs(dx) * 0.25} ${x1},${y1}`, w: 1.6 + 3 * Math.sqrt(a.n / max) };
+    });
+  }, [intro, geo]);
+  const introHubs = useMemo(() => {
+    if (!intro || !geo) return [];
+    const by: Record<string, string> = {};
+    for (const a of intro) by[a.from] ??= a.issuer;
+    return Object.entries(by).filter(([c]) => geo.centre[c]).map(([c, issuer]) => ({ c: issuer, x: geo.centre[c][0], y: geo.centre[c][1] }));
+  }, [intro, geo]);
   // With a country selected, only its links; otherwise the heaviest pairs.
   const shownArcs = useMemo(() => {
     if (!arcs || !geo) return [];
@@ -671,6 +725,10 @@ function WatchMap({ arcs, flagArcs, ports, mines, lanes, overlays, counts, on, c
           {shownArcs.length > 0 && <g className="watch-arcs">
             {shownArcs.map(({ a, d, w, top }) => <path key={a.a + a.b} d={d} fill="none" stroke={`var(--rel-${top})`} strokeWidth={w} strokeOpacity={0.55} strokeLinecap="round" vectorEffect="non-scaling-stroke"
               onMouseMove={e => move(e, a.a === cc ? a.b : a.a, a)} onMouseLeave={() => setTip(null)} onClick={() => onSelect(a.a === cc ? a.b : a.a)} style={{ cursor: 'pointer' }} />)}
+          </g>}
+          {introArcs.length > 0 && <g className="watch-intro" key={introKey} pointerEvents="none">
+            {introArcs.map(({ a, d, w }, i) => <path key={a.from + a.to} d={d} pathLength={1} fill="none" stroke="var(--red)" strokeWidth={w} strokeLinecap="round" vectorEffect="non-scaling-stroke" style={{ animationDelay: `${300 + i * 70}ms` }} />)}
+            {introHubs.map(({ c, x, y }, i) => <g key={c} transform={`translate(${x},${y}) scale(${1 / zt.k})`} style={{ animationDelay: `${150 + i * 120}ms` }} className="watch-intro-hub"><circle r={5} /><text y={-9} textAnchor="middle">{c}</text></g>)}
           </g>}
           {MAP_LAYERS.filter(l => on.has(l)).map(l => (
             <g key={l} className={'watch-layer ' + l}>
