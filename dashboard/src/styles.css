@@ -914,3 +914,29 @@ details.fold:not([open])>summary{border-bottom:0}
 @media (max-width:1024px){.rs-grid{grid-template-columns:minmax(0,1fr)}.rs-in{position:static}}
 @media (max-width:560px){.rs-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (prefers-reduced-motion:reduce){.rs-row{animation:none}}
+
+/* Second opinion on a hit (slide-over): rule checks, then Claude's advisory reading */
+.ph-hit-f{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px}
+.ph-so{margin-left:auto;color:var(--accent-text);background:none;border:0;padding:0;cursor:pointer}
+.ph-so:hover{text-decoration:underline}
+.so2{display:flex;flex-direction:column;gap:10px}
+.so2-pair{margin:0;font-size:14px}
+.so2-h{margin:8px 0 0;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.so2-rules{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.so2-rules li{display:flex;gap:8px;align-items:flex-start;font-size:13px}
+.so2-rules li svg{flex:none;margin-top:2px}
+.so2-rules .agree svg{color:var(--red)}.so2-rules .differ svg{color:var(--green)}.so2-rules .unknown svg{color:var(--muted)}
+.so2-lean{margin:0;padding:10px 12px;border-radius:8px;background:var(--surface-2);font-size:13px}
+.so2-lean.same{background:var(--red-soft)}.so2-lean.different{background:var(--green-soft)}
+.so2-ask{display:flex;flex-direction:column;gap:10px}
+.so2-ask p{margin:0}
+.so2-key{display:flex;flex-direction:column;gap:4px}
+.so2-key input{padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px}
+.so2-remember{display:flex;gap:6px;align-items:center;color:var(--text-2)}
+.so2-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.so2-answer{border:1px solid var(--border);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;animation:rs-in .35s ease both}
+.so2-answer-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.so2-list{margin:0;padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:3px}
+.so2-conflict{display:flex;gap:6px;align-items:center;color:var(--amber);margin:0}
+.so2-answer p{margin:0}
+.so2-sent pre{white-space:pre-wrap;font-size:11px;background:var(--surface-2);padding:10px;border-radius:8px;max-height:260px;overflow:auto}

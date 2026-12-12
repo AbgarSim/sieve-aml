@@ -11,7 +11,7 @@ import { useToast } from '../lib/useToast';
 import { parseMessage, type Format } from '../payments';
 import { EXAMPLES } from '../payments/examples';
 import { ROLE_LABEL, ROUTE, type PaymentMessage } from '../payments/types';
-import { screenPayment, type PaymentScreening, type ScreenedParty } from '../payments/screen';
+import { asParty, screenPayment, type PaymentScreening, type ScreenedParty } from '../payments/screen';
 
 const FORMATS: [Format, string][] = [['auto', 'Auto'], ['pacs.008', 'ISO 20022 pacs.008'], ['MT103', 'SWIFT MT103']];
 const VERDICT_TEXT = { clear: 'No party, bank or vessel in the message is on a list screened.', review: 'Some names look like list records, or a country needs a closer look. A person should review before the payment goes on.', match: 'A party, bank or vessel agrees with a list record on more than the name. Hold the payment for a compliance decision.' };
@@ -145,7 +145,7 @@ function Stop({ p, pending }: { p: ScreenedParty; pending: boolean }) {
         </div>
         {x.address && <div className="xs muted">{x.address}</div>}
         {p.risk.lists.length > 0 && <div className="pay-risk xs"><Icon name="warn" size={12} />{p.risk.lists.join(' · ')}</div>}
-        {p.hits.length > 0 && <HitList hits={p.hits} />}
+        {p.hits.length > 0 && <HitList hits={p.hits} party={asParty(x, x.type ?? (x.kind === 'agent' ? 'company' : 'person'))} />}
         {!pending && p.notes.length > 0 && <div className="xs muted pay-notes">{p.notes.join(' · ')}</div>}
       </div>
     </li>
