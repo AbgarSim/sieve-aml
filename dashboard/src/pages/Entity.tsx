@@ -214,7 +214,7 @@ function Profile({ ix, entry, recs, toast }: { ix: Index; entry: Entry; recs: Re
           <p className="summary">{summary}</p>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 12 }}>{recs.map(x => <button key={x.e.key} onClick={() => goTo(x.n)}><Badge variant={x === here ? 'acc' : undefined} cc={x.src?.cc}>{x.src?.name ?? x.e.source}</Badge></button>)}</div>
         </div>
-        <div className="acts"><button className="btn" onClick={copy}><Icon name="link" />Copy permalink</button><button className="btn" onClick={download}><Icon name="download" />Download JSON</button></div>
+        <div className="acts"><Link className="btn" to={entityPath(entry) + '/dossier'}><Icon name="doc" />Dossier</Link><button className="btn" onClick={copy}><Icon name="link" />Copy permalink</button><button className="btn" onClick={download}><Icon name="download" />Download JSON</button></div>
       </div>
 
       <div className="eprof">
