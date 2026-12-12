@@ -887,3 +887,30 @@ details.fold:not([open])>summary{border-bottom:0}
 .watch-mapbox .watch-map svg{animation:watch-settle 1.6s cubic-bezier(.2,.7,.2,1) both;transform-origin:50% 50%}
 @keyframes watch-settle{0%{opacity:0;transform:scale(1.08)}60%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.watch-countries,.watch-countries path{transition:none}.watch-lifted.sel,.watch-ripple circle,.watch-mapbox .watch-map svg{animation:none}}
+
+/* Daily rescreen (#/rescreen): the customer file and the check on the left, results on the right */
+.rs-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:16px;align-items:start}
+.rs-in{position:sticky;top:72px}
+.rs-file{margin:0 0 4px}
+.rs-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 6px}
+.rs-scope{border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.rs-scope p{margin:0}
+.rs-due{color:var(--amber)}
+.rs-bar{width:100%;height:4px;border-radius:2px;background:var(--surface-3);overflow:hidden}
+.rs-bar i{display:block;height:100%;background:var(--accent);transition:width .2s ease}
+.rs-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.rs-kpis div{display:flex;flex-direction:column;gap:2px}
+.rs-kpis b{font-size:26px;color:var(--heading);line-height:1.1}
+.rs-kpis .rs-new{color:var(--red)}
+.rs-rows{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.rs-row{padding:12px 14px;display:flex;flex-direction:column;gap:6px;animation:rs-in .35s ease both}
+.rs-row.fresh{border-color:color-mix(in srgb,var(--red) 55%,var(--border));box-shadow:0 0 0 3px var(--red-soft)}
+.rs-row-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rs-name{display:flex;gap:7px;align-items:center;font-weight:600;color:var(--heading);font-size:14px}
+.rs-ref{margin-left:auto}
+.rs-tag{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#fff;background:var(--red);border-radius:4px;padding:2px 6px}
+.rs-why{display:flex;flex-direction:column;gap:2px;color:var(--text-2)}
+@keyframes rs-in{from{opacity:0;transform:translateY(4px)}}
+@media (max-width:1024px){.rs-grid{grid-template-columns:minmax(0,1fr)}.rs-in{position:static}}
+@media (max-width:560px){.rs-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){.rs-row{animation:none}}
