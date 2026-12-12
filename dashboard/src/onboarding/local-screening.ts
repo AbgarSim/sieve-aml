@@ -41,7 +41,7 @@ function toHit(h: Hit, p: Party): ScreeningHit {
   return { key: h.e.key, name: h.e.name, source: h.e.source, sourceName: sourceName(h.e.source), topics: h.e.topics, type: h.e.type, score: Math.round(h.s * 100) / 100, nameScore: h.nameScore !== undefined ? Math.round(h.nameScore * 100) / 100 : undefined, evidence: (h.evidence ?? []).map(f => ({ field: f.field, outcome: f.outcome, value: f.value })), reason, strong };
 }
 
-function screenParty(ix: Index, p: Party, threshold: number): PartyResult {
+export function screenParty(ix: Index, p: Party, threshold: number): PartyResult {
   const names = [p.name, ...(p.aliases ?? [])].map(n => n.trim()).filter(Boolean);
   const c = criteria(p);
   const best = new Map<string, Hit>();
