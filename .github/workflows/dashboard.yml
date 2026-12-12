@@ -158,6 +158,10 @@ jobs:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '0'
         run: |
           npx playwright install --with-deps chromium && node scripts/face-index.mjs dist/data || echo "Face index not built"
+      - name: Take share pictures of the Sanctions watch
+        # Link-preview pictures and pages for the plain view and each story (share/, v/), the README hero and og-image.jpg
+        working-directory: dashboard
+        run: node scripts/share-images.mjs dist https://sieveaml.org || echo "Share pictures not taken"
       - uses: actions/upload-artifact@v4
         with:
           name: dashboard-site
