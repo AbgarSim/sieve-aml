@@ -27,6 +27,8 @@ import { CORRIDOR_SOURCES, corridorCounts, corridorSourcesOf } from '../data/cor
 import { CHOKEPOINTS, STS_AREAS, type Place } from '../data/maritime';
 import { atLeastHalf, exposureOf, type Exposed } from '../data/exposure';
 import { clock, useLive, type Live, type LiveItem } from '../data/live';
+import { loadPlaces, TYPE_LABEL, type CityPlace, type RawPlaces } from '../data/places';
+import { fanOf } from '../lib/fan';
 
 interface Exposure { ix: Index; all: Exposed[]; byCountry: Record<string, Exposed[]> }
 /** Loads the search index and the association links once, on first use, and works out ownership exposure. */
@@ -540,7 +542,23 @@ function WatchMap({ arcs, flagArcs, ports, mines, lanes, overlays, counts, on, c
   const wrap = useRef<HTMLDivElement>(null);
   const [features, setFeatures] = useState<F[] | null>(null);
   const [size, setSize] = useState({ w: 800, h: 460 });
-  const [tip, setTip] = useState<{ x: number; y: number; cc: string; arc?: Arc; flag?: FlagArc; place?: Place & { kind: string }; port?: Port; mine?: Mine } | null>(null);
+  const [tip, setTip] = useState<{ x: number; y: number; cc: string; arc?: Arc; flag?: FlagArc; place?: Place & { kind: string }; port?: Port; mine?: Mine; city?: CityPlace; party?: string } | null>(null);
+  // The selected country's listed records at the cities of their addresses, and the city picked among them.
+  const [placesOf, setPlacesOf] = useState<RawPlaces | null>(null);
+  const [city, setCity] = useState<CityPlace | null>(null);
+  useEffect(() => {
+    setCity(null); setPlacesOf(null);
+    if (!cc) return;
+    let live = true;
+    loadPlaces(cc).then(d => { if (live) setPlacesOf(d); });
+    return () => { live = false; };
+  }, [cc]);
+  useEffect(() => {
+    if (!city) return;
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setCity(null); };
+    addEventListener('keydown', esc);
+    return () => removeEventListener('keydown', esc);
+  }, [city]);
   // Zoom and pan: wheel or pinch, drag, and the +/− buttons. Markers and borders keep their size.
   const svgRef = useRef<SVGSVGElement>(null);
   const zoomRef = useRef<d3.ZoomBehavior<SVGSVGElement, unknown> | null>(null);
@@ -664,7 +682,7 @@ function WatchMap({ arcs, flagArcs, ports, mines, lanes, overlays, counts, on, c
   // Markers, shadows and textures keep their size as the map zooms.
   const vk = zt.k;
   // The country under the pointer, or the selected one, rises off the map.
-  const lifted = (tip && !tip.arc && !tip.place && !tip.flag && !tip.port && !tip.mine && tip.cc) || cc;
+  const lifted = (tip && !tip.arc && !tip.place && !tip.flag && !tip.port && !tip.mine && !tip.city && tip.cc) || cc;
   const markerMax = useMemo(() => Math.max(1, ...MAP_LAYERS.flatMap(l => Object.values(counts[l]))), [counts]);
   // Markers scale with the map, so a phone isn't covered by them.
   const radius = (n: number) => (3 + 13 * Math.sqrt(n / markerMax)) * Math.min(1, Math.max(0.5, size.w / 1200));
@@ -692,6 +710,43 @@ function WatchMap({ arcs, flagArcs, ports, mines, lanes, overlays, counts, on, c
     setTip({ x, y, cc: '', mine: m });
   };
   const portMin = zt.k >= 4 ? 'LMSV' : zt.k >= 2 ? 'LMS' : 'LM';
+  // City dots of the selected country: the 300 biggest, sized by the parties there, labelled from the biggest down.
+  const cityXY = useMemo(() => {
+    if (!geo || !placesOf || placesOf.cc !== cc) return [];
+    const xs = placesOf.places.slice(0, 300).map(p => ({ p, xy: geo.projection([p[2], p[1]]) })).filter(x => x.xy) as { p: CityPlace; xy: [number, number] }[];
+    const max = Math.max(1, ...xs.map(x => x.p[3]));
+    return xs.map((x, i) => ({ ...x, i, r: 3 + 11 * Math.sqrt(x.p[3] / max) }));
+  }, [geo, placesOf, cc]);
+  // A picked city fans out into its companies, vessels and aircraft; people are listed in the card, not placed.
+  const fan = useMemo(() => {
+    if (!city) return [];
+    const rows = city[5].filter(r => r[1] !== 'I').slice(0, 60);
+    return fanOf(rows.length).map((d, i) => ({ row: rows[i], d }));
+  }, [city]);
+  // Labels from the biggest city down, each only where it overlaps no label already placed (right of the dot, else left).
+  const cityLabels = useMemo(() => {
+    const boxes: [number, number, number, number][] = [], out = new Map<CityPlace, 'r' | 'l'>();
+    const k = zt.k, limit = k >= 9 ? 300 : k >= 6 ? 24 : 8;
+    const free = (b: [number, number, number, number]) => !boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+    const order = city ? [...cityXY.filter(x => x.p === city), ...cityXY.filter(x => x.p !== city)] : cityXY;
+    for (const { p, xy, r, i } of order) {
+      if (i >= limit && p !== city) { boxes.push([xy[0] * k - r, xy[1] * k - r, xy[0] * k + r, xy[1] * k + r]); continue; }
+      const x = xy[0] * k, y = xy[1] * k, w = (p[0].length + String(p[3]).length + 1) * 7 + 4;
+      // A city's own dot, and those of bigger cities, stay clear; a smaller city's dot may sit under a bigger one's label.
+      boxes.push([x - r, y - r, x + r, y + r]);
+      const right: [number, number, number, number] = [x + r + 3, y - 8, x + r + 3 + w, y + 8], left: [number, number, number, number] = [x - r - 3 - w, y - 8, x - r - 3, y + 8];
+      // The picked city is named above its fan, which keeps other labels off it.
+      if (p === city) { const f = 9 * (1.6 + Math.sqrt(fan.length + 1)) + 6; boxes.push([x - f, y - f - 22, x + f, y + f]); continue; }
+      if (free(right)) { boxes.push(right); out.set(p, 'r'); } else if (free(left)) { boxes.push(left); out.set(p, 'l'); }
+    }
+    return out;
+  }, [cityXY, zt.k, city, fan]);
+  const cityTip = (e: React.MouseEvent, p: CityPlace, party?: string) => {
+    if (!wrap.current) return;
+    const r = wrap.current.getBoundingClientRect(); let x = e.clientX - r.left + 14, y = e.clientY - r.top + 14;
+    if (x > r.width - 240) x -= 254; if (y > r.height - 170) y -= 120;
+    setTip({ x, y, cc: '', city: p, party });
+  };
   const portTip = (e: React.MouseEvent, p: Port) => {
     if (!wrap.current) return;
     const r = wrap.current.getBoundingClientRect(); let x = e.clientX - r.left + 14, y = e.clientY - r.top + 14;
@@ -831,7 +886,7 @@ function WatchMap({ arcs, flagArcs, ports, mines, lanes, overlays, counts, on, c
               {Object.entries(counts[l]).filter(([c]) => geo.centre[c]).sort((a, b) => b[1] - a[1]).map(([c, n]) => {
                 const [x, y] = geo.centre[c], [dx, dy] = OFFSET[l], r = radius(n);
                 return (
-                  <g key={c} transform={`translate(${x + dx / zt.k},${y + dy / zt.k}) scale(${1 / zt.k})`} onMouseMove={e => move(e, c)} onMouseLeave={() => setTip(null)} onClick={() => onSelect(c === cc ? null : c)} style={{ cursor: 'pointer' }}>
+                  <g key={c} className={c === cc && cityXY.length ? 'watch-faded' : undefined} transform={`translate(${x + dx / zt.k},${y + dy / zt.k}) scale(${1 / zt.k})`} onMouseMove={e => move(e, c)} onMouseLeave={() => setTip(null)} onClick={() => onSelect(c === cc ? null : c)} style={{ cursor: 'pointer' }}>
                     {l === 'added' && <circle className="watch-pulse" r={r} fill="none" stroke={COLOR[l]} />}
                     {l === 'enforcement'
                       ? <rect x={-r * 0.8} y={-r * 0.8} width={r * 1.6} height={r * 1.6} transform="rotate(45)" fill={COLOR[l]} fillOpacity={0.75} stroke="var(--surface)" strokeWidth={0.8} />
@@ -841,6 +896,40 @@ function WatchMap({ arcs, flagArcs, ports, mines, lanes, overlays, counts, on, c
               })}
             </g>
           ))}
+          {cityXY.length > 0 && cc && geo.centre[cc] && <g className="watch-cities" key={'cities' + cc}>
+            {cityXY.map(({ p, xy, i, r }) => {
+              const [cx, cy] = geo.centre[cc], on = city === p, label = cityLabels.get(p);
+              return (
+                <g key={p[1] + ',' + p[2]} transform={`translate(${xy[0]},${xy[1]}) scale(${1 / zt.k})`} className={'watch-city' + (on ? ' on' : city ? ' off' : '')}
+                  onMouseMove={e => cityTip(e, p)} onMouseLeave={() => setTip(null)} onClick={e => { e.stopPropagation(); setTip(null); setCity(on ? null : p); }}>
+                  {/* Each city flies out of the country's own dot */}
+                  <g className="watch-city-in" style={{ '--fx': `${(cx - xy[0]) * zt.k}px`, '--fy': `${(cy - xy[1]) * zt.k}px`, animationDelay: `${700 + Math.min(i, 40) * 18}ms` } as React.CSSProperties}>
+                    <circle r={r + 5} className="watch-city-halo" />
+                    <circle r={r} className="watch-city-dot" />
+                    {label && <text x={label === 'r' ? r + 4 : -r - 4} y={3.5} textAnchor={label === 'r' ? 'start' : 'end'} className="watch-city-l">{p[0]} <tspan className="n">{fmt(p[3])}</tspan></text>}
+                  </g>
+                </g>
+              );
+            })}
+            {city && (() => {
+              const at = cityXY.find(x => x.p === city);
+              if (!at) return null;
+              return (
+                <g className="watch-fan" key={'fan' + city[1] + city[2]} transform={`translate(${at.xy[0]},${at.xy[1]}) scale(${1 / zt.k})`}>
+                  {fan.map(({ d }, i) => <line key={'l' + i} x1={0} y1={0} x2={d[0]} y2={d[1]} style={{ animationDelay: `${i * 12}ms` }} />)}
+                  {fan.map(({ row, d }, i) => (
+                    <a key={i} href={`#/entity/${row[2][0][0]}/${encodeURIComponent(row[2][0][1])}`} onMouseMove={e => cityTip(e, city, row[0])} onMouseLeave={() => setTip(null)}>
+                      <g transform={`translate(${d[0]},${d[1]})`}><g className={'watch-fan-dot t' + row[1]} style={{ animationDelay: `${i * 12}ms` }}>
+                        {row[1] === 'V' ? <path d="M0,-4.5 L4,3 L-4,3 Z" /> : row[1] === 'A' ? <rect x={-3.4} y={-3.4} width={6.8} height={6.8} transform="rotate(45)" /> : <circle r={3.8} />}
+                      </g></g>
+                    </a>
+                  ))}
+                  <circle r={at.r} className="watch-city-dot" />
+                  <text y={-(9 * (1.6 + Math.sqrt(fan.length + 1)) + 10)} textAnchor="middle" className="watch-city-l big">{city[0]} <tspan className="n">{fmt(city[3])}</tspan></text>
+                </g>
+              );
+            })()}
+          </g>}
           {portXY.length > 0 && <g className="watch-ports">
             {portXY.filter(({ p }) => portMin.includes(p[4] || 'V')).map(({ p, xy }, i) => <circle key={i} cx={xy[0]} cy={xy[1]} r={(p[4] === 'L' ? 2.6 : p[4] === 'M' ? 1.9 : 1.3) / zt.k} onMouseMove={e => portTip(e, p)} onMouseLeave={() => setTip(null)} />)}
           </g>}
@@ -875,12 +964,23 @@ function WatchMap({ arcs, flagArcs, ports, mines, lanes, overlays, counts, on, c
         {overlays.has('corridors') && <span className="watch-leg"><i className="wdot sq" style={{ background: 'repeating-linear-gradient(45deg,var(--amber) 0 2px,transparent 2px 5px)' }} />Diversion corridors → Russia</span>}
         {lanePaths.length > 0 && <span className="watch-leg"><i style={{ display: 'inline-block', width: 14, height: 2, background: 'var(--blue)', opacity: 0.75 }} />Shipping lanes</span>}
         {mineXY.length > 0 && <span className="watch-leg"><svg viewBox="-5 -5 10 10" style={{ width: 9, height: 9, flex: "none" }}><path d="M0,-4 L3.6,2.6 L-3.6,2.6 Z" fill="var(--green)" /></svg>Critical minerals</span>}
+        {cityXY.length > 0 && <span className="watch-leg" title="Cities named in the published addresses of listed parties (positions: GeoNames, CC BY 4.0)"><i className="wdot" style={{ background: 'var(--map-city)', borderColor: 'var(--surface)' }} />Cities in listed addresses</span>}
         {portXY.length > 0 && <span className="watch-leg"><i className="wdot" style={{ background: 'var(--text-2)', width: 5, height: 5 }} />Ports</span>}
         {overlays.has('chokepoints') && <span className="watch-leg"><i className="wdot dia" style={{ background: 'var(--surface)', borderColor: 'var(--heading)' }} />Chokepoints</span>}
         {overlays.has('sts') && <span className="watch-leg"><i className="wdot ring" style={{ borderColor: 'var(--red)', borderStyle: 'dashed' }} />Ship-to-ship transfer areas</span>}
         {shownFlags.length > 0 && <span className="watch-leg"><i style={{ display: 'inline-block', width: 14, height: 3, borderRadius: 2, background: 'var(--violet)' }} />Vessel owners → flags</span>}
         {shownArcs.length > 0 && <span className="watch-leg" title="Coloured by the most common kind of link between the two countries"><i style={{ display: 'inline-block', width: 14, height: 3, borderRadius: 2, background: 'var(--rel-OWNERSHIP)' }} />Association arcs</span>}
       </div>
+      {tip?.city && (
+        <div className="tip on" style={{ left: tip.x, top: tip.y }}>
+          {tip.party ? <><div className="t">{tip.party}</div><div className="row"><span>{tip.city[0]}</span><span>{TYPE_LABEL[tip.city[5].find(r => r[0] === tip.party)?.[1] ?? 'O']}</span></div><div className="xs muted">Click to open the record</div></>
+            : <><div className="t">{tip.city[0]}</div>
+              <div className="row"><span>Listed parties with an address here</span><span className="num">{fmt(tip.city[3])}</span></div>
+              {tip.city[4] > 0 && <div className="row"><span>of them people</span><span className="num">{fmt(tip.city[4])}</span></div>}
+              <div className="xs muted">{city === tip.city ? 'Click to close' : 'Click to list them'}</div></>}
+        </div>
+      )}
+      {city && cc && <CityCard city={city} cc={cc} left={size.w < 720 ? 8 : cover.l + 16} onClose={() => setCity(null)} />}
       {tip?.place && (
         <div className="tip on" style={{ left: tip.x, top: tip.y, maxWidth: 260 }}>
           <div className="t">{tip.place.name}</div>
@@ -916,7 +1016,7 @@ function WatchMap({ arcs, flagArcs, ports, mines, lanes, overlays, counts, on, c
           {(Object.entries(tip.arc.by) as [RelType, number][]).sort((p, q) => q[1] - p[1]).map(([t, n]) => <div key={t} className="row"><span><i className="wdot" style={{ background: `var(--rel-${t})` }} /> {REL_LABEL[t]}</span><span className="num">{fmt(n)}</span></div>)}
         </div>
       )}
-      {tip && !tip.arc && !tip.place && !tip.flag && !tip.port && !tip.mine && (
+      {tip && !tip.arc && !tip.place && !tip.flag && !tip.port && !tip.mine && !tip.city && (
         <div className="tip on" style={{ left: tip.x, top: tip.y }}>
           <div className="t"><Flag cc={tip.cc} />{countryName(tip.cc)}</div>
           <div className="row"><span>Listed entities</span><span className="num">{fmt(SIEVE.countryByCc[tip.cc]?.total ?? 0)}</span></div>
@@ -927,6 +1027,36 @@ function WatchMap({ arcs, flagArcs, ports, mines, lanes, overlays, counts, on, c
           {LAYERS.map(l => counts[l][tip.cc] ? <div key={l} className="row"><span><i className="wdot" style={{ background: COLOR[l] }} /> {LABEL[l]}</span><span className="num">{fmt(counts[l][tip.cc])}</span></div> : null)}
         </div>
       )}
+    </div>
+  );
+}
+
+/** The parties with an address in a picked city: filter, open a record. */
+function CityCard({ city, cc, left, onClose }: { city: CityPlace; cc: string; left: number; onClose: () => void }) {
+  const [q, setQ] = useState('');
+  useEffect(() => setQ(''), [city]);
+  const rows = city[5], by: Record<string, number> = {};
+  for (const r of rows) by[r[1]] = (by[r[1]] ?? 0) + 1;
+  const n = q.trim().toLowerCase(), shown = (n ? rows.filter(r => r[0].toLowerCase().includes(n)) : rows).slice(0, 200);
+  return (
+    <div className="watch-city-card" style={{ left }} role="dialog" aria-label={`Listed parties in ${city[0]}`}>
+      <div className="wcc-h">
+        <div><div className="wcc-t">{city[0]}</div><div className="xs muted"><Flag cc={cc} />{countryName(cc)} · {fmt(city[3])} listed {city[3] === 1 ? 'party' : 'parties'} with an address here</div></div>
+        <button className="btn sm ghost" onClick={onClose} aria-label="Close">✕</button>
+      </div>
+      <div className="wcc-mix">{['E', 'I', 'V', 'A', 'O'].filter(t => by[t]).map(t => <span key={t}><i className={'wcc-k t' + t} />{fmt(by[t])} {t === 'I' ? (by[t] === 1 ? 'person' : 'people') : t === 'E' ? 'companies and organisations' : TYPE_LABEL[t].toLowerCase() + (by[t] === 1 ? '' : 's')}</span>)}</div>
+      {rows.length > 12 && <input className="input sm" placeholder={`Filter ${fmt(rows.length)} names`} value={q} onChange={e => setQ(e.target.value)} />}
+      <ul className="wcc-list">
+        {shown.map((r, i) => (
+          <li key={i}>
+            <i className={'wcc-k t' + r[1]} title={TYPE_LABEL[r[1]]} />
+            <Link to={`/entity/${r[2][0][0]}/${encodeURIComponent(r[2][0][1])}`}>{r[0]}</Link>
+            <span className="xs muted">{[...new Set(r[2].map(x => x[0].replace(/_/g, ' ')))].join(', ')}</span>
+          </li>
+        ))}
+        {!shown.length && <li className="muted xs">No name matches</li>}
+      </ul>
+      <div className="xs muted wcc-f">Placed at the city of the published address (city centre, GeoNames), not the street. People are listed here and never placed on the map on their own.</div>
     </div>
   );
 }
