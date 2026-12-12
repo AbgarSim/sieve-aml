@@ -6,7 +6,7 @@
   --link:#7CB8F0;--link-hover:#A9D2F8;--focus:#7CB8F0;
   --accent:#1D9E75;--accent-soft:rgba(29,158,117,.16);--accent-text:#3FC79B;
   --red:#F0716B;--red-soft:rgba(240,113,107,.14);--blue:#7CB8F0;--blue-soft:rgba(124,184,240,.14);--violet:#B9A2F5;--violet-soft:rgba(185,162,245,.15);--amber:#E8B04A;--amber-soft:rgba(232,176,74,.14);--green:#3FC79B;--green-soft:rgba(63,199,155,.14);
-  --map-0:#0F2744;--map-1:#185FA5;--map-2:#A4D3FA;--map-empty:#0C1A2D;--map-stroke:#1F3350;
+  --map-0:#0F2744;--map-1:#185FA5;--map-2:#A4D3FA;--map-empty:#14243a;--map-stroke:#22395a;--map-sea:#060e1a;--map-grid:#101e31;--lane:#5b7da6;
   --sel:rgba(124,184,240,.14);--skeleton:#152C47;--mark:rgba(29,158,117,.32);
   color-scheme:dark;
 }
@@ -17,7 +17,7 @@
   --link:#185FA5;--link-hover:#0F4A85;--focus:#185FA5;
   --accent:#1D9E75;--accent-soft:rgba(29,158,117,.12);--accent-text:#13694F;
   --red:#B91C1C;--red-soft:rgba(185,28,28,.10);--blue:#185FA5;--blue-soft:rgba(24,95,165,.10);--violet:#6D28D9;--violet-soft:rgba(109,40,217,.10);--amber:#92400E;--amber-soft:rgba(180,120,20,.14);--green:#15803D;--green-soft:rgba(21,128,61,.12);
-  --map-0:#DCEBFA;--map-1:#185FA5;--map-2:#042C53;--map-empty:#EEF2F7;--map-stroke:#FFFFFF;
+  --map-0:#DCEBFA;--map-1:#185FA5;--map-2:#042C53;--map-empty:#E3E9F1;--map-stroke:#FFFFFF;--map-sea:#FAFCFE;--map-grid:#E8EEF5;--lane:#6f8fb5;
   --sel:rgba(24,95,165,.10);--skeleton:#E8EEF5;--mark:rgba(29,158,117,.28);
   color-scheme:light;
 }
@@ -676,3 +676,11 @@ details.fold:not([open])>summary{border-bottom:0}
 .watch-live.down i{background:var(--amber)}
 @keyframes watch-live-pulse{0%,100%{opacity:1}50%{opacity:.35}}
 @media (prefers-reduced-motion: reduce){.watch-live.live i{animation:none}}
+
+/* Watch base map: the globe's outline as the sea, a faint graticule, a one-line legend */
+.watch-sphere{fill:var(--map-sea);stroke:var(--map-grid);stroke-width:1}
+.watch-graticule{fill:none;stroke:var(--map-grid);stroke-width:.6}
+.watch-map .legend{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;white-space:nowrap}
+.watch-map .legend::-webkit-scrollbar{display:none}
+.watch-map .legend .bar{flex:none;width:90px}
+.watch-map .legend>*{flex:none}
