@@ -17,6 +17,7 @@ import Payment from './pages/Payment';
 import Rescreen from './pages/Rescreen';
 import Dossier from './pages/Dossier';
 import History from './pages/History';
+import TestData from './pages/TestData';
 
 /** Sends an old address to where its page lives now, keeping the query. */
 function Moved({ to }: { to: string }) {
@@ -48,6 +49,7 @@ export default function App() {
       <Route path="/review/:year" element={<Review />} />
       <Route path="/downloads" element={<Downloads />} />
       <Route path="/history" element={<History />} />
+      <Route path="/testdata" element={<TestData />} />
       <Route path="/monitoring" element={<Monitoring />} />
       <Route path="/report" element={<Report />} />
       <Route path="/onboard" element={<Onboarding />} />
