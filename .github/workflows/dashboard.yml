@@ -163,6 +163,9 @@ jobs:
       - name: Extend the record history
         # The nights each record was published, carried over from the published spans.json: the Data "History" tab
         run: node dashboard/scripts/spans.mjs dashboard/dist/data https://sieveaml.org || echo "Record history not written"
+      - name: Write the spreadsheet lookup files
+        # Sanctioned records split by the first two letters of each word, read by =SIEVE() in Google Sheets (sheets/Sieve.gs)
+        run: node dashboard/scripts/lookup.mjs dashboard/dist/data || echo "Lookup files not written"
       - name: Fetch the World Port Index
         # NGA Pub. 150, US government, public domain: ports for the Sanctions watch map. Not reachable from the browser
         run: node dashboard/scripts/ports.mjs dashboard/dist/data || echo "Ports not written"
