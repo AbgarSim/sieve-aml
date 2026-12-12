@@ -838,3 +838,52 @@ details.fold:not([open])>summary{border-bottom:0}
 .pay-risk{display:flex;gap:6px;align-items:center;color:var(--amber)}
 .pay-notes{margin-top:2px}
 @media (max-width:1024px){.pay-grid{grid-template-columns:minmax(0,1fr)}.pay-in{position:static}.pay-text{min-height:240px}}
+
+/* Sanctions watch map, warm and raised: a sheet of land lifted off a dark sea, with an edge and a soft shadow,
+   shaded relief blended over the countries, a halftone dot screen, paper grain, and the country under the pointer
+   rising further. The colours change only on the map; the rest of the site keeps its theme. */
+[data-theme="dark"] .watch{
+  --map-sea:#0d1016;--map-out:#0d1016;--map-grid:rgba(232,206,160,.045);--map-empty:#2b2721;--map-side:#120f0b;--map-shadow:rgba(0,0,0,.9);
+  --map-stroke:rgba(13,16,22,.85);--map-0:#3b3329;--map-1:#cf9b52;--lane:#8a7655;--map-dot:rgba(255,238,205,.13);--map-rim:rgba(255,236,200,.75);
+  --relief-blend:soft-light;--relief-opacity:1;--grain-opacity:.045;
+}
+[data-theme="light"] .watch{
+  --map-sea:#f2ede4;--map-out:#f2ede4;--map-grid:rgba(90,70,40,.07);--map-empty:#e6dccb;--map-side:#c4b293;--map-shadow:rgba(90,66,30,.45);
+  --map-stroke:rgba(255,251,243,.95);--map-0:#e9dcc2;--map-1:#8e592a;--lane:#a68f6a;--map-dot:rgba(70,45,20,.16);--map-rim:rgba(58,40,20,.7);
+  --relief-blend:multiply;--relief-opacity:.42;--grain-opacity:.1;
+}
+.watch-land-shadow{fill:var(--map-shadow);opacity:.9}
+.watch-stage,.watch .watch-map.map-wrap{background:var(--map-out)}
+.watch-land-edge{fill:var(--map-side)}
+.watch-land-base{fill:var(--map-empty)}
+.watch-relief{mix-blend-mode:var(--relief-blend);opacity:var(--relief-opacity)}
+.watch-halftone{opacity:.9}
+.watch-lifted{animation:watch-rise .22s ease-out both}
+.watch-lifted-rim{stroke:var(--map-rim);stroke-width:1.1}
+.watch-lifted.sel .watch-lifted-rim{stroke-width:1.6}
+@keyframes watch-rise{from{transform:translate(0,0);opacity:.4}}
+.watch-map.map-wrap{position:relative;isolation:isolate}
+.watch-map.map-wrap::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:1;opacity:var(--grain-opacity);mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.watch-map.map-wrap::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at 45% 40%,transparent 55%,color-mix(in srgb,var(--map-sea) 70%,transparent) 100%)}
+.watch-map .legend,.watch-map .watch-zoom,.watch-map .tip{z-index:2}
+@media (prefers-reduced-motion:reduce){.watch-lifted{animation:none}}
+/* Movement: a short bright stroke travels along each line, from the issuing or owning country to the other end. */
+.watch-flow{stroke-dasharray:.06 .94;stroke-dashoffset:1;stroke-linecap:round;opacity:.85;animation:watch-flow 3s linear infinite}
+.watch-flow.slow{animation-duration:5s;opacity:.6}
+.watch-flow.ember{stroke-dasharray:.1 .9;animation:watch-flow 6s cubic-bezier(.4,0,.6,1) infinite;opacity:0;filter:drop-shadow(0 0 3px var(--red))}
+@keyframes watch-flow{0%{stroke-dashoffset:1;opacity:0}8%{opacity:.85}85%{opacity:.85}100%{stroke-dashoffset:-.06;opacity:0}}
+.watch-ember{animation:watch-hub-in 1.2s ease both}
+@media (prefers-reduced-motion:reduce){.watch-flow{display:none}}
+/* Selection and camera: shading changes fade, other countries step back when one is picked, the picked country
+   springs up and sends out a ripple, and the map settles in when the page opens. */
+.watch-countries{transition:opacity .6s ease}
+.watch-countries path{transition:fill .6s ease,fill-opacity .6s ease,stroke .3s ease}
+.watch-countries.dim{opacity:.62}
+.watch-lifted.sel{animation:watch-spring .6s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes watch-spring{0%{transform:translate(0,0);opacity:.5}}
+.watch-ripple circle{fill:none;stroke:var(--map-rim);stroke-width:1.4;opacity:0;transform-box:fill-box;transform-origin:center;animation:watch-ripple 1.8s cubic-bezier(.2,.6,.3,1) 2}
+@keyframes watch-ripple{0%{transform:scale(.3);opacity:.9}100%{transform:scale(5);opacity:0}}
+.watch-mapbox .watch-map svg{animation:watch-settle 1.6s cubic-bezier(.2,.7,.2,1) both;transform-origin:50% 50%}
+@keyframes watch-settle{0%{opacity:0;transform:scale(1.08)}60%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.watch-countries,.watch-countries path{transition:none}.watch-lifted.sel,.watch-ripple circle,.watch-mapbox .watch-map svg{animation:none}}
