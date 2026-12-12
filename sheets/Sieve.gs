@@ -63,7 +63,7 @@ function sieveNorm_(s) {
 }
 function sieveBucketsOf_(q) {
   var seen = {};
-  q.split(' ').forEach(function (w) { if (w.length >= 2 && /^[a-z0-9]{2}/.test(w)) seen[w.slice(0, 2)] = true; });
+  q.split(' ').forEach(function (w) { if (w.length >= 2 && /^[a-z0-9]{2}/.test(w)) seen[/^[a-z0-9]{3}/.test(w) ? w.slice(0, 3) : w.slice(0, 2)] = true; });
   return Object.keys(seen);
 }
 

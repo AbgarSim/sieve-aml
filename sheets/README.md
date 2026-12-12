@@ -27,9 +27,9 @@ contradicting fact is a Match, anything else above the threshold a Review.
 
 ## How it works and what it sends
 
-The function needs no account or key. It reads small public files from the Sieve site, `data/lookup/<xx>.json`,
-one per two-letter start of the words in your names, and keeps them in the script's cache for six hours. Your
-names never leave Google's servers: only the two-letter file names are requested. Only Latin-script names and
+The function needs no account or key. It reads small public files from the Sieve site, `data/lookup/<xxx>.json`,
+one per three-letter start of the words in your names, and keeps them in the script's cache for six hours. Your
+names never leave Google's servers: only the three-letter file names are requested. Only Latin-script names and
 aliases of sanctioned records are in the files. The lists' own publications are authoritative.
 
 To use your own Sieve dashboard, change `SIEVE_SITE` at the top of the file.
