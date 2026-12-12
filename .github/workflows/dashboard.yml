@@ -166,6 +166,12 @@ jobs:
       - name: Write the spreadsheet lookup files
         # Sanctioned records split by the first two letters of each word, read by =SIEVE() in Google Sheets (sheets/Sieve.gs)
         run: node dashboard/scripts/lookup.mjs dashboard/dist/data || echo "Lookup files not written"
+      - name: Place listed records at their cities
+        # GeoNames cities1000 (CC BY 4.0) city centres for the published addresses: the Watch map's city dots in a selected country
+        run: |
+          curl -sSfL --retry 3 -o /tmp/cities1000.zip https://download.geonames.org/export/dump/cities1000.zip \
+            && unzip -oq /tmp/cities1000.zip -d /tmp \
+            && node dashboard/scripts/places.mjs dashboard/dist/data /tmp/cities1000.txt || echo "Places not written"
       - name: Fetch the World Port Index
         # NGA Pub. 150, US government, public domain: ports for the Sanctions watch map. Not reachable from the browser
         run: node dashboard/scripts/ports.mjs dashboard/dist/data || echo "Ports not written"

@@ -748,7 +748,7 @@ details.fold:not([open])>summary{border-bottom:0}
   .watch-tools .seg button{padding:0 8px}
   .watch-stage .watch-zoom{display:none}
   .watch-stage .watch-map .legend{display:none}
-  .watch-panel,.watch-drawer{left:0;right:0;top:auto;bottom:0;width:auto;max-height:78%;border-radius:16px 16px 0 0}
+  .watch-panel,.watch-drawer{left:0;right:0;top:auto;bottom:0;width:auto;max-height:50%;border-radius:16px 16px 0 0}
 
 }
 
@@ -844,12 +844,12 @@ details.fold:not([open])>summary{border-bottom:0}
    rising further. The colours change only on the map; the rest of the site keeps its theme. */
 [data-theme="dark"] .watch{
   --map-sea:#0d1016;--map-out:#0d1016;--map-grid:rgba(232,206,160,.045);--map-empty:#2b2721;--map-side:#120f0b;--map-shadow:rgba(0,0,0,.9);
-  --map-stroke:rgba(13,16,22,.85);--map-0:#3b3329;--map-1:#cf9b52;--lane:#8a7655;--map-dot:rgba(255,238,205,.13);--map-rim:rgba(255,236,200,.75);
+  --map-stroke:rgba(13,16,22,.85);--map-0:#3b3329;--map-1:#cf9b52;--lane:#8a7655;--map-dot:rgba(255,238,205,.13);--map-rim:rgba(255,236,200,.75);--map-city:#ffe7b8;--map-city-ink:#16120d;
   --relief-blend:soft-light;--relief-opacity:1;--grain-opacity:.045;
 }
 [data-theme="light"] .watch{
   --map-sea:#f2ede4;--map-out:#f2ede4;--map-grid:rgba(90,70,40,.07);--map-empty:#e6dccb;--map-side:#c4b293;--map-shadow:rgba(90,66,30,.45);
-  --map-stroke:rgba(255,251,243,.95);--map-0:#e9dcc2;--map-1:#8e592a;--lane:#a68f6a;--map-dot:rgba(70,45,20,.16);--map-rim:rgba(58,40,20,.7);
+  --map-stroke:rgba(255,251,243,.95);--map-0:#e9dcc2;--map-1:#8e592a;--lane:#a68f6a;--map-dot:rgba(70,45,20,.16);--map-rim:rgba(58,40,20,.7);--map-city:#3a2f24;--map-city-ink:#fbf6ec;
   --relief-blend:multiply;--relief-opacity:.42;--grain-opacity:.1;
 }
 .watch-land-shadow{fill:var(--map-shadow);opacity:.9}
@@ -887,6 +887,44 @@ details.fold:not([open])>summary{border-bottom:0}
 .watch-mapbox .watch-map svg{animation:watch-settle 1.6s cubic-bezier(.2,.7,.2,1) both;transform-origin:50% 50%}
 @keyframes watch-settle{0%{opacity:0;transform:scale(1.08)}60%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.watch-countries,.watch-countries path{transition:none}.watch-lifted.sel,.watch-ripple circle,.watch-mapbox .watch-map svg{animation:none}}
+
+/* Cities of a selected country: its one dot splits into the cities named in its listed parties' addresses; a picked
+   city fans out into its companies, vessels and aircraft, and a card lists every party there, people included. */
+.watch-faded{opacity:.12;transition:opacity .5s ease}
+.watch-city{cursor:pointer}
+.watch-city-in{animation:watch-city-out .7s cubic-bezier(.2,.9,.3,1.25) both}
+@keyframes watch-city-out{from{transform:translate(var(--fx),var(--fy)) scale(.3);opacity:0}}
+.watch-city-dot{fill:var(--map-city);fill-opacity:.92;stroke:var(--map-city-ink);stroke-width:1.2}
+.watch-city-halo{fill:var(--map-city);opacity:.14;transition:opacity .2s}
+.watch-city:hover .watch-city-halo,.watch-city.on .watch-city-halo{opacity:.35}
+.watch-city.off{opacity:.35}
+.watch-city-l{font:600 11px var(--font-mono,ui-monospace),monospace;fill:var(--heading);paint-order:stroke;stroke:var(--map-sea);stroke-width:3.5px;stroke-linejoin:round;pointer-events:none;letter-spacing:.02em}
+.watch-city-l.big{font-size:13px}
+.watch-city-l .n{font-weight:400;fill:var(--text-2)}
+.watch-fan line{stroke:var(--map-city);stroke-opacity:.35;stroke-width:.8;animation:watch-fan-line .45s ease-out both}
+@keyframes watch-fan-line{from{stroke-opacity:0}}
+.watch-fan-dot{animation:watch-fan-out .5s cubic-bezier(.2,.9,.3,1.4) both;cursor:pointer}
+@keyframes watch-fan-out{from{transform:scale(0);opacity:0}}
+.watch-fan-dot>*{fill:var(--map-city);stroke:var(--map-city-ink);stroke-width:1}
+.watch-fan-dot.tV>*{fill:var(--violet)}.watch-fan-dot.tA>*{fill:var(--blue)}.watch-fan-dot.tO>*{fill:var(--text-2)}
+.watch-fan a:hover .watch-fan-dot>*{stroke:var(--accent);stroke-width:2}
+.watch-city-card{position:absolute;z-index:3;bottom:64px;width:340px;max-width:calc(100% - 16px);max-height:min(460px,calc(100% - 180px));display:flex;flex-direction:column;gap:8px;padding:12px 14px;
+  background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(10px);border:1px solid var(--border-strong);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.35);animation:watch-hub-in .3s ease both}
+.wcc-h{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.wcc-h .xs{display:flex;align-items:center;gap:5px}
+.wcc-t{font-size:17px;font-weight:600;color:var(--heading)}
+.wcc-mix{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--text-2)}
+.wcc-mix span{display:inline-flex;align-items:center;gap:5px}
+.wcc-k{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none;background:var(--map-city);border:1px solid var(--map-city-ink)}
+.wcc-k.tI{background:transparent;border:1.5px solid var(--text-2)}.wcc-k.tV{background:var(--violet)}.wcc-k.tA{background:var(--blue);border-radius:1px;transform:rotate(45deg)}.wcc-k.tO{background:var(--text-2)}
+.watch-city-card input{background:var(--surface-2,transparent);border:1px solid var(--border);border-radius:6px;padding:6px 8px;color:var(--text);font:inherit;font-size:13px;outline:0}
+.wcc-list{list-style:none;margin:0;padding:0;overflow:auto;min-height:0;flex:1}
+.wcc-list li{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--border);font-size:13px}
+.wcc-list li>.xs{grid-column:2}
+.wcc-list a{color:var(--heading);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wcc-f{line-height:1.4}
+@media (max-width:719px){.watch-city-card{top:132px;bottom:calc(50% + 8px);max-height:none}.wcc-f{display:none}}
+@media (prefers-reduced-motion:reduce){.watch-city-in,.watch-fan-dot,.watch-fan line{animation:none}}
 
 /* Daily rescreen (#/rescreen): the customer file and the check on the left, results on the right */
 .rs-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:16px;align-items:start}
