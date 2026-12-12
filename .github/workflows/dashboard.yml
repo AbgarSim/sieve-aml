@@ -157,6 +157,9 @@ jobs:
       - name: Write the year in review
         # Listings the lists date to this year, enforcement actions and notices: review-<year>.json for the Watch "Year in review" tab
         run: node dashboard/scripts/review.mjs dashboard/dist/data || echo "Year in review not written"
+      - name: Zip the browser extension
+        # extension/, offered on the site as sieve-extension.zip until it is in the browser stores
+        run: (cd extension && zip -qr ../dashboard/dist/sieve-extension.zip . -x README.md) || echo "Extension not zipped"
       - name: Extend the record history
         # The nights each record was published, carried over from the published spans.json: the Data "History" tab
         run: node dashboard/scripts/spans.mjs dashboard/dist/data https://sieveaml.org || echo "Record history not written"

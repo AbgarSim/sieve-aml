@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Sieve</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header>
+    <img src="icons/32.png" alt="" width="20" height="20" />
+    <b>SIEVE</b><span>sanctions screening</span>
+  </header>
+  <form id="f">
+    <input id="q" type="search" placeholder="Name of a person, company or vessel" aria-label="Name" autocomplete="off" autofocus />
+    <button type="submit">Screen</button>
+  </form>
+  <p class="tip">Or select a name on any page and right-click <b>Screen with Sieve</b>, press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>, or type <kbd>sieve</kbd> and a name in the address bar.</p>
+  <section id="recent" hidden>
+    <h2>Recent <button id="clear" type="button">Clear</button></h2>
+    <ul id="list"></ul>
+  </section>
+  <details>
+    <summary>Settings</summary>
+    <label>Sieve site <input id="site" type="url" placeholder="https://sieveaml.org/" /></label>
+    <label class="row"><input id="window" type="checkbox" /> Open results in a small window beside the page</label>
+  </details>
+  <footer>Names go only to the Sieve page that opens; the screening runs in that page, in your browser. Recent names stay on this device.</footer>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
