@@ -17,6 +17,11 @@ on:
         description: 'Comma-separated list sources to fetch (empty for all). A partial run is not published.'
         required: false
         default: ''
+      post:
+        description: 'Post the night to Bluesky, Mastodon and Telegram (scheduled runs always do; a night is posted once)'
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -131,6 +136,10 @@ jobs:
         env:
           # Address of the live events service (sieve-events); empty keeps the site on nightly data only
           VITE_EVENTS_URL: ${{ vars.SIEVE_EVENTS_URL }}
+          # Profile links in the footer, one per account the nightly post goes to (empty hides it)
+          VITE_BLUESKY_URL: ${{ vars.SIEVE_BLUESKY_URL }}
+          VITE_MASTODON_URL: ${{ vars.SIEVE_MASTODON_URL }}
+          VITE_TELEGRAM_URL: ${{ vars.SIEVE_TELEGRAM_URL }}
         run: |
           npm ci
           npm run build
@@ -165,6 +174,19 @@ jobs:
         # Link-preview pictures and pages for the plain view and each story (share/, v/), the README hero and og-image.jpg
         working-directory: dashboard
         run: node scripts/share-images.mjs dist https://sieveaml.org || echo "Share pictures not taken"
+      - name: Post the night to Bluesky, Mastodon and Telegram
+        # Only a full run that will be published, on schedule or when asked; each network is skipped while its secrets are unset.
+        # Writes data/posted.json, so the same night is never posted twice.
+        if: ${{ github.event.inputs.sources == '' && (github.event_name == 'schedule' || github.event.inputs.post == 'true') }}
+        working-directory: dashboard
+        env:
+          BLUESKY_HANDLE: ${{ vars.SIEVE_BLUESKY_HANDLE }}
+          BLUESKY_APP_PASSWORD: ${{ secrets.SIEVE_BLUESKY_APP_PASSWORD }}
+          MASTODON_URL: ${{ vars.SIEVE_MASTODON_SERVER }}
+          MASTODON_TOKEN: ${{ secrets.SIEVE_MASTODON_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.SIEVE_TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ vars.SIEVE_TELEGRAM_CHAT_ID }}
+        run: node scripts/post-night.mjs dist https://sieveaml.org || echo "Night not posted"
       - uses: actions/upload-artifact@v4
         with:
           name: dashboard-site
