@@ -492,9 +492,10 @@ function WatchMap({ arcs, flagArcs, ports, mines, lanes, overlays, counts, on, c
 
   const geo = useMemo(() => {
     if (!features) return null;
-    // Mercator fitted to the land without Antarctica: a taller map that fills a wide screen.
+    // Equal Earth, an equal-area projection: countries keep their true relative size (Mercator draws Russia three to four
+    // times too large). Fitted to the land without Antarctica so the inhabited world fills the frame.
     const land = { type: 'FeatureCollection', features: features.filter(f => f.id !== '010') } as unknown as d3.ExtendedFeatureCollection;
-    const projection = d3.geoMercator().fitExtent([[8, 8], [size.w - 8, size.h - 8]], land);
+    const projection = d3.geoEqualEarth().fitExtent([[12, 12], [size.w - 12, size.h - 12]], land);
     const path = d3.geoPath(projection);
     const max = d3.max(SIEVE.countries, c => c.total) ?? 1;
     const base = d3.scaleSequentialSqrt(d3.interpolateRgbBasis([cssVar('--map-0'), cssVar('--map-1')])).domain([0, max]);
@@ -506,7 +507,8 @@ function WatchMap({ arcs, flagArcs, ports, mines, lanes, overlays, counts, on, c
     for (const f of features) { const c = ISO_BY_NUMERIC[f.id]; if (c) { const p = projection(d3.geoCentroid(f)); if (p) centre[c] = p; } }
     const omax = Math.max(1, ...Object.values(owned ?? {}).map(l => l.length));
     const own = d3.scaleSequentialSqrt(d3.interpolateRgbBasis([cssVar('--map-0'), cssVar('--red')])).domain([0, omax]);
-    return { projection, path, base, flags, fmax, exp, emax, own, omax, centre, features: features.filter(f => f.id !== '010') };
+    const sphere = path({ type: 'Sphere' }) ?? '', graticule = path(d3.geoGraticule10()) ?? '';
+    return { sphere, graticule, projection, path, base, flags, fmax, exp, emax, own, omax, centre, features: features.filter(f => f.id !== '010') };
   }, [features, size, theme, owned]);
 
   useEffect(() => {
@@ -611,6 +613,8 @@ function WatchMap({ arcs, flagArcs, ports, mines, lanes, overlays, counts, on, c
           </defs>
           <rect width={size.w} height={size.h} fill="transparent" onClick={() => onSelect(null)} />
           <g transform={zt.toString()}>
+          <path className="watch-sphere" d={geo.sphere} onClick={() => onSelect(null)} />
+          <path className="watch-graticule" d={geo.graticule} vectorEffect="non-scaling-stroke" pointerEvents="none" />
           {geo.features.map((f, i) => {
             const c = ISO_BY_NUMERIC[f.id], total = c ? SIEVE.countryByCc[c]?.total ?? 0 : 0;
             const lvl = c ? riskLevel(c) : 0, w = c ? watched.has(c) : false;
@@ -622,7 +626,7 @@ function WatchMap({ arcs, flagArcs, ports, mines, lanes, overlays, counts, on, c
               style={{ cursor: c ? 'pointer' : 'default' }} onMouseMove={e => c && move(e, c)} onMouseLeave={() => setTip(null)} onClick={() => c && onSelect(c === cc ? null : c)} />;
           })}
           {lanePaths.length > 0 && <g className="watch-lanes" pointerEvents="none">
-            {lanePaths.filter(({ i }) => i < 2 || zt.k >= 3).map(({ i, d }) => <path key={i} d={d} fill="none" stroke="var(--blue)" strokeOpacity={[0.6, 0.3, 0.18][i]} strokeWidth={[1.4, 0.8, 0.5][i]} vectorEffect="non-scaling-stroke" />)}
+            {lanePaths.filter(({ i }) => i < 2 || zt.k >= 3).map(({ i, d }) => <path key={i} d={d} fill="none" stroke="var(--lane)" strokeOpacity={[0.5, 0.22, 0.16][i]} strokeWidth={[1.1, 0.6, 0.45][i]} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />)}
           </g>}
           {overlays.has('corridors') && <g className="watch-corridors" pointerEvents="none">
             {geo.features.filter(f => CORRIDORS[ISO_BY_NUMERIC[f.id]]).map(f => <path key={f.id} d={geo.path(f) ?? ''} fill="url(#watch-hatch)" fillOpacity={0.35 + 0.2 * CORRIDORS[ISO_BY_NUMERIC[f.id]]} stroke="var(--amber)" strokeWidth={0.8} vectorEffect="non-scaling-stroke" />)}
@@ -661,7 +665,7 @@ function WatchMap({ arcs, flagArcs, ports, mines, lanes, overlays, counts, on, c
             <g key={p.id} className={'watch-place ' + p.kind} transform={`translate(${p.x},${p.y}) scale(${1 / zt.k})`} onMouseMove={e => move(e, '', undefined, p)} onMouseLeave={() => setTip(null)} style={{ cursor: 'help' }}>
               {p.kind === 'sts'
                 ? <><circle r={11} fill="var(--red)" fillOpacity={0.12} stroke="var(--red)" strokeWidth={1.4} strokeDasharray="3 2" /><text y={3.5} textAnchor="middle" className="watch-place-t">STS</text></>
-                : <><rect x={-4.5} y={-4.5} width={9} height={9} transform="rotate(45)" fill="var(--surface)" stroke="var(--heading)" strokeWidth={1.4} /><text x={8} y={3.5} className="watch-place-l">{p.name.replace(/ \(.*\)| and SUMED pipeline/g, '')}</text></>}
+                : <><rect x={-4.5} y={-4.5} width={9} height={9} transform="rotate(45)" fill="var(--surface)" stroke="var(--heading)" strokeWidth={1.4} />{zt.k >= 2.5 && <text x={8} y={3.5} className="watch-place-l">{p.name.replace(/ \(.*\)| and SUMED pipeline/g, '')}</text>}</>}
             </g>
           ))}
           </g>
