@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Records the demo of a built site: a browser walkthrough (video, GIF and screenshots) of the
-// dashboard (About, overview, search, profile, association graph, source page, what changed,
-// enforcement monitoring and the report form), REST calls against a running Vert.x server, one CLI screening, and manifest.json.
+// dashboard (the sanctions watch map with a story and a country, screening a name, the profile,
+// association graph and dossier, a payment check, the year in review, what changed, enforcement,
+// the data overview, a list's page and the light theme), REST calls against a running Vert.x server, one CLI screening, and manifest.json.
 //
 //   node demo/record.mjs --site http://localhost:4173/ [--api http://localhost:8080 | none]
 //        [--cli sieve-cli/target/sieve-cli-0.1.0-SNAPSHOT.jar | none] [--out dist/demo]
@@ -103,7 +104,7 @@ async function walkthrough() {
     const b = await loc.boundingBox();
     if (b) await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 25 });
   };
-  const scrollTo = loc => loc.evaluate(el => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 76, behavior: 'smooth' }));
+  const scrollTo = loc => loc.evaluate(el => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 112, behavior: 'smooth' }));
   const go = hash => page.evaluate(h => { window.scrollTo({ top: 0 }); location.hash = h; }, hash);
   const step = async (id, title, caption, fn) => {
     const s = { id, title, caption, at: at() };
@@ -133,29 +134,30 @@ async function walkthrough() {
   };
 
   async function record() {
-  await page.goto(site + '#/about', { waitUntil: 'networkidle' });
-  await page.waitForSelector('.about-hero h1');
-  await page.mouse.move(720, 460);
-  await pause(800);
+  await page.goto(site, { waitUntil: 'networkidle' });
+  await page.waitForSelector('.watch-headline b');
+  await page.mouse.move(900, 22); // on the header, where no map tooltip opens
 
-  await step('about', 'About', 'Sieve: open-source sanctions screening, rebuilt every night from the official lists', async () => {
-    await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
-    await pause(2500);
-    const shotName = await shot('about.png');
-    await page.evaluate(() => window.scrollBy({ top: 700, behavior: 'smooth' }));
-    await pause(2500);
-    return shotName;
+  await step('watch', 'Sanctions watch', 'The sanctions watch: the latest night\'s new listings, drawn from each authority to the countries they concern', async () => {
+    // The site opens by drawing the latest night's listings as lines from each authority
+    await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {});
+    await pause(6500);
+    return shot('watch.png');
   });
 
-  await step('overview', 'Overview', `${fmt(overview.totalEntities)} records from ${manifestSources()} lists, fetched and counted overnight`, async () => {
-    await go('#/data');
-    await page.waitForSelector('#overview .kpi');
-    await pause(2500);
-    const shotName = await shot('overview.png');
-    await scrollTo(page.locator('#map'));
-    await pause(3500);
-    await scrollTo(page.locator('#composition'));
-    await pause(3000);
+  await step('story', 'Stories on the map', 'Stories put a program on the map: the Iran shadow fleet, with chokepoints, transfer areas and vessel flags', async () => {
+    const btn = page.locator('.watch-story', { hasText: 'Iran shadow fleet' });
+    if (await btn.count()) {
+      await glide(btn.first());
+      await pause(400);
+      await btn.first().click();
+    }
+    await pause(4500);
+    const shotName = await shot('watch-story.png');
+    // Pick a country: its dot splits into the cities of the listed addresses and the feed narrows to it
+    await go('#/?country=IR');
+    await pause(4500);
+    await shot('watch-country.png');
     return shotName;
   });
 
@@ -189,7 +191,7 @@ async function walkthrough() {
     const shotName = await shot('entity.png');
     for (const h of ['Sanctions and listings', 'Relations']) {
       const loc = page.locator(`h3:text-is("${h}")`);
-      if (await loc.count()) { await scrollTo(loc.first()); await pause(3500); }
+      if (await loc.count()) { await scrollTo(loc.first()); await pause(3000); }
     }
     return shotName;
   });
@@ -209,21 +211,47 @@ async function walkthrough() {
     // Aim at the disc, not the group, whose box includes the label beside it
     if (n > 0) {
       await glide(nodes.first().locator('circle.disc'));
-      await pause(2000);
+      await pause(1500);
       if (n > 1) {
         const disc = nodes.nth(1).locator('circle.disc');
         const b = await disc.boundingBox();
-        if (b) { await glide(disc); await pause(1200); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await pause(2500); }
+        if (b) { await glide(disc); await pause(1000); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await pause(2500); }
       }
     }
     return shotName;
   });
 
-  await step('source', 'Each list has its own page', `${sourceName(entity.source)}: publisher, coverage, programs and freshness`, async () => {
-    await go(`#/source/${entity.source}`);
-    await page.waitForSelector('.ehd h1');
+  await step('dossier', 'Investigation dossier', 'An investigation dossier for any listed party, ready to print or save as a PDF', async () => {
+    await go(`#/entity/${entity.source}/${encodeURIComponent(entity.id)}/dossier`);
+    await page.waitForSelector('h1');
+    await settle();
+    return shot('dossier.png');
+  });
+
+  await step('payment', 'Checking a payment', 'A payment message checked in the browser: every party and bank on its route screened', async () => {
+    await go('#/payment');
+    await page.waitForSelector('.pay-text');
+    await pause(1200);
+    const btn = page.locator('button.btn.sm', { hasText: 'Listed parties' });
+    if (await btn.count()) {
+      await glide(btn.first());
+      await pause(400);
+      await btn.first().click();
+    }
+    await page.locator('.pay-verdict .card-b p.small').first().waitFor({ timeout: 120000 }).catch(() => {});
     await pause(3000);
-    return shot('source.png');
+    const shotName = await shot('payment.png');
+    await page.evaluate(() => window.scrollBy({ top: 600, behavior: 'smooth' }));
+    await pause(2500);
+    return shotName;
+  });
+
+  await step('review', 'The year in review', `Sanctions ${new Date().getUTCFullYear()} in review: every new listing of the year, by authority and country`, async () => {
+    await go('#/review');
+    await page.waitForSelector('.rv-hud h1');
+    await settle();
+    await pause(2500);
+    return shot('review.png');
   });
 
   await step('changes', 'What changed overnight', 'What changed overnight: new listings, delistings and changed records, per list', async () => {
@@ -233,34 +261,44 @@ async function walkthrough() {
     return shot('changes.png');
   });
 
-  await step('monitoring', 'Sanctions enforcement', 'Sanctions enforcement: published penalties and criminal cases from six authorities, on a map', async () => {
+  await step('monitoring', 'Sanctions enforcement', 'Sanctions enforcement: published penalties and criminal cases, with news marked unverified', async () => {
     await go('#/monitoring');
     await page.waitForSelector('.page h1');
     await settle();
     const shotName = await shot('monitoring.png');
     await page.evaluate(() => window.scrollBy({ top: 800, behavior: 'smooth' }));
-    await pause(3000);
+    await pause(2500);
     return shotName;
   });
 
-  await step('report', 'Reporting a suspected breach', 'Anyone can report a suspected breach with its public sources; reports are published only after review', async () => {
-    await go('#/report');
-    await page.waitForSelector('.page h1');
-    await pause(3000);
-    return shot('report.png');
-  });
-
-  await step('light', 'Rebuilt every night', 'Rebuilt every night from the current code, in dark and light', async () => {
+  await step('overview', 'The data', `${fmt(overview.totalEntities)} records from ${manifestSources()} official lists, fetched and checked every night`, async () => {
     await go('#/data');
     await page.waitForSelector('#overview .kpi');
-    await pause(1200);
+    await pause(2500);
+    const shotName = await shot('overview.png');
+    await scrollTo(page.locator('#composition'));
+    await pause(2500);
+    return shotName;
+  });
+
+  await step('source', 'Each list has its own page', `${sourceName(entity.source)}: publisher, coverage, programs and freshness`, async () => {
+    await go(`#/source/${entity.source}`);
+    await page.waitForSelector('.ehd h1');
+    await pause(2500);
+    return shot('source.png');
+  });
+
+  await step('light', 'Dark and light', 'Rebuilt every night from the current code, in dark and light', async () => {
+    await go('#/');
+    await page.waitForSelector('.watch-headline b');
+    await pause(1500);
     const toggle = page.locator('button[aria-label="Toggle theme"]');
     await glide(toggle);
     await toggle.click();
-    await pause(2500);
-    const shotName = await shot('overview-light.png');
+    await pause(3000);
+    const shotName = await shot('watch-light.png');
     await say('');
-    await pause(1000);
+    await pause(800);
     return shotName;
   });
 
@@ -268,19 +306,26 @@ async function walkthrough() {
   }
 }
 
-/** The GIF covers the search, profile and graph steps, encoded coarser, then cut shorter, until it fits the budget. */
+/**
+ * The GIF covers screening a name through the payment check (the map, which the README shows as its
+ * hero picture, is too detailed to fit a sharp GIF): cut shorter, then encoded coarser, until it fits the budget.
+ */
 function makeGif(webm, steps) {
-  const from = Math.round(Math.max(0, (steps.find(s => s.id === 'search')?.at ?? 0) - 0.3) * 10) / 10;
-  const ends = [steps.find(s => s.id === 'source')?.at, steps.find(s => s.id === 'graph')?.at].filter(t => t > from);
+  const at = id => steps.find(s => s.id === id)?.at;
+  const from = Math.round(Math.max(0, (at('search') ?? 0) - 0.3) * 10) / 10;
+  const ends = [at('review'), at('dossier'), at('graph')].filter(t => t > from);
   if (!ends.length) ends.push(steps.at(-1).at);
   const file = path.join(stage, 'walkthrough.gif');
   let last = null;
-  for (const to of ends) {
-    for (const [width, fps, colors] of [[720, 8, 128], [640, 6, 96], [560, 5, 64], [480, 4, 48]]) {
-      ffmpeg(['-ss', String(from), '-t', String(to - from), '-i', webm, '-vf',
-        `fps=${fps},scale=${width}:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=${colors}:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle`, file]);
-      last = { file: 'walkthrough.gif', bytes: fs.statSync(file).size, from, to, width, fps };
-      if (last.bytes <= GIF_BUDGET) return last;
+  // A sharp GIF that stops earlier reads better than a blurred one that runs to the end
+  for (const rungs of [[[720, 8, 128], [640, 6, 96]], [[560, 5, 64], [480, 4, 48]]]) {
+    for (const to of ends) {
+      for (const [width, fps, colors] of rungs) {
+        ffmpeg(['-ss', String(from), '-t', String(to - from), '-i', webm, '-vf',
+          `fps=${fps},scale=${width}:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=${colors}:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle`, file]);
+        last = { file: 'walkthrough.gif', bytes: fs.statSync(file).size, from, to, width, fps };
+        if (last.bytes <= GIF_BUDGET) return last;
+      }
     }
   }
   return { ...last, overBudget: true };
