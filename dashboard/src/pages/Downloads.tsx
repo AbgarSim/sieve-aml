@@ -76,6 +76,9 @@ function Body({ index }: { index: DownloadIndex }) {
           <p className="small" style={{ marginBottom: 8 }}>Tonight's records that were <b>added</b> to a list, <b>removed</b> from it or <b>changed</b>, compared with the night before. A list that failed to load counts as unchanged. Earlier nights are on <Link to="/changes">Changes by night</Link>.</p>
           <p className="num small muted">{index.columns.changes.join(', ')}</p>
         </div></div>
+        <div className="card"><div className="card-h"><h3>Entity schema file</h3></div><div className="card-b">
+          <p className="small"><span className="num">entities.jsonl.gz</span> holds the same records in an open entity schema: one JSON object per line with an <b>id</b>, a <b>schema</b> (Person, Company, Organization, Vessel and so on) and its <b>properties</b>, each a list of values. A record's sanction, its links to other parties and the positions it names are objects of their own that point to it by id, so the file loads into graph and entity-resolution tools as it is.</p>
+        </div></div>
         </div>
       </details>
 

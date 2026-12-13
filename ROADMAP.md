@@ -11,7 +11,7 @@ milestones that are partly built say what exists under **Progress**, with the pu
 
 *Status checked against `main` on 13 December 2026: phase 1 is complete, phase 2 is under way
 (2.1 to 2.6, 2.8 and 2.9 done, 2.7 partly built), and parts of phases 3 and 4 were built ahead of order
-(3.7 done; 3.1, 3.2, 3.5, 4.1, 4.3, 4.4, 4.5 and 4.7 partly built).*
+(3.5 and 3.7 done; 3.1, 3.2, 4.1, 4.3, 4.4, 4.5 and 4.7 partly built).*
 
 | Phase | Focus | Gate |
 | --- | --- | --- |
@@ -143,10 +143,11 @@ database can be searched and exported, not only screened against.
   reads 4 but alone has the audit trail, wallet screening and onboarding.
 - [ ] 3.4 Data API: `/search` (free text and identifiers), `/entities/{id}` with relations and
   sources, `/match` v2, `/datasets` and `/changes`, in one OpenAPI spec.
-- [ ] 3.5 Bulk exports: JSON lines, a flat CSV of targets, an entity-schema JSON file and daily
+- [x] 3.5 Bulk exports: JSON lines, a flat CSV of targets, an entity-schema JSON file and daily
   delta files.
-  **Progress:** a flat CSV of targets, JSON lines and daily change files are published every night
-  for the lists whose licence allows reuse (#70). Missing: the entity-schema JSON file.
+  Done: every night, for the lists whose licence allows reuse, a flat CSV of targets, JSON lines,
+  an entity-schema JSON lines file (records, sanctions, relations and positions as objects) and
+  daily change files (#70).
 - [ ] 3.6 Access control: API keys, rate limits and per-key usage counts.
 - [x] 3.7 Live source checks: a scheduled job fetches every source so a change on a government site
   is caught early. The nightly run fetches all 44 reachable sources and the Sources page shows each
