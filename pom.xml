@@ -107,7 +107,7 @@
 
     <dependencyManagement>
         <dependencies>
-            <!-- Jackson BOM, before the Spring Boot BOM so every Jackson module gets the same patched version -->
+            <!-- Jackson 2 BOM, before the Spring Boot BOM so every Jackson 2 module gets the same patched version (Jackson 3 uses these jackson-annotations too) -->
             <dependency>
                 <groupId>com.fasterxml.jackson</groupId>
                 <artifactId>jackson-bom</artifactId>

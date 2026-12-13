@@ -77,7 +77,11 @@ spring:
       maximum-pool-size: 10
   flyway:
     enabled: true
+  # Jackson 3 (Spring Boot 4) writes dates as ISO-8601 text by default
   jackson:
+    default-property-inclusion: non_null
+  # The Jackson 2 ObjectMapper the stores and the audit trail use, configured as before
+  jackson2:
     serialization:
       write-dates-as-timestamps: false
     default-property-inclusion: non_null
