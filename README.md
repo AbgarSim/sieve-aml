@@ -15,6 +15,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a>
   <img src="https://img.shields.io/badge/Java-21-orange.svg" alt="Java 21">
   <a href="https://scorecard.dev/viewer/?uri=github.com/AbgarSim/sieve-aml"><img src="https://api.scorecard.dev/projects/github.com/AbgarSim/sieve-aml/badge" alt="OpenSSF Scorecard"></a>
+  <a href="https://glama.ai/mcp/servers/AbgarSim/sieve-aml"><img src="https://glama.ai/mcp/servers/AbgarSim/sieve-aml/badges/score.svg" alt="Sieve MCP server on Glama" height="20"></a>
   <a href="https://github.com/AbgarSim/sieve-aml/releases/latest"><img src="https://img.shields.io/github/v/release/AbgarSim/sieve-aml?sort=semver" alt="Latest release"></a>
 </p>
 
