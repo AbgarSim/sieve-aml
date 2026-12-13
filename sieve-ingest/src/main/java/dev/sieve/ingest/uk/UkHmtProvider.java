@@ -41,6 +41,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import javax.xml.stream.XMLInputFactory;
 import javax.xml.stream.XMLStreamConstants;
 import javax.xml.stream.XMLStreamException;
@@ -318,6 +320,15 @@ public final class UkHmtProvider implements ListProvider {
         if (primaryName == null) {
             log.debug("Skipping UK designation with no usable name [id={}]", uniqueId);
             return null;
+        }
+        if (entityType == EntityType.VESSEL) {
+            primaryName = shipName(primaryName, aliases);
+            aliases.replaceAll(UkHmtProvider::withoutImoPrefix);
+            String primaryText = primaryName.fullName();
+            aliases.removeIf(
+                    alias ->
+                            alias.fullName().equalsIgnoreCase(primaryText)
+                                    || bareShipName(alias.fullName()) == null);
         }
         for (Node nonLatin : designation.all("NonLatinNames", "NonLatinName")) {
             String text = nonLatin.text("NameNonLatinScript");
@@ -603,6 +614,55 @@ public final class UkHmtProvider implements ListProvider {
         if (seen.add(type + ":" + stripped)) {
             identifiers.add(new Identifier(type, stripped, null, strip(note)));
         }
+    }
+
+    /**
+     * The list names some ships by their IMO number: {@code IMO 9058713 ("AVAX")}, or {@code IMO
+     * 8027705} alone. The quoted part is the ship's name; the number is kept as an identifier.
+     */
+    private static final Pattern IMO_NAME =
+            Pattern.compile(
+                    "IMO\\s*\\d{7}\\s*(?:\\(\\s*\"?(.*?)\"?\\s*\\))?", Pattern.CASE_INSENSITIVE);
+
+    /** A ship name without its {@code IMO 1234567 ("...")} wrapping, or null for a bare number. */
+    static String bareShipName(String name) {
+        Matcher matcher = IMO_NAME.matcher(name.strip());
+        if (!matcher.matches()) {
+            return name;
+        }
+        String inner = matcher.group(1);
+        return inner == null || inner.isBlank() ? null : inner.strip();
+    }
+
+    /**
+     * The ship's primary name with any IMO wrapping taken off; a primary name that is only a number
+     * gives way to the first alias that is a real name.
+     */
+    private static NameInfo shipName(NameInfo primary, List<NameInfo> aliases) {
+        String bare = bareShipName(primary.fullName());
+        if (bare == null) {
+            for (int i = 0; i < aliases.size(); i++) {
+                String alias = bareShipName(aliases.get(i).fullName());
+                if (alias != null) {
+                    NameInfo promoted = aliases.remove(i);
+                    return renamed(primary, alias, promoted.script());
+                }
+            }
+            return primary;
+        }
+        return bare.equals(primary.fullName()) ? primary : renamed(primary, bare, primary.script());
+    }
+
+    private static NameInfo withoutImoPrefix(NameInfo alias) {
+        String bare = bareShipName(alias.fullName());
+        return bare == null || bare.equals(alias.fullName())
+                ? alias
+                : renamed(alias, bare, alias.script());
+    }
+
+    private static NameInfo renamed(NameInfo name, String fullName, ScriptType script) {
+        return new NameInfo(
+                fullName, null, null, null, name.title(), name.nameType(), name.strength(), script);
     }
 
     /** The list writes IMO numbers both as {@code 9562233} and {@code IMO9562233}. */

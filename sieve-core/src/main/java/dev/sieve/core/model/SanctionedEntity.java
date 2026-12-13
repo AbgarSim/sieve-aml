@@ -465,6 +465,43 @@ public record SanctionedEntity(
         return copy(gender, deceased, listingReasons, vessel, relations, provenance, images, links);
     }
 
+    /**
+     * Returns a copy typed as the given kind and carrying the given identifiers, for a record whose
+     * list does not say what kind of thing it describes (a ship listed as a generic entity) once
+     * another list has shown it.
+     *
+     * @param entityType the kind of thing the record describes
+     * @param identifiers the record's identifiers
+     * @return the copy
+     */
+    public SanctionedEntity retyped(EntityType entityType, List<Identifier> identifiers) {
+        return new SanctionedEntity(
+                id,
+                entityType,
+                listSource,
+                primaryName,
+                aliases,
+                addresses,
+                identifiers,
+                nationalities,
+                citizenships,
+                datesOfBirth,
+                placesOfBirth,
+                gender,
+                deceased,
+                remarks,
+                listingReasons,
+                vessel,
+                programs,
+                listedDate,
+                lastUpdated,
+                topics,
+                relations,
+                provenance,
+                images,
+                links);
+    }
+
     private SanctionedEntity copy(
             Gender gender,
             Boolean deceased,
