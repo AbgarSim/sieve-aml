@@ -65,6 +65,15 @@ function Body({ index }: { index: DownloadIndex }) {
         <div className="card-f">Stable link: <a href={downloadUrl('targets.csv')}>sieveaml.org/data/downloads/targets.csv</a> · file list and checksums in <a href={downloadUrl('index.json')}>index.json</a></div>
       </div>
 
+      <div className="card" style={{ marginBottom: 20 }} id="mcp">
+        <div className="card-h"><h3>From an AI assistant (MCP)</h3></div>
+        <div className="card-b">
+          <p className="small">The same lists answer AI assistants through a public MCP server at <code>https://mcp.sieveaml.org/mcp</code> (Streamable HTTP, no sign-in, 60 requests a minute). It screens names, wallets and identifiers and looks up records, associations, changes and enforcement, all read-only. In Claude, add it under Settings, Connectors; in Claude Code run <code>claude mcp add --transport http sieve https://mcp.sieveaml.org/mcp</code>.</p>
+          <p className="small">Names you screen are sent to the server but not logged (<a href="https://github.com/AbgarSim/sieve-aml/blob/main/sieve-mcp/PRIVACY.md">privacy policy</a>). For customer data, run it yourself: <a href="https://github.com/AbgarSim/sieve-aml/tree/main/sieve-mcp">set-up guide</a>.</p>
+        </div>
+        <div className="card-f">Listed in the <a href="https://registry.modelcontextprotocol.io/v0/servers?search=io.github.AbgarSim">official MCP Registry</a> · try it on <a href="https://glama.ai/mcp/connectors/org.sieveaml.mcp/sieve-sanctions-screening">Glama</a></div>
+      </div>
+
       <details className="card fold" style={{ marginBottom: 20 }}>
         <summary className="card-h"><h3>File format</h3><span className="xs muted">columns of the records and changes files</span></summary>
         <div className="grid g2" style={{ padding: 16 }}>
