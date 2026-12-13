@@ -82,6 +82,7 @@ class OnboardingControllerTest {
                             10),
                     new SieveProperties.ResolutionProperties(false, "", 30),
                     null,
+                    null,
                     null);
         }
 

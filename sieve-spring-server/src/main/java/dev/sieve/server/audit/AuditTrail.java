@@ -147,8 +147,12 @@ public class AuditTrail {
                 jdbc.queryForMap("SELECT seq, hash FROM screening_audit_head WHERE id = 1");
         long headSeq = ((Number) head.get("seq")).longValue();
         String headHash = ((String) head.get("hash")).trim();
-        long[] count = {0};
-        String[] prev = {AuditRecord.GENESIS_HASH};
+        // After a retention purge the chain starts after the last removed record.
+        Optional<Checkpoint> checkpoint = lastPurge();
+        Long purgedUpTo = checkpoint.map(Checkpoint::seq).orElse(null);
+        long[] last = {checkpoint.map(Checkpoint::seq).orElse(0L)};
+        long[] checked = {0};
+        String[] prev = {checkpoint.map(Checkpoint::hash).orElse(AuditRecord.GENESIS_HASH)};
         ChainVerification[] failure = {null};
         transactions.executeWithoutResult(
                 status -> {
@@ -163,7 +167,7 @@ public class AuditTrail {
                                             return;
                                         }
                                         AuditRecord rec = read(rs);
-                                        long expected = count[0] + 1;
+                                        long expected = last[0] + 1;
                                         String problem = null;
                                         if (rec.seq() != expected) {
                                             problem = "record " + expected + " is missing";
@@ -175,11 +179,16 @@ public class AuditTrail {
                                         if (problem != null) {
                                             failure[0] =
                                                     new ChainVerification(
-                                                            false, count[0], prev[0], expected,
-                                                            problem);
+                                                            false,
+                                                            checked[0],
+                                                            prev[0],
+                                                            expected,
+                                                            problem,
+                                                            purgedUpTo);
                                             return;
                                         }
-                                        count[0]++;
+                                        checked[0]++;
+                                        last[0] = rec.seq();
                                         prev[0] = rec.hash();
                                     },
                             headSeq);
@@ -187,20 +196,85 @@ public class AuditTrail {
         if (failure[0] != null) {
             return failure[0];
         }
-        if (headSeq != count[0] || !headHash.equals(prev[0])) {
+        if (headSeq != last[0] || !headHash.equals(prev[0])) {
             return new ChainVerification(
                     false,
-                    count[0],
+                    checked[0],
                     prev[0],
-                    count[0] + 1,
+                    last[0] + 1,
                     "the chain head says "
                             + headSeq
-                            + " records but "
-                            + count[0]
-                            + " are stored: the latest records were removed");
+                            + " records but the last stored is "
+                            + last[0]
+                            + ": the latest records were removed",
+                    purgedUpTo);
         }
-        return new ChainVerification(true, count[0], headHash, null, null);
+        return new ChainVerification(true, checked[0], headHash, null, null, purgedUpTo);
     }
+
+    /**
+     * Removes records recorded before the cutoff, oldest first, and leaves a checkpoint with the
+     * position and hash of the last one removed so the rest of the chain still verifies. Only an
+     * unbroken run from the start of the trail is removed: a record kept stops the purge there.
+     *
+     * @param cutoff records recorded before this time are removed
+     * @return the number of records removed
+     */
+    public long purgeRecordedBefore(Instant cutoff) {
+        Objects.requireNonNull(cutoff, "cutoff must not be null");
+        Long removed =
+                transactions.execute(
+                        status -> {
+                            // Lock the head so no append runs while records are removed.
+                            Map<String, Object> head =
+                                    jdbc.queryForMap(
+                                            "SELECT seq FROM screening_audit_head WHERE id = 1"
+                                                    + " FOR UPDATE");
+                            long headSeq = ((Number) head.get("seq")).longValue();
+                            Long firstKept =
+                                    jdbc.queryForObject(
+                                            "SELECT MIN(seq) FROM screening_audit"
+                                                    + " WHERE recorded_at >= ?",
+                                            Long.class,
+                                            Timestamp.from(cutoff));
+                            long upTo = firstKept == null ? headSeq : firstKept - 1;
+                            long from = lastPurge().map(Checkpoint::seq).orElse(0L);
+                            if (upTo <= from) {
+                                return 0L;
+                            }
+                            String hash =
+                                    jdbc.queryForObject(
+                                                    "SELECT hash FROM screening_audit WHERE seq = ?",
+                                                    String.class,
+                                                    upTo)
+                                            .trim();
+                            jdbc.execute("SET LOCAL sieve.audit_purge = 'on'");
+                            long count =
+                                    jdbc.update("DELETE FROM screening_audit WHERE seq <= ?", upTo);
+                            jdbc.update(
+                                    "INSERT INTO screening_audit_purge (purged_at, older_than,"
+                                            + " up_to_seq, up_to_hash, records) VALUES (?, ?, ?, ?, ?)",
+                                    Timestamp.from(Instant.now()),
+                                    Timestamp.from(cutoff),
+                                    upTo,
+                                    hash,
+                                    count);
+                            return count;
+                        });
+        return removed == null ? 0 : removed;
+    }
+
+    private Optional<Checkpoint> lastPurge() {
+        return jdbc
+                .query(
+                        "SELECT up_to_seq, up_to_hash FROM screening_audit_purge"
+                                + " ORDER BY id DESC LIMIT 1",
+                        (rs, i) -> new Checkpoint(rs.getLong(1), rs.getString(2).trim()))
+                .stream()
+                .findFirst();
+    }
+
+    private record Checkpoint(long seq, String hash) {}
 
     private void insert(AuditRecord rec) {
         AuditEntry e = rec.entry();
