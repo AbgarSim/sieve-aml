@@ -663,7 +663,9 @@ class SnapshotWriterTest {
         Instant later = NOW.plus(Duration.ofDays(1));
         List<FetchedSource> kept =
                 CarryOver.from(out.toString())
-                        .apply(List.of(failed(ListSource.OFAC_SDN), failed(ListSource.UK_HMT)), later);
+                        .apply(
+                                List.of(failed(ListSource.OFAC_SDN), failed(ListSource.UK_HMT)),
+                                later);
 
         assertThat(kept.get(0).status()).isEqualTo(FetchedSource.Status.STALE);
         assertThat(kept.get(0).entities())
@@ -679,7 +681,10 @@ class SnapshotWriterTest {
                         2,
                         Clock.fixed(later, ZoneOffset.UTC))
                 .write(kept, tonight, Optional.empty());
-        JsonNode ofac = row(mapper.readTree(tonight.resolve("sources.json").toFile()).get("sources"), "OFAC_SDN");
+        JsonNode ofac =
+                row(
+                        mapper.readTree(tonight.resolve("sources.json").toFile()).get("sources"),
+                        "OFAC_SDN");
         assertThat(ofac.get("status").asText()).isEqualTo("STALE");
         assertThat(ofac.get("entities").asInt()).isEqualTo(2);
         assertThat(ofac.has("staleSince")).isTrue();
@@ -687,14 +692,21 @@ class SnapshotWriterTest {
         // A second failed night keeps the date it last really loaded
         List<FetchedSource> again =
                 CarryOver.from(tonight.toString())
-                        .apply(List.of(failed(ListSource.OFAC_SDN)), later.plus(Duration.ofDays(1)));
+                        .apply(
+                                List.of(failed(ListSource.OFAC_SDN)),
+                                later.plus(Duration.ofDays(1)));
         assertThat(again.get(0).status()).isEqualTo(FetchedSource.Status.STALE);
         assertThat(again.get(0).staleSince()).isEqualTo(kept.get(0).staleSince());
     }
 
     @Test
     void shouldNotKeepCopyOlderThanMaxAge() throws IOException {
-        write(List.of(loaded(ListSource.OFAC_SDN, entity("1", ListSource.OFAC_SDN, "Ivan Petrov", "RU"))), NOW);
+        write(
+                List.of(
+                        loaded(
+                                ListSource.OFAC_SDN,
+                                entity("1", ListSource.OFAC_SDN, "Ivan Petrov", "RU"))),
+                NOW);
 
         List<FetchedSource> kept =
                 CarryOver.from(out.toString())
@@ -814,11 +826,38 @@ class SnapshotWriterTest {
         assertThat(first.get("primaryName").get("fullName").asText()).isEqualTo("Ivan Petrov");
         assertThat(first.get("firstSeen").asText()).isEqualTo("2026-10-02");
 
+        List<JsonNode> objects = new ArrayList<>();
+        try (var in =
+                new java.util.zip.GZIPInputStream(
+                        Files.newInputStream(out.resolve("downloads/entities.jsonl.gz")))) {
+            for (String l :
+                    new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8)
+                            .lines()
+                            .toList()) {
+                objects.add(mapper.readTree(l));
+            }
+        }
+        assertThat(objects)
+                .filteredOn(o -> o.get("schema").asText().equals("Person"))
+                .hasSize(2)
+                .first()
+                .satisfies(
+                        o ->
+                                assertThat(o.get("properties").get("name").get(0).asText())
+                                        .isEqualTo("Ivan Petrov"));
+        assertThat(objects).extracting(o -> o.get("schema").asText()).contains("Sanction");
+        assertThat(objects.toString()).doesNotContain("UN_CONSOLIDATED");
+
         JsonNode index = read("downloads/index.json");
         assertThat(index.get("records").asInt()).isEqualTo(2);
         assertThat(index.get("files"))
                 .extracting(f -> f.get("path").asText())
-                .containsExactly("targets.csv", "targets.jsonl.gz", "changes.csv", "changes.jsonl");
+                .containsExactly(
+                        "targets.csv",
+                        "targets.jsonl.gz",
+                        "entities.jsonl.gz",
+                        "changes.csv",
+                        "changes.jsonl");
         assertThat(index.get("files").get(0).get("sha256").asText()).hasSize(64);
         JsonNode ofac = row(index.get("sources"), "OFAC_SDN");
         assertThat(ofac.get("included").asBoolean()).isTrue();
