@@ -90,6 +90,11 @@ public final class McFundFreezingProvider extends AbstractListProvider {
             String nl = nature.toLowerCase();
             if (nl.contains("morale") || nl.contains("entit")) {
                 entityType = EntityType.ENTITY;
+            } else if (nl.contains("navire")) {
+                // The registry lists ships under the nature "Navire"
+                entityType = EntityType.VESSEL;
+            } else if (nl.contains("aéronef") || nl.contains("aeronef")) {
+                entityType = EntityType.AIRCRAFT;
             }
         }
 

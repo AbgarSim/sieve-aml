@@ -85,6 +85,10 @@ public final class FrTresorProvider extends AbstractListProvider {
         }
     }
 
+    /** How the register's identification of a ship begins: its flag state. */
+    private static final java.util.regex.Pattern FLAG_STATE = java.util.regex.Pattern.compile(
+            "\\s*(?:flag state|pavillon)\\b", java.util.regex.Pattern.CASE_INSENSITIVE);
+
     @SuppressWarnings("unchecked")
     private SanctionedEntity parseEntry(Map<String, Object> entry) {
         String id = stringVal(entry, "IdRegistre");
@@ -92,8 +96,12 @@ public final class FrTresorProvider extends AbstractListProvider {
         if (familyName == null) return null;
 
         String typeStr = stringVal(entry, "Nature");
-        EntityType entityType = typeStr != null && typeStr.toLowerCase().contains("physique")
-                ? EntityType.INDIVIDUAL : EntityType.ENTITY;
+        String nature = typeStr == null ? "" : typeStr.toLowerCase();
+        // The register names ships "Navire"; anything else that is not a person is an entity
+        EntityType entityType = nature.contains("physique") ? EntityType.INDIVIDUAL
+                : nature.contains("navire") ? EntityType.VESSEL
+                : nature.contains("aéronef") || nature.contains("aeronef") ? EntityType.AIRCRAFT
+                : EntityType.ENTITY;
 
         // Extract typed fields from RegistreDetail[]
         String givenName = null;
@@ -201,6 +209,12 @@ public final class FrTresorProvider extends AbstractListProvider {
 
         NameInfo primaryName = new NameInfo(
                 fullName, givenName, familyName, null, null, NameType.PRIMARY, null, null);
+
+        // The register lists a ship as a legal person; its identification states the flag
+        if (entityType == EntityType.ENTITY && identifiers.stream().anyMatch(
+                i -> FLAG_STATE.matcher(i.value()).lookingAt())) {
+            entityType = EntityType.VESSEL;
+        }
 
         return new SanctionedEntity(
                 "fr-" + id, entityType, ListSource.FR_TRESOR,

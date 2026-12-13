@@ -42,6 +42,46 @@ class SimilarityDeduplicatorTest {
     }
 
     @Test
+    void shouldMergeRenamedVesselsWhenTheyShareAnImoNumber() {
+        // OFAC writes the number inside its vessel registration identifier
+        SanctionedEntity ofac =
+                entity("ofac-1", "GOLDEN EAGLE", ListSource.OFAC_SDN, EntityType.VESSEL)
+                        .retyped(
+                                EntityType.VESSEL,
+                                List.of(
+                                        new Identifier(
+                                                IdentifierType.REGISTRATION_NUMBER,
+                                                "IMO 9255684",
+                                                null,
+                                                null)));
+        SanctionedEntity uk = vessel("uk-1", "FIORA", ListSource.UK_HMT, "IMO 9255684");
+        SanctionedEntity other = vessel("ca-1", "FIORA", ListSource.CA_CONSOLIDATED, "9000001");
+
+        DeduplicationResult result = deduplicator.deduplicate(List.of(ofac, uk, other));
+
+        assertThat(result.totalCanonicalEntities()).isEqualTo(2);
+        assertThat(result.canonicalEntityList())
+                .anySatisfy(
+                        c ->
+                                assertThat(c.listSources())
+                                        .containsExactlyInAnyOrder(
+                                                ListSource.OFAC_SDN, ListSource.UK_HMT));
+    }
+
+    @Test
+    void shouldKeepCompaniesWithDifferentNamesApartWhenTheyShareAnImoNumber() {
+        SanctionedEntity ofac =
+                vessel("ofac-1", "GOLDEN EAGLE SHIPPING", ListSource.OFAC_SDN, "5434358")
+                        .retyped(EntityType.ENTITY, List.of(imo("5434358")));
+        SanctionedEntity uk =
+                vessel("uk-1", "FIORA MARITIME", ListSource.UK_HMT, "5434358")
+                        .retyped(EntityType.ENTITY, List.of(imo("5434358")));
+
+        assertThat(deduplicator.deduplicate(List.of(ofac, uk)).totalCanonicalEntities())
+                .isEqualTo(2);
+    }
+
+    @Test
     void shouldMergeSamePersonWhenOneListWritesTheNameInCyrillic() {
         SanctionedEntity ofac = entity("ofac-1", "SHCHERBAKOV, Yuriy", ListSource.OFAC_SDN);
         SanctionedEntity ua = entity("ua-1", "Щербаков Юрий", ListSource.EU_CONSOLIDATED);
@@ -750,6 +790,16 @@ class SimilarityDeduplicatorTest {
     }
 
     // --- Helper methods ---
+
+    private static SanctionedEntity vessel(
+            String id, String name, ListSource source, String imoNumber) {
+        return entity(id, name, source, EntityType.VESSEL)
+                .retyped(EntityType.VESSEL, List.of(imo(imoNumber)));
+    }
+
+    private static Identifier imo(String value) {
+        return new Identifier(IdentifierType.IMO_NUMBER, value, null, null);
+    }
 
     private static SanctionedEntity entity(String id, String fullName, ListSource source) {
         return entity(id, fullName, source, EntityType.INDIVIDUAL);

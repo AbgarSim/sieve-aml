@@ -194,6 +194,14 @@ class UkHmtProviderTest {
     // ---- Non-Latin names and missing primary names --------------------------
 
     @Test
+    void shouldTakeTheShipNameOutOfAnImoNumberWrapping() {
+        assertThat(UkHmtProvider.bareShipName("IMO 9058713 (\"AVAX\")")).isEqualTo("AVAX");
+        assertThat(UkHmtProvider.bareShipName("IMO9321677 (DAPHNE V)")).isEqualTo("DAPHNE V");
+        assertThat(UkHmtProvider.bareShipName("IMO 8027705")).isNull();
+        assertThat(UkHmtProvider.bareShipName("MV OCEAN STAR")).isEqualTo("MV OCEAN STAR");
+    }
+
+    @Test
     void shouldCollectNonLatinNamesAsAliases() throws IOException {
         SanctionedEntity ivanov = findById(loadEntities(), "uk-RUS0400");
 
