@@ -46,10 +46,17 @@ Releases follow [semantic versioning](https://semver.org/). Before 1.0.0, a mino
    ```
 3. The Release workflow sets the version from the tag, runs the tests, builds the sources and
    javadoc jars, signs everything and uploads it to the Central Portal.
-4. Open <https://central.sonatype.com/publishing>, check the deployment and press Publish.
+4. The GitHub release workflow builds and tests the CLI, the MCP server and the Vert.x server from
+   the same tag, publishes a GitHub release with `sieve-mcp-<version>.jar`,
+   `sieve-cli-<version>.zip` and `SHA256SUMS` (release notes generated from the merged pull
+   requests), and pushes `ghcr.io/abgarsim/sieve-server:<version>` and `:latest`. It needs no
+   secrets. After the first image is pushed, open the package on GitHub (Packages >
+   sieve-server > Package settings) and set its visibility to Public. Until the Maven Central
+   secrets are set, the Release workflow skips the upload and steps 5 and 6 do not apply.
+5. Open <https://central.sonatype.com/publishing>, check the deployment and press Publish.
    Artifacts appear on Maven Central within about half an hour. A published version can never
    be changed or removed.
-5. Open a pull request that moves `main` to the next snapshot:
+6. Open a pull request that moves `main` to the next snapshot:
    ```sh
    mvn versions:set -DnewVersion=0.2.0-SNAPSHOT -DprocessAllModules=true -DgenerateBackupPoms=false
    ```
