@@ -8,12 +8,12 @@
 # Settings are environment variables; see sieve-mcp/README.md. The published image is
 # ghcr.io/abgarsim/sieve-mcp-hosted (built by .github/workflows/mcp-hosted.yml). For the local
 # stdio server use the release image ghcr.io/abgarsim/sieve-mcp instead.
-FROM maven:3.9-eclipse-temurin-21 AS build
+FROM maven:3.9-eclipse-temurin-21@sha256:99e61abcff91a9b1333463bd8451fb18495d6eba9250ac66a338b518f8278320 AS build
 WORKDIR /app
 COPY . .
 RUN mvn -B -ntp -q -DskipTests package -pl sieve-mcp -am
 
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:21-jre@sha256:29a28010cbba870b62ada5c495c258393aef8476c9ba886059de4901024bbd6b
 LABEL org.opencontainers.image.source="https://github.com/AbgarSim/sieve-aml" \
       org.opencontainers.image.title="Sieve MCP server (hosted)" \
       org.opencontainers.image.description="Sanctions and watch-list screening for AI assistants over MCP Streamable HTTP" \
