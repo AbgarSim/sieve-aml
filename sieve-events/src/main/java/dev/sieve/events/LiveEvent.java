@@ -21,6 +21,7 @@ import java.util.Optional;
  *     {@code seenAt} is the start time rather than when it appeared
  * @param programs sanctions programs the title names
  * @param targets countries those programs target, as ISO codes
+ * @param image the picture a news article shares as its preview, an https address, if any
  */
 public record LiveEvent(
         String id,
@@ -32,7 +33,8 @@ public record LiveEvent(
         Instant seenAt,
         boolean seeded,
         List<String> programs,
-        List<String> targets) {
+        List<String> targets,
+        Optional<String> image) {
 
     /** What an item is. */
     public enum Type {
@@ -55,6 +57,33 @@ public record LiveEvent(
         Objects.requireNonNull(seenAt, "seenAt must not be null");
         programs = List.copyOf(programs);
         targets = List.copyOf(targets);
+        Objects.requireNonNull(image, "image must not be null");
+    }
+
+    /** An item without a picture. */
+    public LiveEvent(
+            String id,
+            Type type,
+            String source,
+            String title,
+            String url,
+            Optional<LocalDate> published,
+            Instant seenAt,
+            boolean seeded,
+            List<String> programs,
+            List<String> targets) {
+        this(
+                id,
+                type,
+                source,
+                title,
+                url,
+                published,
+                seenAt,
+                seeded,
+                programs,
+                targets,
+                Optional.empty());
     }
 
     /** Whether an authority published it. News is not verified. */

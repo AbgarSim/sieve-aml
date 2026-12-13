@@ -15,6 +15,7 @@ import { normalize } from '../lib/jw';
 import { useToast } from '../lib/useToast';
 import { entityPath } from './Search';
 import { AssociationGraph } from '../components/AssociationGraph';
+import { NewsThumb } from '../components/NewsThumb';
 import { loadNews, type NewsArticle } from '../data/news';
 import { walletFormat } from '../data/wallet';
 
@@ -294,11 +295,14 @@ function Profile({ ix, entry, recs, toast }: { ix: Index; entry: Entry; recs: Re
               <div className="card-h"><h3>Recent news mentions</h3><span className="xs muted">{mentions.length} article{mentions.length === 1 ? '' : 's'} in the last {news.days ?? 30} days</span></div>
               <div className="card-b links">
                 <p className="xs muted news-note"><Badge>Unverified</Badge> Found by name only, in news that uses words such as fraud or sanctions. An article may be about someone else with the same name.</p>
-                <ul>{mentions.map(({ v: a, refs }) => (
+                <ul className="e-news-list">{mentions.map(({ v: a, refs }) => (
                   <li key={a.url}>
+                    <NewsThumb domain={a.domain ?? host(a.url)} size="sm" />
+                    <div>
                     <a href={a.url} target="_blank" rel="noopener noreferrer" className="cl">{a.title || host(a.url)} <Icon name="ext" size={12} /></a>
                     <span className="xs muted">{a.domain ?? host(a.url)} · <span className="num">{day(a.seenAt)}</span>{a.mentionedAs && <> · as “{a.mentionedAs}”</>}{a.terms?.length ? <> · {a.terms.join(', ')}</> : null}</span>
                     <Refs refs={refs} recs={recs} go={goTo} />
+                    </div>
                   </li>))}
                 </ul>
               </div>
