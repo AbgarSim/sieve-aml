@@ -1,5 +1,6 @@
 package dev.sieve.server.config;
 
+import dev.sieve.match.EvidenceWeights;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
@@ -39,10 +40,33 @@ public record SieveProperties(
      *
      * @param defaultThreshold default minimum match score (0.0–1.0)
      * @param maxResults maximum number of results to return per screening request
+     * @param weightsName name recorded with every screening for the evidence weights in use; {@code
+     *     standard} when {@code weights} is empty
+     * @param weights evidence weights that replace the standard ones, keyed by weight name (for
+     *     example {@code dob-exact: 0.5}); see {@code EvidenceWeights}
      */
     public record ScreeningProperties(
             @DecimalMin("0.0") @DecimalMax("1.0") double defaultThreshold,
-            @Min(1) @Max(1000) int maxResults) {}
+            @Min(1) @Max(1000) int maxResults,
+            String weightsName,
+            Map<String, Double> weights) {
+
+        /**
+         * The evidence weights these settings ask for.
+         *
+         * @return the standard weights when none are configured, otherwise the standard ones with
+         *     the configured values replaced, under {@code weightsName} ({@code custom} when unset)
+         */
+        public EvidenceWeights evidenceWeights() {
+            if (weights == null || weights.isEmpty()) {
+                return weightsName == null || weightsName.isBlank()
+                        ? EvidenceWeights.standard()
+                        : EvidenceWeights.of(weightsName, Map.of());
+            }
+            return EvidenceWeights.of(
+                    weightsName == null || weightsName.isBlank() ? "custom" : weightsName, weights);
+        }
+    }
 
     /**
      * Experimental adverse media: candidate news articles about a name, kept apart from list

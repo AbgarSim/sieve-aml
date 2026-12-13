@@ -21,6 +21,8 @@ import java.util.Set;
  * @param identifiers optional identifier values (passport, national id, tax id, LEI, registration
  *     number)
  * @param gender optional gender: {@code male}, {@code female} or {@code other}
+ * @param topics optional risk topics to keep (for example {@code ["SANCTION"]}, or {@code
+ *     ["SANCTION", "PEP"]}); a result is returned only when its record carries one of them
  */
 @Schema(description = "Request to screen a name against sanctions lists")
 public record ScreeningRequestDto(
@@ -68,7 +70,15 @@ public record ScreeningRequestDto(
                         nullable = true)
                 List<String> identifiers,
         @Schema(description = "Gender: male, female or other", example = "male", nullable = true)
-                String gender) {
+                String gender,
+        @Schema(
+                        description =
+                                "Risk topics to keep: SANCTION, SANCTION_LINKED, EXPORT_CONTROL,"
+                                        + " DEBARMENT, PEP, RCA, CRIME, WANTED, STATE_OWNED (or"
+                                        + " their codes such as role.pep). Empty for every topic",
+                        example = "[\"SANCTION\"]",
+                        nullable = true)
+                Set<String> topics) {
 
     /**
      * A name-only request.
@@ -80,6 +90,6 @@ public record ScreeningRequestDto(
      */
     public ScreeningRequestDto(
             String name, String entityType, Set<String> sources, Double threshold) {
-        this(name, entityType, sources, threshold, null, null, null, null, null, null);
+        this(name, entityType, sources, threshold, null, null, null, null, null, null, null);
     }
 }
