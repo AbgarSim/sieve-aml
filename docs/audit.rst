@@ -3,8 +3,66 @@ Audit & Compliance
 
 Every screening decision produces an immutable audit record — including no-match outcomes.
 
+Stored audit trail (Spring server)
+----------------------------------
+
+The Spring server stores every name screening (``POST /api/v1/screen`` and each name of
+``POST /api/v1/screen/batch``) in the PostgreSQL table ``screening_audit``. A record holds:
+
+- the request exactly as sent, and who sent it: the optional ``X-Sieve-Actor`` header (user or
+  system) and ``X-Sieve-Reference`` header (your customer or case id)
+- the results returned: entity id, name, list, score, name score, field, algorithm and evidence
+- the outcome (``MATCH`` or ``NO_MATCH``), match count, top score, threshold and duration
+- the algorithm version (Sieve version and match engine)
+- the dataset version: a short hash of the loaded lists at that moment (entities per list and
+  last update), stored with the record
+
+The screening response carries ``auditId``, the id of its record. If the record cannot be written
+the screening still returns, without ``auditId``, and the failure is logged at ERROR.
+
+**Append-only and tamper-evident.** Database triggers refuse ``UPDATE``, ``DELETE`` and
+``TRUNCATE`` on the table. Each record also carries a SHA-256 hash of its content chained to the
+previous record's hash, so a record changed or removed by someone who bypasses the triggers is
+found by the next check.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 40 60
+
+   * - Endpoint
+     - Purpose
+   * - ``GET /api/v1/audit``
+     - Records, newest first. Filters: ``from``, ``to`` (ISO-8601), ``q`` (screened value
+       contains), ``outcome``, ``actor``, ``reference``; paging with ``limit`` (max 500) and
+       ``before`` (the ``nextBefore`` of the previous page)
+   * - ``GET /api/v1/audit/{auditId}``
+     - One record
+   * - ``GET /api/v1/audit/export``
+     - All matching records as JSON lines, oldest first, same filters
+   * - ``GET /api/v1/audit/verify``
+     - Recomputes the whole chain; returns ``intact``, the record count and ``headHash``
+
+Write down ``headHash`` from time to time (in a ticket, an email or a signed report): a later
+check that still reaches that hash proves nothing up to that point was changed.
+
+**Checking an export yourself.** A record's ``hash`` is SHA-256 over ``prevHash`` followed by
+``seq``, ``id``, ``recordedAt``, ``kind``, ``batchId``, ``actor``, ``reference``, ``query``,
+``outcome``, ``matchCount``, ``topScore``, ``threshold``, ``algorithmVersion``,
+``datasetVersion``, ``durationMs``, ``request``, ``result`` and ``dataset``, each written as its
+UTF-8 byte length, a colon and its text (``-1:`` when absent). ``request``, ``result`` and
+``dataset`` are hashed as the compact JSON text they were stored as. The first record's
+``prevHash`` is 64 zeros.
+
+.. note::
+
+   The records hold the names and details you screen. Access to the audit endpoints and the
+   table should be limited to your compliance team, and kept under your retention rules.
+
+Audit events in the library and Vert.x server
+---------------------------------------------
+
 What Gets Logged
-----------------
+^^^^^^^^^^^^^^^^
 
 .. list-table::
    :header-rows: 1
@@ -30,7 +88,7 @@ What Gets Logged
      - Wall-clock time for the screening operation
 
 AuditEvent Record
------------------
+^^^^^^^^^^^^^^^^^
 
 .. code-block:: java
 
@@ -49,7 +107,7 @@ AuditEvent Record
    }
 
 AuditEmitter SPI
-----------------
+^^^^^^^^^^^^^^^^
 
 The ``ScreeningAuditEmitter`` interface defines a single method:
 
@@ -80,7 +138,7 @@ Built-in implementations:
 - ``ScreeningAuditEmitter.noop()`` — discards events silently (for testing)
 
 Immutability & Tamper Evidence
-------------------------------
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 .. warning::
 
