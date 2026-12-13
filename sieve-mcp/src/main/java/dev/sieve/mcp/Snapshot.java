@@ -29,12 +29,15 @@ import dev.sieve.match.PhoneticMatchEngine;
 import dev.sieve.match.TokenMatchEngine;
 import java.io.IOException;
 import java.nio.file.NoSuchFileException;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -78,6 +81,7 @@ final class Snapshot {
     private final DataSource data;
     private final ObjectMapper mapper;
     private final String generatedAt;
+    private final String digest;
     private final Map<String, IndexEntry> entries;
     private final Map<String, List<String>> groups;
     private final InMemoryEntityIndex index;
@@ -89,10 +93,11 @@ final class Snapshot {
     private final Map<String, JsonNode> shards;
     private final Map<String, Optional<JsonNode>> files = new ConcurrentHashMap<>();
 
-    private Snapshot(DataSource data, ObjectMapper mapper, IndexFile file) {
+    private Snapshot(DataSource data, ObjectMapper mapper, IndexFile file, String digest) {
         this.data = data;
         this.mapper = mapper;
         this.generatedAt = file.generatedAt();
+        this.digest = digest;
         this.entries = new LinkedHashMap<>();
         this.groups = new HashMap<>();
         this.index = new InMemoryEntityIndex();
@@ -146,9 +151,30 @@ final class Snapshot {
      * @throws IOException if the search index cannot be read
      */
     static Snapshot load(DataSource data, ObjectMapper mapper) throws IOException {
+        return load(data, mapper, null);
+    }
+
+    /**
+     * Loads the search index unless it is byte for byte the one {@code previous} was loaded from,
+     * so a long-running server does not rebuild its indexes for data it already holds.
+     *
+     * @param data where the snapshot is read from
+     * @param mapper the JSON mapper
+     * @param previous the snapshot answering now, or null
+     * @return a new snapshot, or {@code previous} when the search index has not changed
+     * @throws IOException if the search index cannot be read
+     */
+    static Snapshot load(DataSource data, ObjectMapper mapper, Snapshot previous)
+            throws IOException {
         long start = System.nanoTime();
-        IndexFile file = mapper.readValue(data.read("search-index.json"), IndexFile.class);
-        Snapshot snapshot = new Snapshot(data, mapper, file);
+        byte[] bytes = data.read("search-index.json");
+        String digest = digest(bytes);
+        if (previous != null && digest.equals(previous.digest)) {
+            log.info("Snapshot unchanged [generatedAt={}]", previous.generatedAt);
+            return previous;
+        }
+        IndexFile file = mapper.readValue(bytes, IndexFile.class);
+        Snapshot snapshot = new Snapshot(data, mapper, file, digest);
         log.info(
                 "Snapshot loaded [from={}, generatedAt={}, records={}, ms={}]",
                 data.location(),
@@ -199,6 +225,14 @@ final class Snapshot {
             throw new NotReadyException(entries.size());
         } catch (ExecutionException e) {
             throw new IllegalStateException("Matching indexes could not be built", e.getCause());
+        }
+    }
+
+    private static String digest(byte[] bytes) {
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 is missing", e);
         }
     }
 

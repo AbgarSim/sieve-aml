@@ -120,7 +120,7 @@ Visual Studio turns new tools off by default. Turn the Sieve tools on in the too
 | `--data-url URL` | `SIEVE_MCP_DATA_URL` | `https://sieveaml.org/data/` |
 | `--data-dir DIR` | `SIEVE_MCP_DATA_DIR` | none |
 | `--cache-dir DIR` | `SIEVE_MCP_CACHE_DIR` | `~/.cache/sieve-mcp` |
-| `--refresh-hours N` | | `6` |
+| `--refresh-hours N` | `SIEVE_MCP_REFRESH_HOURS` | `6` |
 
 `--data-dir` reads a directory written by `sieve snapshot` (your own nightly run, for example) and never touches the network. To try the server without downloading anything, point it at the sample data in the repository:
 
@@ -128,8 +128,33 @@ Visual Studio turns new tools off by default. Turn the Sieve tools on in the too
 java -jar sieve-mcp/target/sieve-mcp.jar --data-dir dashboard/sample
 ```
 
+## Hosted server (Streamable HTTP)
+
+The same jar runs as a long-lived server that MCP clients reach by URL, such as Claude's custom connectors on the web and on phones:
+
+```bash
+java -jar sieve-mcp/target/sieve-mcp.jar --port 8080
+# MCP endpoint http://localhost:8080/mcp, health http://localhost:8080/health
+```
+
+It keeps the search index and the matching indexes in memory for as long as it runs, so after start-up every screening is answered at once instead of waiting for a fresh copy to load. It checks for newer data every `--refresh-hours`, skips data it already holds, and loads new data beside the old: questions are answered from the old copy until the new one is indexed, so a reload never makes a screening wait or fail. `/health` answers 200 only once the data is loaded and indexed, so a host sends traffic to a new copy only when it is ready.
+
+The server is stateless (no MCP sessions), so several copies can sit behind one address. It is meant to be public, so it is read-only and guards itself:
+
+| Option | Environment variable | Default | What it does |
+| --- | --- | --- | --- |
+| `--port N` | `SIEVE_MCP_PORT` | none (stdio) | Serve MCP over HTTP on port N |
+| `--rate-per-minute N` | `SIEVE_MCP_RATE_PER_MINUTE` | `60` | Requests per minute per client address, once its burst is spent |
+| `--burst N` | `SIEVE_MCP_BURST` | `20` | Requests a client may make at once |
+| `--max-concurrent N` | `SIEVE_MCP_MAX_CONCURRENT` | `16` | Requests answered at the same time; others wait up to 10 s, then get 503 |
+| `--client-ip-header H` | `SIEVE_MCP_CLIENT_IP_HEADER` | none | Header the proxy in front sets to the client's address, such as `Fly-Client-IP`; without it the connection's address is used |
+
+A client over its rate gets HTTP 429 with `Retry-After`. Request bodies are capped at 256 KB. The log records each tool call's name and time, never its arguments, so the names screened are not kept. They are still sent to the host, unlike with the local server, so screen customer data on a server you run yourself.
+
+`Dockerfile.mcp` builds the hosted image, published from `main` as `ghcr.io/abgarsim/sieve-mcp-hosted`, and `sieve-mcp/fly.toml` runs it on Fly.io with zero-downtime deploys. `sieve-mcp/hosted-smoke.sh` runs it on the real data and reports start time, memory, latency and a reload under traffic; the Hosted MCP server workflow runs it on every change.
+
 ## Limits
 
 - It covers the lists in Sieve's published data. Records of politically exposed persons are counted on the site but not published, so they are not screened here.
 - It screens from the search index, which holds every published record's names, type, countries, programs, topics, birth dates and places, identifiers, addresses and gender. Records are matched on full names, as on the site's search page, so a score can differ slightly from the REST API's when a list gives names in parts.
-- It runs on your machine over standard input and output. A hosted version for Claude on the web and on phones is planned.
+- Run locally, it works over standard input and output; the hosted mode above serves clients that only take a URL.
