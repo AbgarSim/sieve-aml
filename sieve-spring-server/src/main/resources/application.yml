@@ -54,6 +54,13 @@ sieve:
     case-file: data/onboarding-cases.jsonl
     allowed-origins: https://sieveaml.org   # pages allowed to call it from a browser
     max-hits: 10
+  # Screening audit trail at /api/v1/audit. Reading it needs this bearer token; while it is empty
+  # the audit endpoints refuse every request. Records hold the names you screen: keep them under
+  # your retention rules (0 days keeps them for ever).
+  audit:
+    read-token: ${SIEVE_AUDIT_TOKEN:}
+    retention-days: 0
+    purge-cron: "0 30 4 * * *"
   address:
     libpostal-enabled: false
     libpostal-data-dir: /opt/libpostal-data

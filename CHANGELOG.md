@@ -11,6 +11,7 @@ reconstructed afterwards from the existing code, so its dates are approximate.
 ## [Unreleased]
 
 ### Added
+- Audit trail access and retention: reading `/api/v1/audit` needs the bearer token in `sieve.audit.read-token` (`SIEVE_AUDIT_TOKEN`; without one the endpoints refuse every request) and each read is logged; `sieve.audit.retention-days` turns on a daily purge of older records that leaves an append-only checkpoint, so `verify` still checks the rest of the chain.
 - Release files and image: pushing a version tag publishes a GitHub release with the MCP server jar, the CLI (zip with its libraries) and SHA-256 sums, the Vert.x REST server as `ghcr.io/abgarsim/sieve-server` and the MCP server as `ghcr.io/abgarsim/sieve-mcp`, and lists the MCP server in the official MCP Registry as `io.github.AbgarSim/sieve` from `server.json` (`.github/workflows/github-release.yml`). The Maven Central workflow skips its upload until its secrets are set instead of failing.
 - `CITATION.cff`, an "I use Sieve" issue form, and an OpenSSF Scorecard workflow with its README badge.
 - Audit trail: address, wallet and onboarding screenings are now stored too (kinds `ADDRESS`, `WALLET`, `ONBOARDING`), with the same `X-Sieve-Actor` and `X-Sieve-Reference` headers and an `auditId` in each response; an onboarding case keeps the `auditId` of its scan.

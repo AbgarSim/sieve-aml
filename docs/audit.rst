@@ -63,7 +63,8 @@ found by the next check.
    * - ``GET /api/v1/audit/export``
      - All matching records as JSON lines, oldest first, same filters
    * - ``GET /api/v1/audit/verify``
-     - Recomputes the whole chain; returns ``intact``, the record count and ``headHash``
+     - Recomputes the whole chain; returns ``intact``, the record count, ``headHash`` and, after
+       a retention purge, ``purgedUpTo``
 
 Write down ``headHash`` from time to time (in a ticket, an email or a signed report): a later
 check that still reaches that hash proves nothing up to that point was changed.
@@ -76,10 +77,40 @@ UTF-8 byte length, a colon and its text (``-1:`` when absent). ``request``, ``re
 ``dataset`` are hashed as the compact JSON text they were stored as. The first record's
 ``prevHash`` is 64 zeros.
 
+**Who can read it.** The records hold every name and detail you screen, so the audit endpoints
+need a bearer token: set ``sieve.audit.read-token`` (environment variable ``SIEVE_AUDIT_TOKEN``)
+and send ``Authorization: Bearer <token>``. While no token is set the endpoints answer ``403`` to
+every request; a missing or wrong token gets ``401``. Every read that passes is logged on the
+``dev.sieve.audit.access`` logger with the path, filters, ``X-Sieve-Actor`` header and remote
+address, so access to the trail is on record too. Screening itself needs no token.
+
+.. code-block:: bash
+
+   curl -H "Authorization: Bearer $SIEVE_AUDIT_TOKEN" \
+        "http://localhost:8080/api/v1/audit/export?from=2026-12-01T00:00:00Z" > audit.jsonl
+
+**Retention.** ``sieve.audit.retention-days`` (default ``0``: keep for ever) sets how long records
+are kept; a daily job (``sieve.audit.purge-cron``, default 04:30) removes older ones, oldest
+first, stopping at the first record still within the period. It is the only way records leave
+the table: the trigger lets a ``DELETE`` through only inside the purge's own transaction.
+Each purge writes an append-only checkpoint (``screening_audit_purge``) with the position and
+hash of the last record removed, and ``verify`` then checks the chain from the record after it
+and reports ``purgedUpTo``. Set the period to what your rules require, for example five years
+after the business relationship ends under the EU AML rules.
+
+.. code-block:: yaml
+
+   sieve:
+     audit:
+       read-token: ${SIEVE_AUDIT_TOKEN:}
+       retention-days: 1825
+       purge-cron: "0 30 4 * * *"
+
 .. note::
 
-   The records hold the names and details you screen. Access to the audit endpoints and the
-   table should be limited to your compliance team, and kept under your retention rules.
+   Someone with full rights on the database can still disable the triggers. The hash chain is
+   what shows that happened: keep the ``headHash`` that ``verify`` returns somewhere outside the
+   database from time to time.
 
 Audit events in the library and Vert.x server
 ---------------------------------------------
