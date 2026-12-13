@@ -197,6 +197,90 @@ class IngestionOrchestratorTest {
         assertThat(second.lastSeen()).isAfterOrEqualTo(first.lastSeen());
     }
 
+    @Test
+    void shouldKeepPreviousListAndAlertOnSharpDrop() throws Exception {
+        ListProvider ofac = mockProvider(ListSource.OFAC_SDN, 30);
+        List<SanctionedEntity> full = ofac.fetch();
+        List<IngestionAlert> alerts = new java.util.ArrayList<>();
+        IngestionOrchestrator orchestrator =
+                new IngestionOrchestrator(List.of(ofac))
+                        .withDropGuard(0.5, 20)
+                        .onAlert(alerts::add);
+        EntityIndex index = new InMemoryEntityIndex();
+        orchestrator.ingest(index);
+
+        when(ofac.fetch()).thenReturn(full.subList(0, 10));
+        IngestionReport report = orchestrator.ingest(index);
+
+        assertThat(report.results().get(ListSource.OFAC_SDN).status())
+                .isEqualTo(ProviderResult.Status.FAILED);
+        assertThat(index.findBySource(ListSource.OFAC_SDN)).hasSize(30);
+        assertThat(alerts)
+                .singleElement()
+                .satisfies(
+                        a -> {
+                            assertThat(a.kind()).isEqualTo(IngestionAlert.Kind.SHARP_DROP);
+                            assertThat(a.previousCount()).isEqualTo(30);
+                            assertThat(a.fetchedCount()).isEqualTo(10);
+                        });
+        assertThat(orchestrator.recentAlerts()).hasSize(1);
+    }
+
+    @Test
+    void shouldAcceptDropWithinGuard() throws Exception {
+        ListProvider ofac = mockProvider(ListSource.OFAC_SDN, 30);
+        List<SanctionedEntity> full = ofac.fetch();
+        IngestionOrchestrator orchestrator =
+                new IngestionOrchestrator(List.of(ofac)).withDropGuard(0.5, 20);
+        EntityIndex index = new InMemoryEntityIndex();
+        orchestrator.ingest(index);
+
+        when(ofac.fetch()).thenReturn(full.subList(0, 20));
+        orchestrator.ingest(index);
+
+        assertThat(index.findBySource(ListSource.OFAC_SDN)).hasSize(20);
+        assertThat(orchestrator.recentAlerts()).isEmpty();
+    }
+
+    @Test
+    void shouldAlertWhenFetchFails() {
+        ListProvider failing = mock(ListProvider.class);
+        when(failing.source()).thenReturn(ListSource.OFAC_SDN);
+        when(failing.fetch())
+                .thenThrow(new ListIngestionException("Network error", ListSource.OFAC_SDN));
+        IngestionOrchestrator orchestrator = new IngestionOrchestrator(List.of(failing));
+
+        orchestrator.ingest(new InMemoryEntityIndex());
+
+        assertThat(orchestrator.recentAlerts())
+                .singleElement()
+                .satisfies(a -> assertThat(a.kind()).isEqualTo(IngestionAlert.Kind.FETCH_FAILED));
+    }
+
+    @Test
+    void shouldNumberDatasetVersionsWithWhatChanged() throws Exception {
+        ListProvider ofac = mockProvider(ListSource.OFAC_SDN, 3);
+        List<SanctionedEntity> first = ofac.fetch();
+        dev.sieve.ingest.dataset.DatasetVersions versions =
+                new dev.sieve.ingest.dataset.DatasetVersions(null);
+        IngestionOrchestrator orchestrator =
+                new IngestionOrchestrator(List.of(ofac)).withDatasetVersions(versions);
+        EntityIndex index = new InMemoryEntityIndex();
+
+        orchestrator.ingest(index);
+        orchestrator.ingest(index);
+        when(ofac.fetch()).thenReturn(first.subList(0, 2));
+        orchestrator.ingest(index);
+
+        assertThat(versions.all()).hasSize(2);
+        assertThat(versions.get(1).orElseThrow().added()).isEqualTo(3);
+        dev.sieve.ingest.dataset.DatasetVersion second = versions.current().orElseThrow();
+        assertThat(second.number()).isEqualTo(2);
+        assertThat(second.sources().get(ListSource.OFAC_SDN).removed())
+                .containsExactly("OFAC_SDN-3");
+        assertThat(second.totalEntities()).isEqualTo(2);
+    }
+
     private ListProvider mockProvider(ListSource source, int entityCount) {
         ListProvider provider = mock(ListProvider.class);
         when(provider.source()).thenReturn(source);
