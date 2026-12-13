@@ -1,6 +1,6 @@
 # Runtime image for the Sieve MCP server (stdio), built by the GitHub release workflow from the
 # jar it has just built and tested. Run it with: docker run -i --rm ghcr.io/abgarsim/sieve-mcp
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:21-jre@sha256:29a28010cbba870b62ada5c495c258393aef8476c9ba886059de4901024bbd6b
 
 LABEL io.modelcontextprotocol.server.name="io.github.AbgarSim/sieve" \
       org.opencontainers.image.source="https://github.com/AbgarSim/sieve-aml" \
