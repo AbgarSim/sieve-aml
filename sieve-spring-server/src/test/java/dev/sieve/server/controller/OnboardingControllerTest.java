@@ -1,6 +1,12 @@
 package dev.sieve.server.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyDouble;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -24,6 +30,7 @@ import dev.sieve.core.model.ScriptType;
 import dev.sieve.match.CompositeMatchEngine;
 import dev.sieve.match.ExactMatchEngine;
 import dev.sieve.match.FuzzyMatchEngine;
+import dev.sieve.server.audit.ScreeningAuditRecorder;
 import dev.sieve.server.config.OnboardingCorsConfiguration;
 import dev.sieve.server.config.SieveProperties;
 import dev.sieve.server.onboarding.OnboardingCaseStore;
@@ -33,11 +40,14 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
@@ -56,6 +66,7 @@ class OnboardingControllerTest {
 
     @Autowired private MockMvc mockMvc;
     @Autowired private ObjectMapper mapper;
+    @MockBean private ScreeningAuditRecorder auditRecorder;
 
     @TestConfiguration
     static class Beans {
@@ -160,6 +171,42 @@ class OnboardingControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.request.customer.name").value("Ivan Petrov"))
                 .andExpect(jsonPath("$.result.verdict").value("match"));
+    }
+
+    @Test
+    void shouldStoreTheScanInTheAuditTrailAndKeepItsIdOnTheCase() throws Exception {
+        UUID auditId = UUID.randomUUID();
+        when(auditRecorder.recordResult(
+                        eq("ONBOARDING"),
+                        argThat(c -> "kyc-bot".equals(c.actor()) && "CUST-9".equals(c.reference())),
+                        eq("Ivan Petrov"),
+                        any(),
+                        anyDouble(),
+                        eq("MATCH"),
+                        eq(1),
+                        any(),
+                        any(),
+                        anyLong()))
+                .thenReturn(Optional.of(auditId));
+
+        MvcResult res =
+                mockMvc.perform(
+                                post("/api/v1/onboarding/screen")
+                                        .contentType(MediaType.APPLICATION_JSON)
+                                        .header("X-Sieve-Actor", "kyc-bot")
+                                        .header("X-Sieve-Reference", "CUST-9")
+                                        .content(
+                                                """
+                                                {"customer": {"name": "Ivan Petrov", "dateOfBirth": "1970-05-12"}}
+                                                """))
+                        .andExpect(status().isOk())
+                        .andExpect(jsonPath("$.auditId").value(auditId.toString()))
+                        .andReturn();
+
+        String caseId =
+                mapper.readTree(res.getResponse().getContentAsString()).path("caseId").asText();
+        mockMvc.perform(get("/api/v1/onboarding/cases/" + caseId))
+                .andExpect(jsonPath("$.result.auditId").value(auditId.toString()));
     }
 
     @Test

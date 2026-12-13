@@ -153,11 +153,7 @@ public class ScreeningAuditRecorder {
             String kind, UUID batchId, Caller caller, List<Screening> screenings) {
         try {
             String dataset = datasetJson();
-            String datasetVersion =
-                    Optional.ofNullable(datasetVersions)
-                            .flatMap(DatasetVersions::current)
-                            .map(DatasetVersion::label)
-                            .orElseGet(() -> AuditRecord.sha256(dataset).substring(0, 16));
+            String datasetVersion = datasetVersion(dataset);
             Instant now = Instant.now();
             List<AuditEntry> entries = new ArrayList<>(screenings.size());
             for (Screening s : screenings) {
@@ -196,6 +192,69 @@ public class ScreeningAuditRecorder {
                     e);
             return List.of();
         }
+    }
+
+    /**
+     * Records a screening whose results are not name matches, such as an address, wallet or
+     * onboarding scan. The result is stored as the caller received it.
+     *
+     * @param kind what was screened, for example {@code WALLET}
+     * @param caller who asked and their reference
+     * @param query the screened value
+     * @param request the request as the caller sent it
+     * @param threshold the threshold used, or 1.0 for an exact lookup
+     * @param outcome {@code MATCH} or {@code NO_MATCH}, or the scan's verdict such as {@code
+     *     REVIEW}
+     * @param matchCount number of records found
+     * @param topScore best score among them, or {@code null}
+     * @param result what the caller received
+     * @param durationMs how long it took
+     * @return the record id, or empty when it could not be stored
+     */
+    public Optional<UUID> recordResult(
+            String kind,
+            Caller caller,
+            String query,
+            Object request,
+            double threshold,
+            String outcome,
+            int matchCount,
+            Double topScore,
+            Object result,
+            long durationMs) {
+        try {
+            String dataset = datasetJson();
+            AuditEntry entry =
+                    new AuditEntry(
+                            UUID.randomUUID(),
+                            Instant.now(),
+                            kind,
+                            null,
+                            caller.actor(),
+                            caller.reference(),
+                            query == null ? "" : query,
+                            outcome,
+                            matchCount,
+                            topScore,
+                            threshold,
+                            algorithmVersion,
+                            datasetVersion(dataset),
+                            durationMs,
+                            objectMapper.writeValueAsString(request),
+                            objectMapper.writeValueAsString(result),
+                            dataset);
+            return trail.append(List.of(entry)).stream().map(r -> r.entry().id()).findFirst();
+        } catch (RuntimeException | JsonProcessingException e) {
+            log.error("Screening audit write failed [kind={}]", kind, e);
+            return Optional.empty();
+        }
+    }
+
+    private String datasetVersion(String dataset) {
+        return Optional.ofNullable(datasetVersions)
+                .flatMap(DatasetVersions::current)
+                .map(DatasetVersion::label)
+                .orElseGet(() -> AuditRecord.sha256(dataset).substring(0, 16));
     }
 
     private String datasetJson() throws JsonProcessingException {
