@@ -1,12 +1,17 @@
 # Sieve Roadmap
 
-Sieve today screens names against 25 official sanctions lists. This roadmap grows it into a
-**risk database with matching built in**: sanctions, politically exposed persons (PEPs) and their
+Sieve started as a name screener over 25 official sanctions lists; it now reads 45 sources.
+This roadmap grows it into a **risk database with matching built in**: sanctions, politically exposed persons (PEPs) and their
 relatives, crime, debarment and state-owned companies, linked by ownership and family relations,
 screened on the whole profile, versioned and auditable.
 
 The work runs in four phases, in this order. Each phase ends with a gate that must hold before the
-next one starts. Each milestone is one pull request; its box is ticked when it merges.
+next one starts. Each milestone is one pull request; its box is ticked when it merges. Open
+milestones that are partly built say what exists under **Progress**, with the pull requests.
+
+*Status checked against `main` on 13 December 2026: phase 1 is complete, phase 2 is under way
+(2.1 and 2.2 done, 2.3 to 2.9 partly built), and parts of phases 3 and 4 were built ahead of order
+(3.7 done; 3.1, 3.2, 3.5, 4.1, 4.3, 4.4, 4.5 and 4.7 partly built).*
 
 | Phase | Focus | Gate |
 | --- | --- | --- |
@@ -47,7 +52,9 @@ risk. The data model comes first, because PEPs, relatives and ownership cannot b
   their own sources, Singapore, Hong Kong, India, Kazakhstan, Argentina, and Ukraine with an API key.
   Done except where the source is out of reach: Ukraine's NSDC list waits on an API key,
   Kazakhstan's sanctions site is unreachable, and Singapore and Hong Kong republish the UN list
-  that is already covered.
+  that is already covered. Later additions: the UK Sanctions List in place of the closed OFSI list
+  (#59), HHS-OIG exclusions and Taiwan's SHTC entity list (#60), and six more lists from Canada,
+  the Netherlands, Saudi Arabia, Iraq, Lithuania and Brazil (#61).
 
 ### New risk types
 
@@ -84,18 +91,36 @@ a labelled test set.
   Chinese and other scripts, and company legal forms (LLC, OOO, GmbH) that no longer drive a match.
 - [ ] 2.3 Screening request v2: entity kind, name, date or year of birth, nationality and country,
   identifiers, gender, address, and a filter by risk topic.
+  **Progress:** date of birth, place of birth, country, address, identifiers and gender are
+  screened on (#63), and person searches skip company records (#69). Missing: entity kind as a
+  request field on the API and the filter by risk topic.
 - [ ] 2.4 Feature scoring: the name score plus boosts and vetoes from date of birth, country,
   identifiers and gender, with configurable weights and a named algorithm version.
+  **Progress:** boosts and vetoes from these facts are built (#63) and the audit trail names the
+  algorithm version (#125). Missing: the weights are fixed in code, not configurable.
 - [ ] 2.5 Score explanations: every result lists which features matched, how much each contributed,
   and which source values were compared.
+  **Progress:** API results carry the name score and, per field, whether it matched, conflicted or
+  was not on the record, with the record value compared (#63). Missing: how much each field moved
+  the score.
 - [ ] 2.6 Identifier matching: exact match on normalised passport, national id, IMO, LEI, SWIFT and
   wallet addresses, which counts as a strong match on its own.
+  **Progress:** wallet addresses are screened on their own with an exact match (#78), and an
+  identifier given with a name raises the score strongly (#63). Missing: screening by passport,
+  national id, IMO, LEI or SWIFT alone.
 - [ ] 2.7 Entity resolution at ingest: one person listed by several regimes becomes one entity with
   several sources, and manual merge or split decisions survive the next refresh.
+  **Progress:** the nightly snapshot joins records of the same party across lists into one profile
+  (#20, #23, #37). Missing: the servers and the screening path still see one record per list, and
+  there are no manual merge or split decisions.
 - [ ] 2.8 Candidate search at scale: blocking and the n-gram index are benchmarked against a memory
   and latency budget for millions of names.
+  **Progress:** latency and throughput are measured on the real lists and published (#42, #64, #71).
+  Missing: a stated budget and a test at millions of names.
 - [ ] 2.9 Evaluation set: labelled match and non-match pairs, with precision and recall checked in
   CI so a change that lowers either fails the build.
+  **Progress:** a labelled evaluation set measures recall and false alerts on the real lists, run
+  by the hand-started Benchmark workflow (#42, #69, #71). Missing: the check in CI.
 
 **Gate:** every result carries an explanation; precision and recall are measured; screening latency
 stays inside budget on the full dataset.
@@ -107,17 +132,27 @@ database can be searched and exported, not only screened against.
 
 - [ ] 3.1 Dataset versions: each ingest run is a numbered version, with the entities added, changed
   and removed since the last one.
+  **Progress:** every night's snapshot records the entities added, changed and removed, shown on
+  the What changed page and published as daily change files (#49, #52, #70, #91), and a record's
+  history can be looked up by night (#118). Missing: numbered versions the servers know about.
 - [ ] 3.2 Per-source schedules and health: each source refreshes on its own cadence, and a failed
   fetch or a sharp drop in entity count raises an alert instead of loading.
+  **Progress:** a list that fails one night keeps its last copy, marked stale (#75), and outages no
+  longer count as delistings (#91). Missing: per-source cadences and alerts on a sharp drop.
 - [ ] 3.3 One server: both servers reach the same sources and features, then one is retired so
   behaviour cannot drift.
+  Not started, and the drift has grown: the Vert.x server reads 44 sources, while the Spring server
+  reads 4 but alone has the audit trail, wallet screening and onboarding.
 - [ ] 3.4 Data API: `/search` (free text and identifiers), `/entities/{id}` with relations and
   sources, `/match` v2, `/datasets` and `/changes`, in one OpenAPI spec.
 - [ ] 3.5 Bulk exports: JSON lines, a flat CSV of targets, an entity-schema JSON file and daily
   delta files.
+  **Progress:** a flat CSV of targets, JSON lines and daily change files are published every night
+  for the lists whose licence allows reuse (#70). Missing: the entity-schema JSON file.
 - [ ] 3.6 Access control: API keys, rate limits and per-key usage counts.
-- [ ] 3.7 Live source checks: a scheduled job fetches every source so a change on a government site
-  is caught early.
+- [x] 3.7 Live source checks: a scheduled job fetches every source so a change on a government site
+  is caught early. The nightly run fetches all 44 reachable sources and the Sources page shows each
+  list's outcome (#67, #72, #75); regulator notices are also polled during the day (#102, #104).
 
 **Gate:** any entity can be looked up with its relations, full and delta exports can be downloaded,
 each source's freshness is visible, and the API requires a key.
@@ -129,17 +164,50 @@ ongoing monitoring of customers, and a record of how every alert was handled.
 
 - [ ] 4.1 Persistent audit trail: every screening stored with its request, results, algorithm
   version and dataset version, append-only and exportable.
+  **Progress:** the Spring server stores every name screening, single and batch, append-only and
+  hash-chained, with export and a chain check (#125). Missing: wallet, address and onboarding
+  screenings, the Vert.x server, a content-based dataset version, retention and access control.
 - [ ] 4.2 Reproducible results: any past screening can be re-run against the dataset version it used.
 - [ ] 4.3 Ongoing monitoring: customer portfolios are re-screened against each delta, and new or
   changed hits go to a webhook.
+  **Progress:** the site's Daily rescreen screens an uploaded customer file and marks new hits
+  (#115). Missing: stored portfolios, re-screening on each delta and the webhook.
 - [ ] 4.4 Alert handling: mark a hit as confirmed or false positive with a note, keep an allow list
   so cleared customers stop alerting, and optionally require a second reviewer.
+  **Progress:** a hit can get an advisory second opinion (#116) and onboarding stores a case record
+  (#81). Missing: confirm or clear decisions, the allow list and the second reviewer.
 - [ ] 4.5 Data quality report: per-source checks (missing names, bad dates, unresolved countries)
   published with each dataset version.
+  **Progress:** the site's Quality section shows field completeness, names by script, identifiers
+  by type and unresolved countries, rebuilt every night. Missing: checks per source with a pass or
+  fail.
 - [ ] 4.6 Personal data rules: PEP and relative data covers people who are not sanctioned, so it
   gets a stated legal basis, a retention policy, a removal-request process and access logging.
 - [ ] 4.7 Source licences: each source's licence and attribution is recorded and shown on entity
   pages and exports.
+  **Progress:** each source's licence, terms and attribution are recorded and shown on the
+  Downloads page and in the download index (#70). Missing: on entity pages, and a decision on the
+  18 lists whose terms are unclear.
 
 **Done when:** a past decision can be explained end to end (request, data version, score
 explanation, reviewer decision), and monitored customers are re-screened on every delta.
+
+## Built alongside the plan
+
+Shipped work that no milestone above describes:
+
+- Sanctions watch: a map-first view of what moved in sanctions, with country risk, timelines,
+  ownership exposure, regulator notices, shipping layers, cities of listed addresses and share
+  pictures (#84 to #111, #114, #123, #124).
+- Enforcement: sanctions breach monitoring from enforcement actions and news, and breach reports
+  from users, reviewed before they are published (#47, #48, #51, #53).
+- Live events: regulator notices and breach news pushed during the day (#102, #104), and RSS feeds
+  per country and program (#98).
+- Screening tools on the site: onboarding scan with one-call screening (#80, #81), payment message
+  check for pacs.008 and MT103 (#113), daily rescreen (#115), second opinion on a hit (#116),
+  investigation dossier (#117), record history (#118), test data with an answer key (#119) and a
+  printable screening record (#98).
+- Ways in: an MCP server for AI assistants (#76), a browser extension (#120), a `SIEVE()` function
+  for Google Sheets (#121, #122), and library modules prepared for Maven Central (#58).
+- Behavioural risk analysis with an Apache Beam scoring pipeline (#50), and the Year in review page
+  (#112).
