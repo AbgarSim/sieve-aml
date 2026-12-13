@@ -1,19 +1,13 @@
 name: Live events
 
 # Builds the live events service (sieve-events), runs it for two minutes against the real
-# sources to show what it reads, and on main publishes the image to
-# ghcr.io/abgarsim/sieve-events. The host that runs the image pulls :latest.
+# sources to show what it reads, and publishes the image to ghcr.io/abgarsim/sieve-events on a
+# release tag or a manual run from main (not on every merge, to keep Actions usage down). The host
+# that runs the image pulls :latest.
 
 on:
   push:
-    branches: [main]
-    paths:
-      - 'sieve-events/**'
-      - 'sieve-ingest/**'
-      - 'sieve-core/**'
-      - 'pom.xml'
-      - 'Dockerfile.events'
-      - '.github/workflows/events.yml'
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
   pull_request:
     paths:
       - 'sieve-events/**'
@@ -24,7 +18,7 @@ on:
 permissions:
   contents: read
 
-# Rapid merges: a newer commit's image replaces the older one, so the older run is cancelled.
+# A newer run's image replaces the older one, so the older run is cancelled.
 concurrency:
   group: events-${{ github.ref }}
   cancel-in-progress: true
@@ -63,7 +57,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           grep -E "WARN|ERROR|New live items" events.log | grep -v '^\s*at ' | head -40 || true
       - name: Publish the image
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
         run: |
           echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
           IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/sieve-events
