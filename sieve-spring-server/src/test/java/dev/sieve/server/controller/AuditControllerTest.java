@@ -8,6 +8,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.asyncDispatch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -16,17 +17,20 @@ import dev.sieve.server.audit.AuditEntry;
 import dev.sieve.server.audit.AuditRecord;
 import dev.sieve.server.audit.AuditTrail;
 import dev.sieve.server.audit.ChainVerification;
+import dev.sieve.server.config.SieveProperties;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 @WebMvcTest(AuditController.class)
 class AuditControllerTest {
@@ -34,6 +38,19 @@ class AuditControllerTest {
     @Autowired private MockMvc mockMvc;
 
     @MockBean private AuditTrail trail;
+    @MockBean private SieveProperties properties;
+
+    @BeforeEach
+    void setUp() {
+        when(properties.audit())
+                .thenReturn(new SieveProperties.AuditProperties(TOKEN, 0, "0 30 4 * * *"));
+    }
+
+    private static final String TOKEN = "s3cret-token";
+
+    private static MockHttpServletRequestBuilder authed(String path) {
+        return get(path).header("Authorization", "Bearer " + TOKEN);
+    }
 
     private static AuditRecord record(long seq, String query) {
         AuditEntry entry =
@@ -63,7 +80,7 @@ class AuditControllerTest {
         AuditRecord rec = record(1, "John Doe");
         when(trail.find(rec.entry().id())).thenReturn(Optional.of(rec));
 
-        mockMvc.perform(get("/api/v1/audit/" + rec.entry().id()))
+        mockMvc.perform(authed("/api/v1/audit/" + rec.entry().id()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.seq").value(1))
                 .andExpect(jsonPath("$.query").value("John Doe"))
@@ -77,7 +94,8 @@ class AuditControllerTest {
     void shouldReturnNotFoundWhenIdIsUnknown() throws Exception {
         when(trail.find(any())).thenReturn(Optional.empty());
 
-        mockMvc.perform(get("/api/v1/audit/" + UUID.randomUUID())).andExpect(status().isNotFound());
+        mockMvc.perform(authed("/api/v1/audit/" + UUID.randomUUID()))
+                .andExpect(status().isNotFound());
     }
 
     @Test
@@ -94,7 +112,7 @@ class AuditControllerTest {
                 .thenReturn(List.of(record(9, "John Doe"), record(8, "Jane Doe")));
 
         mockMvc.perform(
-                        get("/api/v1/audit")
+                        authed("/api/v1/audit")
                                 .param("q", "doe")
                                 .param("outcome", "match")
                                 .param("from", "2026-12-01T00:00:00Z")
@@ -119,7 +137,7 @@ class AuditControllerTest {
                 .export(any(), any(Consumer.class));
 
         MvcResult started =
-                mockMvc.perform(get("/api/v1/audit/export"))
+                mockMvc.perform(authed("/api/v1/audit/export"))
                         .andExpect(request().asyncStarted())
                         .andReturn();
         String body =
@@ -136,10 +154,28 @@ class AuditControllerTest {
     }
 
     @Test
+    void shouldRefuseReadsWithoutTheToken() throws Exception {
+        mockMvc.perform(get("/api/v1/audit"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(header().string("WWW-Authenticate", "Bearer"));
+        mockMvc.perform(get("/api/v1/audit/verify").header("Authorization", "Bearer wrong"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void shouldRefuseEveryReadWhenNoTokenIsConfigured() throws Exception {
+        when(properties.audit()).thenReturn(new SieveProperties.AuditProperties("", 0, ""));
+
+        mockMvc.perform(get("/api/v1/audit/export").header("Authorization", "Bearer "))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error").exists());
+    }
+
+    @Test
     void shouldReportChainState() throws Exception {
         when(trail.verify()).thenReturn(new ChainVerification(true, 3, "a".repeat(64), null, null));
 
-        mockMvc.perform(get("/api/v1/audit/verify"))
+        mockMvc.perform(authed("/api/v1/audit/verify"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.intact").value(true))
                 .andExpect(jsonPath("$.records").value(3));

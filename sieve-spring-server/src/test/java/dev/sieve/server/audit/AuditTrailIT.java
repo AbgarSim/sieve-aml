@@ -181,4 +181,77 @@ class AuditTrailIT {
         assertThat(check.intact()).isTrue();
         assertThat(check.records()).isEqualTo(40);
     }
+
+    private static AuditEntry entryAt(String query, Instant at) {
+        AuditEntry e = entry(query, "NO_MATCH", "a");
+        return new AuditEntry(
+                e.id(),
+                at,
+                e.kind(),
+                e.batchId(),
+                e.actor(),
+                e.reference(),
+                e.query(),
+                e.outcome(),
+                e.matchCount(),
+                e.topScore(),
+                e.threshold(),
+                e.algorithmVersion(),
+                e.datasetVersion(),
+                e.durationMs(),
+                e.request(),
+                e.result(),
+                e.dataset());
+    }
+
+    @Test
+    void shouldPurgeOldRecordsAndStillVerifyTheRest() {
+        Instant now = Instant.parse("2026-12-13T12:00:00Z");
+        trail.append(
+                List.of(
+                        entryAt("old 1", now.minusSeconds(400 * 86400L)),
+                        entryAt("old 2", now.minusSeconds(380 * 86400L)),
+                        entryAt("new 1", now.minusSeconds(10 * 86400L))));
+
+        long removed = trail.purgeRecordedBefore(now.minusSeconds(365 * 86400L));
+        trail.append(List.of(entryAt("new 2", now)));
+
+        assertThat(removed).isEqualTo(2);
+        assertThat(trail.list(AuditFilter.ALL, null, 10))
+                .extracting(AuditRecord::seq)
+                .containsExactly(4L, 3L);
+        ChainVerification check = trail.verify();
+        assertThat(check.intact()).isTrue();
+        assertThat(check.records()).isEqualTo(2);
+        assertThat(check.purgedUpTo()).isEqualTo(2L);
+        assertThat(trail.purgeRecordedBefore(now.minusSeconds(365 * 86400L))).isZero();
+    }
+
+    @Test
+    void shouldStopThePurgeAtTheFirstKeptRecord() {
+        Instant now = Instant.parse("2026-12-13T12:00:00Z");
+        trail.append(
+                List.of(
+                        entryAt("old", now.minusSeconds(400 * 86400L)),
+                        entryAt("new", now.minusSeconds(86400L)),
+                        entryAt("old again", now.minusSeconds(400 * 86400L))));
+
+        assertThat(trail.purgeRecordedBefore(now.minusSeconds(365 * 86400L))).isEqualTo(1);
+        assertThat(trail.verify().intact()).isTrue();
+    }
+
+    @Test
+    void shouldStillRefuseDeleteOutsideThePurgeAndKeepCheckpointsAppendOnly() {
+        Instant now = Instant.parse("2026-12-13T12:00:00Z");
+        trail.append(List.of(entryAt("old", now.minusSeconds(400 * 86400L))));
+        trail.purgeRecordedBefore(now);
+        trail.append(List.of(entryAt("new", now)));
+
+        assertThatThrownBy(() -> jdbc.update("DELETE FROM screening_audit"))
+                .hasMessageContaining("append-only");
+        assertThatThrownBy(() -> jdbc.update("DELETE FROM screening_audit_purge"))
+                .hasMessageContaining("append-only");
+        assertThatThrownBy(() -> jdbc.update("UPDATE screening_audit_purge SET records = 0"))
+                .hasMessageContaining("append-only");
+    }
 }

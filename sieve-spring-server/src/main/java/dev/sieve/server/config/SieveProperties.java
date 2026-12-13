@@ -27,7 +27,22 @@ public record SieveProperties(
         @Valid @DefaultValue OnboardingProperties onboarding,
         @Valid @DefaultValue ResolutionProperties resolution,
         @Valid @DefaultValue DatasetProperties datasets,
-        @Valid @DefaultValue AlertProperties alerts) {
+        @Valid @DefaultValue AlertProperties alerts,
+        @Valid @DefaultValue AuditProperties audit) {
+
+    /**
+     * The screening audit trail (roadmap 4.1).
+     *
+     * @param readToken bearer token required to read, export or verify the trail at {@code
+     *     /api/v1/audit}; while empty those endpoints refuse every request
+     * @param retentionDays records older than this many days are removed by the daily purge; 0
+     *     keeps them for ever
+     * @param purgeCron when the purge runs
+     */
+    public record AuditProperties(
+            @DefaultValue("") String readToken,
+            @DefaultValue("0") @Min(0) int retentionDays,
+            @DefaultValue("0 30 4 * * *") String purgeCron) {}
 
     /**
      * Dataset versions (roadmap 3.1): every refresh that changes the data gets a number.
