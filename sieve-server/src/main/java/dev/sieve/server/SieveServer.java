@@ -6,9 +6,12 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import dev.sieve.address.AddressMatchService;
 import dev.sieve.address.AddressNormalizer;
 import dev.sieve.core.audit.ScreeningAuditEmitter;
+import dev.sieve.core.dedup.DeduplicationIndex;
 import dev.sieve.core.index.EntityIndex;
 import dev.sieve.core.index.InMemoryEntityIndex;
+import dev.sieve.core.match.DeduplicatingMatchEngine;
 import dev.sieve.core.match.MatchEngine;
+import dev.sieve.core.resolution.FileResolutionDecisionStore;
 import dev.sieve.ingest.IngestionOrchestrator;
 import dev.sieve.ingest.IngestionReport;
 import dev.sieve.ingest.ListProvider;
@@ -65,6 +68,9 @@ import dev.sieve.match.NgramIndex;
 import dev.sieve.match.NormalizedNameCache;
 import dev.sieve.match.PhoneticMatchEngine;
 import dev.sieve.match.TokenMatchEngine;
+import dev.sieve.match.dedup.SimilarityDeduplicator;
+import dev.sieve.match.resolution.EntityResolutionService;
+import dev.sieve.match.resolution.EntityResolver;
 import dev.sieve.server.handler.AddressScreeningHandler;
 import dev.sieve.server.handler.HealthHandler;
 import dev.sieve.server.handler.ListHandler;
@@ -78,6 +84,7 @@ import io.vertx.core.http.HttpServerOptions;
 import io.vertx.ext.web.Router;
 import io.vertx.ext.web.handler.BodyHandler;
 import java.net.URI;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import org.slf4j.Logger;
@@ -109,7 +116,23 @@ public final class SieveServer {
 
         // Build core components
         EntityIndex entityIndex = new InMemoryEntityIndex();
+        DeduplicationIndex entityResolution = new DeduplicationIndex();
         MatchEngine matchEngine = createMatchEngine();
+        if (envFlag("SIEVE_RESOLUTION_ENABLED", true)) {
+            matchEngine = new DeduplicatingMatchEngine(matchEngine, entityResolution);
+            String file = System.getenv("SIEVE_RESOLUTION_DECISIONS");
+            EntityResolutionService resolutionService =
+                    new EntityResolutionService(
+                            entityIndex,
+                            new EntityResolver(new SimilarityDeduplicator()),
+                            new FileResolutionDecisionStore(
+                                    Path.of(
+                                            file == null || file.isBlank()
+                                                    ? "data/resolution-decisions.tsv"
+                                                    : file)),
+                            entityResolution);
+            resolutionService.start(30);
+        }
         List<ListProvider> providers = createProviders(config);
         IngestionOrchestrator orchestrator = new IngestionOrchestrator(providers);
 
@@ -149,7 +172,8 @@ public final class SieveServer {
         // Register handlers
         ScreeningAuditEmitter auditEmitter = ScreeningAuditEmitter.logging();
         ScreeningHandler screeningHandler =
-                new ScreeningHandler(matchEngine, entityIndex, objectMapper, config, auditEmitter);
+                new ScreeningHandler(matchEngine, entityIndex, objectMapper, config, auditEmitter)
+                        .withResolution(entityResolution);
         AddressScreeningHandler addressScreeningHandler =
                 new AddressScreeningHandler(addressMatchService, entityIndex, objectMapper, config);
         HealthHandler healthHandler = new HealthHandler(entityIndex, objectMapper);
@@ -207,6 +231,11 @@ public final class SieveServer {
      * {@code SIEVE_EVIDENCE_WEIGHTS} environment variable, for example {@code name=strict,
      * dob-exact=0.5}.
      */
+    private static boolean envFlag(String key, boolean fallback) {
+        String value = System.getenv(key);
+        return value == null || value.isBlank() ? fallback : Boolean.parseBoolean(value.strip());
+    }
+
     private static MatchEngine createMatchEngine() {
         NormalizedNameCache nameCache = new NormalizedNameCache();
         NgramIndex ngramIndex = new NgramIndex();

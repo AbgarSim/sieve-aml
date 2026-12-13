@@ -1,5 +1,6 @@
 package dev.sieve.server.mapper;
 
+import dev.sieve.core.dedup.DeduplicationIndex;
 import dev.sieve.core.index.IndexStats;
 import dev.sieve.core.match.MatchResult;
 import dev.sieve.core.match.ScreeningCriteria;
@@ -22,6 +23,7 @@ import dev.sieve.server.dto.FieldMatchDto;
 import dev.sieve.server.dto.ImageDto;
 import dev.sieve.server.dto.IndexStatsDto;
 import dev.sieve.server.dto.LinkDto;
+import dev.sieve.server.dto.ListingDto;
 import dev.sieve.server.dto.MatchResultDto;
 import dev.sieve.server.dto.ProvenanceDto;
 import dev.sieve.server.dto.ProviderResultDto;
@@ -37,6 +39,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 /**
@@ -46,6 +50,23 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class ScreeningMapper {
+
+    private final DeduplicationIndex resolution;
+
+    /** A mapper that adds no resolved entities to results. */
+    public ScreeningMapper() {
+        this.resolution = null;
+    }
+
+    /**
+     * A mapper that adds each result's resolved entity and its other listings.
+     *
+     * @param resolution the resolved entities, when entity resolution is on
+     */
+    @Autowired
+    public ScreeningMapper(ObjectProvider<DeduplicationIndex> resolution) {
+        this.resolution = resolution.getIfAvailable();
+    }
 
     /**
      * Converts a {@link ScreeningRequestDto} to a domain {@link ScreeningRequest}.
@@ -270,7 +291,42 @@ public class ScreeningMapper {
                                                         f.recordValue(),
                                                         f.contribution()))
                                 .toList()
-                        : null);
+                        : null,
+                resolvedId(result).orElse(null),
+                otherListings(result));
+    }
+
+    private Optional<String> resolvedId(MatchResult result) {
+        if (resolution == null || !resolution.isPopulated()) {
+            return Optional.empty();
+        }
+        return resolution.canonicalIdOf(result.entity().id());
+    }
+
+    private List<ListingDto> otherListings(MatchResult result) {
+        if (resolution == null || !resolution.isPopulated()) {
+            return List.of();
+        }
+        String id = result.entity().id();
+        return resolution
+                .canonicalOf(id)
+                .map(
+                        c ->
+                                c.sourceEntities().values().stream()
+                                        .flatMap(List::stream)
+                                        .filter(e -> !e.id().equals(id))
+                                        .sorted(
+                                                java.util.Comparator.comparing(
+                                                                SanctionedEntity::listSource)
+                                                        .thenComparing(SanctionedEntity::id))
+                                        .map(
+                                                e ->
+                                                        new ListingDto(
+                                                                e.id(),
+                                                                e.listSource().name(),
+                                                                e.primaryName().fullName()))
+                                        .toList())
+                .orElse(List.of());
     }
 
     private ProviderResultDto toProviderResultDto(ProviderResult result) {
