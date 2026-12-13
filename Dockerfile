@@ -39,7 +39,7 @@
 #   /usr/local/include/libpostal/       — C headers (for JNI compilation)
 #   /opt/libpostal-data/                — model data (Senzing v1.2.0 parser)
 # =============================================================================
-FROM ubuntu:22.04 AS libpostal-build
+FROM ubuntu:22.04@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb AS libpostal-build
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
         autoconf automake libtool pkg-config curl gcc g++ make git ca-certificates \
@@ -78,7 +78,7 @@ RUN curl -sL https://public-read-libpostal-data.s3.amazonaws.com/v1.2.0/parser.t
 #   /app/sieve-spring-server/target/*.jar                    — Spring Boot fat JAR
 #   /app/sieve-address/src/main/native/libsieve_postal.so   — JNI shared library
 # =============================================================================
-FROM maven:3.9-eclipse-temurin-21 AS java-build
+FROM maven:3.9-eclipse-temurin-21@sha256:99e61abcff91a9b1333463bd8451fb18495d6eba9250ac66a338b518f8278320 AS java-build
 
 # Install gcc for JNI compilation; copy libpostal headers + libs from stage 1
 RUN apt-get update && apt-get install -y --no-install-recommends gcc make libc-dev \
@@ -124,7 +124,7 @@ RUN cd sieve-address/src/main/native && make
 #   POSTGRES_HOST, POSTGRES_PORT, POSTGRES_DB, POSTGRES_USER, POSTGRES_PASSWORD
 #                                     — the PostgreSQL system of record (required)
 # =============================================================================
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:21-jre@sha256:29a28010cbba870b62ada5c495c258393aef8476c9ba886059de4901024bbd6b
 WORKDIR /app
 
 # Copy libpostal shared library
