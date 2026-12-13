@@ -82,6 +82,14 @@ Screen a name against all loaded sanctions lists.
      - string
      - No
      - ``male``, ``female`` or ``other``
+   * - ``topics``
+     - string[]
+     - No
+     - Risk topics to keep: a result is returned only when its record carries one of them.
+       ``SANCTION``, ``SANCTION_LINKED``, ``EXPORT_CONTROL``, ``DEBARMENT``, ``PEP``, ``RCA``,
+       ``CRIME``, ``WANTED``, ``STATE_OWNED``, or their codes (``sanction``, ``role.pep``).
+       ``["SANCTION"]`` screens sanctions only, ``["SANCTION", "PEP", "RCA"]`` sanctions and
+       PEPs. Empty or absent for every topic
 
 Facts beyond the name
 ^^^^^^^^^^^^^^^^^^^^^
@@ -129,6 +137,41 @@ own falls to 0.67 when the date of birth differs, and a name at 0.80 rises to 0.
 identifier matches. Facts can lift a name match up to the threshold only from a name score of
 0.70 or more. A request with none of these fields is screened by name exactly as before, and its
 response carries no new fields.
+
+**An identifier is a strong match on its own.** When an identifier in the request matches one of a
+record's identifiers exactly (after removing case, spaces and punctuation; ``IMO 9187629`` and
+``9187629`` meet), the record is returned with a score of at least 0.95, even when its name is
+spelled quite differently. Values shorter than five letters and digits are ignored, since short
+numbers collide by chance. To screen identifiers with no name at all, use
+``POST /api/v1/screen/identifier`` below.
+
+Configuring the weights
+^^^^^^^^^^^^^^^^^^^^^^^
+
+The weights in the table are the ``standard`` set. A deployment can replace any of them and give
+the set a name; the name is recorded with every screening in the audit trail as part of the
+algorithm version (``CompositeMatchEngine+weights:<name>``), so each result can be traced to the
+weights that produced it.
+
+Spring server (``application.yml``):
+
+.. code-block:: yaml
+
+   sieve:
+     screening:
+       weights-name: strict-dob
+       weights:
+         dob-exact: 0.5
+         dob-mismatch: 0.4
+
+Vert.x server: ``SIEVE_EVIDENCE_WEIGHTS="name=strict-dob, dob-exact=0.5, dob-mismatch=0.4"``.
+
+The weight names are ``dobExact``, ``dobYear``, ``dobNear``, ``identifier``, ``country``,
+``placeOfBirth``, ``address``, ``addressPartial``, ``gender`` (agreement), ``dobMismatch``,
+``identifierMismatch``, ``countryMismatch``, ``placeOfBirthMismatch``, ``addressMismatch``,
+``genderMismatch`` (penalties), ``minNameScore`` (the lowest name score facts can lift to a match)
+and ``identifierAlone`` (the score of an exact identifier match). Each lies between 0 and 1; an
+unknown name or a value outside that range stops the server at startup.
 
 **Response**
 
@@ -221,8 +264,10 @@ response carries no new fields.
      - array
      - How each fact beyond the name compared with the record: ``field`` (``dateOfBirth``,
        ``identifier``, ``country``, ``placeOfBirth``, ``address``, ``gender``), ``outcome``
-       (``MATCH``, ``PARTIAL``, ``MISMATCH`` or ``NOT_ON_RECORD``) and ``recordValue``, the
-       record's value that decided it. Only present when the request gave one of them
+       (``MATCH``, ``PARTIAL``, ``MISMATCH`` or ``NOT_ON_RECORD``), ``recordValue``, the
+       record's value that decided it, and ``contribution``, how far it moved the score
+       (positive raised it, negative lowered it). ``nameScore`` plus every ``contribution`` gives
+       ``score``. Only present when the request gave one of them
 
 With facts beyond the name, a result reads:
 
@@ -230,13 +275,14 @@ With facts beyond the name, a result reads:
 
    {
      "entity": { "id": "ofac-sdn-36735", "primaryName": "PUTIN, Vladimir Vladimirovich" },
-     "score": 0.9647,
+     "score": 0.9700,
      "matchedField": "alias[0]",
      "matchAlgorithm": "JARO_WINKLER",
      "nameScore": 0.9412,
      "evidence": [
-       { "field": "dateOfBirth", "outcome": "MATCH", "recordValue": "1952-10-07" },
-       { "field": "country", "outcome": "MATCH", "recordValue": "RU" }
+       { "field": "dateOfBirth", "outcome": "MATCH", "recordValue": "1952-10-07",
+         "contribution": 0.0235 },
+       { "field": "country", "outcome": "MATCH", "recordValue": "RU", "contribution": 0.0053 }
      ]
    }
 
@@ -292,3 +338,30 @@ With facts beyond the name, a result reads:
      - Screening completed successfully
    * - ``400``
      - Invalid request (e.g., blank name, threshold out of range)
+
+POST /api/v1/screen/identifier
+------------------------------
+
+Screen identifiers alone, with no name: passport, national id, tax id, IMO, MMSI, LEI, SWIFT/BIC,
+ISIN, registration numbers and wallet addresses. An exact match, after removing case, spaces and
+punctuation, scores 1.0. Values shorter than five letters and digits are skipped. Both servers
+serve it, and the Spring server stores it in the audit trail as kind ``IDENTIFIER``.
+
+.. code-block:: http
+
+   POST /api/v1/screen/identifier HTTP/1.1
+   Content-Type: application/json
+
+   {
+     "identifiers": ["IMO 9187629"],
+     "type": "IMO_NUMBER",
+     "sources": ["OFAC_SDN"],
+     "topics": ["SANCTION"]
+   }
+
+``identifiers`` is required. ``type`` (``PASSPORT``, ``NATIONAL_ID``, ``TAX_ID``, ``IMO_NUMBER``,
+``MMSI``, ``REGISTRATION_NUMBER``, ``SWIFT_BIC``, ``LEI``, ``ISIN``, ``CRYPTO_ADDRESS``,
+``BUSINESS_REGISTRATION``, ``OTHER``), ``sources`` and ``topics`` are optional filters. The
+response has the same shape as ``/screen``: each result has ``score`` 1.0, ``matchAlgorithm``
+``IDENTIFIER``, ``matchedField`` ``identifier[<TYPE>]`` and one ``evidence`` entry naming the
+identifier that matched.

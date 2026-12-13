@@ -52,7 +52,8 @@ class ScreeningControllerTest {
         UUID auditId = UUID.randomUUID();
         when(matchEngine.screen(any(), any()))
                 .thenReturn(List.of(new MatchResult(entity, 0.95, "primaryName", "JARO_WINKLER")));
-        when(properties.screening()).thenReturn(new SieveProperties.ScreeningProperties(0.80, 50));
+        when(properties.screening())
+                .thenReturn(new SieveProperties.ScreeningProperties(0.80, 50, null, null));
         when(auditRecorder.record(eq("NAME"), any(), any())).thenReturn(Optional.of(auditId));
 
         mockMvc.perform(
@@ -84,7 +85,8 @@ class ScreeningControllerTest {
     @Test
     void shouldLeaveOutAuditIdWhenTheTrailCannotStoreIt() throws Exception {
         when(matchEngine.screen(any(), any())).thenReturn(List.of());
-        when(properties.screening()).thenReturn(new SieveProperties.ScreeningProperties(0.80, 50));
+        when(properties.screening())
+                .thenReturn(new SieveProperties.ScreeningProperties(0.80, 50, null, null));
         when(auditRecorder.record(any(), any(), any())).thenReturn(Optional.empty());
 
         mockMvc.perform(
@@ -100,7 +102,8 @@ class ScreeningControllerTest {
         UUID first = UUID.randomUUID();
         UUID second = UUID.randomUUID();
         when(matchEngine.screen(any(), any())).thenReturn(List.of());
-        when(properties.screening()).thenReturn(new SieveProperties.ScreeningProperties(0.80, 50));
+        when(properties.screening())
+                .thenReturn(new SieveProperties.ScreeningProperties(0.80, 50, null, null));
         when(auditRecorder.recordAll(eq("BATCH_NAME"), any(), any(), any()))
                 .thenReturn(List.of(first, second));
 
@@ -122,7 +125,8 @@ class ScreeningControllerTest {
         MatchResult matchResult = new MatchResult(entity, 0.95, "primaryName", "JARO_WINKLER");
 
         when(matchEngine.screen(any(), any())).thenReturn(List.of(matchResult));
-        when(properties.screening()).thenReturn(new SieveProperties.ScreeningProperties(0.80, 50));
+        when(properties.screening())
+                .thenReturn(new SieveProperties.ScreeningProperties(0.80, 50, null, null));
 
         mockMvc.perform(
                         post("/api/v1/screen")
@@ -161,7 +165,8 @@ class ScreeningControllerTest {
                                                 && r.criteria().country().orElse("").equals("GB")),
                         any()))
                 .thenReturn(List.of(matchResult));
-        when(properties.screening()).thenReturn(new SieveProperties.ScreeningProperties(0.80, 50));
+        when(properties.screening())
+                .thenReturn(new SieveProperties.ScreeningProperties(0.80, 50, null, null));
 
         mockMvc.perform(
                         post("/api/v1/screen")
@@ -183,7 +188,8 @@ class ScreeningControllerTest {
         SanctionedEntity entity = createEntity("1", "DOE, John");
         when(matchEngine.screen(any(), any()))
                 .thenReturn(List.of(new MatchResult(entity, 0.95, "primaryName", "JARO_WINKLER")));
-        when(properties.screening()).thenReturn(new SieveProperties.ScreeningProperties(0.80, 50));
+        when(properties.screening())
+                .thenReturn(new SieveProperties.ScreeningProperties(0.80, 50, null, null));
 
         mockMvc.perform(
                         post("/api/v1/screen")
@@ -196,7 +202,8 @@ class ScreeningControllerTest {
 
     @Test
     void shouldReturn400WhenDateOfBirthIsNotADate() throws Exception {
-        when(properties.screening()).thenReturn(new SieveProperties.ScreeningProperties(0.80, 50));
+        when(properties.screening())
+                .thenReturn(new SieveProperties.ScreeningProperties(0.80, 50, null, null));
         mockMvc.perform(
                         post("/api/v1/screen")
                                 .contentType(MediaType.APPLICATION_JSON)
@@ -207,7 +214,8 @@ class ScreeningControllerTest {
     @Test
     void shouldReturnEmptyResultsWhenNoMatches() throws Exception {
         when(matchEngine.screen(any(), any())).thenReturn(List.of());
-        when(properties.screening()).thenReturn(new SieveProperties.ScreeningProperties(0.80, 50));
+        when(properties.screening())
+                .thenReturn(new SieveProperties.ScreeningProperties(0.80, 50, null, null));
 
         mockMvc.perform(
                         post("/api/v1/screen")
@@ -254,6 +262,65 @@ class ScreeningControllerTest {
                                         """
                                         {"name": "John Doe", "threshold": 1.5}
                                         """))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void shouldPassTopicsAndReturnContributionsWhenGiven() throws Exception {
+        SanctionedEntity entity = createEntity("1", "DOE, John");
+        when(matchEngine.screen(any(), any()))
+                .thenReturn(
+                        List.of(
+                                new MatchResult(
+                                        entity,
+                                        0.94,
+                                        "primaryName",
+                                        "JARO_WINKLER",
+                                        0.9,
+                                        List.of(
+                                                new FieldMatch(
+                                                        "dateOfBirth",
+                                                        FieldMatch.Outcome.MATCH,
+                                                        "1970-05-12",
+                                                        0.04)))));
+        when(properties.screening())
+                .thenReturn(new SieveProperties.ScreeningProperties(0.80, 50, null, null));
+        when(auditRecorder.record(any(), any(), any())).thenReturn(Optional.empty());
+
+        mockMvc.perform(
+                        post("/api/v1/screen")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(
+                                        """
+                                        {"name": "John Doe", "dateOfBirth": "1970-05-12",
+                                         "topics": ["SANCTION", "role.pep"]}
+                                        """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.results[0].evidence[0].contribution").value(0.04));
+
+        verify(matchEngine)
+                .screen(
+                        argThat(
+                                r ->
+                                        r.topics()
+                                                .equals(
+                                                        java.util.Set.of(
+                                                                dev.sieve.core.model.RiskTopic
+                                                                        .SANCTION,
+                                                                dev.sieve.core.model.RiskTopic
+                                                                        .PEP))),
+                        any());
+    }
+
+    @Test
+    void shouldRejectRequestWhenTopicIsUnknown() throws Exception {
+        when(properties.screening())
+                .thenReturn(new SieveProperties.ScreeningProperties(0.80, 50, null, null));
+
+        mockMvc.perform(
+                        post("/api/v1/screen")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("{\"name\": \"X\", \"topics\": [\"pirates\"]}"))
                 .andExpect(status().isBadRequest());
     }
 

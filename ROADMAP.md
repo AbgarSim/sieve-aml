@@ -10,7 +10,7 @@ next one starts. Each milestone is one pull request; its box is ticked when it m
 milestones that are partly built say what exists under **Progress**, with the pull requests.
 
 *Status checked against `main` on 13 December 2026: phase 1 is complete, phase 2 is under way
-(2.1 and 2.2 done, 2.3 to 2.9 partly built), and parts of phases 3 and 4 were built ahead of order
+(2.1 to 2.6 done, 2.7 to 2.9 partly built), and parts of phases 3 and 4 were built ahead of order
 (3.7 done; 3.1, 3.2, 3.5, 4.1, 4.3, 4.4, 4.5 and 4.7 partly built).*
 
 | Phase | Focus | Gate |
@@ -89,25 +89,22 @@ a labelled test set.
   n-gram index rebuild after every refresh.
 - [x] 2.2 Name normalisation: accent folding, punctuation, transliteration from Cyrillic, Arabic,
   Chinese and other scripts, and company legal forms (LLC, OOO, GmbH) that no longer drive a match.
-- [ ] 2.3 Screening request v2: entity kind, name, date or year of birth, nationality and country,
+- [x] 2.3 Screening request v2: entity kind, name, date or year of birth, nationality and country,
   identifiers, gender, address, and a filter by risk topic.
-  **Progress:** date of birth, place of birth, country, address, identifiers and gender are
-  screened on (#63), and person searches skip company records (#69). Missing: entity kind as a
-  request field on the API and the filter by risk topic.
-- [ ] 2.4 Feature scoring: the name score plus boosts and vetoes from date of birth, country,
+  Done in #63 and #129: `entityType`, date of birth, place of birth, country, address,
+  identifiers and gender on `/screen`, and `topics` to keep only some risk topics.
+- [x] 2.4 Feature scoring: the name score plus boosts and vetoes from date of birth, country,
   identifiers and gender, with configurable weights and a named algorithm version.
-  **Progress:** boosts and vetoes from these facts are built (#63) and the audit trail names the
-  algorithm version (#125). Missing: the weights are fixed in code, not configurable.
-- [ ] 2.5 Score explanations: every result lists which features matched, how much each contributed,
+  Done in #63 and #129: weights can be replaced and named per deployment, and the name is
+  recorded with each screening in the audit trail.
+- [x] 2.5 Score explanations: every result lists which features matched, how much each contributed,
   and which source values were compared.
-  **Progress:** API results carry the name score and, per field, whether it matched, conflicted or
-  was not on the record, with the record value compared (#63). Missing: how much each field moved
-  the score.
-- [ ] 2.6 Identifier matching: exact match on normalised passport, national id, IMO, LEI, SWIFT and
+  Done in #63 and #129: each evidence entry gives the outcome, the record value compared and
+  its `contribution` to the score.
+- [x] 2.6 Identifier matching: exact match on normalised passport, national id, IMO, LEI, SWIFT and
   wallet addresses, which counts as a strong match on its own.
-  **Progress:** wallet addresses are screened on their own with an exact match (#78), and an
-  identifier given with a name raises the score strongly (#63). Missing: screening by passport,
-  national id, IMO, LEI or SWIFT alone.
+  Done in #78 and #129: wallets by `/screen/wallet`, every other identifier by
+  `/screen/identifier`; an exact identifier match in a name screening scores at least 0.95.
 - [ ] 2.7 Entity resolution at ingest: one person listed by several regimes becomes one entity with
   several sources, and manual merge or split decisions survive the next refresh.
   **Progress:** the nightly snapshot joins records of the same party across lists into one profile

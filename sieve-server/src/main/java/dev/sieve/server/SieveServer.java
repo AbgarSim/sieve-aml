@@ -58,6 +58,7 @@ import dev.sieve.ingest.wikidata.WikidataPepProvider;
 import dev.sieve.ingest.worldbank.WorldBankDebarredProvider;
 import dev.sieve.ingest.za.ZaFicProvider;
 import dev.sieve.match.CompositeMatchEngine;
+import dev.sieve.match.EvidenceWeights;
 import dev.sieve.match.ExactMatchEngine;
 import dev.sieve.match.FuzzyMatchEngine;
 import dev.sieve.match.NgramIndex;
@@ -159,6 +160,7 @@ public final class SieveServer {
 
         router.post("/api/v1/screen").handler(screeningHandler::handle);
         router.post("/api/v1/screen/batch").handler(screeningHandler::handleBatch);
+        router.post("/api/v1/screen/identifier").handler(screeningHandler::handleIdentifier);
         router.post("/api/v1/screen/address").handler(addressScreeningHandler::handle);
         router.post("/api/v1/risk/assess").handler(riskHandler::handle);
         router.get("/api/v1/health").handler(healthHandler::handle);
@@ -200,15 +202,28 @@ public final class SieveServer {
                         com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL);
     }
 
+    /**
+     * Creates the match engine. Evidence weights other than the standard ones are read from the
+     * {@code SIEVE_EVIDENCE_WEIGHTS} environment variable, for example {@code name=strict,
+     * dob-exact=0.5}.
+     */
     private static MatchEngine createMatchEngine() {
         NormalizedNameCache nameCache = new NormalizedNameCache();
         NgramIndex ngramIndex = new NgramIndex();
+        EvidenceWeights weights = EvidenceWeights.parse(System.getenv("SIEVE_EVIDENCE_WEIGHTS"));
+        if (!weights.isStandard()) {
+            log.info(
+                    "Evidence weights configured [name={}, weights={}]",
+                    weights.name(),
+                    weights.values());
+        }
         return new CompositeMatchEngine(
                 List.of(
                         new ExactMatchEngine(nameCache, ngramIndex),
                         new FuzzyMatchEngine(nameCache, ngramIndex),
                         new PhoneticMatchEngine(nameCache, ngramIndex),
-                        new TokenMatchEngine(nameCache, ngramIndex)));
+                        new TokenMatchEngine(nameCache, ngramIndex)),
+                weights);
     }
 
     private static List<ListProvider> createProviders(ServerConfig config) {
