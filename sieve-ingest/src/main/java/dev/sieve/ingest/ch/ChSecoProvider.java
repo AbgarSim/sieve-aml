@@ -26,6 +26,8 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import javax.xml.stream.XMLInputFactory;
 import javax.xml.stream.XMLStreamConstants;
 import javax.xml.stream.XMLStreamException;
@@ -112,6 +114,25 @@ public final class ChSecoProvider extends AbstractListProvider {
         return entities;
     }
 
+    /** The IMO number a vessel's other information states, as in {@code IMO: 9058713.} */
+    private static final Pattern IMO_NUMBER =
+            Pattern.compile("\\bIMO\\b\\D{0,12}(\\d{7})\\b", Pattern.CASE_INSENSITIVE);
+
+    /**
+     * The type of an {@code <object>} target: the list writes vessels and aircraft as objects with
+     * an {@code object-type} attribute, so they are no longer read as individuals.
+     */
+    static EntityType objectType(String objectType) {
+        if (objectType == null) {
+            return EntityType.ENTITY;
+        }
+        return switch (objectType.strip().toLowerCase(java.util.Locale.ROOT)) {
+            case "vessel" -> EntityType.VESSEL;
+            case "aircraft" -> EntityType.AIRCRAFT;
+            default -> EntityType.ENTITY;
+        };
+    }
+
     private SanctionedEntity parseTarget(XMLStreamReader reader, String program)
             throws XMLStreamException {
         String ssid = attrVal(reader, "ssid");
@@ -126,6 +147,7 @@ public final class ChSecoProvider extends AbstractListProvider {
         List<LocalDate> datesOfBirth = new ArrayList<>();
         List<String> placesOfBirth = new ArrayList<>();
         Set<String> related = new LinkedHashSet<>();
+        Set<String> imoNumbers = new LinkedHashSet<>();
         boolean inMainIdentity = false;
         boolean inModification = false;
 
@@ -136,6 +158,16 @@ public final class ChSecoProvider extends AbstractListProvider {
                 switch (elem) {
                     case "entity" -> entityType = EntityType.ENTITY;
                     case "individual" -> entityType = EntityType.INDIVIDUAL;
+                    case "object" -> entityType = objectType(attrVal(reader, "object-type"));
+                    case "other-information" -> {
+                        String text = readNestedText(reader, "other-information");
+                        if (!inModification && text != null) {
+                            Matcher imo = IMO_NUMBER.matcher(text);
+                            if (imo.find()) {
+                                imoNumbers.add(imo.group(1));
+                            }
+                        }
+                    }
                     case "modification" -> inModification = true;
                     case "identity" -> {
                         if (!inModification && "true".equals(attrVal(reader, "main"))) {
@@ -240,6 +272,16 @@ public final class ChSecoProvider extends AbstractListProvider {
 
         NameInfo primaryName = new NameInfo(
                 fullName, givenName, familyName, null, null, NameType.PRIMARY, null, null);
+        if (entityType == EntityType.VESSEL) {
+            for (String imo : imoNumbers) {
+                boolean known = identifiers.stream()
+                        .anyMatch(id -> id.type() == IdentifierType.IMO_NUMBER
+                                && id.value().contains(imo));
+                if (!known) {
+                    identifiers.add(new Identifier(IdentifierType.IMO_NUMBER, imo, null, null));
+                }
+            }
+        }
 
         List<SanctionsProgram> programs = new ArrayList<>();
         if (program != null && !program.isBlank()) {
