@@ -39,6 +39,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CountDownLatch;
+import java.util.function.Function;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -114,6 +115,10 @@ public final class SieveMcpServer {
         ObjectMapper mapper = mapper();
         SieveData data =
                 new SieveData(options.dataSource(), mapper, options.refresh(), Clock.systemUTC());
+        if (options.http() != null) {
+            serveHttp(data, mapper, options.http());
+            return;
+        }
         CountDownLatch stop = new CountDownLatch(1);
         // The client closing standard input ends the session
         InputStream in =
@@ -158,6 +163,29 @@ public final class SieveMcpServer {
         System.exit(0);
     }
 
+    private static void serveHttp(
+            SieveData data, ObjectMapper mapper, SieveHttpServer.Settings settings) {
+        try {
+            SieveHttpServer server = SieveHttpServer.start(data, mapper, settings);
+            Runtime.getRuntime()
+                    .addShutdownHook(
+                            new Thread(
+                                    () -> {
+                                        try {
+                                            server.stop();
+                                        } catch (Exception e) {
+                                            log.warn("Stop failed [error={}]", e.toString());
+                                        }
+                                    }));
+            server.join();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } catch (Exception e) {
+            log.error("The HTTP server could not start [error={}]", e.toString());
+            System.exit(1);
+        }
+    }
+
     /** The JSON mapper the server reads the data with. */
     static ObjectMapper mapper() {
         return new ObjectMapper().disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
@@ -186,17 +214,48 @@ public final class SieveMcpServer {
                                 .resources(false, false)
                                 .prompts(false)
                                 .build())
-                .tools(toolSpecifications(tools, json))
-                .resources(guideResource())
-                .prompts(prompts())
+                .tools(
+                        toolDefinitions(tools, json).stream()
+                                .map(
+                                        def ->
+                                                SyncToolSpecification.builder()
+                                                        .tool(def.tool())
+                                                        .callHandler(
+                                                                (exchange, request) ->
+                                                                        def.handler()
+                                                                                .apply(
+                                                                                        request
+                                                                                                .arguments()))
+                                                        .build())
+                                .toList())
+                .resources(
+                        new SyncResourceSpecification(
+                                guideResource(), (exchange, request) -> readGuide()))
+                .prompts(
+                        promptDefinitions().stream()
+                                .map(
+                                        def ->
+                                                new SyncPromptSpecification(
+                                                        def.prompt(),
+                                                        (exchange, request) ->
+                                                                def.render()
+                                                                        .apply(
+                                                                                request
+                                                                                        .arguments())))
+                                .toList())
                 .build();
     }
 
     // ---- tools ----
 
-    static List<SyncToolSpecification> toolSpecifications(
-            SieveTools tools, JacksonMcpJsonMapper json) {
-        List<SyncToolSpecification> specs = new ArrayList<>();
+    /** A tool and what answers it, for either transport. */
+    record ToolDef(Tool tool, Function<Map<String, Object>, CallToolResult> handler) {}
+
+    /** A prompt and how its text is made from the arguments, for either transport. */
+    record PromptDef(Prompt prompt, Function<Map<String, Object>, GetPromptResult> render) {}
+
+    static List<ToolDef> toolDefinitions(SieveTools tools, JacksonMcpJsonMapper json) {
+        List<ToolDef> specs = new ArrayList<>();
         specs.add(
                 spec(
                         json,
@@ -401,7 +460,7 @@ public final class SieveMcpServer {
         Map<String, Object> handle(Map<String, Object> arguments) throws IOException;
     }
 
-    private static SyncToolSpecification spec(
+    private static ToolDef spec(
             JacksonMcpJsonMapper json,
             String name,
             String title,
@@ -416,10 +475,7 @@ public final class SieveMcpServer {
                         .inputSchema(inputSchema)
                         .annotations(new ToolAnnotations(title, true, false, true, false, null))
                         .build();
-        return SyncToolSpecification.builder()
-                .tool(tool)
-                .callHandler((exchange, request) -> call(json, handler, request.arguments()))
-                .build();
+        return new ToolDef(tool, arguments -> call(json, handler, arguments));
     }
 
     static CallToolResult call(
@@ -521,7 +577,7 @@ public final class SieveMcpServer {
 
     static final String GUIDE_URI = "sieve://guide";
 
-    private static SyncResourceSpecification guideResource() {
+    static Resource guideResource() {
         Resource resource =
                 Resource.builder()
                         .uri(GUIDE_URI)
@@ -532,13 +588,12 @@ public final class SieveMcpServer {
                                         + " its limits")
                         .mimeType("text/markdown")
                         .build();
-        return new SyncResourceSpecification(
-                resource,
-                (exchange, request) ->
-                        new ReadResourceResult(
-                                List.of(
-                                        new TextResourceContents(
-                                                GUIDE_URI, "text/markdown", guide()))));
+        return resource;
+    }
+
+    static ReadResourceResult readGuide() {
+        return new ReadResourceResult(
+                List.of(new TextResourceContents(GUIDE_URI, "text/markdown", guide())));
     }
 
     static String guide() {
@@ -551,7 +606,7 @@ public final class SieveMcpServer {
 
     // ---- prompts ----
 
-    private static List<SyncPromptSpecification> prompts() {
+    static List<PromptDef> promptDefinitions() {
         Prompt screen =
                 new Prompt(
                         "screen_counterparty",
@@ -578,10 +633,9 @@ public final class SieveMcpServer {
                                                 + " country, identifiers",
                                         true)));
         return List.of(
-                new SyncPromptSpecification(
+                new PromptDef(
                         screen,
-                        (exchange, request) -> {
-                            Map<String, Object> a = request.arguments();
+                        a -> {
                             String text =
                                     "Screen \""
                                             + a.getOrDefault("name", "")
@@ -601,10 +655,9 @@ public final class SieveMcpServer {
                                     "Screen a counterparty",
                                     List.of(new PromptMessage(Role.USER, new TextContent(text))));
                         }),
-                new SyncPromptSpecification(
+                new PromptDef(
                         review,
-                        (exchange, request) -> {
-                            Map<String, Object> a = request.arguments();
+                        a -> {
                             String text =
                                     "Review the screening alert on record "
                                             + a.getOrDefault("key", "")
@@ -637,22 +690,33 @@ public final class SieveMcpServer {
             String dataUrl,
             Path dataDir,
             Path cacheDir,
-            Duration refresh) {
+            Duration refresh,
+            SieveHttpServer.Settings http) {
 
         static final String USAGE =
                 """
                 Usage: java -jar sieve-mcp.jar [options]
 
-                Runs the Sieve MCP server on standard input and output.
+                Runs the Sieve MCP server on standard input and output, or with --port as a
+                hosted server over Streamable HTTP at /mcp.
 
                   --data-url URL      Published Sieve data to read (default %s)
                   --data-dir DIR      Read a local `sieve snapshot` directory instead
                   --cache-dir DIR     Where downloaded data is kept (default ~/.cache/sieve-mcp)
                   --refresh-hours N   Reload the data when it is older than N hours (default 6)
+                  --port N            Serve MCP over HTTP on port N instead of standard input
+                  --rate-per-minute N Hosted: requests per minute per client (default 60)
+                  --burst N           Hosted: requests a client may make at once (default 20)
+                  --max-concurrent N  Hosted: requests answered at the same time (default 16)
+                  --client-ip-header H  Hosted: header with the client address set by the proxy
+                                      in front (e.g. Fly-Client-IP); default the connection's
                   --version           Print the version
                   --help              Print this help
 
-                Environment: SIEVE_MCP_DATA_URL, SIEVE_MCP_DATA_DIR, SIEVE_MCP_CACHE_DIR
+                Environment: SIEVE_MCP_DATA_URL, SIEVE_MCP_DATA_DIR, SIEVE_MCP_CACHE_DIR,
+                SIEVE_MCP_REFRESH_HOURS,
+                SIEVE_MCP_PORT, SIEVE_MCP_RATE_PER_MINUTE, SIEVE_MCP_BURST,
+                SIEVE_MCP_MAX_CONCURRENT, SIEVE_MCP_CLIENT_IP_HEADER
                 """
                         .formatted(DEFAULT_DATA_URL);
 
@@ -663,6 +727,19 @@ public final class SieveMcpServer {
             String dataDir = System.getenv("SIEVE_MCP_DATA_DIR");
             String cacheDir = System.getenv("SIEVE_MCP_CACHE_DIR");
             double hours = 6;
+            String refreshHours = System.getenv("SIEVE_MCP_REFRESH_HOURS");
+            if (refreshHours != null && !refreshHours.isBlank()) {
+                try {
+                    hours = Double.parseDouble(refreshHours.strip());
+                } catch (NumberFormatException e) {
+                    throw new IllegalArgumentException("SIEVE_MCP_REFRESH_HOURS takes a number");
+                }
+            }
+            String port = System.getenv("SIEVE_MCP_PORT");
+            String perMinute = System.getenv("SIEVE_MCP_RATE_PER_MINUTE");
+            String burst = System.getenv("SIEVE_MCP_BURST");
+            String maxConcurrent = System.getenv("SIEVE_MCP_MAX_CONCURRENT");
+            String clientIpHeader = System.getenv("SIEVE_MCP_CLIENT_IP_HEADER");
             for (int i = 0; i < args.length; i++) {
                 String arg = args[i];
                 switch (arg) {
@@ -678,6 +755,11 @@ public final class SieveMcpServer {
                             throw new IllegalArgumentException("--refresh-hours takes a number");
                         }
                     }
+                    case "--port" -> port = value(args, ++i, arg);
+                    case "--rate-per-minute" -> perMinute = value(args, ++i, arg);
+                    case "--burst" -> burst = value(args, ++i, arg);
+                    case "--max-concurrent" -> maxConcurrent = value(args, ++i, arg);
+                    case "--client-ip-header" -> clientIpHeader = value(args, ++i, arg);
                     default -> throw new IllegalArgumentException("Unknown option " + arg);
                 }
             }
@@ -694,7 +776,30 @@ public final class SieveMcpServer {
                     dataUrl == null || dataUrl.isBlank() ? DEFAULT_DATA_URL : dataUrl,
                     dataDir == null || dataDir.isBlank() ? null : Path.of(dataDir),
                     cache,
-                    Duration.ofMinutes(Math.round(hours * 60)));
+                    Duration.ofMinutes(Math.round(hours * 60)),
+                    port == null || port.isBlank()
+                            ? null
+                            : new SieveHttpServer.Settings(
+                                    number(port, "--port", 0),
+                                    number(perMinute, "--rate-per-minute", 60),
+                                    number(burst, "--burst", 20),
+                                    number(maxConcurrent, "--max-concurrent", 16),
+                                    clientIpHeader));
+        }
+
+        private static int number(String value, String option, int fallback) {
+            if (value == null || value.isBlank()) {
+                return fallback;
+            }
+            try {
+                int n = Integer.parseInt(value.strip());
+                if (n < 0) {
+                    throw new NumberFormatException();
+                }
+                return n;
+            } catch (NumberFormatException e) {
+                throw new IllegalArgumentException(option + " takes a whole number");
+            }
         }
 
         private static String value(String[] args, int i, String option) {
