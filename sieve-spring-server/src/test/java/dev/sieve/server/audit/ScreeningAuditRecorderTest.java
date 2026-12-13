@@ -113,6 +113,54 @@ class ScreeningAuditRecorderTest {
                 .isEmpty();
     }
 
+    @Test
+    @SuppressWarnings("unchecked")
+    void shouldStoreOtherScreeningsWithTheirOwnOutcomeAndResult() {
+        UUID id =
+                recorder.recordResult(
+                                "WALLET",
+                                new Caller("bot", "CUST-1"),
+                                "0xabc",
+                                Map.of("address", "0xabc"),
+                                1.0,
+                                "MATCH",
+                                1,
+                                1.0,
+                                Map.of("matches", List.of("OFAC_SDN/1")),
+                                2)
+                        .orElseThrow();
+
+        ArgumentCaptor<List<AuditEntry>> captor = ArgumentCaptor.forClass(List.class);
+        verify(trail).append(captor.capture());
+        AuditEntry e = captor.getValue().get(0);
+        assertThat(e.id()).isEqualTo(id);
+        assertThat(e.kind()).isEqualTo("WALLET");
+        assertThat(e.batchId()).isNull();
+        assertThat(e.reference()).isEqualTo("CUST-1");
+        assertThat(e.outcome()).isEqualTo("MATCH");
+        assertThat(e.result()).isEqualTo("{\"matches\":[\"OFAC_SDN/1\"]}");
+        assertThat(e.datasetVersion()).hasSize(16);
+    }
+
+    @Test
+    void shouldReturnNothingWhenOtherScreeningCannotBeStored() {
+        doThrow(new IllegalStateException("database down")).when(trail).append(any());
+
+        assertThat(
+                        recorder.recordResult(
+                                "ADDRESS",
+                                Caller.ANONYMOUS,
+                                "x",
+                                Map.of(),
+                                0.8,
+                                "NO_MATCH",
+                                0,
+                                null,
+                                List.of(),
+                                1))
+                .isEmpty();
+    }
+
     private static SanctionedEntity entity() {
         NameInfo name =
                 new NameInfo(

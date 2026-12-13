@@ -1,8 +1,10 @@
 package dev.sieve.server.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * The result of an onboarding scan, in the shape the dashboard's onboarding page reads.
@@ -15,6 +17,7 @@ import java.util.List;
  * @param faceHints always empty: the server does not receive faces
  * @param dataset the data screened against
  * @param threshold the threshold used
+ * @param auditId id of the audit record storing this screening, or {@code null}
  */
 public record OnboardingResponseDto(
         String caseId,
@@ -24,7 +27,25 @@ public record OnboardingResponseDto(
         List<PartyResultDto> parties,
         List<Object> faceHints,
         DatasetDto dataset,
-        double threshold) {
+        double threshold,
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+                @Schema(
+                        description =
+                                "Id of the audit record that stores this screening; absent when"
+                                        + " it could not be stored",
+                        nullable = true)
+                UUID auditId) {
+
+    /**
+     * Returns this response with the id of its audit record.
+     *
+     * @param id the audit record id
+     * @return the response
+     */
+    public OnboardingResponseDto withAuditId(UUID id) {
+        return new OnboardingResponseDto(
+                caseId, createdAt, verdict, reasons, parties, faceHints, dataset, threshold, id);
+    }
 
     /**
      * One party's or wallet's result.
