@@ -426,7 +426,7 @@ public final class SieveMcpServer {
                     .structuredContent(result)
                     .addTextContent(json.writeValueAsString(result))
                     .build();
-        } catch (IllegalArgumentException e) {
+        } catch (Snapshot.NotReadyException | IllegalArgumentException e) {
             return error(e.getMessage());
         } catch (IOException | UncheckedIOException e) {
             log.warn("Tool failed [error={}]", e.toString());

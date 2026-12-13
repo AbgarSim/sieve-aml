@@ -41,7 +41,11 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -65,6 +69,12 @@ final class Snapshot {
     /** Shard files kept in memory; a shard holds a few hundred records. */
     private static final int SHARD_CACHE = 64;
 
+    /**
+     * How long a screening waits for the indexes right after start-up before answering that they
+     * are still being built. Clients and directories time a call out after 10 to 60 seconds.
+     */
+    static final long SCREEN_WAIT_MILLIS = 5_000;
+
     private final DataSource data;
     private final ObjectMapper mapper;
     private final String generatedAt;
@@ -72,6 +82,10 @@ final class Snapshot {
     private final Map<String, List<String>> groups;
     private final InMemoryEntityIndex index;
     private final MatchEngine engine;
+    private final NormalizedNameCache nameCache;
+    private final NgramIndex ngramIndex;
+    private final PhoneticMatchEngine phonetic;
+    private final CompletableFuture<Void> ready = new CompletableFuture<>();
     private final Map<String, JsonNode> shards;
     private final Map<String, Optional<JsonNode>> files = new ConcurrentHashMap<>();
 
@@ -100,14 +114,15 @@ final class Snapshot {
         if (skipped > 0) {
             log.warn("Index entries skipped, unknown list or type [count={}]", skipped);
         }
-        NormalizedNameCache nameCache = new NormalizedNameCache();
-        NgramIndex ngramIndex = new NgramIndex();
+        this.nameCache = new NormalizedNameCache();
+        this.ngramIndex = new NgramIndex();
+        this.phonetic = new PhoneticMatchEngine(nameCache, ngramIndex);
         this.engine =
                 new CompositeMatchEngine(
                         List.of(
                                 new ExactMatchEngine(nameCache, ngramIndex),
                                 new FuzzyMatchEngine(nameCache, ngramIndex),
-                                new PhoneticMatchEngine(nameCache, ngramIndex),
+                                phonetic,
                                 new TokenMatchEngine(nameCache, ngramIndex)));
         this.shards =
                 Collections.synchronizedMap(
@@ -120,7 +135,10 @@ final class Snapshot {
     }
 
     /**
-     * Loads the search index and builds the matching structures.
+     * Loads the search index and starts building the matching structures in the background.
+     *
+     * <p>The records can be looked up as soon as this returns; {@link #screen} waits until the name
+     * cache and the trigram and phonetic indexes are built (see {@link #awaitReady}).
      *
      * @param data where the snapshot is read from
      * @param mapper the JSON mapper
@@ -131,15 +149,73 @@ final class Snapshot {
         long start = System.nanoTime();
         IndexFile file = mapper.readValue(data.read("search-index.json"), IndexFile.class);
         Snapshot snapshot = new Snapshot(data, mapper, file);
-        // Builds the name cache and trigram index now rather than on the first question
-        snapshot.engine.screen(ScreeningRequest.of("warm up", 0.99), snapshot.index);
         log.info(
                 "Snapshot loaded [from={}, generatedAt={}, records={}, ms={}]",
                 data.location(),
                 snapshot.generatedAt,
                 snapshot.entries.size(),
                 (System.nanoTime() - start) / 1_000_000);
+        Thread.ofPlatform().daemon().name("sieve-mcp-index").start(snapshot::buildIndexes);
         return snapshot;
+    }
+
+    /**
+     * Builds the name cache, then the trigram and phonetic indexes side by side (both read only the
+     * name cache), then runs one screening so every engine is ready.
+     */
+    private void buildIndexes() {
+        long start = System.nanoTime();
+        try {
+            nameCache.ensureBuilt(index);
+            CompletableFuture<Void> trigrams =
+                    CompletableFuture.runAsync(() -> ngramIndex.ensureBuilt(index, nameCache));
+            phonetic.screen(ScreeningRequest.of("warm up", 0.99), index);
+            trigrams.join();
+            engine.screen(ScreeningRequest.of("warm up", 0.99), index);
+            log.info(
+                    "Matching indexes built [records={}, ms={}]",
+                    entries.size(),
+                    (System.nanoTime() - start) / 1_000_000);
+            ready.complete(null);
+        } catch (RuntimeException e) {
+            log.error("Matching indexes could not be built [error={}]", e.toString());
+            ready.completeExceptionally(e);
+        }
+    }
+
+    /**
+     * Waits until the matching indexes are built.
+     *
+     * @param timeoutMillis how long to wait
+     * @throws NotReadyException if they are still being built after the wait
+     */
+    void awaitReady(long timeoutMillis) {
+        try {
+            ready.get(timeoutMillis, TimeUnit.MILLISECONDS);
+        } catch (TimeoutException e) {
+            throw new NotReadyException(entries.size());
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new NotReadyException(entries.size());
+        } catch (ExecutionException e) {
+            throw new IllegalStateException("Matching indexes could not be built", e.getCause());
+        }
+    }
+
+    /** Whether the matching indexes are built and screening answers without waiting. */
+    boolean isReady() {
+        return ready.isDone() && !ready.isCompletedExceptionally();
+    }
+
+    /** Thrown when a screening arrives before the matching indexes are built. */
+    static final class NotReadyException extends RuntimeException {
+        NotReadyException(int records) {
+            super(
+                    "Sieve is still indexing "
+                            + records
+                            + " records after starting up. This takes a few seconds once per"
+                            + " start; try the same call again shortly.");
+        }
     }
 
     /** When the snapshot was generated, as the site states it. */
@@ -164,6 +240,7 @@ final class Snapshot {
      * @return matches, best first
      */
     List<MatchResult> screen(ScreeningRequest request) {
+        awaitReady(SCREEN_WAIT_MILLIS);
         return engine.screen(request, index);
     }
 
