@@ -1,0 +1,77 @@
+name: GitHub release
+
+# When a version tag such as v0.1.0 is pushed, builds the ready-to-run programs and publishes them:
+#   - a GitHub release with the MCP server jar, the CLI (jar plus lib/ in a zip) and SHA-256 sums
+#   - the REST server as a container image, ghcr.io/<owner>/sieve-server:<version> and :latest
+# The Release workflow (release.yml) publishes the library modules to Maven Central from the same tag.
+# Run it by hand with an existing tag to rebuild a release's files.
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to build, for example v0.1.0
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build and publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Set the version from the tag
+        run: |
+          VERSION="${TAG#v}"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          mvn -B -ntp versions:set -DnewVersion="$VERSION" -DprocessAllModules=true -DgenerateBackupPoms=false
+      - name: Build and test
+        run: mvn -B -ntp package -pl sieve-cli,sieve-mcp,sieve-server -am
+      - name: Collect release files
+        run: |
+          mkdir -p dist "dist/sieve-cli-$VERSION"
+          cp sieve-mcp/target/sieve-mcp.jar "dist/sieve-mcp-$VERSION.jar"
+          cp "sieve-cli/target/sieve-cli-$VERSION.jar" "dist/sieve-cli-$VERSION/"
+          cp -r sieve-cli/target/lib "dist/sieve-cli-$VERSION/"
+          (cd dist && zip -qr "sieve-cli-$VERSION.zip" "sieve-cli-$VERSION" && rm -rf "sieve-cli-$VERSION")
+          (cd dist && sha256sum * > SHA256SUMS)
+          cat dist/SHA256SUMS
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+          else
+            gh release create "$TAG" dist/* --title "Sieve $VERSION" --generate-notes --verify-tag
+          fi
+      - name: Publish the server image
+        run: |
+          echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/sieve-server
+          cp "sieve-server/target/sieve-server-$VERSION.jar" .github/release/app.jar
+          docker build -f .github/release/Dockerfile \
+            --label "org.opencontainers.image.version=$VERSION" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            -t "$IMAGE:$VERSION" -t "$IMAGE:latest" .github/release
+          docker push --all-tags "$IMAGE"

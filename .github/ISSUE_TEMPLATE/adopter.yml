@@ -1,0 +1,48 @@
+name: I use Sieve
+description: Tell us how you use Sieve - it helps decide what to build next.
+title: "Using Sieve: "
+labels: ["adopter"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for telling us. Issues are public, so leave out anything confidential - no customer names, no internal hostnames, no screening results.
+        A short answer is fine, and naming your organisation is optional.
+  - type: input
+    id: who
+    attributes:
+      label: Organisation or project
+      description: Optional. A company, team, research group, open-source project or "individual".
+  - type: dropdown
+    id: parts
+    attributes:
+      label: What you use
+      multiple: true
+      options:
+        - The public site (sieveaml.org)
+        - Nightly bulk downloads or RSS feeds
+        - REST server (Vert.x or Spring Boot)
+        - CLI
+        - MCP server
+        - Java libraries (sieve-core, sieve-match, sieve-ingest)
+        - Browser extension or Google Sheets function
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: how
+    attributes:
+      label: How you use it
+      description: What you screen or look up, roughly how often, and in what setting (production, evaluation, research, teaching, personal).
+    validations:
+      required: true
+  - type: textarea
+    id: missing
+    attributes:
+      label: What is missing or gets in the way
+  - type: checkboxes
+    id: listing
+    attributes:
+      label: Listing
+      options:
+        - label: You may name my organisation or project as a user of Sieve in the README.
