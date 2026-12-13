@@ -37,6 +37,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.concurrent.CountDownLatch;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -62,7 +63,10 @@ public final class SieveMcpServer {
     /** The public data the nightly run publishes. */
     static final String DEFAULT_DATA_URL = "https://sieveaml.org/data/";
 
-    static final String VERSION = "0.1.0";
+    /** The version in the jar's manifest, set by the build; "dev" when run from classes. */
+    static final String VERSION =
+            Optional.ofNullable(SieveMcpServer.class.getPackage().getImplementationVersion())
+                    .orElse("dev");
 
     static final String INSTRUCTIONS =
             """
