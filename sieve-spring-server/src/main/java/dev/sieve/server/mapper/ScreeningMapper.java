@@ -79,7 +79,26 @@ public class ScreeningMapper {
                         dto.identifiers(),
                         dto.gender());
 
-        return new ScreeningRequest(dto.name(), entityType, sources, threshold, criteria);
+        return new ScreeningRequest(
+                dto.name(), entityType, sources, threshold, criteria, topics(dto.topics()));
+    }
+
+    /**
+     * Parses risk topic names or codes.
+     *
+     * @param values topic names such as {@code SANCTION} or codes such as {@code role.pep}; may be
+     *     {@code null}
+     * @return the topics, empty for none
+     * @throws IllegalArgumentException if a value names no topic
+     */
+    public static Set<RiskTopic> topics(Collection<String> values) {
+        if (values == null || values.isEmpty()) {
+            return Set.of();
+        }
+        return values.stream()
+                .filter(v -> v != null && !v.isBlank())
+                .map(RiskTopic::fromString)
+                .collect(Collectors.toUnmodifiableSet());
     }
 
     /**
@@ -248,7 +267,8 @@ public class ScreeningMapper {
                                                 new FieldMatchDto(
                                                         f.field(),
                                                         f.outcome().name(),
-                                                        f.recordValue()))
+                                                        f.recordValue(),
+                                                        f.contribution()))
                                 .toList()
                         : null);
     }

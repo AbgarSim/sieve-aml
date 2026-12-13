@@ -11,11 +11,13 @@ import dev.sieve.core.match.ScreeningCriteria;
 import dev.sieve.core.match.ScreeningRequest;
 import dev.sieve.core.model.Address;
 import dev.sieve.core.model.EntityType;
+import dev.sieve.core.model.IdentifierType;
 import dev.sieve.core.model.ListSource;
 import dev.sieve.core.model.NameInfo;
 import dev.sieve.core.model.RiskTopic;
 import dev.sieve.core.model.SanctionedEntity;
 import dev.sieve.core.model.SanctionsProgram;
+import dev.sieve.match.IdentifierLookup;
 import dev.sieve.server.ServerConfig;
 import io.vertx.core.buffer.Buffer;
 import io.vertx.ext.web.RoutingContext;
@@ -44,6 +46,7 @@ public final class ScreeningHandler {
     private final ObjectMapper objectMapper;
     private final ServerConfig config;
     private final ScreeningAuditEmitter auditEmitter;
+    private final IdentifierLookup identifierLookup = new IdentifierLookup();
 
     public ScreeningHandler(
             MatchEngine matchEngine,
@@ -65,6 +68,12 @@ public final class ScreeningHandler {
     public void handle(RoutingContext ctx) {
         byte[] requestBody = ctx.body().buffer().getBytes();
         respond(ctx, () -> screen(requestBody), "Screening request failed");
+    }
+
+    /** Screens identifier values alone, on a worker thread: an exact match scores 1.0. */
+    public void handleIdentifier(RoutingContext ctx) {
+        byte[] requestBody = ctx.body().buffer().getBytes();
+        respond(ctx, () -> screenIdentifiers(requestBody), "Identifier screening request failed");
     }
 
     /** Screens a batch of names on a worker thread, as {@link #handle} does for one. */
@@ -139,8 +148,15 @@ public final class ScreeningHandler {
             return Reply.error(String.valueOf(e.getMessage()).replace("\"", "'"));
         }
 
+        Set<RiskTopic> topics;
+        try {
+            topics = topics(body);
+        } catch (IllegalArgumentException | ClassCastException e) {
+            return Reply.error(String.valueOf(e.getMessage()).replace("\"", "'"));
+        }
+
         ScreeningRequest request =
-                new ScreeningRequest(name, entityType, sources, threshold, criteria);
+                new ScreeningRequest(name, entityType, sources, threshold, criteria, topics);
         long startNanos = System.nanoTime();
         List<MatchResult> results = matchEngine.screen(request, entityIndex);
         long durationMs = (System.nanoTime() - startNanos) / 1_000_000;
@@ -224,9 +240,15 @@ public final class ScreeningHandler {
         } catch (IllegalArgumentException | ClassCastException e) {
             return Map.of("query", name, "error", String.valueOf(e.getMessage()));
         }
+        Set<RiskTopic> topics;
+        try {
+            topics = topics(item);
+        } catch (IllegalArgumentException | ClassCastException e) {
+            return Map.of("query", name, "error", String.valueOf(e.getMessage()));
+        }
 
         ScreeningRequest request =
-                new ScreeningRequest(name, entityType, sources, threshold, criteria);
+                new ScreeningRequest(name, entityType, sources, threshold, criteria, topics);
         List<MatchResult> results = matchEngine.screen(request, entityIndex);
 
         int limit = Math.min(results.size(), config.maxResults());
@@ -279,7 +301,68 @@ public final class ScreeningHandler {
         map.put("field", match.field());
         map.put("outcome", match.outcome().name());
         map.put("recordValue", match.recordValue());
+        map.put("contribution", match.contribution());
         return map;
+    }
+
+    private Reply screenIdentifiers(byte[] requestBody) throws IOException {
+        Map<String, Object> body = objectMapper.readValue(requestBody, Map.class);
+        List<String> identifiers = strings(body.get("identifiers"));
+        if (identifiers.isEmpty()) {
+            return Reply.error("identifiers is required");
+        }
+        Optional<IdentifierType> type;
+        Optional<Set<ListSource>> sources;
+        Set<RiskTopic> topics;
+        try {
+            String typeText = text(body, "type");
+            type =
+                    typeText == null || typeText.isBlank()
+                            ? Optional.empty()
+                            : Optional.of(IdentifierType.fromString(typeText));
+            List<String> sourceList = strings(body.get("sources"));
+            sources =
+                    sourceList.isEmpty()
+                            ? Optional.empty()
+                            : Optional.of(
+                                    sourceList.stream()
+                                            .map(ListSource::fromString)
+                                            .collect(Collectors.toSet()));
+            topics = topics(body);
+        } catch (IllegalArgumentException | ClassCastException e) {
+            return Reply.error(String.valueOf(e.getMessage()).replace("\"", "'"));
+        }
+        List<MatchResult> results =
+                identifierLookup.find(identifiers, type, sources, topics, 1.0, entityIndex);
+        int limit = Math.min(results.size(), config.maxResults());
+        List<Map<String, Object>> resultMaps = new java.util.ArrayList<>(limit);
+        for (int i = 0; i < limit; i++) {
+            resultMaps.add(toMatchMap(results.get(i)));
+        }
+        Map<String, Object> response = new HashMap<>(4);
+        response.put("query", String.join(", ", identifiers));
+        response.put("totalMatches", resultMaps.size());
+        response.put("screenedAt", Instant.now());
+        response.put("results", resultMaps);
+        return new Reply(200, objectMapper.writeValueAsBytes(response));
+    }
+
+    /** Reads the optional {@code topics} field: topic names such as SANCTION or codes. */
+    private static Set<RiskTopic> topics(Map<String, Object> body) {
+        return strings(body.get("topics")).stream()
+                .filter(t -> !t.isBlank())
+                .map(RiskTopic::fromString)
+                .collect(Collectors.toUnmodifiableSet());
+    }
+
+    private static List<String> strings(Object value) {
+        if (value == null) {
+            return List.of();
+        }
+        if (value instanceof List<?> list) {
+            return list.stream().filter(java.util.Objects::nonNull).map(String::valueOf).toList();
+        }
+        return List.of(String.valueOf(value));
     }
 
     /**

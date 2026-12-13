@@ -7,6 +7,7 @@ import dev.sieve.core.index.IndexStats;
 import dev.sieve.core.match.FieldMatch;
 import dev.sieve.core.match.MatchEngine;
 import dev.sieve.core.match.MatchResult;
+import dev.sieve.match.CompositeMatchEngine;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -59,7 +60,13 @@ public class ScreeningAuditRecorder {
         this.objectMapper = Objects.requireNonNull(objectMapper, "objectMapper must not be null");
         BuildProperties build = buildProperties.getIfAvailable();
         String version = build == null ? "dev" : build.getVersion();
-        this.algorithmVersion = "sieve " + version + " " + matchEngine.getClass().getSimpleName();
+        this.algorithmVersion =
+                "sieve "
+                        + version
+                        + " "
+                        + (matchEngine instanceof CompositeMatchEngine composite
+                                ? composite.algorithmName()
+                                : matchEngine.getClass().getSimpleName());
     }
 
     /**

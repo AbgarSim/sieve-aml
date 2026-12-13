@@ -11,6 +11,7 @@ import dev.sieve.ingest.pep.PublicFunctionCatalog;
 import dev.sieve.ingest.uk.UkHmtProvider;
 import dev.sieve.ingest.un.UnConsolidatedProvider;
 import dev.sieve.match.CompositeMatchEngine;
+import dev.sieve.match.EvidenceWeights;
 import dev.sieve.match.ExactMatchEngine;
 import dev.sieve.match.FuzzyMatchEngine;
 import dev.sieve.match.NgramIndex;
@@ -154,15 +155,23 @@ public class SieveConfiguration {
     }
 
     @Bean
-    public MatchEngine matchEngine() {
+    public MatchEngine matchEngine(SieveProperties properties) {
         NormalizedNameCache nameCache = new NormalizedNameCache();
         NgramIndex ngramIndex = new NgramIndex();
+        EvidenceWeights weights = properties.screening().evidenceWeights();
+        if (!weights.isStandard()) {
+            log.info(
+                    "Evidence weights configured [name={}, weights={}]",
+                    weights.name(),
+                    weights.values());
+        }
         return new CompositeMatchEngine(
                 List.of(
                         new ExactMatchEngine(nameCache, ngramIndex),
                         new FuzzyMatchEngine(nameCache, ngramIndex),
                         new PhoneticMatchEngine(nameCache, ngramIndex),
-                        new TokenMatchEngine(nameCache, ngramIndex)));
+                        new TokenMatchEngine(nameCache, ngramIndex)),
+                weights);
     }
 
     /**

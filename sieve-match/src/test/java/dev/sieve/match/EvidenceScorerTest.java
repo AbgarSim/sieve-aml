@@ -44,7 +44,15 @@ class EvidenceScorerTest {
         assertThat(scored.score()).isCloseTo(0.9 + 0.1 * EvidenceScorer.DOB_EXACT, within(1e-9));
         assertThat(scored.nameScore()).isEqualTo(0.9);
         assertThat(scored.evidence())
-                .containsExactly(new FieldMatch("dateOfBirth", Outcome.MATCH, "1970-05-12"));
+                .singleElement()
+                .satisfies(
+                        m -> {
+                            assertThat(m.field()).isEqualTo("dateOfBirth");
+                            assertThat(m.outcome()).isEqualTo(Outcome.MATCH);
+                            assertThat(m.recordValue()).isEqualTo("1970-05-12");
+                            assertThat(m.contribution())
+                                    .isCloseTo(0.1 * EvidenceScorer.DOB_EXACT, within(1e-9));
+                        });
     }
 
     @Test
@@ -88,8 +96,8 @@ class EvidenceScorerTest {
     void shouldMatchIdentifierIgnoringCaseSpacesAndPunctuation() {
         ScreeningCriteria criteria = criteria(c -> c.identifiers = List.of("ab-123 456"));
         MatchResult scored = scorer.score(nameMatch(person(), 0.8), criteria);
-        assertThat(scored.evidence().getFirst())
-                .isEqualTo(new FieldMatch("identifier", Outcome.MATCH, "Passport AB123456"));
+        assertThat(scored.evidence().getFirst().outcome()).isEqualTo(Outcome.MATCH);
+        assertThat(scored.evidence().getFirst().recordValue()).isEqualTo("Passport AB123456");
         assertThat(scored.score()).isCloseTo(0.8 + 0.2 * EvidenceScorer.IDENTIFIER, within(1e-9));
     }
 
@@ -189,6 +197,132 @@ class EvidenceScorerTest {
                 .satisfies(r -> assertThat(r.score()).isGreaterThanOrEqualTo(0.9));
     }
 
+    @Test
+    void shouldAddContributionsUpToFinalScoreWhenSeveralFactsAreWeighed() {
+        MatchResult scored =
+                scorer.score(
+                        nameMatch(person(), 0.85),
+                        criteria(
+                                c -> {
+                                    c.dob = "1970-05-12";
+                                    c.country = "Germany";
+                                    c.gender = Gender.MALE;
+                                }));
+
+        double sum = scored.nameScore();
+        for (FieldMatch m : scored.evidence()) {
+            sum += m.contribution();
+        }
+        assertThat(sum).isCloseTo(scored.score(), within(1e-9));
+        assertThat(scored.evidence().get(0).contribution()).isPositive();
+        assertThat(scored.evidence().get(1).contribution()).isNegative();
+    }
+
+    @Test
+    void shouldReportZeroContributionWhenFactIsNotOnRecord() {
+        MatchResult scored =
+                scorer.score(nameMatch(person(null), 0.9), criteria(c -> c.dob = "1970-05-12"));
+        assertThat(scored.evidence().getFirst().contribution()).isZero();
+    }
+
+    @Test
+    void shouldUseConfiguredWeightsWhenGiven() {
+        EvidenceScorer strict =
+                new EvidenceScorer(EvidenceWeights.of("strict", java.util.Map.of("dobExact", 0.0)));
+        MatchResult scored =
+                strict.score(nameMatch(person(), 0.9), criteria(c -> c.dob = "1970-05-12"));
+        assertThat(scored.score()).isCloseTo(0.9, within(1e-9));
+        assertThat(strict.weights().name()).isEqualTo("strict");
+    }
+
+    @Test
+    void shouldFindRecordByIdentifierAloneWhenNameDiffers() {
+        EntityIndex index = new InMemoryEntityIndex();
+        index.add(person());
+        CompositeMatchEngine engine =
+                new CompositeMatchEngine(List.of(new ExactMatchEngine(), new FuzzyMatchEngine()));
+
+        ScreeningRequest request =
+                new ScreeningRequest(
+                        "Completely Different",
+                        Optional.empty(),
+                        Optional.empty(),
+                        0.8,
+                        criteria(c -> c.identifiers = List.of("ab-123 456")));
+
+        assertThat(engine.screen(request, index))
+                .singleElement()
+                .satisfies(
+                        r -> {
+                            assertThat(r.score())
+                                    .isEqualTo(EvidenceWeights.standard().identifierAlone());
+                            assertThat(r.evidence().getFirst().outcome()).isEqualTo(Outcome.MATCH);
+                        });
+    }
+
+    @Test
+    void shouldKeepOnlyRequestedTopicsWhenTopicsGiven() {
+        EntityIndex index = new InMemoryEntityIndex();
+        index.add(person());
+        CompositeMatchEngine engine =
+                new CompositeMatchEngine(List.of(new ExactMatchEngine(), new FuzzyMatchEngine()));
+
+        ScreeningRequest peps =
+                new ScreeningRequest(
+                        "Ivan Petrov",
+                        Optional.empty(),
+                        Optional.empty(),
+                        0.8,
+                        ScreeningCriteria.none(),
+                        java.util.Set.of(dev.sieve.core.model.RiskTopic.PEP));
+        ScreeningRequest sanctions =
+                new ScreeningRequest(
+                        "Ivan Petrov",
+                        Optional.empty(),
+                        Optional.empty(),
+                        0.8,
+                        dob("1970"),
+                        java.util.Set.of(dev.sieve.core.model.RiskTopic.SANCTION));
+
+        assertThat(engine.screen(peps, index)).isEmpty();
+        assertThat(engine.screen(sanctions, index)).hasSize(1);
+    }
+
+    @Test
+    void shouldMatchIdentifierOfGivenTypeOnlyWhenTypeGiven() {
+        EntityIndex index = new InMemoryEntityIndex();
+        index.add(person());
+        IdentifierLookup lookup = new IdentifierLookup();
+
+        assertThat(
+                        lookup.find(
+                                List.of("AB123456"),
+                                Optional.of(IdentifierType.PASSPORT),
+                                Optional.empty(),
+                                java.util.Set.of(),
+                                1.0,
+                                index))
+                .hasSize(1);
+        assertThat(
+                        lookup.find(
+                                List.of("AB123456"),
+                                Optional.of(IdentifierType.IMO_NUMBER),
+                                Optional.empty(),
+                                java.util.Set.of(),
+                                1.0,
+                                index))
+                .isEmpty();
+        assertThat(
+                        lookup.find(
+                                List.of("AB12"),
+                                Optional.empty(),
+                                Optional.empty(),
+                                java.util.Set.of(),
+                                1.0,
+                                index))
+                .isEmpty();
+    }
+
     // ---- helpers ----
 
     private Outcome outcome(ScreeningCriteria criteria) {
@@ -259,7 +393,7 @@ class EvidenceScorerTest {
                 null,
                 null,
                 Instant.now(),
-                null,
+                java.util.Set.of(dev.sieve.core.model.RiskTopic.SANCTION),
                 null,
                 null);
     }
