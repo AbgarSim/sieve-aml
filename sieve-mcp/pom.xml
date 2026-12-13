@@ -24,7 +24,7 @@
              can run a newer Jackson than the libraries without affecting them. -->
         <mcp.jackson.version>2.22.4</mcp.jackson.version>
         <jetty.version>12.1.16</jetty.version>
-        <maven-shade-plugin.version>3.6.0</maven-shade-plugin.version>
+        <maven-shade-plugin.version>3.6.2</maven-shade-plugin.version>
     </properties>
 
     <dependencyManagement>
