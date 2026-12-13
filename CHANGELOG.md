@@ -11,10 +11,13 @@ reconstructed afterwards from the existing code, so its dates are approximate.
 ## [Unreleased]
 
 ### Changed
+- Supply-chain hardening for the OpenSSF Scorecard: GitHub Actions pinned to commit hashes and Docker base images to digests, write token permissions moved to the jobs that need them, Dependabot for Maven, npm, Actions, Docker and pip, CodeQL on every push and pull request, and fast-check property tests that fuzz the dashboard's name matcher.
+- Dependencies with known vulnerabilities upgraded: Jackson 2.18.13 (all modules through the Jackson BOM), Logback 1.5.38, Apache POI 5.4.1, AssertJ 3.27.7, and in the dashboard Vite 6.4 and React Router 7.18.
 - The MCP server reports the version it was built as (from the jar's manifest) instead of a fixed 0.1.0, in `--version` and in the MCP `serverInfo`.
 - MCP server start-up: lookups answer as soon as the search index is read instead of after the matching indexes are built, the phonetic and trigram indexes are built side by side (about 8 s to under 6 s for 238k records on 4 cores), and a screening that arrives before they are ready waits up to 5 seconds and then answers that Sieve is still indexing instead of hanging until the client times out.
 
 ### Added
+- Each GitHub release carries signed SLSA build provenance for its files, `sieve-<version>.intoto.jsonl`; check a download with `gh attestation verify <file> --repo AbgarSim/sieve-aml`.
 - Audit trail access and retention: reading `/api/v1/audit` needs the bearer token in `sieve.audit.read-token` (`SIEVE_AUDIT_TOKEN`; without one the endpoints refuse every request) and each read is logged; `sieve.audit.retention-days` turns on a daily purge of older records that leaves an append-only checkpoint, so `verify` still checks the rest of the chain.
 - Release files and image: pushing a version tag publishes a GitHub release with the MCP server jar, the CLI (zip with its libraries) and SHA-256 sums, the Vert.x REST server as `ghcr.io/abgarsim/sieve-server` and the MCP server as `ghcr.io/abgarsim/sieve-mcp`, and lists the MCP server in the official MCP Registry as `io.github.AbgarSim/sieve` from `server.json` (`.github/workflows/github-release.yml`). The Maven Central workflow skips its upload until its secrets are set instead of failing.
 - `CITATION.cff`, an "I use Sieve" issue form, and an OpenSSF Scorecard workflow with its README badge.
