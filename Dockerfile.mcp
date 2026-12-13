@@ -22,8 +22,10 @@ LABEL org.opencontainers.image.source="https://github.com/AbgarSim/sieve-aml" \
 WORKDIR /app
 COPY --from=build /app/sieve-mcp/target/sieve-mcp.jar app.jar
 EXPOSE 8080
+# Heap at 65% of the machine: on 2 GB the data needs about 560 MB live and twice that while a
+# reload holds both copies; at 80% the heap grew until the process used the whole 2 GB.
 ENV SIEVE_MCP_PORT=8080 \
     SIEVE_MCP_CACHE_DIR=/tmp/sieve-mcp \
-    JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=80 -XX:+UseG1GC -XX:+UseStringDeduplication -XX:+ExitOnOutOfMemoryError"
+    JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=65 -XX:+UseG1GC -XX:+UseStringDeduplication -XX:+ExitOnOutOfMemoryError"
 HEALTHCHECK --interval=30s --timeout=5s --start-period=120s CMD ["sh", "-c", "exec 3<>/dev/tcp/127.0.0.1/${SIEVE_MCP_PORT:-8080} && printf 'GET /health HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q '\"ok\"' <&3"]
 ENTRYPOINT ["java", "-jar", "app.jar"]
