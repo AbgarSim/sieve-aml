@@ -3,6 +3,7 @@ package dev.sieve.server.handler;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.sieve.core.audit.ScreeningAuditEmitter;
 import dev.sieve.core.audit.ScreeningAuditEvent;
+import dev.sieve.core.dedup.DeduplicationIndex;
 import dev.sieve.core.index.EntityIndex;
 import dev.sieve.core.match.FieldMatch;
 import dev.sieve.core.match.MatchEngine;
@@ -47,6 +48,7 @@ public final class ScreeningHandler {
     private final ServerConfig config;
     private final ScreeningAuditEmitter auditEmitter;
     private final IdentifierLookup identifierLookup = new IdentifierLookup();
+    private volatile DeduplicationIndex resolution;
 
     public ScreeningHandler(
             MatchEngine matchEngine,
@@ -59,6 +61,17 @@ public final class ScreeningHandler {
         this.objectMapper = objectMapper;
         this.config = config;
         this.auditEmitter = auditEmitter;
+    }
+
+    /**
+     * Adds each result's resolved entity id and the same party's other listings to responses.
+     *
+     * @param resolution the resolved entities
+     * @return this handler
+     */
+    public ScreeningHandler withResolution(DeduplicationIndex resolution) {
+        this.resolution = resolution;
+        return this;
     }
 
     /**
@@ -289,6 +302,37 @@ public final class ScreeningHandler {
         map.put("score", result.score());
         map.put("matchedField", result.matchedField());
         map.put("matchAlgorithm", result.matchAlgorithm());
+        DeduplicationIndex res = resolution;
+        if (res != null && res.isPopulated()) {
+            res.canonicalOf(entity.id())
+                    .ifPresent(
+                            c -> {
+                                map.put("resolvedId", c.canonicalId());
+                                List<Map<String, Object>> others =
+                                        c.sourceEntities().values().stream()
+                                                .flatMap(List::stream)
+                                                .filter(e -> !e.id().equals(entity.id()))
+                                                .sorted(
+                                                        java.util.Comparator.comparing(
+                                                                        SanctionedEntity
+                                                                                ::listSource)
+                                                                .thenComparing(
+                                                                        SanctionedEntity::id))
+                                                .map(
+                                                        e ->
+                                                                Map.<String, Object>of(
+                                                                        "id",
+                                                                        e.id(),
+                                                                        "listSource",
+                                                                        e.listSource().name(),
+                                                                        "primaryName",
+                                                                        e.primaryName().fullName()))
+                                                .toList();
+                                if (!others.isEmpty()) {
+                                    map.put("otherListings", others);
+                                }
+                            });
+        }
         if (!result.evidence().isEmpty()) {
             map.put("nameScore", result.nameScore());
             map.put("evidence", result.evidence().stream().map(this::toEvidenceMap).toList());
