@@ -1,0 +1,211 @@
+package dev.sieve.server.audit;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import dev.sieve.core.index.EntityIndex;
+import dev.sieve.core.index.IndexStats;
+import dev.sieve.core.match.FieldMatch;
+import dev.sieve.core.match.MatchEngine;
+import dev.sieve.core.match.MatchResult;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.TreeMap;
+import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.boot.info.BuildProperties;
+import org.springframework.stereotype.Component;
+
+/**
+ * Turns screenings into audit records and appends them to the {@link AuditTrail}.
+ *
+ * <p>A failure to write is logged at ERROR and never fails the screening itself; the response then
+ * carries no {@code auditId}, so a caller can tell the screening was not recorded.
+ */
+@Component
+public class ScreeningAuditRecorder {
+
+    private static final Logger log = LoggerFactory.getLogger(ScreeningAuditRecorder.class);
+    private static final int MAX_HEADER_LENGTH = 255;
+
+    private final AuditTrail trail;
+    private final EntityIndex index;
+    private final ObjectMapper objectMapper;
+    private final String algorithmVersion;
+
+    /**
+     * Creates the recorder.
+     *
+     * @param trail where records go
+     * @param index the screening index, read for the dataset version
+     * @param matchEngine the engine that scores screenings, named in the algorithm version
+     * @param objectMapper writes the JSON columns
+     * @param buildProperties the server's build, for its version; absent in tests
+     */
+    public ScreeningAuditRecorder(
+            AuditTrail trail,
+            EntityIndex index,
+            MatchEngine matchEngine,
+            ObjectMapper objectMapper,
+            ObjectProvider<BuildProperties> buildProperties) {
+        this.trail = Objects.requireNonNull(trail, "trail must not be null");
+        this.index = Objects.requireNonNull(index, "index must not be null");
+        this.objectMapper = Objects.requireNonNull(objectMapper, "objectMapper must not be null");
+        BuildProperties build = buildProperties.getIfAvailable();
+        String version = build == null ? "dev" : build.getVersion();
+        this.algorithmVersion = "sieve " + version + " " + matchEngine.getClass().getSimpleName();
+    }
+
+    /**
+     * One screened value and its results, as the controller saw them.
+     *
+     * @param query the screened value
+     * @param request the request as the caller sent it
+     * @param threshold the threshold the screening used
+     * @param results the results returned to the caller
+     * @param durationMs how long it took
+     */
+    public record Screening(
+            String query,
+            Object request,
+            double threshold,
+            List<MatchResult> results,
+            long durationMs) {}
+
+    /**
+     * Records a single screening.
+     *
+     * @param kind what was screened, for example {@code NAME}
+     * @param caller who asked and their reference
+     * @param screening the screening
+     * @return the record id, or empty when it could not be stored
+     */
+    public Optional<UUID> record(String kind, Caller caller, Screening screening) {
+        List<UUID> ids = recordAll(kind, null, caller, List.of(screening));
+        return ids.isEmpty() ? Optional.empty() : Optional.of(ids.get(0));
+    }
+
+    /**
+     * Records the screenings of one batch request in one transaction.
+     *
+     * @param kind what was screened, for example {@code BATCH_NAME}
+     * @param batchId shared by all records of the batch, or {@code null}
+     * @param caller who asked and their reference
+     * @param screenings the screenings, in request order
+     * @return the record ids in the same order, or an empty list when they could not be stored
+     */
+    public List<UUID> recordAll(
+            String kind, UUID batchId, Caller caller, List<Screening> screenings) {
+        try {
+            String dataset = datasetJson();
+            String datasetVersion = AuditRecord.sha256(dataset).substring(0, 16);
+            Instant now = Instant.now();
+            List<AuditEntry> entries = new ArrayList<>(screenings.size());
+            for (Screening s : screenings) {
+                Double top =
+                        s.results().stream()
+                                .mapToDouble(MatchResult::score)
+                                .boxed()
+                                .max(Double::compare)
+                                .orElse(null);
+                entries.add(
+                        new AuditEntry(
+                                UUID.randomUUID(),
+                                now,
+                                kind,
+                                batchId,
+                                caller.actor(),
+                                caller.reference(),
+                                s.query(),
+                                s.results().isEmpty() ? "NO_MATCH" : "MATCH",
+                                s.results().size(),
+                                top,
+                                s.threshold(),
+                                algorithmVersion,
+                                datasetVersion,
+                                s.durationMs(),
+                                objectMapper.writeValueAsString(s.request()),
+                                objectMapper.writeValueAsString(hits(s.results())),
+                                dataset));
+            }
+            return trail.append(entries).stream().map(r -> r.entry().id()).toList();
+        } catch (RuntimeException | JsonProcessingException e) {
+            log.error(
+                    "Screening audit write failed [kind={}, screenings={}]",
+                    kind,
+                    screenings.size(),
+                    e);
+            return List.of();
+        }
+    }
+
+    private String datasetJson() throws JsonProcessingException {
+        IndexStats stats = index.stats();
+        Map<String, Integer> bySource = new TreeMap<>();
+        stats.countBySource().forEach((source, count) -> bySource.put(source.name(), count));
+        Map<String, Object> dataset = new LinkedHashMap<>();
+        dataset.put(
+                "lastUpdated", stats.lastUpdated() == null ? null : stats.lastUpdated().toString());
+        dataset.put("entities", stats.totalEntities());
+        dataset.put("lists", bySource);
+        return objectMapper.writeValueAsString(dataset);
+    }
+
+    private static List<Map<String, Object>> hits(List<MatchResult> results) {
+        List<Map<String, Object>> hits = new ArrayList<>(results.size());
+        for (MatchResult r : results) {
+            Map<String, Object> hit = new LinkedHashMap<>();
+            hit.put("entityId", r.entity().id());
+            hit.put("name", r.entity().primaryName().fullName());
+            hit.put("list", r.entity().listSource().name());
+            hit.put("score", r.score());
+            hit.put("nameScore", r.nameScore());
+            hit.put("matchedField", r.matchedField());
+            hit.put("algorithm", r.matchAlgorithm());
+            if (!r.evidence().isEmpty()) {
+                List<Map<String, String>> evidence = new ArrayList<>();
+                for (FieldMatch f : r.evidence()) {
+                    Map<String, String> m = new LinkedHashMap<>();
+                    m.put("field", f.field());
+                    m.put("outcome", f.outcome().name());
+                    m.put("recordValue", f.recordValue());
+                    evidence.add(m);
+                }
+                hit.put("evidence", evidence);
+            }
+            hits.add(hit);
+        }
+        return hits;
+    }
+
+    /**
+     * Who asked for a screening, from the request headers.
+     *
+     * @param actor the {@code X-Sieve-Actor} header: user or system that asked
+     * @param reference the {@code X-Sieve-Reference} header: the caller's customer or case id
+     */
+    public record Caller(String actor, String reference) {
+
+        /** Nobody named. */
+        public static final Caller ANONYMOUS = new Caller(null, null);
+
+        public Caller {
+            actor = clean(actor);
+            reference = clean(reference);
+        }
+
+        private static String clean(String value) {
+            if (value == null || value.isBlank()) {
+                return null;
+            }
+            String v = value.strip();
+            return v.length() > MAX_HEADER_LENGTH ? v.substring(0, MAX_HEADER_LENGTH) : v;
+        }
+    }
+}

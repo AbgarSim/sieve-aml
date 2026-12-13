@@ -109,6 +109,8 @@
                     <execution>
                         <goals>
                             <goal>repackage</goal>
+                            <!-- version recorded with each screening in the audit trail -->
+                            <goal>build-info</goal>
                         </goals>
                     </execution>
                 </executions>
