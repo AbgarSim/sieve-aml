@@ -25,7 +25,30 @@ public record SieveProperties(
         @Valid @NotNull ScreeningProperties screening,
         @Valid @DefaultValue AdverseMediaProperties adverseMedia,
         @Valid @DefaultValue OnboardingProperties onboarding,
-        @Valid @DefaultValue ResolutionProperties resolution) {
+        @Valid @DefaultValue ResolutionProperties resolution,
+        @Valid @DefaultValue DatasetProperties datasets,
+        @Valid @DefaultValue AlertProperties alerts) {
+
+    /**
+     * Dataset versions (roadmap 3.1): every refresh that changes the data gets a number.
+     *
+     * @param file JSON-lines file versions are appended to; empty to keep them in memory only
+     */
+    public record DatasetProperties(@DefaultValue("data/dataset-versions.jsonl") String file) {}
+
+    /**
+     * List health alerts (roadmap 3.2).
+     *
+     * @param webhookUrl URL each alert is posted to as JSON; empty for none (alerts are still
+     *     logged and listed at {@code GET /api/v1/alerts})
+     * @param maxDropShare a fetch that loses more than this share of a list's records is not
+     *     loaded; the previous records stay and an alert is raised
+     * @param minRecords lists smaller than this are not drop-checked
+     */
+    public record AlertProperties(
+            @DefaultValue("") String webhookUrl,
+            @DefaultValue("0.5") @DecimalMin("0.0") @DecimalMax("1.0") double maxDropShare,
+            @DefaultValue("20") @Min(0) int minRecords) {}
 
     /**
      * Entity resolution (roadmap 2.7): records of one party on several lists are grouped into one

@@ -10,6 +10,7 @@ import dev.sieve.core.resolution.FileResolutionDecisionStore;
 import dev.sieve.core.resolution.ResolutionDecisionStore;
 import dev.sieve.ingest.IngestionOrchestrator;
 import dev.sieve.ingest.ListProvider;
+import dev.sieve.ingest.dataset.DatasetVersions;
 import dev.sieve.ingest.eu.EuConsolidatedProvider;
 import dev.sieve.ingest.ofac.OfacSdnProvider;
 import dev.sieve.ingest.pep.PublicFunctionCatalog;
@@ -246,7 +247,39 @@ public class SieveConfiguration {
      * @return the ingestion orchestrator
      */
     @Bean
-    public IngestionOrchestrator ingestionOrchestrator(List<ListProvider> providers) {
+    public IngestionOrchestrator ingestionOrchestrator(
+            List<ListProvider> providers, SieveProperties properties) {
+        return operations(plainOrchestrator(providers), properties);
+    }
+
+    /**
+     * Adds the drop guard, alert webhook and dataset version log to an orchestrator.
+     *
+     * @param orchestrator the orchestrator
+     * @param properties the configuration
+     * @return the same orchestrator
+     */
+    static IngestionOrchestrator operations(
+            IngestionOrchestrator orchestrator, SieveProperties properties) {
+        SieveProperties.AlertProperties alerts = properties.alerts();
+        if (alerts != null) {
+            orchestrator.withDropGuard(alerts.maxDropShare(), alerts.minRecords());
+            if (alerts.webhookUrl() != null && !alerts.webhookUrl().isBlank()) {
+                orchestrator.onAlert(new AlertWebhook(URI.create(alerts.webhookUrl().strip())));
+                log.info(
+                        "List alerts go to a webhook [host={}]",
+                        URI.create(alerts.webhookUrl().strip()).getHost());
+            }
+        }
+        SieveProperties.DatasetProperties datasets = properties.datasets();
+        String file = datasets == null ? null : datasets.file();
+        orchestrator.withDatasetVersions(
+                new DatasetVersions(
+                        file == null || file.isBlank() ? null : java.nio.file.Path.of(file)));
+        return orchestrator;
+    }
+
+    private IngestionOrchestrator plainOrchestrator(List<ListProvider> providers) {
         if (providers.isEmpty()) {
             log.warn("No providers registered — ingestion orchestrator will have no sources");
             return new IngestionOrchestrator(

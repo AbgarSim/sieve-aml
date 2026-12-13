@@ -5,6 +5,7 @@ import dev.sieve.core.index.EntityIndex;
 import dev.sieve.core.model.ListSource;
 import dev.sieve.core.model.SanctionedEntity;
 import dev.sieve.core.provenance.ProvenanceStamper;
+import dev.sieve.ingest.dataset.DatasetVersions;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.EnumMap;
@@ -32,6 +33,22 @@ public final class IngestionOrchestrator {
     private final List<ListProvider> providers;
     private final Map<ListSource, ListMetadata> metadataCache = new ConcurrentHashMap<>();
     private final Map<ListSource, ProviderResult> lastResults = new ConcurrentHashMap<>();
+    private final java.util.Deque<IngestionAlert> recentAlerts =
+            new java.util.concurrent.ConcurrentLinkedDeque<>();
+    private final List<java.util.function.Consumer<IngestionAlert>> alertListeners =
+            new java.util.concurrent.CopyOnWriteArrayList<>();
+    private volatile double maxDropShare = DEFAULT_MAX_DROP_SHARE;
+    private volatile int dropGuardMinimum = DEFAULT_DROP_GUARD_MINIMUM;
+    private volatile DatasetVersions datasetVersions;
+
+    /** A fetch with fewer than half the records the list had is not loaded, by default. */
+    public static final double DEFAULT_MAX_DROP_SHARE = 0.5;
+
+    /** Lists with fewer records than this are not drop-guarded, by default. */
+    public static final int DEFAULT_DROP_GUARD_MINIMUM = 20;
+
+    /** Alerts kept for {@link #recentAlerts()}. */
+    private static final int KEPT_ALERTS = 200;
 
     /**
      * Creates an orchestrator with the given list of providers.
@@ -46,6 +63,96 @@ public final class IngestionOrchestrator {
             throw new IllegalArgumentException("At least one ListProvider is required");
         }
         this.providers = List.copyOf(providers);
+    }
+
+    /**
+     * Refuses to load a fetch that drops a list's record count by more than {@code maxDropShare}
+     * (for example 0.5 for half), keeping the previous records and raising a {@link
+     * IngestionAlert.Kind#SHARP_DROP} alert instead. Lists holding fewer than {@code minimum}
+     * records are not checked, since small lists change by large shares legitimately.
+     *
+     * @param maxDropShare the largest share of records a fetch may lose, from 0 to 1; 1 turns the
+     *     check off
+     * @param minimum the smallest list size that is checked
+     * @return this orchestrator
+     */
+    public IngestionOrchestrator withDropGuard(double maxDropShare, int minimum) {
+        if (maxDropShare < 0 || maxDropShare > 1) {
+            throw new IllegalArgumentException("maxDropShare must be between 0 and 1");
+        }
+        this.maxDropShare = maxDropShare;
+        this.dropGuardMinimum = Math.max(0, minimum);
+        return this;
+    }
+
+    /**
+     * Numbers every refresh that changes the data in the given log.
+     *
+     * @param versions the dataset version log
+     * @return this orchestrator
+     */
+    public IngestionOrchestrator withDatasetVersions(DatasetVersions versions) {
+        this.datasetVersions = versions;
+        return this;
+    }
+
+    /**
+     * Calls {@code listener} for every alert, on the fetching thread.
+     *
+     * @param listener the listener, for example one that posts to a webhook
+     * @return this orchestrator
+     */
+    public IngestionOrchestrator onAlert(java.util.function.Consumer<IngestionAlert> listener) {
+        alertListeners.add(Objects.requireNonNull(listener, "listener must not be null"));
+        return this;
+    }
+
+    /**
+     * The most recent alerts, newest first.
+     *
+     * @return up to 200 alerts
+     */
+    public List<IngestionAlert> recentAlerts() {
+        return List.copyOf(recentAlerts);
+    }
+
+    /**
+     * The dataset version log, when one is attached.
+     *
+     * @return the log
+     */
+    public Optional<DatasetVersions> datasetVersions() {
+        return Optional.ofNullable(datasetVersions);
+    }
+
+    /**
+     * The providers this orchestrator runs.
+     *
+     * @return the lists
+     */
+    public List<ListSource> sources() {
+        return providers.stream().map(ListProvider::source).toList();
+    }
+
+    private void alert(IngestionAlert alert) {
+        recentAlerts.addFirst(alert);
+        while (recentAlerts.size() > KEPT_ALERTS) {
+            recentAlerts.pollLast();
+        }
+        log.error(
+                "List alert [source={}, kind={}, previous={}, fetched={}, message={}]",
+                alert.source(),
+                alert.kind(),
+                alert.previousCount(),
+                alert.fetchedCount(),
+                alert.message());
+        for (java.util.function.Consumer<IngestionAlert> listener : alertListeners) {
+            try {
+                listener.accept(alert);
+            } catch (RuntimeException e) {
+                log.warn("Alert listener failed [source={}]", alert.source(), e);
+            }
+        }
     }
 
     /**
@@ -71,6 +178,11 @@ public final class IngestionOrchestrator {
     public IngestionReport ingest(EntityIndex index, Set<ListSource> sources) {
         Objects.requireNonNull(index, "index must not be null");
         Instant start = Instant.now();
+        DatasetVersions versions = datasetVersions;
+        if (versions != null) {
+            versions.baseline(index);
+        }
+        Set<ListSource> replaced = ConcurrentHashMap.newKeySet();
 
         List<ListProvider> toFetch =
                 providers.stream()
@@ -106,7 +218,10 @@ public final class IngestionOrchestrator {
                                 try {
                                     List<SanctionedEntity> entities =
                                             stamp(index, provider, provider.fetch(), Instant.now());
+                                    int previous = index.findBySource(source).size();
+                                    checkDrop(source, previous, entities.size());
                                     int removed = replaceSource(index, source, entities);
+                                    replaced.add(source);
                                     Duration providerDuration =
                                             Duration.between(providerStart, Instant.now());
 
@@ -143,6 +258,19 @@ public final class IngestionOrchestrator {
                                                             : e.getClass().getSimpleName());
                                     results.put(source, failure);
                                     lastResults.put(source, failure);
+                                    int had = index.findBySource(source).size();
+                                    alert(
+                                            new IngestionAlert(
+                                                    source,
+                                                    e instanceof SharpDropException
+                                                            ? IngestionAlert.Kind.SHARP_DROP
+                                                            : IngestionAlert.Kind.FETCH_FAILED,
+                                                    failure.error().orElse(""),
+                                                    had,
+                                                    e instanceof SharpDropException drop
+                                                            ? drop.fetched
+                                                            : 0,
+                                                    Instant.now()));
                                     log.error(
                                             "Provider failed [source={}, duration={}ms]",
                                             source,
@@ -159,6 +287,10 @@ public final class IngestionOrchestrator {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             log.warn("Ingestion interrupted while waiting for providers");
+        }
+
+        if (versions != null && !replaced.isEmpty()) {
+            versions.record(index, replaced);
         }
 
         Duration totalDuration = Duration.between(start, Instant.now());
@@ -242,6 +374,42 @@ public final class IngestionOrchestrator {
                             seenAt));
         }
         return stamped;
+    }
+
+    /** A fetch that lost too many records; the previous records stay loaded. */
+    private static final class SharpDropException extends ListIngestionException {
+        private final int fetched;
+
+        SharpDropException(String message, ListSource source, int fetched) {
+            super(message, source);
+            this.fetched = fetched;
+        }
+    }
+
+    private void checkDrop(ListSource source, int previous, int fetched)
+            throws ListIngestionException {
+        if (fetched == 0 && previous > 0) {
+            throw new SharpDropException(
+                    source.displayName() + " returned no entities; keeping the previous list",
+                    source,
+                    0);
+        }
+        if (previous < dropGuardMinimum || maxDropShare >= 1.0) {
+            return;
+        }
+        if (fetched < previous * (1.0 - maxDropShare)) {
+            throw new SharpDropException(
+                    String.format(
+                            java.util.Locale.ROOT,
+                            "%s dropped from %d to %d records (more than %.0f%%); keeping the"
+                                    + " previous list",
+                            source.displayName(),
+                            previous,
+                            fetched,
+                            maxDropShare * 100),
+                    source,
+                    fetched);
+        }
     }
 
     /**
