@@ -76,8 +76,10 @@ public final class PhoneticMatchEngine implements MatchEngine {
     @Override
     public List<MatchResult> screen(ScreeningRequest request, EntityIndex index) {
         nameCache.ensureBuilt(index);
-        ngramIndex.ensureBuilt(index, nameCache);
+        // The phonetic index reads only the name cache, so it is built first: a caller warming the
+        // n-gram index on another thread then builds both at once
         phoneticIndex.ensureBuilt(index, nameCache);
+        ngramIndex.ensureBuilt(index, nameCache);
 
         String normalizedQuery =
                 NameNormalizer.normalizeQuery(request.name(), request.entityType());
