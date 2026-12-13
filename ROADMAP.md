@@ -11,7 +11,7 @@ milestones that are partly built say what exists under **Progress**, with the pu
 
 *Status checked against `main` on 13 December 2026: phase 1 is complete, phase 2 is complete
 (2.1 to 2.9), and parts of phases 3 and 4 were built ahead of order
-(3.1, 3.2, 3.5 and 3.7 done; 4.1, 4.3, 4.4, 4.5 and 4.7 partly built).*
+(3.1, 3.2, 3.5, 3.7 and 4.1 done; 4.3, 4.4, 4.5 and 4.7 partly built).*
 
 | Phase | Focus | Gate |
 | --- | --- | --- |
@@ -162,12 +162,13 @@ each source's freshness is visible, and the API requires a key.
 Give a compliance team what an auditor asks for: proof of what was screened against which data,
 ongoing monitoring of customers, and a record of how every alert was handled.
 
-- [ ] 4.1 Persistent audit trail: every screening stored with its request, results, algorithm
+- [x] 4.1 Persistent audit trail: every screening stored with its request, results, algorithm
   version and dataset version, append-only and exportable.
-  **Progress:** the Spring server stores every screening (name, batch, identifier, address,
-  wallet and onboarding) append-only and hash-chained, with the numbered dataset version, export
-  and a chain check (#125 and its follow-up). Missing: the Vert.x server, retention and
-  access control.
+  Done: the Spring server stores every screening (name, batch, identifier, address, wallet and
+  onboarding) append-only and hash-chained, with the numbered dataset version, export and a chain
+  check (#125, #137). Reading the trail needs a bearer token and every read is logged; records
+  past a set retention period are removed by a daily purge that keeps the chain verifiable. The
+  Vert.x server only logs screenings; it gets the trail, or is retired, under 3.3.
 - [ ] 4.2 Reproducible results: any past screening can be re-run against the dataset version it used.
 - [ ] 4.3 Ongoing monitoring: customer portfolios are re-screened against each delta, and new or
   changed hits go to a webhook.

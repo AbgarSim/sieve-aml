@@ -10,6 +10,28 @@ package dev.sieve.server.audit;
  *     that nothing before it changed
  * @param firstBadSeq position of the first record that fails, or {@code null}
  * @param problem what failed, or {@code null}
+ * @param purgedUpTo position of the last record removed by the retention purge, or {@code null}
+ *     when none was; the check starts after it
  */
 public record ChainVerification(
-        boolean intact, long records, String headHash, Long firstBadSeq, String problem) {}
+        boolean intact,
+        long records,
+        String headHash,
+        Long firstBadSeq,
+        String problem,
+        Long purgedUpTo) {
+
+    /**
+     * A result for a trail that was never purged.
+     *
+     * @param intact whether the chain holds
+     * @param records number of records checked
+     * @param headHash hash of the last record
+     * @param firstBadSeq first failing position, or {@code null}
+     * @param problem what failed, or {@code null}
+     */
+    public ChainVerification(
+            boolean intact, long records, String headHash, Long firstBadSeq, String problem) {
+        this(intact, records, headHash, firstBadSeq, problem, null);
+    }
+}
