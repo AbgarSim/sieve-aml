@@ -2,19 +2,13 @@ name: Hosted MCP server
 
 # Builds the hosted MCP server (sieve-mcp with --port), runs it on the real published data to
 # measure start time, memory and latency and to check that a data reload under traffic fails no
-# screening, and on main publishes the image to ghcr.io/abgarsim/sieve-mcp-hosted. When the
-# FLY_API_TOKEN secret is set, each new image is deployed to the Fly.io app in sieve-mcp/fly.toml.
+# screening, and publishes the image to ghcr.io/abgarsim/sieve-mcp-hosted on a release tag or a
+# manual run from main (not on every merge, to keep Actions usage down). When the FLY_API_TOKEN
+# secret is set, each new image is deployed to the Fly.io app in sieve-mcp/fly.toml.
 
 on:
   push:
-    branches: [main]
-    paths:
-      - 'sieve-mcp/**'
-      - 'sieve-match/**'
-      - 'sieve-core/**'
-      - 'pom.xml'
-      - 'Dockerfile.mcp'
-      - '.github/workflows/mcp-hosted.yml'
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
   pull_request:
     paths:
       - 'sieve-mcp/**'
@@ -28,7 +22,7 @@ permissions:
 
 concurrency:
   group: mcp-hosted-${{ github.ref }}
-  # Pull request runs are superseded by the next push; a main run may be deploying, so it finishes.
+  # Pull request runs are superseded by the next push; a publishing run may be deploying, so it finishes.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -48,7 +42,7 @@ jobs:
         # The report goes to the job summary and the log, so it can also be read through the API
         run: sieve-mcp/hosted-smoke.sh sieve-mcp/target/sieve-mcp.jar 1330m | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Publish the image
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
         run: |
           echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
           IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/sieve-mcp-hosted
@@ -57,7 +51,7 @@ jobs:
           echo "IMAGE=$IMAGE:${GITHUB_SHA::7}" >> "$GITHUB_ENV"
       - name: Check for the Fly.io token
         id: fly
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
         run: echo "deploy=${{ secrets.FLY_API_TOKEN != '' }}" >> "$GITHUB_OUTPUT"
       - name: Deploy to Fly.io
         if: steps.fly.outputs.deploy == 'true'
