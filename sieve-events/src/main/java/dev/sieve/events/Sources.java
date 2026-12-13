@@ -228,7 +228,8 @@ final class Sources {
                 b.seenAt(),
                 false,
                 b.programs(),
-                b.targets());
+                b.targets(),
+                b.image());
     }
 
     private static LocalDate recentSince(Clock clock) {

@@ -27,11 +27,18 @@ export const PATHS = {
     sort:'M8.25 15L12 18.75 15.75 15m-7.5-6L12 5.25 15.75 9',
     warn:'M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z',
     doc:'M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z',
+    // Drawn for Sieve, same 24px grid and stroke as the set above
+    ship:'M4 13.5h16l-2.4 4.2a1.5 1.5 0 01-1.3.8H7.7a1.5 1.5 0 01-1.3-.8L4 13.5zM7 13.5V10h7.5l2.5 3.5M10 10V6.5h3V10M2.5 21.5c1.6 0 1.6-.9 3.2-.9s1.6.9 3.2.9 1.6-.9 3.1-.9 1.6.9 3.2.9 1.6-.9 3.2-.9 1.5.9 3.1.9',
+    aircraft:'M12 2.5c.8 0 1.3.9 1.3 2V9l7.2 4.2V15l-7.2-2.2v4.6l2.2 1.7V21L12 20l-3.5 1v-1.9l2.2-1.7v-4.6L3.5 15v-1.8L10.7 9V4.5c0-1.1.5-2 1.3-2z',
+    // Heroicons 24 outline (MIT): scale, megaphone, newspaper
+    scale:'M12 3v17.25m0 0c-1.472 0-2.882.265-4.185.75M12 20.25c1.472 0 2.882.265 4.185.75M18.75 4.97A48.416 48.416 0 0012 4.5c-2.291 0-4.545.16-6.75.47m13.5 0c1.01.143 2.01.317 3 .52m-3-.52l2.62 10.726c.122.499-.106 1.028-.589 1.202a5.988 5.988 0 01-2.031.352 5.988 5.988 0 01-2.031-.352c-.483-.174-.711-.703-.59-1.202L18.75 4.971zm-16.5.52c.99-.203 1.99-.377 3-.52m0 0l2.62 10.726c.122.499-.106 1.028-.589 1.202a5.989 5.989 0 01-2.031.352 5.989 5.989 0 01-2.031-.352c-.483-.174-.711-.703-.59-1.202L5.25 4.971z',
+    megaphone:'M10.34 15.84c-.688-.06-1.386-.09-2.09-.09H7.5a4.5 4.5 0 110-9h.75c.704 0 1.402-.03 2.09-.09m0 9.18c.253.962.584 1.892.985 2.783.247.55.06 1.21-.463 1.511l-.657.38c-.551.318-1.26.117-1.527-.461a20.845 20.845 0 01-1.44-4.282m3.102.069a18.03 18.03 0 01-.59-4.59c0-1.586.205-3.124.59-4.59m0 9.18a23.848 23.848 0 018.835 2.535M10.34 6.66a23.847 23.847 0 008.835-2.535m0 0A23.74 23.74 0 0018.795 3m.38 1.125a23.91 23.91 0 011.014 5.395m-1.014 8.855c-.118.38-.245.754-.38 1.125m.38-1.125a23.91 23.91 0 001.014-5.395m0-3.46c.495.413.811 1.035.811 1.73 0 .695-.316 1.317-.811 1.73m0-3.46a24.347 24.347 0 010 3.46',
+    newspaper:'M12 7.5h1.5m-1.5 3h1.5m-7.5 3h7.5m-7.5 3h7.5m3-9h3.375c.621 0 1.125.504 1.125 1.125V18a2.25 2.25 0 01-2.25 2.25M16.5 7.5V18a2.25 2.25 0 002.25 2.25M16.5 7.5V4.875c0-.621-.504-1.125-1.125-1.125H4.125C3.504 3.75 3 4.254 3 4.875V18a2.25 2.25 0 002.25 2.25h13.5M6 7.5h3v3H6v-3z',
   };
 export type IconName = keyof typeof PATHS;
 export const TYPE_ICON = {
   individual: 'user', entity: 'building', company: 'briefcase', organization: 'library',
-  vessel: 'cube', aircraft: 'plane', wallet: 'wallet', security: 'trend',
+  vessel: 'ship', aircraft: 'aircraft', wallet: 'wallet', security: 'trend',
 } as const;
 
 export function Icon({ name, size = 16, className, style }: { name: IconName; size?: number; className?: string; style?: React.CSSProperties }) {
@@ -39,5 +46,18 @@ export function Icon({ name, size = 16, className, style }: { name: IconName; si
     <svg className={className} style={{ width: size, height: size, ...style }} fill="none" viewBox="0 0 24 24" strokeWidth={1.6} stroke="currentColor" aria-hidden="true">
       <path strokeLinecap="round" strokeLinejoin="round" d={PATHS[name]} />
     </svg>
+  );
+}
+
+/**
+ * A round mark with the icon of what a row is about: a person, a vessel, an enforcement action.
+ * Tinted with the colour of its kind (a new listing red, a delisting green), so the colour still says
+ * what happened and the icon says to whom.
+ */
+export function Mark({ name, color = 'var(--muted)', title, size = 26 }: { name: IconName; color?: string; title?: string; size?: number }) {
+  return (
+    <span className="mark" title={title} style={{ width: size, height: size, color, background: `color-mix(in srgb, ${color} 14%, transparent)`, borderColor: `color-mix(in srgb, ${color} 35%, transparent)` }}>
+      <Icon name={name} size={Math.round(size * 0.6)} />
+    </span>
   );
 }

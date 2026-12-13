@@ -26,7 +26,7 @@ export interface EnforcementAction {
 export interface EnforcementSource { id: Authority; name: string; authority: string; cc: string; url: string; status: 'OK' | 'FAILED'; actions: number; fetchMs?: number; error?: string }
 
 /** A news article reporting a suspected breach. Unverified: what the article says, not what an authority found. */
-export interface SuspectedBreach { url: string; title: string; domain: string; seenAt: string; programs: string[]; targets: string[] }
+export interface SuspectedBreach { url: string; title: string; domain: string; seenAt: string; programs: string[]; targets: string[]; /** The picture the article shares as its preview, https only. */ image?: string }
 
 /** enforcement.json: newest first. */
 /** A notice a regulator published: OFAC's recent actions, FinCEN's advisories, OFSI's notices on GOV.UK. Kept 12 months. */

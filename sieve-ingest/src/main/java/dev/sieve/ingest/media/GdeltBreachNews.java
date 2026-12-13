@@ -152,7 +152,9 @@ public final class GdeltBreachNews {
         }
         try {
             Instant seenAt = LocalDateTime.parse(f[1], FILE_TIME).toInstant(ZoneOffset.UTC);
-            return Optional.of(SuspectedBreach.of(f[4], title, f[3], seenAt));
+            // Column 18 is V2.1SHARINGIMAGE: the picture the page shares as its preview (og:image).
+            return Optional.of(
+                    SuspectedBreach.of(f[4], title, f[3], seenAt, Optional.of(f[18].trim())));
         } catch (DateTimeParseException e) {
             return Optional.empty();
         }
