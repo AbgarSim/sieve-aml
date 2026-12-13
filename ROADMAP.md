@@ -9,9 +9,9 @@ The work runs in four phases, in this order. Each phase ends with a gate that mu
 next one starts. Each milestone is one pull request; its box is ticked when it merges. Open
 milestones that are partly built say what exists under **Progress**, with the pull requests.
 
-*Status checked against `main` on 13 December 2026: phase 1 is complete, phase 2 is under way
-(2.1 to 2.6, 2.8 and 2.9 done, 2.7 partly built), and parts of phases 3 and 4 were built ahead of order
-(3.7 done; 3.1, 3.2, 3.5, 4.1, 4.3, 4.4, 4.5 and 4.7 partly built).*
+*Status checked against `main` on 13 December 2026: phase 1 is complete, phase 2 is complete
+(2.1 to 2.9), and parts of phases 3 and 4 were built ahead of order
+(3.1, 3.2 and 3.7 done; 3.5, 4.1, 4.3, 4.4, 4.5 and 4.7 partly built).*
 
 | Phase | Focus | Gate |
 | --- | --- | --- |
@@ -105,11 +105,10 @@ a labelled test set.
   wallet addresses, which counts as a strong match on its own.
   Done in #78 and #129: wallets by `/screen/wallet`, every other identifier by
   `/screen/identifier`; an exact identifier match in a name screening scores at least 0.95.
-- [ ] 2.7 Entity resolution at ingest: one person listed by several regimes becomes one entity with
+- [x] 2.7 Entity resolution at ingest: one person listed by several regimes becomes one entity with
   several sources, and manual merge or split decisions survive the next refresh.
-  **Progress:** the nightly snapshot joins records of the same party across lists into one profile
-  (#20, #23, #37). Missing: the servers and the screening path still see one record per list, and
-  there are no manual merge or split decisions.
+  Done in #20, #23 and #131: the nightly snapshot and both servers group records across lists,
+  screening returns one result per entity, and merge and split decisions are kept by record id.
 - [x] 2.8 Candidate search at scale: blocking and the n-gram index are benchmarked against a memory
   and latency budget for millions of names.
   Done in #130: budget of p99 within 1 s and 4 GB heap at two million names, checked by
@@ -128,15 +127,17 @@ stays inside budget on the full dataset.
 Run Sieve like a data product: every refresh is a version, changes are published as deltas, and the
 database can be searched and exported, not only screened against.
 
-- [ ] 3.1 Dataset versions: each ingest run is a numbered version, with the entities added, changed
+- [x] 3.1 Dataset versions: each ingest run is a numbered version, with the entities added, changed
   and removed since the last one.
-  **Progress:** every night's snapshot records the entities added, changed and removed, shown on
-  the What changed page and published as daily change files (#49, #52, #70, #91), and a record's
-  history can be looked up by night (#118). Missing: numbered versions the servers know about.
-- [ ] 3.2 Per-source schedules and health: each source refreshes on its own cadence, and a failed
+  Done: the server numbers every refresh that changes the data and keeps the records it added,
+  changed and removed per list, compared by content (`/api/v1/datasets`, `/api/v1/changes`); the
+  audit trail records the version a screening ran against. The nightly snapshot keeps its own
+  change files (#49, #52, #70, #91) and record history (#118).
+- [x] 3.2 Per-source schedules and health: each source refreshes on its own cadence, and a failed
   fetch or a sharp drop in entity count raises an alert instead of loading.
-  **Progress:** a list that fails one night keeps its last copy, marked stale (#75), and outages no
-  longer count as delistings (#91). Missing: per-source cadences and alerts on a sharp drop.
+  Done: each list has its own refresh cron; a failed fetch, an empty fetch or a drop of more than
+  half a list keeps the previous records and raises an alert (`/api/v1/alerts`, optional webhook).
+  The nightly snapshot keeps a failed list's last copy, marked stale (#75, #91).
 - [ ] 3.3 One server: both servers reach the same sources and features, then one is retired so
   behaviour cannot drift.
   Not started, and the drift has grown: the Vert.x server reads 44 sources, while the Spring server
