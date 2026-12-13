@@ -32,6 +32,13 @@ sieve:
     name-threshold: 0.92      # gkg: least name similarity taken as the same name
   # Onboarding scans at POST /api/v1/onboarding/screen. Each scan is appended to the case file
   # (personal data: keep it under your customer due diligence retention rules); empty keeps none.
+  # Entity resolution: one party listed by several regimes becomes one entity, and screening
+  # results are collapsed to the best record per entity. Reviewers' merge and split decisions
+  # (POST /api/v1/resolution/decisions) are kept in decisions-file and survive every refresh.
+  resolution:
+    enabled: true
+    decisions-file: data/resolution-decisions.tsv
+    poll-seconds: 30
   onboarding:
     case-file: data/onboarding-cases.jsonl
     allowed-origins: https://sieveaml.org   # pages allowed to call it from a browser

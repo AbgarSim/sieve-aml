@@ -24,7 +24,22 @@ public record SieveProperties(
         @Valid @NotNull Map<String, ListProperties> lists,
         @Valid @NotNull ScreeningProperties screening,
         @Valid @DefaultValue AdverseMediaProperties adverseMedia,
-        @Valid @DefaultValue OnboardingProperties onboarding) {
+        @Valid @DefaultValue OnboardingProperties onboarding,
+        @Valid @DefaultValue ResolutionProperties resolution) {
+
+    /**
+     * Entity resolution (roadmap 2.7): records of one party on several lists are grouped into one
+     * entity, and screening results are collapsed to the best record per entity.
+     *
+     * @param enabled whether records are resolved and results collapsed
+     * @param decisionsFile tab-separated file reviewers' merge and split decisions are kept in;
+     *     empty to keep them in memory only
+     * @param pollSeconds how often to check whether a refresh changed the records
+     */
+    public record ResolutionProperties(
+            @DefaultValue("true") boolean enabled,
+            @DefaultValue("data/resolution-decisions.tsv") String decisionsFile,
+            @DefaultValue("30") @Min(1) @Max(3600) long pollSeconds) {}
 
     /**
      * Configuration for an individual sanctions list source.

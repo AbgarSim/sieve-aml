@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.sieve.core.index.EntityIndex;
 import dev.sieve.core.index.IndexStats;
+import dev.sieve.core.match.DeduplicatingMatchEngine;
 import dev.sieve.core.match.FieldMatch;
 import dev.sieve.core.match.MatchEngine;
 import dev.sieve.core.match.MatchResult;
@@ -60,13 +61,7 @@ public class ScreeningAuditRecorder {
         this.objectMapper = Objects.requireNonNull(objectMapper, "objectMapper must not be null");
         BuildProperties build = buildProperties.getIfAvailable();
         String version = build == null ? "dev" : build.getVersion();
-        this.algorithmVersion =
-                "sieve "
-                        + version
-                        + " "
-                        + (matchEngine instanceof CompositeMatchEngine composite
-                                ? composite.algorithmName()
-                                : matchEngine.getClass().getSimpleName());
+        this.algorithmVersion = "sieve " + version + " " + algorithmName(matchEngine);
     }
 
     /**
@@ -84,6 +79,20 @@ public class ScreeningAuditRecorder {
             double threshold,
             List<MatchResult> results,
             long durationMs) {}
+
+    /**
+     * The engine's name for the algorithm version: a resolving engine is named after the engine it
+     * wraps, with {@code +resolution}.
+     */
+    static String algorithmName(MatchEngine engine) {
+        if (engine instanceof DeduplicatingMatchEngine resolving) {
+            return algorithmName(resolving.delegate()) + "+resolution";
+        }
+        if (engine instanceof CompositeMatchEngine composite) {
+            return composite.algorithmName();
+        }
+        return engine.getClass().getSimpleName();
+    }
 
     /**
      * Records a single screening.
