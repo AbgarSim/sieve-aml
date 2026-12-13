@@ -3,6 +3,13 @@ name: CI
 on:
   push:
     branches: [main]
+    # A merge that only touches prose has nothing to build. Pull requests are not filtered:
+    # `Build and test` and `Dashboard build` are required checks and must report on every PR.
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - '.github/ISSUE_TEMPLATE/**'
+      - 'LICENSE'
   pull_request:
 
 permissions:
