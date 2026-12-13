@@ -21,23 +21,6 @@
         <gpg.skip>true</gpg.skip>
     </properties>
 
-    <!-- Beam reads its options with Jackson: keep jackson-core and annotations at the same
-         version as jackson-databind, which the parent sets above the Spring Boot BOM's -->
-    <dependencyManagement>
-        <dependencies>
-            <dependency>
-                <groupId>com.fasterxml.jackson.core</groupId>
-                <artifactId>jackson-core</artifactId>
-                <version>${jackson.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.fasterxml.jackson.core</groupId>
-                <artifactId>jackson-annotations</artifactId>
-                <version>${jackson.version}</version>
-            </dependency>
-        </dependencies>
-    </dependencyManagement>
-
     <dependencies>
         <!-- Internal modules -->
         <dependency>

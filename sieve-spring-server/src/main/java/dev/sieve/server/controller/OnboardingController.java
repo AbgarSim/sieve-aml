@@ -35,6 +35,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -155,9 +156,11 @@ public class OnboardingController {
     @Operation(summary = "Get a stored onboarding case")
     @ApiResponse(responseCode = "200", description = "The case record")
     @ApiResponse(responseCode = "404", description = "No such case, or cases are not kept")
-    public ResponseEntity<JsonNode> getCase(@PathVariable String caseId) {
+    public ResponseEntity<String> getCase(@PathVariable String caseId) {
+        // The case is stored JSON; it is returned as written rather than re-serialised.
         return cases.find(caseId)
-                .map(ResponseEntity::ok)
+                .map(JsonNode::toString)
+                .map(json -> ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).body(json))
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
