@@ -21,8 +21,20 @@ jobs:
     name: Publish to Maven Central
     runs-on: ubuntu-latest
     steps:
+      - name: Check that the Central Portal secrets are set
+        id: secrets
+        env:
+          CENTRAL_TOKEN: ${{ secrets.CENTRAL_TOKEN }}
+        run: |
+          if [ -n "$CENTRAL_TOKEN" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Maven Central secrets are not set yet (see RELEASING.md); skipping the upload. The GitHub release workflow still publishes the jars and the image."
+          fi
       - uses: actions/checkout@v4
+        if: steps.secrets.outputs.ready == 'true'
       - uses: actions/setup-java@v4
+        if: steps.secrets.outputs.ready == 'true'
         with:
           distribution: temurin
           java-version: '21'
@@ -33,11 +45,13 @@ jobs:
           gpg-private-key: ${{ secrets.GPG_PRIVATE_KEY }}
           gpg-passphrase: MAVEN_GPG_PASSPHRASE
       - name: Set the release version from the tag
+        if: steps.secrets.outputs.ready == 'true'
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           echo "Releasing version $VERSION"
           mvn -B -ntp versions:set -DnewVersion="$VERSION" -DprocessAllModules=true -DgenerateBackupPoms=false
       - name: Build, test, sign and upload
+        if: steps.secrets.outputs.ready == 'true'
         env:
           CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
           CENTRAL_TOKEN: ${{ secrets.CENTRAL_TOKEN }}

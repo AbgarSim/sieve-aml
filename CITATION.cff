@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use Sieve in research, a report or a product, please cite it as below."
+title: "Sieve: open-source sanctions and AML screening"
+type: software
+authors:
+  - given-names: Abgar
+    family-names: Simonean
+repository-code: "https://github.com/AbgarSim/sieve-aml"
+url: "https://sieveaml.org/"
+license: MIT
+abstract: >-
+  Sieve fetches sanctions, export-control, debarment, wanted-person and politically
+  exposed person lists from official sources every night, turns them into one entity
+  model with relations and provenance, and screens names, crypto wallets, customers and
+  payment messages against them. It runs as a CLI, two REST servers, an MCP server for
+  AI assistants and a public site.
+keywords:
+  - sanctions screening
+  - anti-money laundering
+  - AML
+  - KYC
+  - watchlist
+  - name matching
+  - entity resolution
+  - compliance

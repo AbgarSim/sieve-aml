@@ -14,6 +14,8 @@
   <a href="https://sieveaml.org/"><img src="https://github.com/AbgarSim/sieve-aml/actions/workflows/dashboard.yml/badge.svg" alt="Nightly site build"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a>
   <img src="https://img.shields.io/badge/Java-21-orange.svg" alt="Java 21">
+  <a href="https://scorecard.dev/viewer/?uri=github.com/AbgarSim/sieve-aml"><img src="https://api.scorecard.dev/projects/github.com/AbgarSim/sieve-aml/badge" alt="OpenSSF Scorecard"></a>
+  <a href="https://github.com/AbgarSim/sieve-aml/releases/latest"><img src="https://img.shields.io/github/v/release/AbgarSim/sieve-aml?sort=semver" alt="Latest release"></a>
 </p>
 
 <p align="center">
@@ -469,7 +471,7 @@ docker compose up sieve-server
 | Measured | Throughput, latency, memory and a labelled matching evaluation on the real lists: see [Performance and accuracy](#performance-and-accuracy) |
 | Next | Matching quality (roadmap Phase 2), then operations and compliance features: see [ROADMAP.md](ROADMAP.md) |
 
-Releases are not yet tagged; `main` is built and tested on every change and the site is rebuilt from it every night. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+Tagged versions are published on the [Releases page](https://github.com/AbgarSim/sieve-aml/releases) with a ready-to-run MCP server jar, the CLI and checksums, and the REST server and MCP server as container images (`docker run -p 8080:8080 ghcr.io/abgarsim/sieve-server`, `docker run -i --rm ghcr.io/abgarsim/sieve-mcp`). The MCP server is listed in the official MCP Registry as `io.github.AbgarSim/sieve`. `main` is built and tested on every change and the site is rebuilt from it every night. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 <details>
 <summary><b>Tech stack</b></summary>
@@ -490,8 +492,13 @@ Releases are not yet tagged; `main` is built and tested on every change and the 
 ## Help and contributing
 
 - **Questions and bugs:** [open an issue](https://github.com/AbgarSim/sieve-aml/issues/new/choose); there are forms for bugs, features, new data sources and configuration.
+- **Using Sieve?** Tell us how with the [I use Sieve](https://github.com/AbgarSim/sieve-aml/issues/new?template=adopter.yml) form - it decides what gets built next. Leave out anything confidential.
 - **Security reports:** follow [SECURITY.md](SECURITY.md), not a public issue.
 - **Contributing:** [CONTRIBUTING.md](CONTRIBUTING.md) explains how to build and test, how to add a data source and what a pull request needs; commits are signed off under the Developer Certificate of Origin. Issues labelled [good first issue](https://github.com/AbgarSim/sieve-aml/labels/good%20first%20issue) are a place to start. Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md).
+
+## Citing Sieve
+
+If you use Sieve in research or a report, cite it with the details in [CITATION.cff](CITATION.cff) (GitHub's *Cite this repository* button gives APA and BibTeX).
 
 ## License
 
