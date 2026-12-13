@@ -1,12 +1,16 @@
 name: CodeQL
 
-# Static analysis of the Java modules and the dashboard's TypeScript on every push to main and
-# every pull request. Findings appear under Security > Code scanning.
+# Static analysis of the Java modules and the dashboard's TypeScript on every pull request (each
+# commit reaches main through one) and weekly on main. Findings appear under Security > Code
+# scanning.
 
 on:
-  push:
-    branches: [main]
   pull_request:
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - '.github/ISSUE_TEMPLATE/**'
+      - 'LICENSE'
   schedule:
     - cron: '41 5 * * 2'
 
