@@ -46,8 +46,10 @@ jobs:
         run: node demo/record.mjs --site http://localhost:4173/ --api none --cli none --out "$RUNNER_TEMP/demo" --commit "${{ github.sha }}"
       - name: Commit the recording
         run: |
+          # The recording replaces the previous one whole, so screens no longer recorded do not linger
+          git rm -q -r --ignore-unmatch docs/demo
           mkdir -p docs/demo
-          for f in walkthrough.gif about.png overview.png search.png entity.png graph.png source.png changes.png monitoring.png report.png overview-light.png; do
+          for f in walkthrough.gif watch.png watch-story.png watch-country.png search.png entity.png graph.png dossier.png payment.png review.png changes.png monitoring.png overview.png source.png watch-light.png; do
             cp "$RUNNER_TEMP/demo/$f" docs/demo/
           done
           git add docs/demo

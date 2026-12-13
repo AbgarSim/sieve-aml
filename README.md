@@ -14,33 +14,38 @@
   <br><sub>The <a href="https://sieveaml.org/">Sanctions watch</a>, pictured every night from the live data.</sub>
 </p>
 
-**Open-source sanctions and risk-data screening platform.** A free, open alternative to commercial watchlist screening solutions. Sieve fetches sanctions, export-control, debarment, wanted-person and politically exposed person (PEP) lists from the bodies that publish them, normalizes them into one entity model with relations and provenance, and screens names against them through a CLI, two REST servers and a public dashboard.
+**Open-source sanctions and risk-data screening platform.** A free, open alternative to commercial watchlist screening solutions. Sieve fetches sanctions, export-control, debarment, wanted-person and politically exposed person (PEP) lists from the bodies that publish them, normalizes them into one entity model with relations and provenance, and screens names, wallets, customers and payment messages against them through a CLI, two REST servers, an MCP server for AI assistants and a public site at **[sieveaml.org](https://sieveaml.org/)**, rebuilt from the official lists every night.
 
 ## Project status
 
 | Area | State |
 |------|-------|
 | Data coverage | 45 list sources, 44 fetched nightly (Ukraine waits on an API key); roadmap Phase 1 complete |
-| Matching | Exact, Jaro-Winkler, Double Metaphone and token engines on one transliterating name key; cross-list entity resolution in the published snapshot |
-| Storage | In memory (Vert.x server, CLI); PostgreSQL system of record with first-seen and last-seen per value (Spring Boot server) |
-| Interfaces | CLI, REST API (two servers), entity import and export in an open JSON-lines format, public dashboard |
+| Matching | Exact, Jaro-Winkler, Double Metaphone and token engines on one transliterating name key; date of birth, country, identifiers, address and gender weighed into the score; wallet addresses matched exactly; cross-list entity resolution in the published snapshot |
+| Screening | Names, crypto wallets, customers with their owners and directors (onboarding), ISO 20022 and SWIFT MT103 payment messages, and a daily rescreen of a customer file |
+| Storage | In memory (Vert.x server, CLI); PostgreSQL system of record with first-seen and last-seen per value and a hash-chained screening audit trail (Spring Boot server) |
+| Interfaces | CLI, REST API (two servers), MCP server, browser extension, Google Sheets function, entity import and export in an open JSON-lines format, nightly bulk downloads, RSS feeds and the public site |
 | Measured | Throughput, latency, memory and a labelled matching evaluation on the real lists: see [Performance and accuracy](#performance-and-accuracy) |
 | Next | Matching quality (roadmap Phase 2), then operations and compliance features: see [ROADMAP.md](ROADMAP.md) |
 
-Releases are not yet tagged; `main` is built and tested on every change and the dashboard is rebuilt from it every night. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+Releases are not yet tagged; `main` is built and tested on every change and the site is rebuilt from it every night. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Demo
 
-A recording of the [dashboard](#dashboard) on the real lists: the About page, the overview, screening a name, one profile combining a person's records across lists, that person's association graph, the list's own page, what changed overnight, sanctions enforcement monitoring and the form for reporting a suspected breach. It is kept in [`docs/demo/`](docs/demo/) and re-recorded by the Demo workflow when the dashboard changes.
+A recording of the [public site](#the-public-site) on the real lists: the sanctions watch map as it opens with the latest night's listings, a story and a country on it, screening a name, one profile combining a person's records across lists, that person's association graph and investigation dossier, a payment message check, the year in review, what changed overnight, enforcement actions, the data overview and a list's own page. It is kept in [`docs/demo/`](docs/demo/) and re-recorded by the Demo workflow when the site changes.
 
 <p align="center">
-  <img src="docs/demo/walkthrough.gif" alt="Walkthrough: screening a name, one profile across lists, the association graph" width="640">
+  <img src="docs/demo/walkthrough.gif" alt="Walkthrough: screening a name, one profile across lists, the association graph, the dossier and a payment check" width="640">
 </p>
 
 <p>
-  <img src="docs/demo/overview.png" alt="Dashboard overview: entity counts, sources and map" width="32%">
+  <img src="docs/demo/watch-country.png" alt="Sanctions watch with one country picked: its listed parties placed at the cities of their addresses, and the country's risk profile" width="49%">
+  <img src="docs/demo/payment.png" alt="Payment message check: every party and bank on a payment's route screened" width="49%">
+</p>
+<p>
   <img src="docs/demo/entity.png" alt="Entity profile combining the records of one person across lists" width="32%">
   <img src="docs/demo/graph.png" alt="Association graph of an entity's relations" width="32%">
+  <img src="docs/demo/review.png" alt="The year in review: every new listing of the year on a map" width="32%">
 </p>
 
 The recorder is [`dashboard/demo/record.mjs`](dashboard/demo/record.mjs); `npm run demo` in `dashboard/` records one locally against `npm run preview` (see [dashboard/README.md](dashboard/README.md#demo)).
@@ -170,12 +175,18 @@ sieve/
 ├── sieve-core/              # Zero-dependency domain module
 ├── sieve-address/           # Address normalization (libpostal)
 ├── sieve-ingest/            # List fetchers and parsers
-├── sieve-match/             # Matching engine implementations
+├── sieve-match/             # Matching engines, evidence scoring, onboarding rules
+├── sieve-risk/              # Behavioural risk scoring of transactions
 ├── sieve-server/            # High-performance Vert.x REST API
-├── sieve-spring-server/     # Spring Boot REST API (PostgreSQL, Swagger, scheduling)
+├── sieve-spring-server/     # Spring Boot REST API (PostgreSQL, audit trail, Swagger, scheduling)
 ├── sieve-cli/               # Command-line interface
 ├── sieve-mcp/               # MCP server for AI assistants (Claude, VS Code, Visual Studio)
+├── sieve-events/            # Live regulator and news events during the day (Server-Sent Events)
+├── sieve-beam/              # Apache Beam pipeline for transaction risk scoring
 ├── sieve-benchmark/         # Performance benchmarks
+├── dashboard/               # The public site (React), its nightly data scripts and the demo recorder
+├── extension/               # Browser extension: screen a selected name
+├── sheets/                  # Google Sheets function =SIEVE()
 └── pom.xml                  # Parent POM
 ```
 
@@ -200,6 +211,9 @@ java -jar sieve-cli/target/sieve-cli-0.1.0-SNAPSHOT.jar fetch
 
 # Screen a name
 java -jar sieve-cli/target/sieve-cli-0.1.0-SNAPSHOT.jar screen "John Doe"
+
+# Screen a crypto wallet address (exact match, exit 1 when a list carries it)
+java -jar sieve-cli/target/sieve-cli-0.1.0-SNAPSHOT.jar screen --wallet 0x098B716B8Aaf21512996dC57EB0615e2383E2f96
 
 # Screen with options
 java -jar sieve-cli/target/sieve-cli-0.1.0-SNAPSHOT.jar screen "John Doe" --threshold=0.85 --list=ofac-sdn
@@ -260,6 +274,11 @@ curl -X POST http://localhost:8080/api/v1/screen \
   -H "Content-Type: application/json" \
   -d '{"name": "John Doe", "dateOfBirth": "1970", "country": "GB", "identifiers": ["AB123456"]}'
 
+# Screen a crypto wallet address (Spring server): the records carrying it and who the lists name as holder
+curl -X POST http://localhost:8080/api/v1/screen/wallet \
+  -H "Content-Type: application/json" \
+  -d '{"address": "0x098B716B8Aaf21512996dC57EB0615e2383E2f96"}'
+
 # Onboarding scan (Spring server): a customer, its owners and directors, and its wallets in one call.
 # Returns clear, review or match with the reasons, and appends the scan to data/onboarding-cases.jsonl
 curl -X POST http://localhost:8080/api/v1/onboarding/screen \
@@ -268,6 +287,10 @@ curl -X POST http://localhost:8080/api/v1/onboarding/screen \
        "relatedParties": [{"role": "owner", "name": "John Doe", "dateOfBirth": "1970-05-12", "ownership": 60}],
        "wallets": ["0x098B716B8Aaf21512996dC57EB0615e2383E2f96"]}'
 curl http://localhost:8080/api/v1/onboarding/cases/<caseId>
+
+# Screening audit trail (Spring server): every screening stored, hash-chained; export it or check the chain
+curl "http://localhost:8080/api/v1/audit"
+curl http://localhost:8080/api/v1/audit/verify
 
 # List status
 curl http://localhost:8080/api/v1/lists
@@ -352,14 +375,30 @@ Each article carries its URL, headline, site, language, the date GDELT saw it, t
 - **Vert.x server** — configured via CLI flags and environment variables (see table above)
 - **Spring Boot server** — see [`sieve-spring-server/src/main/resources/application.yml`](sieve-spring-server/src/main/resources/application.yml)
 
-## Dashboard
+## The public site
 
-A public dashboard at **[sieveaml.org](https://sieveaml.org/)** is rebuilt every night from every list: entity totals per list, a world map of sanctioned entities by nationality and address, data quality per source, benchmarks, and a searchable list of every record with a full data card. It opens on a page about the project and its author. Politically exposed persons are counted on the dashboard but their records are not published there. The data comes from `sieve snapshot`; the site lives in [`dashboard/`](dashboard/README.md).
+**[sieveaml.org](https://sieveaml.org/)** is rebuilt every night from every list by the Dashboard workflow. Everything runs in the reader's browser on the published data: nothing typed or opened on it is uploaded. Politically exposed persons are counted but their records are not published there. Its five sections:
+
+- **Watch** (the opening page): a full-screen map of what moved in sanctions, opening with the latest night's new listings drawn as lines from each authority to the countries they concern. Layers for listings, delistings, enforcement actions, regulator notices and unverified breach news; association arcs, vessel owners to flags, shipping lanes, chokepoints, ship-to-ship transfer areas, ports, critical-mineral sites and diversion corridors; country shading by listed entities, AML country risk, vessel flags, export controls or ownership; stories (Russia oil, Russia, Iran shadow fleet, Export controls, Ownership 50%) and program focus. A picked country shows its risk profile and splits into the cities of its listed parties' addresses. Beside it, the change log night by night and the **year in review**.
+- **Screen**: a typo-tolerant search of every record by name or wallet address with date of birth, country, identifiers and address weighed in, and a printable screening record; one profile per party across lists with its association graph and a printable **investigation dossier**; **onboarding** (a passport or ID read from a photo, a basic live face check, then the customer, owners, directors and wallets screened in one go); a **payment message** check for ISO 20022 pacs.008 and SWIFT MT103; a **daily rescreen** of a customer file; and an optional second opinion on a hit, with rule checks first and Claude's advisory reading only with the reader's own API key.
+- **Enforcement**: published penalties and criminal cases from OFAC, OFSI, FinCEN and the DOJ, news of suspected breaches marked unverified, and a form to report one, published only after review.
+- **Data**: totals per list, data quality, benchmarks, a page per list, record history (was a name on a list on a given night), test data with listed parties in disguise and an answer key, and the nightly bulk downloads.
+- **About**: the project and its author.
+
+The data comes from `sieve snapshot`; the site lives in [`dashboard/`](dashboard/README.md).
 
 ```bash
 java -jar sieve-cli/target/sieve-cli-0.1.0-SNAPSHOT.jar snapshot --out snapshot   # write the data files
 cd dashboard && npm install && npm run dev                                     # serve the site on that snapshot
 ```
+
+## More ways in
+
+- **Browser extension** ([`extension/`](extension/README.md)): select a name on any page and right-click *Screen with Sieve*, press Alt+Shift+S, or type `sieve` and a name in the address bar.
+- **Google Sheets** ([`sheets/`](sheets/README.md)): `=SIEVE(A2:A500, B2:B500, C2:C500)` screens a column of names, with dates of birth and countries, one row each.
+- **Feeds**: RSS of the night's listings, delistings, enforcement and notices, for all, per country and per program; the night's changes are also posted to Bluesky, Mastodon and Telegram once their accounts are set.
+- **Live events** ([`sieve-events/`](sieve-events/README.md)): a small service that follows OFAC, FinCEN, OFSI, DOJ, BIS, EU Council and UN releases during the day and pushes them to the watch map; the lists themselves still update nightly.
+- **Behavioural risk** ([docs](docs/behavioural-risk.rst)): `sieve risk`, `POST /api/v1/risk/assess` and an Apache Beam pipeline score a customer's transactions from 0 to 100 with every rule that fired.
 
 ## Docker
 
@@ -381,6 +420,7 @@ docker compose up sieve-server
 - **Jackson** — JSON parsing
 - **Apache POI** — XLSX spreadsheet parsing
 - **Playwright** — Headless browser for JS-rendered sites (TR MASAK, IL NBCTF)
+- **React + D3** — The public site, its maps and graphs (built with Vite, served from GitHub Pages)
 - **JUnit 5 + AssertJ** — Testing (parallel execution)
 
 ## Contributing
