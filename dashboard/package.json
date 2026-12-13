@@ -34,7 +34,7 @@
     "fast-check": "^4.11.0",
     "playwright": "1.66.0",
     "typescript": "^5.5.4",
-    "vite": "^6.4.6"
+    "vite": "^8.4.2"
   },
   "description": "Public dashboard for the Sieve nightly sanctions snapshot"
 }
