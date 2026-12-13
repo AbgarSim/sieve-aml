@@ -1,0 +1,29 @@
+# Sieve MCP server, hosted: MCP over Streamable HTTP at /mcp, with the nightly data and its
+# matching indexes kept in memory so every question is answered at once.
+#
+#   docker build -f Dockerfile.mcp -t sieve-mcp-hosted .
+#   docker run -p 8080:8080 sieve-mcp-hosted
+#   # MCP endpoint http://localhost:8080/mcp, health http://localhost:8080/health
+#
+# Settings are environment variables; see sieve-mcp/README.md. The published image is
+# ghcr.io/abgarsim/sieve-mcp-hosted (built by .github/workflows/mcp-hosted.yml). For the local
+# stdio server use the release image ghcr.io/abgarsim/sieve-mcp instead.
+FROM maven:3.9-eclipse-temurin-21 AS build
+WORKDIR /app
+COPY . .
+RUN mvn -B -ntp -q -DskipTests package -pl sieve-mcp -am
+
+FROM eclipse-temurin:21-jre
+LABEL org.opencontainers.image.source="https://github.com/AbgarSim/sieve-aml" \
+      org.opencontainers.image.title="Sieve MCP server (hosted)" \
+      org.opencontainers.image.description="Sanctions and watch-list screening for AI assistants over MCP Streamable HTTP" \
+      org.opencontainers.image.licenses="MIT" \
+      org.opencontainers.image.url="https://sieveaml.org/"
+WORKDIR /app
+COPY --from=build /app/sieve-mcp/target/sieve-mcp.jar app.jar
+EXPOSE 8080
+ENV SIEVE_MCP_PORT=8080 \
+    SIEVE_MCP_CACHE_DIR=/tmp/sieve-mcp \
+    JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=80 -XX:+UseG1GC -XX:+UseStringDeduplication -XX:+ExitOnOutOfMemoryError"
+HEALTHCHECK --interval=30s --timeout=5s --start-period=120s CMD ["sh", "-c", "exec 3<>/dev/tcp/127.0.0.1/${SIEVE_MCP_PORT:-8080} && printf 'GET /health HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q '\"ok\"' <&3"]
+ENTRYPOINT ["java", "-jar", "app.jar"]

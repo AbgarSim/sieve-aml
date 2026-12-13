@@ -23,6 +23,7 @@
         <!-- The MCP SDK is built against Jackson 2.22; this module is a leaf application, so it
              can run a newer Jackson than the libraries without affecting them. -->
         <mcp.jackson.version>2.22.4</mcp.jackson.version>
+        <jetty.version>12.1.16</jetty.version>
         <maven-shade-plugin.version>3.6.0</maven-shade-plugin.version>
     </properties>
 
@@ -39,6 +40,27 @@
                 <groupId>com.fasterxml.jackson.core</groupId>
                 <artifactId>jackson-databind</artifactId>
                 <version>${mcp.jackson.version}</version>
+            </dependency>
+            <!-- The parent's Spring Boot BOM pins Jetty 12.0 and Servlet 6.0; the hosted mode
+                 needs Jetty 12.1 (EE11, Servlet 6.1, which the MCP SDK's transport is built on) -->
+            <dependency>
+                <groupId>org.eclipse.jetty</groupId>
+                <artifactId>jetty-bom</artifactId>
+                <version>${jetty.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.eclipse.jetty.ee11</groupId>
+                <artifactId>jetty-ee11-bom</artifactId>
+                <version>${jetty.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>jakarta.servlet</groupId>
+                <artifactId>jakarta.servlet-api</artifactId>
+                <version>6.1.0</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
@@ -72,6 +94,11 @@
         </dependency>
 
         <!-- Logging (to stderr: stdout carries the protocol) -->
+        <!-- Hosted mode (port option): Streamable HTTP through the SDK's servlet transport -->
+        <dependency>
+            <groupId>org.eclipse.jetty.ee11</groupId>
+            <artifactId>jetty-ee11-servlet</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-api</artifactId>
