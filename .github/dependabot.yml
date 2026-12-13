@@ -1,30 +1,48 @@
-# Dependabot keeps the build's dependencies current: one pull request per ecosystem a week,
-# with the updates grouped so a week's changes arrive together. Security updates are sent as
-# soon as an advisory is published, whatever the schedule.
+# Dependabot keeps the build's dependencies current with as few pull requests as possible:
+# each ecosystem is checked once a month and its updates arrive together in one grouped pull
+# request (major versions in a second one, since they are the ones that can break the build),
+# with at most two open at a time. Every Dependabot pull request runs CI and CodeQL, so fewer,
+# larger ones keep Actions usage down. Security updates are still sent as soon as an advisory is
+# published, grouped the same way.
 version: 2
 updates:
   - package-ecosystem: maven
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
+    open-pull-requests-limit: 2
     groups:
       maven:
         patterns: ['*']
         update-types: [minor, patch]
+      maven-major:
+        patterns: ['*']
+        update-types: [major]
+      maven-security:
+        applies-to: security-updates
+        patterns: ['*']
 
   - package-ecosystem: npm
     directory: /dashboard
     schedule:
-      interval: weekly
+      interval: monthly
+    open-pull-requests-limit: 2
     groups:
       dashboard:
         patterns: ['*']
         update-types: [minor, patch]
+      dashboard-major:
+        patterns: ['*']
+        update-types: [major]
+      dashboard-security:
+        applies-to: security-updates
+        patterns: ['*']
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
+    open-pull-requests-limit: 1
     groups:
       actions:
         patterns: ['*']
@@ -32,7 +50,8 @@ updates:
   - package-ecosystem: docker
     directories: [/, /.github/release]
     schedule:
-      interval: weekly
+      interval: monthly
+    open-pull-requests-limit: 1
     groups:
       docker:
         patterns: ['*']
@@ -41,6 +60,7 @@ updates:
     directory: /docs
     schedule:
       interval: monthly
+    open-pull-requests-limit: 1
     groups:
       docs:
         patterns: ['*']

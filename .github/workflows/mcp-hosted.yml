@@ -28,7 +28,8 @@ permissions:
 
 concurrency:
   group: mcp-hosted-${{ github.ref }}
-  cancel-in-progress: false
+  # Pull request runs are superseded by the next push; a main run may be deploying, so it finishes.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:

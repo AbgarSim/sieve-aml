@@ -24,6 +24,11 @@ on:
 permissions:
   contents: read
 
+# Rapid merges: a newer commit's image replaces the older one, so the older run is cancelled.
+concurrency:
+  group: events-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
