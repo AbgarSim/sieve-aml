@@ -1,12 +1,28 @@
 <p align="center">
-  <img src="docs/sieve-aml-icon.svg" alt="Sieve AML" width="280">
+  <a href="https://sieveaml.org/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/sieve-aml-wordmark-dark.svg">
+      <img src="docs/sieve-aml-wordmark-light.svg" alt="Sieve AML" width="460">
+    </picture>
+  </a>
 </p>
+
+<p align="center"><b>Open-source sanctions screening, rebuilt every night from the official lists.</b></p>
 
 <p align="center">
   <a href="https://github.com/AbgarSim/sieve-aml/actions/workflows/ci.yml"><img src="https://github.com/AbgarSim/sieve-aml/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://sieveaml.org/"><img src="https://github.com/AbgarSim/sieve-aml/actions/workflows/dashboard.yml/badge.svg" alt="Dashboard"></a>
+  <a href="https://sieveaml.org/"><img src="https://github.com/AbgarSim/sieve-aml/actions/workflows/dashboard.yml/badge.svg" alt="Nightly site build"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a>
   <img src="https://img.shields.io/badge/Java-21-orange.svg" alt="Java 21">
+</p>
+
+<p align="center">
+  <a href="https://sieveaml.org/"><b>Live site</b></a> ·
+  <a href="#quick-start"><b>Quick start</b></a> ·
+  <a href="#demo"><b>Demo</b></a> ·
+  <a href="#data-sources"><b>Data sources</b></a> ·
+  <a href="#performance-and-accuracy"><b>Accuracy</b></a> ·
+  <a href="ROADMAP.md"><b>Roadmap</b></a>
 </p>
 
 <p align="center">
@@ -14,21 +30,34 @@
   <br><sub>The <a href="https://sieveaml.org/">Sanctions watch</a>, pictured every night from the live data.</sub>
 </p>
 
-**Open-source sanctions and risk-data screening platform.** A free, open alternative to commercial watchlist screening solutions. Sieve fetches sanctions, export-control, debarment, wanted-person and politically exposed person (PEP) lists from the bodies that publish them, normalizes them into one entity model with relations and provenance, and screens names, wallets, customers and payment messages against them through a CLI, two REST servers, an MCP server for AI assistants and a public site at **[sieveaml.org](https://sieveaml.org/)**, rebuilt from the official lists every night.
+Sieve fetches sanctions, export-control, debarment, wanted-person and politically exposed person (PEP) lists from 45 official sources, turns them into one entity model with relations and provenance, and screens names, crypto wallets, customers and payment messages against them. It runs as a CLI, two REST servers, an MCP server for AI assistants and a public site, **[sieveaml.org](https://sieveaml.org/)**, rebuilt from the lists every night. MIT licensed.
 
-## Project status
+## Why Sieve
 
-| Area | State |
-|------|-------|
-| Data coverage | 45 list sources, 44 fetched nightly (Ukraine waits on an API key); roadmap Phase 1 complete |
-| Matching | Exact, Jaro-Winkler, Double Metaphone and token engines on one transliterating name key; date of birth, country, identifiers, address and gender weighed into the score; wallet addresses matched exactly; cross-list entity resolution in the published snapshot |
-| Screening | Names, crypto wallets, customers with their owners and directors (onboarding), ISO 20022 and SWIFT MT103 payment messages, and a daily rescreen of a customer file |
-| Storage | In memory (Vert.x server, CLI); PostgreSQL system of record with first-seen and last-seen per value and a hash-chained screening audit trail (Spring Boot server) |
-| Interfaces | CLI, REST API (two servers), MCP server, browser extension, Google Sheets function, entity import and export in an open JSON-lines format, nightly bulk downloads, RSS feeds and the public site |
-| Measured | Throughput, latency, memory and a labelled matching evaluation on the real lists: see [Performance and accuracy](#performance-and-accuracy) |
-| Next | Matching quality (roadmap Phase 2), then operations and compliance features: see [ROADMAP.md](ROADMAP.md) |
+- **The lists are public, but hard to use.** Each authority publishes in its own format (XML, JSON, CSV, XLSX, ODS, HTML, PDF), spells names its own way and changes its files from time to time. Sieve reads all of them into one model, every night, and keeps where every value came from.
+- **Screening should be checkable.** The matching engines, the thresholds and the measured accuracy on the real lists are all in this repository, and every screening on the Spring server is stored in a hash-chained audit trail.
+- **A name is not enough.** Date of birth, country, identifiers, address and gender are weighed into the score, wallet addresses are matched exactly, and records of the same party on different lists are joined into one profile with its links.
+- **Free to run anywhere.** In memory for speed, on PostgreSQL as a system of record, in a browser on the published data, or inside an AI assistant.
 
-Releases are not yet tagged; `main` is built and tested on every change and the site is rebuilt from it every night. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+## Quick start
+
+**Try it without installing anything:** search a name or wallet at [sieveaml.org/#/search](https://sieveaml.org/#/search), or check a payment message at [sieveaml.org/#/payment](https://sieveaml.org/#/payment). Nothing typed there leaves the browser.
+
+**Run it yourself** (Java 21 and Maven 3.9):
+
+```bash
+mvn clean verify -DskipTests
+
+# Screen a name: exit 0 no match, 1 match, 2 error
+java -jar sieve-cli/target/sieve-cli-0.1.0-SNAPSHOT.jar screen "John Doe"
+
+# Or serve the REST API on :8080
+java -jar sieve-server/target/sieve-server-0.1.0-SNAPSHOT.jar
+```
+
+**Or with Docker:** `docker compose up sieve-server` (in memory) or `docker compose up sieve-spring` (with PostgreSQL).
+
+More: [CLI](#cli), [REST API](#rest-api), [AI assistants (MCP)](#ai-assistants-mcp), [more ways in](#more-ways-in).
 
 ## Demo
 
@@ -50,9 +79,39 @@ A recording of the [public site](#the-public-site) on the real lists: the sancti
 
 The recorder is [`dashboard/demo/record.mjs`](dashboard/demo/record.mjs); `npm run demo` in `dashboard/` records one locally against `npm run preview` (see [dashboard/README.md](dashboard/README.md#demo)).
 
-## Supported Sanctions Lists
+## The public site
 
-**45 list sources**: 26 national governments, the United Nations, the European Union (5 lists, including Europol's most wanted), the World Bank, and two open registries (Wikidata for PEPs, GLEIF for state-owned and sanction-linked companies). Each list is fetched from its publisher, parsed into the unified entity model and indexed for screening; 44 are fetched today and Ukraine's list waits on an API key.
+**[sieveaml.org](https://sieveaml.org/)** is rebuilt every night from every list by the Dashboard workflow. Everything runs in the reader's browser on the published data: nothing typed or opened on it is uploaded. Politically exposed persons are counted but their records are not published there. Its five sections:
+
+- **Watch** (the opening page): a full-screen map of what moved in sanctions, opening with the latest night's new listings drawn as lines from each authority to the countries they concern. Layers for listings, delistings, enforcement actions, regulator notices and unverified breach news; association arcs, vessel owners to flags, shipping lanes, chokepoints, ship-to-ship transfer areas, ports, critical-mineral sites and diversion corridors; country shading by listed entities, AML country risk, vessel flags, export controls or ownership; stories (Russia oil, Russia, Iran shadow fleet, Export controls, Ownership 50%) and program focus. A picked country shows its risk profile and splits into the cities of its listed parties' addresses. Beside it, the change log night by night and the **year in review**.
+- **Screen**: a typo-tolerant search of every record by name or wallet address with date of birth, country, identifiers and address weighed in, and a printable screening record; one profile per party across lists with its association graph and a printable **investigation dossier**; **onboarding** (a passport or ID read from a photo, a basic live face check, then the customer, owners, directors and wallets screened in one go); a **payment message** check for ISO 20022 pacs.008 and SWIFT MT103; a **daily rescreen** of a customer file; and an optional second opinion on a hit, with rule checks first and Claude's advisory reading only with the reader's own API key.
+- **Enforcement**: published penalties and criminal cases from OFAC, OFSI, FinCEN and the DOJ, news of suspected breaches marked unverified, and a form to report one, published only after review.
+- **Data**: totals per list, data quality, benchmarks, a page per list, record history (was a name on a list on a given night), test data with listed parties in disguise and an answer key, and the nightly bulk downloads.
+- **About**: the project and its author.
+
+The data comes from `sieve snapshot`; the site lives in [`dashboard/`](dashboard/README.md).
+
+```bash
+# Write the data files, then serve the site on them
+java -jar sieve-cli/target/sieve-cli-0.1.0-SNAPSHOT.jar snapshot --out snapshot
+cd dashboard && npm install && npm run dev
+```
+
+## Data sources
+
+**45 list sources**: 26 national governments, the United Nations, the European Union (5 lists, including Europol's most wanted), the World Bank, and two open registries (Wikidata for PEPs, GLEIF for state-owned and sanction-linked companies). 44 are fetched every night; Ukraine's list waits on an API key. Each source's licence is checked before its records go into the [nightly downloads](https://sieveaml.org/#/downloads).
+
+| Region | Lists | Includes |
+|--------|------:|----------|
+| International | 1 | UN Security Council consolidated list |
+| North America | 9 | OFAC SDN and Non-SDN, US Consolidated Screening List, BIS Entity and Military End-User lists, HHS-OIG exclusions, FBI wanted, Canada |
+| Europe and global registries | 19 | EU consolidated, Official Journal, Sanctions Map and travel bans, UK, Switzerland, France, Belgium, Poland, Latvia, Monaco, Moldova, Netherlands, Lithuania, Europol most wanted, World Bank debarment, Wikidata PEPs, GLEIF |
+| Asia-Pacific | 6 | Australia, New Zealand, Japan, Taiwan, India |
+| Middle East & Africa | 7 | Israel (including crypto seizures), Turkey, Qatar, South Africa, Saudi Arabia, Iraq |
+| Latin America | 2 | Argentina terrorism registry, Brazil slave labour register |
+
+<details>
+<summary><b>Every list, with its publisher, format and size</b></summary>
 
 ### International
 
@@ -72,8 +131,9 @@ The recorder is [`dashboard/demo/record.mjs`](dashboard/demo/record.mjs); `npm r
 | US HHS-OIG LEIE | U.S. Dept of Health and Human Services, Office of Inspector General — people and businesses excluded from Medicare, Medicaid and other federal health care programs, with date of birth, NPI, address and the exclusion authority | CSV | ~84,000 |
 | Canada Consolidated | Global Affairs Canada (SEMA, FACFOA, Terrorists) | XML | ~2,700 |
 | CA Listed Terrorists | Public Safety Canada — entities listed as terrorist under section 83.05 of the Criminal Code, with aliases and the listing text | XML (Atom) | ~90 |
+| US FBI Wanted | U.S. Federal Bureau of Investigation — wanted persons (open posters naming a suspect) | JSON | ~500 |
 
-### Europe
+### Europe and global registries
 
 | Provider | Source | Format | Entities |
 |----------|--------|--------|----------|
@@ -87,10 +147,6 @@ The recorder is [`dashboard/demo/record.mjs`](dashboard/demo/record.mjs); `npm r
 | BE FOD | Belgium — FOD/SPF Finance | JSON | ~800 |
 | PL MSWiA | Poland — Ministry of Interior and Administration | HTML | ~560 |
 | LV FIU | Latvia — Financial Intelligence Unit | XML | ~160 |
-| AR RePET | Argentina — Ministry of Justice terrorism registry (RePET) | JSON | ~700 |
-| IN MHA | India — Ministry of Home Affairs individual terrorists under UAPA | HTML | ~60 |
-| IN MHA Organisations | India — Ministry of Home Affairs banned organisations under UAPA: terrorist organisations of the First Schedule and unlawful associations under Section 3, read from the ministry's PDFs | PDF | ~75 |
-| US FBI Wanted | U.S. Federal Bureau of Investigation — wanted persons (open posters naming a suspect) | JSON | ~500 |
 | EU Most Wanted | Europol / ENFAST — Europe's most wanted fugitives | HTML | ~50 |
 | World Bank Debarred | World Bank Group — firms and individuals debarred from Bank-financed contracts | JSON | ~1,500 |
 | Wikidata PEPs | Wikidata — living holders of national offices (heads of state and government, ministers, central bank governors, military chiefs, members of parliament, judges, deputy ministers, ambassadors, attorneys general, party leaders) and the heads of first-level regions (state governors, regional premiers), current or within 5 years, plus their living relatives and close associates (spouses, partners, children, parents, siblings, relatives, business partners), each linked to their PEP; each PEP's listing reasons cite the directive category of the office and the state's own entry in the EU list of prominent public functions (OJ C/2023/724), which Sieve ships as a reference table | JSON (SPARQL) | ~81,000 PEPs, ~7,500 RCAs |
@@ -109,6 +165,8 @@ The recorder is [`dashboard/demo/record.mjs`](dashboard/demo/record.mjs); `npm r
 | NZ Russia | New Zealand — Russia Sanctions Register | JSON | ~1,900 |
 | JP MoF | Japan — Ministry of Finance | CSV | ~4,200 |
 | TW SHTC | Taiwan — International Trade Administration entity list for strategic high-tech commodities (export control), with aliases, names in Chinese and Cyrillic script, addresses and ID numbers | CSV | ~11,600 |
+| IN MHA | India — Ministry of Home Affairs individual terrorists under UAPA | HTML | ~60 |
+| IN MHA Organisations | India — Ministry of Home Affairs banned organisations under UAPA: terrorist organisations of the First Schedule and unlawful associations under Section 3, read from the ministry's PDFs | PDF | ~75 |
 
 ### Middle East & Africa
 
@@ -127,6 +185,7 @@ The recorder is [`dashboard/demo/record.mjs`](dashboard/demo/record.mjs); `npm r
 | Provider | Source | Format | Entities |
 |----------|--------|--------|----------|
 | BR Slave Labour Register | Brazil — Ministry of Labour and Employment register of employers found keeping workers in conditions analogous to slavery, with CPF or CNPJ, establishment, workers rescued and inclusion date | CSV | ~500 |
+| AR RePET | Argentina — Ministry of Justice terrorism registry (RePET) | JSON | ~700 |
 
 ### Not Yet Available
 
@@ -137,7 +196,9 @@ The recorder is [`dashboard/demo/record.mjs`](dashboard/demo/record.mjs); `npm r
 | HK | Hong Kong — Commerce and Economic Development Bureau | — No list of its own: the gazette republishes the UN lists, which Sieve already carries |
 | SG MAS | Singapore — Monetary Authority of Singapore | — No machine-readable list of its own: MAS republishes the UN lists, which Sieve already carries |
 
-## Architecture
+</details>
+
+## How it works
 
 How data moves through Sieve:
 
@@ -154,6 +215,9 @@ flowchart LR
     SNAP -->|nightly GitHub Actions| DASH["Public dashboard<br/>GitHub Pages"]
     GDELT["GDELT news files"] -.->|adverse media, kept apart from lists| API
 ```
+
+<details>
+<summary><b>Modules and their dependencies</b></summary>
 
 Module dependencies:
 
@@ -190,20 +254,42 @@ sieve/
 └── pom.xml                  # Parent POM
 ```
 
-## Quick Start
+</details>
 
-### Prerequisites
+### Matching
 
-- Java 21+
-- Maven 3.9+
+Every name, listed or queried, is reduced to one matching key: other scripts are romanised (Cyrillic by BGN/PCGN, Greek by UNGEGN, Chinese and Korean per syllable, others through ICU), accents are folded, punctuation is normalised and legal forms such as "LLC" or "OOO" are set aside for organisations. Names are stored and shown as the list wrote them.
 
-### Build
+- **Exact** — equal matching keys (score 1.0)
+- **Fuzzy** — Jaro-Winkler similarity over aligned name parts, implemented from scratch
+- **Phonetic** — Double Metaphone codes, so spellings that sound alike meet
+- **Token** — each query word scored against its best-matching listed word in any order, so word order and extra middle names matter less
+- **Composite** — runs all four over candidates from a trigram index and keeps each entity's best score; a hit on a single part of a name (a lone first name or surname) scores lower than a full-name hit
 
-```bash
-mvn clean verify
-```
+The published snapshot also resolves entities across lists: records of the same person or company on different lists are grouped when their names agree and their dates of birth or identifiers do not contradict it.
 
-### CLI Usage
+## Performance and accuracy
+
+The [Benchmark workflow](.github/workflows/benchmark.yml) fetches every list live and measures Sieve on it. The latest published run, on 30 November 2026 on a 4-vCPU GitHub runner against 297,495 records and 537,835 names from 39 lists:
+
+| Measure | Result |
+|---------|--------|
+| Index build and memory | 7.7 s to build the name cache and trigram index; 1,036 MB of heap |
+| Latency, one thread | p50 55 ms, p95 140 ms, p99 214 ms |
+| Throughput, in process | about 36 screenings/s at 4 threads (3 million a day) |
+| Throughput over HTTP (Vert.x server) | about 26 requests/s from 4 clients, p50 131 ms; 4.9 GB resident with every list loaded |
+| Same entity found on another list (2,000 pairs tied by a shared identifier) | 92.9% at threshold 0.80; 84.5% when the two lists spell the name differently |
+| Spelling variants found (typos, transliteration, word order) | 97.8% at 0.80 |
+| Unlisted names that raise an alert, name only | 99.3% at 0.80, 71.4% at 0.90, 21.2% at 0.95 |
+| … screened as a person | 89.1% at 0.80, 58.2% at 0.90, 17.2% at 0.95 |
+| … as a person, with date of birth and country | 67.1% at 0.80, 19.4% at 0.90, 1.5% at 0.95 |
+| Listed people found with their own date of birth and nationality | 99.6% at 0.80 (99.5% by name only) |
+
+Name-only screening of common names against this many records almost always finds a similar listed name at 0.80, and 9.3% of the unlisted test names are exact namesakes of a listed person. Grading sound-alike matches by spelling (instead of a flat 0.95) cut name-only alerts at 0.95 from 52.3% to 21.2% on the same day's data; saying the customer is a person and giving a date of birth and country brings alerts at 0.90 down to 19.4% without losing listed people. Method, every table, limits of the evaluation and earlier runs are in [docs/performance/benchmarks.rst](docs/performance/benchmarks.rst); [sieve-benchmark](sieve-benchmark/README.md) reproduces them.
+
+## Interfaces
+
+### CLI
 
 ```bash
 # Fetch all enabled sanctions lists
@@ -222,10 +308,12 @@ java -jar sieve-cli/target/sieve-cli-0.1.0-SNAPSHOT.jar screen "John Doe" --dob=
 # View index statistics
 java -jar sieve-cli/target/sieve-cli-0.1.0-SNAPSHOT.jar stats
 ```
-
 **Exit codes:** `0` = no match, `1` = match found, `2` = error (CI/CD friendly).
 
 ### REST API
+
+<details>
+<summary><b>Servers, flags and endpoints</b></summary>
 
 Two server implementations are available with **identical API endpoints**:
 
@@ -306,7 +394,9 @@ curl http://localhost:8080/api/v1/pep/functions
 curl "http://localhost:8080/api/v1/pep/functions/DE?category=a"
 ```
 
-## AI assistants (MCP)
+</details>
+
+### AI assistants (MCP)
 
 [`sieve-mcp`](sieve-mcp/README.md) is a [Model Context Protocol](https://modelcontextprotocol.io/) server, so Claude Code, Claude Desktop, GitHub Copilot in VS Code and Visual Studio, and other MCP clients can screen names, read records and their links, check which lists loaded and look up recent list changes and enforcement actions. It runs on your machine, reads the nightly data from sieveaml.org (or a local snapshot) and screens locally with the same engines as the REST API. All its tools are read-only, and every answer gives the date of the data.
 
@@ -317,38 +407,18 @@ claude mcp add sieve -- java -jar "$(pwd)/sieve-mcp/target/sieve-mcp.jar"
 
 Setup for each client is in [sieve-mcp/README.md](sieve-mcp/README.md).
 
-## Matching Algorithms
+### More ways in
 
-Every name, listed or queried, is reduced to one matching key: other scripts are romanised (Cyrillic by BGN/PCGN, Greek by UNGEGN, Chinese and Korean per syllable, others through ICU), accents are folded, punctuation is normalised and legal forms such as "LLC" or "OOO" are set aside for organisations. Names are stored and shown as the list wrote them.
+- **Browser extension** ([`extension/`](extension/README.md)): select a name on any page and right-click *Screen with Sieve*, press Alt+Shift+S, or type `sieve` and a name in the address bar.
+- **Google Sheets** ([`sheets/`](sheets/README.md)): `=SIEVE(A2:A500, B2:B500, C2:C500)` screens a column of names, with dates of birth and countries, one row each.
+- **Feeds**: RSS of the night's listings, delistings, enforcement and notices, for all, per country and per program; the night's changes are also posted to Bluesky, Mastodon and Telegram once their accounts are set.
+- **Live events** ([`sieve-events/`](sieve-events/README.md)): a small service that follows OFAC, FinCEN, OFSI, DOJ, BIS, EU Council and UN releases during the day and pushes them to the watch map; the lists themselves still update nightly.
+- **Behavioural risk** ([docs](docs/behavioural-risk.rst)): `sieve risk`, `POST /api/v1/risk/assess` and an Apache Beam pipeline score a customer's transactions from 0 to 100 with every rule that fired.
 
-- **Exact** — equal matching keys (score 1.0)
-- **Fuzzy** — Jaro-Winkler similarity over aligned name parts, implemented from scratch
-- **Phonetic** — Double Metaphone codes, so spellings that sound alike meet
-- **Token** — each query word scored against its best-matching listed word in any order, so word order and extra middle names matter less
-- **Composite** — runs all four over candidates from a trigram index and keeps each entity's best score; a hit on a single part of a name (a lone first name or surname) scores lower than a full-name hit
+### Adverse media (experimental)
 
-The published snapshot also resolves entities across lists: records of the same person or company on different lists are grouped when their names agree and their dates of birth or identifiers do not contradict it.
-
-## Performance and accuracy
-
-The [Benchmark workflow](.github/workflows/benchmark.yml) fetches every list live and measures Sieve on it. The latest published run, on 30 November 2026 on a 4-vCPU GitHub runner against 297,495 records and 537,835 names from 39 lists:
-
-| Measure | Result |
-|---------|--------|
-| Index build and memory | 7.7 s to build the name cache and trigram index; 1,036 MB of heap |
-| Latency, one thread | p50 55 ms, p95 140 ms, p99 214 ms |
-| Throughput, in process | about 36 screenings/s at 4 threads (3 million a day) |
-| Throughput over HTTP (Vert.x server) | about 26 requests/s from 4 clients, p50 131 ms; 4.9 GB resident with every list loaded |
-| Same entity found on another list (2,000 pairs tied by a shared identifier) | 92.9% at threshold 0.80; 84.5% when the two lists spell the name differently |
-| Spelling variants found (typos, transliteration, word order) | 97.8% at 0.80 |
-| Unlisted names that raise an alert, name only | 99.3% at 0.80, 71.4% at 0.90, 21.2% at 0.95 |
-| … screened as a person | 89.1% at 0.80, 58.2% at 0.90, 17.2% at 0.95 |
-| … as a person, with date of birth and country | 67.1% at 0.80, 19.4% at 0.90, 1.5% at 0.95 |
-| Listed people found with their own date of birth and nationality | 99.6% at 0.80 (99.5% by name only) |
-
-Name-only screening of common names against this many records almost always finds a similar listed name at 0.80, and 9.3% of the unlisted test names are exact namesakes of a listed person. Grading sound-alike matches by spelling (instead of a flat 0.95) cut name-only alerts at 0.95 from 52.3% to 21.2% on the same day's data; saying the customer is a person and giving a date of birth and country brings alerts at 0.90 down to 19.4% without losing listed people. Method, every table, limits of the evaluation and earlier runs are in [docs/performance/benchmarks.rst](docs/performance/benchmarks.rst); [sieve-benchmark](sieve-benchmark/README.md) reproduces them.
-
-## Adverse Media (experimental)
+<details>
+<summary><b>News that names a party, kept apart from the lists</b></summary>
 
 Sieve can look up recent news articles that name a person or organisation in a crime, corruption, sanctions or terrorism context, using the open [GDELT](https://www.gdeltproject.org/) news index. The articles are **candidates for an analyst to read, never a match**: they are kept apart from the curated lists, never stored as entities, never change a screening score or the `screen` exit code, and an empty result does not clear a name.
 
@@ -370,37 +440,14 @@ curl -X POST http://localhost:8080/api/v1/adverse-media \
 
 Each article carries its URL, headline, site, language, the date GDELT saw it, the adverse terms or themes that made it a candidate and, for `gkg`, the name in the article that was taken for the searched one. Names in GDELT are machine-extracted and an adverse article may be adverse for someone else it names, so every result needs reading.
 
-## Configuration
+</details>
 
-- **Vert.x server** — configured via CLI flags and environment variables (see table above)
-- **Spring Boot server** — see [`sieve-spring-server/src/main/resources/application.yml`](sieve-spring-server/src/main/resources/application.yml)
+### Configuration
 
-## The public site
+- **Vert.x server**: CLI flags and environment variables (see the REST API section)
+- **Spring Boot server**: [`sieve-spring-server/src/main/resources/application.yml`](sieve-spring-server/src/main/resources/application.yml)
 
-**[sieveaml.org](https://sieveaml.org/)** is rebuilt every night from every list by the Dashboard workflow. Everything runs in the reader's browser on the published data: nothing typed or opened on it is uploaded. Politically exposed persons are counted but their records are not published there. Its five sections:
-
-- **Watch** (the opening page): a full-screen map of what moved in sanctions, opening with the latest night's new listings drawn as lines from each authority to the countries they concern. Layers for listings, delistings, enforcement actions, regulator notices and unverified breach news; association arcs, vessel owners to flags, shipping lanes, chokepoints, ship-to-ship transfer areas, ports, critical-mineral sites and diversion corridors; country shading by listed entities, AML country risk, vessel flags, export controls or ownership; stories (Russia oil, Russia, Iran shadow fleet, Export controls, Ownership 50%) and program focus. A picked country shows its risk profile and splits into the cities of its listed parties' addresses. Beside it, the change log night by night and the **year in review**.
-- **Screen**: a typo-tolerant search of every record by name or wallet address with date of birth, country, identifiers and address weighed in, and a printable screening record; one profile per party across lists with its association graph and a printable **investigation dossier**; **onboarding** (a passport or ID read from a photo, a basic live face check, then the customer, owners, directors and wallets screened in one go); a **payment message** check for ISO 20022 pacs.008 and SWIFT MT103; a **daily rescreen** of a customer file; and an optional second opinion on a hit, with rule checks first and Claude's advisory reading only with the reader's own API key.
-- **Enforcement**: published penalties and criminal cases from OFAC, OFSI, FinCEN and the DOJ, news of suspected breaches marked unverified, and a form to report one, published only after review.
-- **Data**: totals per list, data quality, benchmarks, a page per list, record history (was a name on a list on a given night), test data with listed parties in disguise and an answer key, and the nightly bulk downloads.
-- **About**: the project and its author.
-
-The data comes from `sieve snapshot`; the site lives in [`dashboard/`](dashboard/README.md).
-
-```bash
-java -jar sieve-cli/target/sieve-cli-0.1.0-SNAPSHOT.jar snapshot --out snapshot   # write the data files
-cd dashboard && npm install && npm run dev                                     # serve the site on that snapshot
-```
-
-## More ways in
-
-- **Browser extension** ([`extension/`](extension/README.md)): select a name on any page and right-click *Screen with Sieve*, press Alt+Shift+S, or type `sieve` and a name in the address bar.
-- **Google Sheets** ([`sheets/`](sheets/README.md)): `=SIEVE(A2:A500, B2:B500, C2:C500)` screens a column of names, with dates of birth and countries, one row each.
-- **Feeds**: RSS of the night's listings, delistings, enforcement and notices, for all, per country and per program; the night's changes are also posted to Bluesky, Mastodon and Telegram once their accounts are set.
-- **Live events** ([`sieve-events/`](sieve-events/README.md)): a small service that follows OFAC, FinCEN, OFSI, DOJ, BIS, EU Council and UN releases during the day and pushes them to the watch map; the lists themselves still update nightly.
-- **Behavioural risk** ([docs](docs/behavioural-risk.rst)): `sieve risk`, `POST /api/v1/risk/assess` and an Apache Beam pipeline score a customer's transactions from 0 to 100 with every rule that fired.
-
-## Docker
+### Docker
 
 ```bash
 # Spring Boot server (requires PostgreSQL)
@@ -410,7 +457,22 @@ docker compose up sieve-spring
 docker compose up sieve-server
 ```
 
-## Tech Stack
+## Project status
+
+| Area | State |
+|------|-------|
+| Data coverage | 45 list sources, 44 fetched nightly (Ukraine waits on an API key); roadmap Phase 1 complete |
+| Matching | Exact, Jaro-Winkler, Double Metaphone and token engines on one transliterating name key; date of birth, country, identifiers, address and gender weighed into the score; wallet addresses matched exactly; cross-list entity resolution in the published snapshot |
+| Screening | Names, crypto wallets, customers with their owners and directors (onboarding), ISO 20022 and SWIFT MT103 payment messages, and a daily rescreen of a customer file |
+| Storage | In memory (Vert.x server, CLI); PostgreSQL system of record with first-seen and last-seen per value and a hash-chained screening audit trail (Spring Boot server) |
+| Interfaces | CLI, REST API (two servers), MCP server, browser extension, Google Sheets function, entity import and export in an open JSON-lines format, nightly bulk downloads, RSS feeds and the public site |
+| Measured | Throughput, latency, memory and a labelled matching evaluation on the real lists: see [Performance and accuracy](#performance-and-accuracy) |
+| Next | Matching quality (roadmap Phase 2), then operations and compliance features: see [ROADMAP.md](ROADMAP.md) |
+
+Releases are not yet tagged; `main` is built and tested on every change and the site is rebuilt from it every night. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+
+<details>
+<summary><b>Tech stack</b></summary>
 
 - **Java 21** — Records, sealed interfaces, pattern matching, virtual threads
 - **Vert.x 4.5 + Netty** — High-performance server (event-loop, zero-copy I/O)
@@ -423,10 +485,14 @@ docker compose up sieve-server
 - **React + D3** — The public site, its maps and graphs (built with Vite, served from GitHub Pages)
 - **JUnit 5 + AssertJ** — Testing (parallel execution)
 
-## Contributing
+</details>
 
-Contributions are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to build and test, how to add a data source, and what a pull request needs; contributors sign their commits off under the Developer Certificate of Origin. Issues labelled [good first issue](https://github.com/AbgarSim/sieve-aml/labels/good%20first%20issue) are a place to start. Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md). Security reports go through the route in [SECURITY.md](SECURITY.md), not through public issues.
+## Help and contributing
+
+- **Questions and bugs:** [open an issue](https://github.com/AbgarSim/sieve-aml/issues/new/choose); there are forms for bugs, features, new data sources and configuration.
+- **Security reports:** follow [SECURITY.md](SECURITY.md), not a public issue.
+- **Contributing:** [CONTRIBUTING.md](CONTRIBUTING.md) explains how to build and test, how to add a data source and what a pull request needs; commits are signed off under the Developer Certificate of Origin. Issues labelled [good first issue](https://github.com/AbgarSim/sieve-aml/labels/good%20first%20issue) are a place to start. Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## License
 
-[MIT](LICENSE) — see [LICENSE](LICENSE) for details.
+[MIT](LICENSE). Each list stays under its publisher's terms; see the licence column of the [downloads index](https://sieveaml.org/#/downloads).
