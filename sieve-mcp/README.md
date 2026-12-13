@@ -4,6 +4,16 @@ A [Model Context Protocol](https://modelcontextprotocol.io/) server that lets an
 
 It reads the data the nightly run publishes on [sieveaml.org](https://sieveaml.org/), keeps a copy on disk and screens on your machine with the same matching engines as Sieve's REST API. The server itself sends nothing but downloads of the public files. Your assistant still sends the conversation, including the names you ask about and the results, to its model provider, so check that this is allowed before you screen customer data with a hosted model.
 
+## Public server
+
+A hosted copy runs at **`https://mcp.sieveaml.org/mcp`** (Streamable HTTP, no sign-in) with the nightly data already in memory, so nothing needs installing:
+
+- **Claude (web, desktop, phone)**: Settings > Connectors > Add custom connector, and paste the address.
+- **Claude Code**: `claude mcp add --transport http sieve https://mcp.sieveaml.org/mcp`
+- **VS Code**: MCP: Add Server > HTTP, and paste the address.
+
+It allows 60 requests a minute per address after a burst of 20. The names you screen are sent to it, though never logged; for customer data, run the server yourself as below.
+
 ## Tools
 
 All tools are read-only.
@@ -151,7 +161,7 @@ The server is stateless (no MCP sessions), so several copies can sit behind one 
 
 A client over its rate gets HTTP 429 with `Retry-After`. Request bodies are capped at 256 KB. The log records each tool call's name and time, never its arguments, so the names screened are not kept. They are still sent to the host, unlike with the local server, so screen customer data on a server you run yourself.
 
-`Dockerfile.mcp` builds the hosted image, published from `main` as `ghcr.io/abgarsim/sieve-mcp-hosted`, and `sieve-mcp/fly.toml` runs it on Fly.io with zero-downtime deploys. `sieve-mcp/hosted-smoke.sh` runs it on the real data and reports start time, memory, latency and a reload under traffic; the Hosted MCP server workflow runs it on every change.
+`Dockerfile.mcp` builds the hosted image, published as `ghcr.io/abgarsim/sieve-mcp-hosted` on a release tag or a manual run of the Hosted MCP server workflow, and `sieve-mcp/fly.toml` runs it on Fly.io with zero-downtime deploys. `sieve-mcp/hosted-smoke.sh` runs it on the real data and reports start time, memory, latency and a reload under traffic; the Hosted MCP server workflow runs it on each change to the module.
 
 ## Limits
 
