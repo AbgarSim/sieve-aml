@@ -12,7 +12,7 @@ A hosted copy runs at **`https://mcp.sieveaml.org/mcp`** (Streamable HTTP, no si
 - **Claude Code**: `claude mcp add --transport http sieve https://mcp.sieveaml.org/mcp`
 - **VS Code**: MCP: Add Server > HTTP, and paste the address.
 
-It allows 60 requests a minute per address after a burst of 20. The names you screen are sent to it, though never logged; for customer data, run the server yourself as below.
+It allows 60 requests a minute per address after a burst of 20. The names you screen are sent to it, though never logged (see the [privacy policy](PRIVACY.md)); for customer data, run the server yourself as below.
 
 ## Tools
 
