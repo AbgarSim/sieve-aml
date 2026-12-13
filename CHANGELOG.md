@@ -11,6 +11,7 @@ reconstructed afterwards from the existing code, so its dates are approximate.
 ## [Unreleased]
 
 ### Changed
+- The MCP server reports the version it was built as (from the jar's manifest) instead of a fixed 0.1.0, in `--version` and in the MCP `serverInfo`.
 - MCP server start-up: lookups answer as soon as the search index is read instead of after the matching indexes are built, the phonetic and trigram indexes are built side by side (about 8 s to under 6 s for 238k records on 4 cores), and a screening that arrives before they are ready waits up to 5 seconds and then answers that Sieve is still indexing instead of hanging until the client times out.
 
 ### Added
