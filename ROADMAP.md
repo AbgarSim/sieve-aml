@@ -164,9 +164,10 @@ ongoing monitoring of customers, and a record of how every alert was handled.
 
 - [ ] 4.1 Persistent audit trail: every screening stored with its request, results, algorithm
   version and dataset version, append-only and exportable.
-  **Progress:** the Spring server stores every name screening, single and batch, append-only and
-  hash-chained, with export and a chain check (#125). Missing: wallet, address and onboarding
-  screenings, the Vert.x server, a content-based dataset version, retention and access control.
+  **Progress:** the Spring server stores every screening (name, batch, identifier, address,
+  wallet and onboarding) append-only and hash-chained, with the numbered dataset version, export
+  and a chain check (#125 and its follow-up). Missing: the Vert.x server, retention and
+  access control.
 - [ ] 4.2 Reproducible results: any past screening can be re-run against the dataset version it used.
 - [ ] 4.3 Ongoing monitoring: customer portfolios are re-screened against each delta, and new or
   changed hits go to a webhook.

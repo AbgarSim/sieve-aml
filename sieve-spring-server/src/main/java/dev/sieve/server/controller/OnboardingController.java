@@ -13,6 +13,8 @@ import dev.sieve.match.onboarding.OnboardingProfile;
 import dev.sieve.match.onboarding.OnboardingResult;
 import dev.sieve.match.onboarding.OnboardingScreener;
 import dev.sieve.match.onboarding.PartyResult;
+import dev.sieve.server.audit.ScreeningAuditRecorder;
+import dev.sieve.server.audit.ScreeningAuditRecorder.Caller;
 import dev.sieve.server.config.SieveProperties;
 import dev.sieve.server.dto.OnboardingRequestDto;
 import dev.sieve.server.dto.OnboardingRequestDto.PartyDto;
@@ -38,6 +40,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -54,6 +57,7 @@ public class OnboardingController {
     private final EntityIndex entityIndex;
     private final SieveProperties properties;
     private final OnboardingCaseStore cases;
+    private final ScreeningAuditRecorder auditRecorder;
 
     /**
      * Creates the controller.
@@ -62,22 +66,27 @@ public class OnboardingController {
      * @param entityIndex the loaded records
      * @param properties configuration
      * @param cases where case records are kept
+     * @param auditRecorder stores every scan in the audit trail
      */
     public OnboardingController(
             MatchEngine matchEngine,
             EntityIndex entityIndex,
             SieveProperties properties,
-            OnboardingCaseStore cases) {
+            OnboardingCaseStore cases,
+            ScreeningAuditRecorder auditRecorder) {
         this.screener = new OnboardingScreener(matchEngine);
         this.entityIndex = entityIndex;
         this.properties = properties;
         this.cases = cases;
+        this.auditRecorder = auditRecorder;
     }
 
     /**
      * Screens a customer profile.
      *
      * @param request the profile
+     * @param actor who asks, stored in the audit trail
+     * @param reference the caller's customer or case id, stored in the audit trail
      * @return the verdict, reasons, each party's hits and the case id
      */
     @PostMapping("/screen")
@@ -91,7 +100,11 @@ public class OnboardingController {
     @ApiResponse(responseCode = "200", description = "Scan completed")
     @ApiResponse(responseCode = "400", description = "Invalid request, such as an unreadable date")
     public ResponseEntity<OnboardingResponseDto> screen(
-            @Valid @RequestBody OnboardingRequestDto request) {
+            @Valid @RequestBody OnboardingRequestDto request,
+            @RequestHeader(value = ScreeningController.ACTOR_HEADER, required = false) String actor,
+            @RequestHeader(value = ScreeningController.REFERENCE_HEADER, required = false)
+                    String reference) {
+        long started = System.nanoTime();
         double threshold =
                 request.threshold() != null
                         ? request.threshold()
@@ -108,6 +121,26 @@ public class OnboardingController {
         int maxHits = properties.onboarding() == null ? 10 : properties.onboarding().maxHits();
         OnboardingResult result = screener.screen(profile, entityIndex, threshold, maxHits);
         OnboardingResponseDto response = toDto(result, request);
+        List<HitDto> hits = response.parties().stream().flatMap(p -> p.hits().stream()).toList();
+        Optional<UUID> auditId =
+                auditRecorder.recordResult(
+                        "ONBOARDING",
+                        new Caller(actor, reference),
+                        request.customer().name(),
+                        request,
+                        threshold,
+                        response.verdict().toUpperCase(Locale.ROOT),
+                        hits.size(),
+                        hits.stream()
+                                .mapToDouble(HitDto::score)
+                                .boxed()
+                                .max(Double::compare)
+                                .orElse(null),
+                        response,
+                        (System.nanoTime() - started) / 1_000_000);
+        if (auditId.isPresent()) {
+            response = response.withAuditId(auditId.get());
+        }
         cases.save(request, response);
         return ResponseEntity.ok(response);
     }
@@ -171,7 +204,8 @@ public class OnboardingController {
                 List.of(),
                 new DatasetDto(
                         "Sieve server", date, stats.countBySource().size(), stats.totalEntities()),
-                r.threshold());
+                r.threshold(),
+                null);
     }
 
     /** The party as the request sent it, so the page shows what was screened. */
