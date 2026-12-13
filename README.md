@@ -47,8 +47,12 @@ Sieve fetches sanctions, export-control, debarment, wanted-person and politicall
 
 ```bash
 mvn clean verify -DskipTests
-java -jar sieve-cli/target/sieve-cli-0.1.0-SNAPSHOT.jar screen "John Doe"        # exit 0 no match, 1 match, 2 error
-java -jar sieve-server/target/sieve-server-0.1.0-SNAPSHOT.jar                     # REST API on :8080
+
+# Screen a name: exit 0 no match, 1 match, 2 error
+java -jar sieve-cli/target/sieve-cli-0.1.0-SNAPSHOT.jar screen "John Doe"
+
+# Or serve the REST API on :8080
+java -jar sieve-server/target/sieve-server-0.1.0-SNAPSHOT.jar
 ```
 
 **Or with Docker:** `docker compose up sieve-server` (in memory) or `docker compose up sieve-spring` (with PostgreSQL).
@@ -88,8 +92,9 @@ The recorder is [`dashboard/demo/record.mjs`](dashboard/demo/record.mjs); `npm r
 The data comes from `sieve snapshot`; the site lives in [`dashboard/`](dashboard/README.md).
 
 ```bash
-java -jar sieve-cli/target/sieve-cli-0.1.0-SNAPSHOT.jar snapshot --out snapshot   # write the data files
-cd dashboard && npm install && npm run dev                                     # serve the site on that snapshot
+# Write the data files, then serve the site on them
+java -jar sieve-cli/target/sieve-cli-0.1.0-SNAPSHOT.jar snapshot --out snapshot
+cd dashboard && npm install && npm run dev
 ```
 
 ## Data sources
@@ -211,6 +216,9 @@ flowchart LR
     GDELT["GDELT news files"] -.->|adverse media, kept apart from lists| API
 ```
 
+<details>
+<summary><b>Modules and their dependencies</b></summary>
+
 Module dependencies:
 
 ```mermaid
@@ -245,6 +253,8 @@ sieve/
 ├── sheets/                  # Google Sheets function =SIEVE()
 └── pom.xml                  # Parent POM
 ```
+
+</details>
 
 ### Matching
 
