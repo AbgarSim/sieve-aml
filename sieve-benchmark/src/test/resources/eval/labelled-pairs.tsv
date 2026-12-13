@@ -1,0 +1,123 @@
+# Labelled screening pairs for the matching quality gate (MatchingQualityGateTest).
+# Every listed name below is loaded into one index; each query is screened against all of them.
+# label: match = the query must find the listed record; nonmatch = the query must not return it.
+# type: I (individual) or E (entity, organisation or vessel). Columns are tab-separated.
+# label	category	type	listed	query
+match	exact	I	Vladimir Vladimirovich PUTIN	Vladimir Vladimirovich Putin
+match	word-order	I	Vladimir Vladimirovich PUTIN	PUTIN Vladimir
+match	transliteration	I	Vladimir Vladimirovich PUTIN	Wladimir Putin
+match	cyrillic	I	Vladimir Vladimirovich PUTIN	Владимир Путин
+match	transliteration	I	Ramzan Akhmatovich KADYROV	Ramzan Kadyrow
+match	typo	I	Ramzan Akhmatovich KADYROV	Ramzan Kadyrov
+match	cyrillic	I	Ramzan Akhmatovich KADYROV	Рамзан Кадыров
+match	transliteration	I	Sergei Viktorovich LAVROV	Sergey Lavrov
+match	transliteration	I	Sergei Viktorovich LAVROV	Sergej Lawrow
+match	transliteration	I	Alisher Burkhanovich USMANOV	Alisher Usmanov
+match	typo	I	Alisher Burkhanovich USMANOV	Alisher Usmanv
+match	transliteration	I	Oleg Vladimirovich DERIPASKA	Oleg Deripaska
+match	word-order	I	Oleg Vladimirovich DERIPASKA	Deripaska, Oleg Vladimirovich
+match	transliteration	I	Yevgeniy Viktorovich PRIGOZHIN	Evgeny Prigozhin
+match	transliteration	I	Yevgeniy Viktorovich PRIGOZHIN	Yevgeny Prigozhin
+match	transliteration	I	Dmitry Anatolyevich MEDVEDEV	Dmitri Medvedev
+match	transliteration	I	Dmitry Anatolyevich MEDVEDEV	Dmitrij Medwedew
+match	exact	I	KIM Jong Un	Kim Jong Un
+match	spacing	I	KIM Jong Un	Kim Jong-un
+match	word-order	I	KIM Jong Un	Jong Un Kim
+match	transliteration	I	Bashar al-ASSAD	Bashar Assad
+match	transliteration	I	Bashar al-ASSAD	Bashar el-Assad
+match	transliteration	I	Bashar al-ASSAD	Bashar al Asad
+match	arabic	I	Bashar al-ASSAD	بشار الأسد
+match	transliteration	I	Ali KHAMENEI	Ali Khamenei
+match	transliteration	I	Ali KHAMENEI	Aly Khamenei
+match	transliteration	I	Ayman al-ZAWAHIRI	Ayman al-Zawahri
+match	transliteration	I	Ayman al-ZAWAHIRI	Aiman al Zawahiri
+match	transliteration	I	Hassan NASRALLAH	Hasan Nasrallah
+match	transliteration	I	Hassan NASRALLAH	Hassan Nasrullah
+match	transliteration	I	Muammar QADHAFI	Muammar Gaddafi
+match	transliteration	I	Muammar QADHAFI	Moammar Kadhafi
+match	transliteration	I	Mohammed OMAR	Mohammad Omar
+match	transliteration	I	Mohammed OMAR	Muhammad Umar
+match	typo	I	Alexander Grigoryevich LUKASHENKO	Alexander Lukashenka
+match	transliteration	I	Alexander Grigoryevich LUKASHENKO	Aleksandr Lukashenko
+match	transliteration	I	Alexander Grigoryevich LUKASHENKO	Alyaksandr Lukashenka
+match	typo	I	Nicolas MADURO MOROS	Nicolas Maduro
+match	accent	I	Nicolas MADURO MOROS	Nicolás Maduro Moros
+match	typo	I	Daniel ORTEGA SAAVEDRA	Daniel Ortega
+match	exact	I	Joaquin GUZMAN LOERA	Joaquín Guzmán Loera
+match	middle-name	I	Joaquin Archivaldo GUZMAN LOERA	Joaquin Guzman Loera
+match	typo	I	Ismael ZAMBADA GARCIA	Ismael Zambada Garcia
+match	typo	I	Ismael ZAMBADA GARCIA	Ismael Sambada Garcia
+match	transliteration	I	Hassan ROUHANI	Hasan Rohani
+match	initial	I	Igor Ivanovich SECHIN	I. I. Sechin
+match	transliteration	I	Igor Ivanovich SECHIN	Igor Setschin
+match	transliteration	I	Gennady Nikolayevich TIMCHENKO	Gennadiy Timchenko
+match	transliteration	I	Gennady Nikolayevich TIMCHENKO	Gennadi Timtschenko
+match	transliteration	I	Arkady Romanovich ROTENBERG	Arkadiy Rotenberg
+match	transliteration	I	Viktor Fedorovych YANUKOVYCH	Viktor Yanukovich
+match	transliteration	I	Viktor Fedorovych YANUKOVYCH	Wiktor Janukowytsch
+match	transliteration	I	Mikhail Mikhailovich FRIDMAN	Michail Fridman
+match	transliteration	I	Mikhail Mikhailovich FRIDMAN	Mikhail Friedman
+match	exact	E	ROSNEFT OIL COMPANY	Rosneft Oil Company
+match	legal-form	E	ROSNEFT OIL COMPANY	Rosneft Oil Company PJSC
+match	legal-form	E	SBERBANK OF RUSSIA	Sberbank of Russia PJSC
+match	legal-form	E	SBERBANK OF RUSSIA	PAO Sberbank of Russia
+match	typo	E	SBERBANK OF RUSSIA	Sberbank Rossii
+match	legal-form	E	GAZPROMBANK	Gazprombank JSC
+match	legal-form	E	GAZPROMBANK	AO Gazprombank
+match	legal-form	E	VTB BANK	VTB Bank PJSC
+match	legal-form	E	HUAWEI TECHNOLOGIES CO., LTD.	Huawei Technologies Co Ltd
+match	legal-form	E	HUAWEI TECHNOLOGIES CO., LTD.	Huawei Technologies
+match	exact	E	ISLAMIC REVOLUTIONARY GUARD CORPS	Islamic Revolutionary Guard Corps
+match	exact	E	HIZBALLAH	Hizballah
+match	transliteration	E	HIZBALLAH	Hezbollah
+match	transliteration	E	HIZBALLAH	Hizbollah
+match	transliteration	E	AL-QAIDA	Al-Qaeda
+match	transliteration	E	AL-QAIDA	Al Qaida
+match	exact	E	WAGNER GROUP	Wagner Group
+match	legal-form	E	WAGNER GROUP	PMC Wagner Group
+match	typo	E	KOREA KWANGSON BANKING CORP	Korea Kwangson Banking Corporation
+match	exact	E	BANK MELLI IRAN	Bank Melli Iran
+match	typo	E	BANK MELLI IRAN	Bank Meli Iran
+match	exact	E	ISLAMIC REPUBLIC OF IRAN SHIPPING LINES	Islamic Republic of Iran Shipping Lines
+match	legal-form	E	NORTH STAR SHIPPING LLC	North Star Shipping L.L.C.
+match	legal-form	E	PETROLEOS DE VENEZUELA, S.A.	Petroleos de Venezuela SA
+match	accent	E	PETROLEOS DE VENEZUELA, S.A.	Petróleos de Venezuela
+match	exact	E	OCEAN STAR	Ocean Star
+nonmatch	namesake	I	Vladimir Vladimirovich PUTIN	Vladimir Petrov
+nonmatch	namesake	I	Vladimir Vladimirovich PUTIN	Vladislav Putilin
+nonmatch	namesake	I	Ramzan Akhmatovich KADYROV	Ramil Kadyrbekov
+nonmatch	namesake	I	Sergei Viktorovich LAVROV	Sergei Lavrentiev
+nonmatch	namesake	I	Alisher Burkhanovich USMANOV	Alisher Umarov
+nonmatch	namesake	I	Oleg Vladimirovich DERIPASKA	Oleg Deryabin
+nonmatch	namesake	I	Dmitry Anatolyevich MEDVEDEV	Dmitry Medvedchuk
+nonmatch	namesake	I	KIM Jong Un	Kim Jung-soo
+nonmatch	namesake	I	Bashar al-ASSAD	Bashir Assaf
+nonmatch	namesake	I	Ali KHAMENEI	Ali Khan
+nonmatch	namesake	I	Hassan NASRALLAH	Hassan Nasser
+nonmatch	namesake	I	Mohammed OMAR	Mohammed Omari Hassan
+nonmatch	namesake	I	Alexander Grigoryevich LUKASHENKO	Alexander Lukin
+nonmatch	namesake	I	Nicolas MADURO MOROS	Nicolas Moreno
+nonmatch	namesake	I	Daniel ORTEGA SAAVEDRA	Daniel Ortiz
+nonmatch	namesake	I	Joaquin GUZMAN LOERA	Joaquin Gutierrez
+nonmatch	namesake	I	Igor Ivanovich SECHIN	Igor Sechenov
+nonmatch	namesake	I	Gennady Nikolayevich TIMCHENKO	Gennady Tkachenko
+nonmatch	namesake	I	Arkady Romanovich ROTENBERG	Arkady Rozenberg
+nonmatch	namesake	I	Mikhail Mikhailovich FRIDMAN	Mikhail Friedland
+nonmatch	swapped	I	Ivan PETROV	Petr Ivanov
+nonmatch	namesake	I	Ivan PETROV	Ivana Petrova Smith
+nonmatch	first-name-only	I	Vladimir Vladimirovich PUTIN	Vladimir Nabokov
+nonmatch	first-name-only	I	Ramzan Akhmatovich KADYROV	Ramzan Ali
+nonmatch	first-name-only	I	Alisher Burkhanovich USMANOV	Alisher Navoi
+nonmatch	unrelated	I	Hassan ROUHANI	Hans Roth
+nonmatch	unrelated-company	E	ROSNEFT OIL COMPANY	Rosemont Oil Company
+nonmatch	unrelated-company	E	SBERBANK OF RUSSIA	Swedbank of Sweden
+nonmatch	unrelated-company	E	GAZPROMBANK	Gazprom Neft
+nonmatch	unrelated-company	E	VTB BANK	BTB Bank
+nonmatch	unrelated-company	E	HUAWEI TECHNOLOGIES CO., LTD.	Hualei Technologies
+nonmatch	unrelated-company	E	BANK MELLI IRAN	Bank Mellat
+nonmatch	unrelated-company	E	NORTH STAR SHIPPING LLC	North Sea Shipping
+nonmatch	unrelated-company	E	WAGNER GROUP	Wagner Holdings
+nonmatch	unrelated-company	E	PETROLEOS DE VENEZUELA, S.A.	Petroleos Mexicanos
+nonmatch	unrelated-company	E	OCEAN STAR	Ocean Spray
+nonmatch	unrelated-company	E	ISLAMIC REVOLUTIONARY GUARD CORPS	Islamic Relief Worldwide
+nonmatch	unrelated-company	E	KOREA KWANGSON BANKING CORP	Korea Development Bank

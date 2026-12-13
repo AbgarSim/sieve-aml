@@ -1,13 +1,100 @@
 Benchmarks
 ==========
 
-This page records measured runs, newest first. The first three sections are runs
-against every list Sieve fetches, with a labelled matching evaluation; the later
+This page records measured runs, newest first. The first section is the scale benchmark and
+the CI quality gate; the next three are runs against every list Sieve fetches, with a labelled matching evaluation; the later
 sections are the earlier OFAC SDN-only results, kept for comparison.
 
 .. contents:: On this page
    :local:
    :depth: 2
+
+Candidate search at scale and the CI quality gate, 13 December 2026
+-------------------------------------------------------------------
+
+**Budget (roadmap 2.8).** With two million names indexed, the slowest 1% of single-thread name
+screenings must finish within 1,000 ms, and the index with its search structures must hold no more
+than 4,096 MB of heap. ``sieve-benchmark scale`` checks this and exits with an error when a size
+goes over; the hand-run Benchmark workflow runs it as its ``scale`` job. The names are generated
+(bundled given names with bundled or syllable-built surnames, a third of records with an alias),
+because the real lists hold about half a million names. Half the queries are spelling variants of
+indexed names and half are names never indexed. Measured on 4 CPUs with a 12 GB heap:
+
+.. list-table::
+   :header-rows: 1
+
+   * - Names
+     - Records
+     - Build
+     - Heap
+     - Mean
+     - p50
+     - p95
+     - p99
+     - Max
+     - Budget
+   * - 500,000
+     - 333,333
+     - 4.5 s
+     - 405 MB
+     - 63.5 ms
+     - 55.7 ms
+     - 114.7 ms
+     - 170.1 ms
+     - 212.0 ms
+     - within
+   * - 1,000,000
+     - 666,667
+     - 7.0 s
+     - 786 MB
+     - 194.1 ms
+     - 182.5 ms
+     - 340.2 ms
+     - 460.6 ms
+     - 538.7 ms
+     - within
+   * - 2,000,000
+     - 1,333,333
+     - 12.7 s
+     - 1,575 MB
+     - 370.9 ms
+     - 337.6 ms
+     - 670.2 ms
+     - 870.4 ms
+     - 1359.3 ms
+     - within
+
+Latency grows about in step with the number of names, so two million names is close to the budget
+on this machine; the next step for larger indexes is narrower blocking, not more hardware. The
+real lists (458,635 names on 5 October) sit well inside it.
+
+**Quality gate (roadmap 2.9).** Every build runs ``MatchingQualityGateTest`` in sieve-benchmark: 80
+labelled match pairs and 38 labelled non-match pairs of real listed names
+(``sieve-benchmark/src/test/resources/eval/labelled-pairs.tsv``: transliterations, Cyrillic and
+Arabic script, word order, typos, legal forms, namesakes, a first name shared with a listed
+person), 300 seeded spelling variants and 500 seeded unlisted customer names, screened at 0.80. The
+build fails when a number falls below ``eval/quality-baseline.properties``. At the first run:
+
+.. list-table::
+   :header-rows: 1
+
+   * - Measure
+     - Value
+   * - Labelled pairs: recall
+     - 98.75% (79 of 80)
+   * - Labelled pairs: precision
+     - 69.3%
+   * - Labelled non-match pairs returned
+     - 92.1% (35 of 38)
+   * - Spelling variants: recall
+     - 98.0%
+   * - Unlisted customer names that alert
+     - 4.6%
+
+The non-match pairs are near-namesakes chosen to be hard, so a name-only screening returns most of
+them at 0.80, as the real-list evaluation above found too; the gate's job is to stop any change from
+making that worse, and a change that improves a number raises the baseline in the same pull
+request.
 
 All lists, 30 November 2026
 ---------------------------
