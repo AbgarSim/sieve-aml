@@ -44,7 +44,8 @@ jobs:
       - name: Build and test
         run: mvn -B -ntp -q package -pl sieve-mcp -am
       - name: Run on the real data (2 GB machine, heap capped at 80%)
-        run: sieve-mcp/hosted-smoke.sh sieve-mcp/target/sieve-mcp.jar 1640m >> "$GITHUB_STEP_SUMMARY"
+        # The report goes to the job summary and the log, so it can also be read through the API
+        run: sieve-mcp/hosted-smoke.sh sieve-mcp/target/sieve-mcp.jar 1640m | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Publish the image
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: |
