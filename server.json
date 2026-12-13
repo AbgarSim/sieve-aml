@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.AbgarSim/sieve",
+  "title": "Sieve sanctions screening",
+  "description": "Screen names, wallets and IDs against official sanctions, PEP and watch lists, updated nightly.",
+  "websiteUrl": "https://sieveaml.org/",
+  "repository": {
+    "url": "https://github.com/AbgarSim/sieve-aml",
+    "source": "github",
+    "subfolder": "sieve-mcp"
+  },
+  "version": "0.0.0",
+  "packages": [
+    {
+      "registryType": "oci",
+      "identifier": "ghcr.io/abgarsim/sieve-mcp:0.0.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}
