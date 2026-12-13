@@ -63,7 +63,7 @@ class OnboardingControllerTest {
         SieveProperties sieveProperties() {
             return new SieveProperties(
                     Map.of(),
-                    new SieveProperties.ScreeningProperties(0.85, 50),
+                    new SieveProperties.ScreeningProperties(0.85, 50, null, null),
                     null,
                     new SieveProperties.OnboardingProperties(
                             dir.resolve("cases.jsonl").toString(),

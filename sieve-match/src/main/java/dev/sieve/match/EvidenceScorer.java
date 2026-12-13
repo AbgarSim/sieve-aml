@@ -40,46 +40,60 @@ import java.util.stream.Stream;
  */
 public final class EvidenceScorer {
 
-    /** Agreement weights: the share of the gap to 1.0 that a matching fact closes. */
-    static final double DOB_EXACT = 0.40;
+    /** The standard weights, kept as constants for tests and documentation. */
+    static final double DOB_EXACT = EvidenceWeights.standard().dobExact();
 
-    static final double DOB_YEAR = 0.25;
-    static final double DOB_NEAR = 0.10;
-    static final double IDENTIFIER = 0.60;
-    static final double COUNTRY = 0.15;
-    static final double PLACE_OF_BIRTH = 0.15;
-    static final double ADDRESS = 0.15;
-    static final double ADDRESS_PARTIAL = 0.05;
-    static final double GENDER = 0.05;
-
-    /** Disagreement penalties: the share of the score that a contradicting fact removes. */
-    static final double DOB_MISMATCH = 0.30;
-
-    static final double IDENTIFIER_MISMATCH = 0.05;
-    static final double COUNTRY_MISMATCH = 0.15;
-    static final double PLACE_OF_BIRTH_MISMATCH = 0.05;
-    static final double ADDRESS_MISMATCH = 0.05;
-    static final double GENDER_MISMATCH = 0.25;
-
-    /** The lowest name score that facts beyond the name can lift to a match. */
-    static final double MIN_NAME_SCORE = 0.70;
+    static final double DOB_YEAR = EvidenceWeights.standard().dobYear();
+    static final double IDENTIFIER = EvidenceWeights.standard().identifier();
+    static final double DOB_MISMATCH = EvidenceWeights.standard().dobMismatch();
+    static final double MIN_NAME_SCORE = EvidenceWeights.standard().minNameScore();
 
     private static final double TOKEN_SIMILARITY = 0.90;
 
     private final CountryNormalizer countries;
+    private final EvidenceWeights weights;
 
-    /** Creates a scorer with the standard country table. */
+    /** Creates a scorer with the standard country table and weights. */
     public EvidenceScorer() {
-        this(CountryNormalizer.standard());
+        this(CountryNormalizer.standard(), EvidenceWeights.standard());
     }
 
     /**
-     * Creates a scorer with the given country table.
+     * Creates a scorer with the standard country table and the given weights.
+     *
+     * @param weights the weights
+     */
+    public EvidenceScorer(EvidenceWeights weights) {
+        this(CountryNormalizer.standard(), weights);
+    }
+
+    /**
+     * Creates a scorer with the given country table and the standard weights.
      *
      * @param countries resolves country names and codes to ISO codes
      */
     public EvidenceScorer(CountryNormalizer countries) {
+        this(countries, EvidenceWeights.standard());
+    }
+
+    /**
+     * Creates a scorer with the given country table and weights.
+     *
+     * @param countries resolves country names and codes to ISO codes
+     * @param weights the weights
+     */
+    public EvidenceScorer(CountryNormalizer countries, EvidenceWeights weights) {
         this.countries = Objects.requireNonNull(countries, "countries must not be null");
+        this.weights = Objects.requireNonNull(weights, "weights must not be null");
+    }
+
+    /**
+     * The weights this scorer uses.
+     *
+     * @return the weights
+     */
+    public EvidenceWeights weights() {
+        return weights;
     }
 
     /**
@@ -89,30 +103,43 @@ public final class EvidenceScorer {
      *
      * @param criteria the facts to be weighed
      * @param threshold the requested threshold
-     * @return the name score floor for candidates
+     * @return the name score floor for candidates, with the standard weights
      */
     public static double candidateThreshold(ScreeningCriteria criteria, double threshold) {
+        return candidateThreshold(criteria, threshold, EvidenceWeights.standard());
+    }
+
+    /**
+     * As {@link #candidateThreshold(ScreeningCriteria, double)}, with the given weights.
+     *
+     * @param criteria the facts to be weighed
+     * @param threshold the requested threshold
+     * @param w the weights
+     * @return the name score floor for candidates
+     */
+    public static double candidateThreshold(
+            ScreeningCriteria criteria, double threshold, EvidenceWeights w) {
         double remaining = 1.0;
         if (criteria.dateOfBirth().isPresent()) {
-            remaining *= 1 - DOB_EXACT;
+            remaining *= 1 - Math.max(w.dobExact(), w.dobYear());
         }
         if (!criteria.identifiers().isEmpty()) {
-            remaining *= 1 - IDENTIFIER;
+            remaining *= 1 - w.identifier();
         }
         if (criteria.country().isPresent()) {
-            remaining *= 1 - COUNTRY;
+            remaining *= 1 - w.country();
         }
         if (criteria.placeOfBirth().isPresent()) {
-            remaining *= 1 - PLACE_OF_BIRTH;
+            remaining *= 1 - w.placeOfBirth();
         }
         if (criteria.address().isPresent()) {
-            remaining *= 1 - ADDRESS;
+            remaining *= 1 - w.address();
         }
         if (criteria.gender().isPresent()) {
-            remaining *= 1 - GENDER;
+            remaining *= 1 - w.gender();
         }
-        double floor = 1 - (1 - threshold) / remaining;
-        return Math.min(threshold, Math.max(Math.min(MIN_NAME_SCORE, threshold), floor));
+        double floor = remaining <= 0 ? 0.0 : 1 - (1 - threshold) / remaining;
+        return Math.min(threshold, Math.max(Math.min(w.minNameScore(), threshold), floor));
     }
 
     /**
@@ -129,69 +156,68 @@ public final class EvidenceScorer {
         }
         SanctionedEntity entity = result.entity();
         double nameScore = result.nameScore();
-        double score = nameScore;
-        List<FieldMatch> evidence = new ArrayList<>();
+        EvidenceWeights w = weights;
+        Step step = new Step(nameScore);
 
         if (criteria.dateOfBirth().isPresent()) {
             FieldMatch m = dateOfBirth(criteria.dateOfBirth().get(), entity.datesOfBirth());
-            evidence.add(m);
-            score =
-                    switch (m.outcome()) {
-                        case MATCH ->
-                                raise(
-                                        score,
-                                        criteria.dateOfBirth().get().isComplete()
-                                                        && !m.recordValue().endsWith("-01-01")
-                                                ? DOB_EXACT
-                                                : DOB_YEAR);
-                        case PARTIAL -> raise(score, DOB_NEAR);
-                        case MISMATCH -> lower(score, DOB_MISMATCH);
-                        case NOT_ON_RECORD -> score;
-                    };
+            double exact =
+                    criteria.dateOfBirth().get().isComplete() && !m.recordValue().endsWith("-01-01")
+                            ? w.dobExact()
+                            : w.dobYear();
+            step.apply(m, exact, w.dobNear(), w.dobMismatch());
         }
         if (!criteria.identifiers().isEmpty()) {
             FieldMatch m = identifiers(criteria.identifiers(), entity.identifiers());
-            evidence.add(m);
-            score = apply(score, m.outcome(), IDENTIFIER, IDENTIFIER, IDENTIFIER_MISMATCH);
+            step.apply(m, w.identifier(), w.identifier(), w.identifierMismatch());
         }
         if (criteria.country().isPresent()) {
             FieldMatch m = country(criteria.country().get(), entity);
-            evidence.add(m);
-            score = apply(score, m.outcome(), COUNTRY, COUNTRY, COUNTRY_MISMATCH);
+            step.apply(m, w.country(), w.country(), w.countryMismatch());
         }
         if (criteria.placeOfBirth().isPresent()) {
             FieldMatch m =
                     text("placeOfBirth", criteria.placeOfBirth().get(), entity.placesOfBirth());
-            evidence.add(m);
-            score =
-                    apply(
-                            score,
-                            m.outcome(),
-                            PLACE_OF_BIRTH,
-                            PLACE_OF_BIRTH / 2,
-                            PLACE_OF_BIRTH_MISMATCH);
+            step.apply(m, w.placeOfBirth(), w.placeOfBirth() / 2, w.placeOfBirthMismatch());
         }
         if (criteria.address().isPresent()) {
             List<String> addresses =
                     entity.addresses().stream().map(EvidenceScorer::addressText).toList();
             FieldMatch m = text("address", criteria.address().get(), addresses);
-            evidence.add(m);
-            score = apply(score, m.outcome(), ADDRESS, ADDRESS_PARTIAL, ADDRESS_MISMATCH);
+            step.apply(m, w.address(), w.addressPartial(), w.addressMismatch());
         }
         if (criteria.gender().isPresent()) {
             FieldMatch m = gender(criteria.gender().get(), entity.gender());
-            evidence.add(m);
-            score = apply(score, m.outcome(), GENDER, GENDER, GENDER_MISMATCH);
+            step.apply(m, w.gender(), w.gender(), w.genderMismatch());
         }
 
-        double clamped = Math.max(0.0, Math.min(1.0, score));
+        double clamped = Math.max(0.0, Math.min(1.0, step.score));
         return new MatchResult(
                 entity,
                 clamped,
                 result.matchedField(),
                 result.matchAlgorithm(),
                 nameScore,
-                evidence);
+                step.evidence);
+    }
+
+    /**
+     * The score as each fact is weighed in, with the evidence so far; each fact records how far it
+     * moved the score.
+     */
+    private static final class Step {
+        private double score;
+        private final List<FieldMatch> evidence = new ArrayList<>();
+
+        Step(double score) {
+            this.score = score;
+        }
+
+        void apply(FieldMatch m, double match, double partial, double mismatch) {
+            double before = score;
+            score = EvidenceScorer.apply(score, m.outcome(), match, partial, mismatch);
+            evidence.add(m.withContribution(score - before));
+        }
     }
 
     private static double apply(
@@ -265,11 +291,11 @@ public final class EvidenceScorer {
         }
         Set<String> wanted =
                 query.stream()
-                        .map(EvidenceScorer::identifierKey)
+                        .map(IdentifierLookup::key)
                         .filter(s -> !s.isEmpty())
                         .collect(Collectors.toSet());
         for (Identifier id : record) {
-            if (wanted.contains(identifierKey(id.value()))) {
+            if (wanted.contains(IdentifierLookup.key(id.value()))) {
                 return new FieldMatch(
                         "identifier", Outcome.MATCH, id.type().displayName() + " " + id.value());
             }
