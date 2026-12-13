@@ -1,6 +1,7 @@
 package dev.sieve.server.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import dev.sieve.server.audit.AuditTrail;
 import dev.sieve.server.persistence.PersistentEntityIndex;
 import dev.sieve.server.persistence.PostgresEntityStore;
 import org.slf4j.Logger;
@@ -33,6 +34,18 @@ public class PostgresConfiguration {
     public PostgresEntityStore postgresEntityStore(
             JdbcTemplate jdbc, TransactionTemplate transactions, ObjectMapper objectMapper) {
         return new PostgresEntityStore(jdbc, transactions, objectMapper);
+    }
+
+    /**
+     * Creates the screening audit trail, stored in {@code screening_audit}.
+     *
+     * @param jdbc access to the database
+     * @param transactions runs each append in one transaction
+     * @return the trail
+     */
+    @Bean
+    public AuditTrail auditTrail(JdbcTemplate jdbc, TransactionTemplate transactions) {
+        return new AuditTrail(jdbc, transactions);
     }
 
     /**
