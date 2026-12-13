@@ -107,7 +107,9 @@ a labelled test set.
   `/screen/identifier`; an exact identifier match in a name screening scores at least 0.95.
 - [x] 2.7 Entity resolution at ingest: one person listed by several regimes becomes one entity with
   several sources, and manual merge or split decisions survive the next refresh.
-(2.1 to 2.9 done), and parts of phases 3 and 4 were built ahead of order
+  Done in #20, #23 and #131: the nightly snapshot and both servers group records across lists,
+  screening returns one result per entity, and merge and split decisions are kept by record id.
+- [x] 2.8 Candidate search at scale: blocking and the n-gram index are benchmarked against a memory
   and latency budget for millions of names.
   Done in #130: budget of p99 within 1 s and 4 GB heap at two million names, checked by
   `sieve-benchmark scale`; measured p99 870 ms and 1.6 GB.
