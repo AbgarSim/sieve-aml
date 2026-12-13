@@ -10,6 +10,9 @@ reconstructed afterwards from the existing code, so its dates are approximate.
 
 ## [Unreleased]
 
+### Changed
+- MCP server start-up: lookups answer as soon as the search index is read instead of after the matching indexes are built, the phonetic and trigram indexes are built side by side (about 8 s to under 6 s for 238k records on 4 cores), and a screening that arrives before they are ready waits up to 5 seconds and then answers that Sieve is still indexing instead of hanging until the client times out.
+
 ### Added
 - Audit trail access and retention: reading `/api/v1/audit` needs the bearer token in `sieve.audit.read-token` (`SIEVE_AUDIT_TOKEN`; without one the endpoints refuse every request) and each read is logged; `sieve.audit.retention-days` turns on a daily purge of older records that leaves an append-only checkpoint, so `verify` still checks the rest of the chain.
 - Release files and image: pushing a version tag publishes a GitHub release with the MCP server jar, the CLI (zip with its libraries) and SHA-256 sums, the Vert.x REST server as `ghcr.io/abgarsim/sieve-server` and the MCP server as `ghcr.io/abgarsim/sieve-mcp`, and lists the MCP server in the official MCP Registry as `io.github.AbgarSim/sieve` from `server.json` (`.github/workflows/github-release.yml`). The Maven Central workflow skips its upload until its secrets are set instead of failing.
