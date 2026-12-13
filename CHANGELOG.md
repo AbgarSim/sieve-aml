@@ -15,6 +15,7 @@ reconstructed afterwards from the existing code, so its dates are approximate.
 - Supply-chain hardening for the OpenSSF Scorecard: GitHub Actions pinned to commit hashes and Docker base images to digests, write token permissions moved to the jobs that need them, Dependabot for Maven, npm, Actions, Docker and pip, CodeQL on every push and pull request, and fast-check property tests that fuzz the dashboard's name matcher.
 - Dependencies with known vulnerabilities upgraded: Jackson 2.18.13 (all modules through the Jackson BOM), Logback 1.5.38, Apache POI 5.4.1, AssertJ 3.27.7, and in the dashboard Vite 6.4 and React Router 7.18.
 - The MCP server reports the version it was built as (from the jar's manifest) instead of a fixed 0.1.0, in `--version` and in the MCP `serverInfo`.
+- The public MCP server has a privacy policy (`sieve-mcp/PRIVACY.md`): tool arguments are never stored or logged, IP addresses are held in memory only for the rate limit.
 - MCP server start-up: lookups answer as soon as the search index is read instead of after the matching indexes are built, the phonetic and trigram indexes are built side by side (about 8 s to under 6 s for 238k records on 4 cores), and a screening that arrives before they are ready waits up to 5 seconds and then answers that Sieve is still indexing instead of hanging until the client times out.
 
 ### Added
