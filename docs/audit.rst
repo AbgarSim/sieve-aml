@@ -6,16 +6,39 @@ Every screening decision produces an immutable audit record — including no-mat
 Stored audit trail (Spring server)
 ----------------------------------
 
-The Spring server stores every name screening (``POST /api/v1/screen`` and each name of
-``POST /api/v1/screen/batch``) in the PostgreSQL table ``screening_audit``. A record holds:
+The Spring server stores every screening in the PostgreSQL table ``screening_audit``. The
+``kind`` of a record says which call made it:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 25 75
+
+   * - Kind
+     - Call
+   * - ``NAME``
+     - ``POST /api/v1/screen``
+   * - ``BATCH_NAME``
+     - each name of ``POST /api/v1/screen/batch`` (the records share a ``batchId``)
+   * - ``IDENTIFIER``
+     - ``POST /api/v1/screen/identifier``
+   * - ``ADDRESS``
+     - ``POST /api/v1/screen/address``
+   * - ``WALLET``
+     - ``POST /api/v1/screen/wallet`` (threshold 1.0: an exact lookup)
+   * - ``ONBOARDING``
+     - ``POST /api/v1/onboarding/screen``; the result is the whole scan response, case id included
+
+A record holds:
 
 - the request exactly as sent, and who sent it: the optional ``X-Sieve-Actor`` header (user or
   system) and ``X-Sieve-Reference`` header (your customer or case id)
 - the results returned: entity id, name, list, score, name score, field, algorithm and evidence
-- the outcome (``MATCH`` or ``NO_MATCH``), match count, top score, threshold and duration
+- the outcome (``MATCH`` or ``NO_MATCH``; for onboarding the scan's verdict ``CLEAR``,
+  ``REVIEW`` or ``MATCH``), match count, top score, threshold and duration
 - the algorithm version (Sieve version and match engine)
-- the dataset version: a short hash of the loaded lists at that moment (entities per list and
-  last update), stored with the record
+- the dataset version: the numbered version of the loaded data and its content digest
+  (``v<number>:<digest>``, see ``GET /api/v1/datasets``), with the entities per list and last
+  update stored beside it; without dataset versions, a short hash of those counts
 
 The screening response carries ``auditId``, the id of its record. If the record cannot be written
 the screening still returns, without ``auditId``, and the failure is logged at ERROR.
