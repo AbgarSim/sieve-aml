@@ -471,7 +471,7 @@ docker compose up sieve-server
 | Measured | Throughput, latency, memory and a labelled matching evaluation on the real lists: see [Performance and accuracy](#performance-and-accuracy) |
 | Next | Matching quality (roadmap Phase 2), then operations and compliance features: see [ROADMAP.md](ROADMAP.md) |
 
-Tagged versions are published on the [Releases page](https://github.com/AbgarSim/sieve-aml/releases) with a ready-to-run MCP server jar, the CLI and checksums, and the REST server as a container image (`docker run -p 8080:8080 ghcr.io/abgarsim/sieve-server`). `main` is built and tested on every change and the site is rebuilt from it every night. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+Tagged versions are published on the [Releases page](https://github.com/AbgarSim/sieve-aml/releases) with a ready-to-run MCP server jar, the CLI and checksums, and the REST server and MCP server as container images (`docker run -p 8080:8080 ghcr.io/abgarsim/sieve-server`, `docker run -i --rm ghcr.io/abgarsim/sieve-mcp`). The MCP server is listed in the official MCP Registry as `io.github.AbgarSim/sieve`. `main` is built and tested on every change and the site is rebuilt from it every night. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 <details>
 <summary><b>Tech stack</b></summary>

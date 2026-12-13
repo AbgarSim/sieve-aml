@@ -49,9 +49,12 @@ Releases follow [semantic versioning](https://semver.org/). Before 1.0.0, a mino
 4. The GitHub release workflow builds and tests the CLI, the MCP server and the Vert.x server from
    the same tag, publishes a GitHub release with `sieve-mcp-<version>.jar`,
    `sieve-cli-<version>.zip` and `SHA256SUMS` (release notes generated from the merged pull
-   requests), and pushes `ghcr.io/abgarsim/sieve-server:<version>` and `:latest`. It needs no
-   secrets. After the first image is pushed, open the package on GitHub (Packages >
-   sieve-server > Package settings) and set its visibility to Public. Until the Maven Central
+   requests), pushes `ghcr.io/abgarsim/sieve-server` and `ghcr.io/abgarsim/sieve-mcp` (each as
+   `<version>` and `:latest`) and publishes the MCP server to the official MCP Registry from
+   `server.json`. It needs no secrets. After the first release, open both packages on GitHub
+   (Packages > sieve-server / sieve-mcp > Package settings) and set their visibility to Public;
+   if the MCP Registry step failed because the image was private, run the workflow by hand
+   with the same tag. Until the Maven Central
    secrets are set, the Release workflow skips the upload and steps 5 and 6 do not apply.
 5. Open <https://central.sonatype.com/publishing>, check the deployment and press Publish.
    Artifacts appear on Maven Central within about half an hour. A published version can never

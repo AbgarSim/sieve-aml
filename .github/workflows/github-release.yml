@@ -3,6 +3,8 @@ name: GitHub release
 # When a version tag such as v0.1.0 is pushed, builds the ready-to-run programs and publishes them:
 #   - a GitHub release with the MCP server jar, the CLI (jar plus lib/ in a zip) and SHA-256 sums
 #   - the REST server as a container image, ghcr.io/<owner>/sieve-server:<version> and :latest
+#   - the MCP server as a container image, ghcr.io/<owner>/sieve-mcp:<version> and :latest, listed in
+#     the official MCP Registry as io.github.AbgarSim/sieve (server.json, GitHub OIDC, no secrets)
 # The Release workflow (release.yml) publishes the library modules to Maven Central from the same tag.
 # Run it by hand with an existing tag to rebuild a release's files.
 
@@ -29,6 +31,7 @@ jobs:
     permissions:
       contents: write
       packages: write
+      id-token: write
     env:
       TAG: ${{ inputs.tag || github.ref_name }}
     steps:
@@ -75,3 +78,37 @@ jobs:
             --label "org.opencontainers.image.revision=$GITHUB_SHA" \
             -t "$IMAGE:$VERSION" -t "$IMAGE:latest" .github/release
           docker push --all-tags "$IMAGE"
+      - name: Publish the MCP server image
+        run: |
+          IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/sieve-mcp
+          cp sieve-mcp/target/sieve-mcp.jar .github/release/sieve-mcp.jar
+          docker build -f .github/release/mcp.Dockerfile \
+            --label "org.opencontainers.image.version=$VERSION" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            -t "$IMAGE:$VERSION" -t "$IMAGE:latest" .github/release
+          docker push --all-tags "$IMAGE"
+      # The registry checks that the image can be pulled anonymously, so the sieve-mcp package must
+      # be public (Packages > sieve-mcp > Package settings). If this step fails on the first
+      # release, make the package public and run this workflow by hand with the same tag.
+      - name: Install cosign
+        uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+      - name: Publish to the MCP Registry
+        env:
+          MCP_PUBLISHER_VERSION: v1.8.1
+        run: |
+          set -euo pipefail
+          archive="mcp-publisher_linux_amd64.tar.gz"
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+          curl --fail --location --silent --show-error --output "$archive" "$base_url/$archive"
+          curl --fail --location --silent --show-error --output "$archive.sigstore.json" "$base_url/$archive.sigstore.json"
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$archive"
+          tar xzf "$archive" mcp-publisher
+          jq --arg v "$VERSION" --arg img "ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/sieve-mcp:$VERSION" \
+            '.version = $v | .packages[0].identifier = $img' server.json > server.release.json
+          mv server.release.json server.json
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish
