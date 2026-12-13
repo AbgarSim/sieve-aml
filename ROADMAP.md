@@ -10,7 +10,7 @@ next one starts. Each milestone is one pull request; its box is ticked when it m
 milestones that are partly built say what exists under **Progress**, with the pull requests.
 
 *Status checked against `main` on 13 December 2026: phase 1 is complete, phase 2 is under way
-(2.1 to 2.6 done, 2.7 to 2.9 partly built), and parts of phases 3 and 4 were built ahead of order
+(2.1 to 2.6, 2.8 and 2.9 done, 2.7 partly built), and parts of phases 3 and 4 were built ahead of order
 (3.7 done; 3.1, 3.2, 3.5, 4.1, 4.3, 4.4, 4.5 and 4.7 partly built).*
 
 | Phase | Focus | Gate |
@@ -110,14 +110,15 @@ a labelled test set.
   **Progress:** the nightly snapshot joins records of the same party across lists into one profile
   (#20, #23, #37). Missing: the servers and the screening path still see one record per list, and
   there are no manual merge or split decisions.
-- [ ] 2.8 Candidate search at scale: blocking and the n-gram index are benchmarked against a memory
+- [x] 2.8 Candidate search at scale: blocking and the n-gram index are benchmarked against a memory
   and latency budget for millions of names.
-  **Progress:** latency and throughput are measured on the real lists and published (#42, #64, #71).
-  Missing: a stated budget and a test at millions of names.
-- [ ] 2.9 Evaluation set: labelled match and non-match pairs, with precision and recall checked in
+  Done in #130: budget of p99 within 1 s and 4 GB heap at two million names, checked by
+  `sieve-benchmark scale`; measured p99 870 ms and 1.6 GB.
+- [x] 2.9 Evaluation set: labelled match and non-match pairs, with precision and recall checked in
   CI so a change that lowers either fails the build.
-  **Progress:** a labelled evaluation set measures recall and false alerts on the real lists, run
-  by the hand-started Benchmark workflow (#42, #69, #71). Missing: the check in CI.
+  Done in #130: 118 labelled pairs plus seeded variants and unlisted names are checked in
+  every CI build against a recorded baseline; the full real-list evaluation stays a hand-run
+  workflow.
 
 **Gate:** every result carries an explanation; precision and recall are measured; screening latency
 stays inside budget on the full dataset.

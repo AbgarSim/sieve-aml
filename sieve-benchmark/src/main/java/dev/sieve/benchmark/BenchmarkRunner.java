@@ -61,6 +61,16 @@ public final class BenchmarkRunner {
             RealDataBenchmark.fromArgs(Arrays.copyOfRange(args, 1, args.length)).run();
             return;
         }
+        if (args.length > 0 && "scale".equals(args[0])) {
+            boolean ok =
+                    dev.sieve.benchmark.eval.ScaleBenchmark.fromArgs(
+                                    Arrays.copyOfRange(args, 1, args.length))
+                            .run();
+            if (!ok) {
+                System.exit(1);
+            }
+            return;
+        }
         if (args.length > 0 && "http".equals(args[0])) {
             HttpLoadBenchmark.fromArgs(Arrays.copyOfRange(args, 1, args.length)).run();
             return;
