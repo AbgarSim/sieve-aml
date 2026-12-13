@@ -11,6 +11,8 @@ import dev.sieve.core.model.SanctionedEntity;
 import dev.sieve.core.model.SanctionsProgram;
 import dev.sieve.ingest.SourceCatalog;
 import dev.sieve.ingest.SourceInfo;
+import dev.sieve.ingest.ftm.FtmWriter;
+import java.io.BufferedOutputStream;
 import java.io.BufferedWriter;
 import java.io.Closeable;
 import java.io.IOException;
@@ -29,12 +31,14 @@ import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.EnumMap;
+import java.util.HashSet;
 import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Stream;
 import java.util.zip.GZIPOutputStream;
@@ -47,6 +51,9 @@ import java.util.zip.GZIPOutputStream;
  * <pre>
  *   downloads/targets.csv        one row per record, multi-valued fields joined by "; "
  *   downloads/targets.jsonl.gz   one record per line, the same fields as the entity shards
+ *   downloads/entities.jsonl.gz  the same records in the open entity schema: one object per line
+ *                                with id, schema and properties, plus sanction, relation and
+ *                                position objects
  *   downloads/changes.csv        tonight's added, removed and changed records, complete
  *   downloads/changes.jsonl      the same, one change per line
  *   downloads/index.json         the files, their sizes and checksums, and per list the licence,
@@ -96,6 +103,10 @@ final class Downloads implements Closeable {
     private final Function<ListSource, SourceInfo.Reuse> reuse;
     private final Writer csv;
     private final Writer jsonl;
+    private final OutputStream entities;
+    private final FtmWriter ftm = new FtmWriter();
+    private final Set<String> positions = new HashSet<>();
+    private long entityObjects;
     private final Map<ListSource, Integer> records = new EnumMap<>(ListSource.class);
     private int changes;
     private boolean closed;
@@ -116,6 +127,11 @@ final class Downloads implements Closeable {
                 writer(
                         new GZIPOutputStream(
                                 Files.newOutputStream(dir.resolve("targets.jsonl.gz"))));
+        this.entities =
+                new BufferedOutputStream(
+                        new GZIPOutputStream(
+                                Files.newOutputStream(dir.resolve("entities.jsonl.gz"))),
+                        1 << 16);
         row(csv, TARGET_COLUMNS);
     }
 
@@ -167,6 +183,15 @@ final class Downloads implements Closeable {
         line.setAll(record);
         jsonl.write(mapper.writeValueAsString(line));
         jsonl.write('\n');
+        for (ObjectNode node : ftm.toFtm(entity)) {
+            if (node.path("schema").asText().equals("Position")
+                    && !positions.add(node.path("id").asText())) {
+                continue;
+            }
+            entities.write(mapper.writeValueAsBytes(node));
+            entities.write('\n');
+            entityObjects++;
+        }
 
         List<String> values = new ArrayList<>(TARGET_COLUMNS.size());
         values.add(key);
@@ -277,6 +302,14 @@ final class Downloads implements Closeable {
                         "jsonl+gzip",
                         total,
                         "The same records with every field, one JSON object per line, gzipped"));
+        files.add(
+                file(
+                        "entities.jsonl.gz",
+                        "jsonl+gzip",
+                        Math.toIntExact(entityObjects),
+                        "The same records in the open entity schema (id, schema, properties), with"
+                                + " their sanctions, relations and positions as objects of their"
+                                + " own, one per line, gzipped"));
         if (Files.exists(dir.resolve("changes.csv"))) {
             files.add(
                     file(
@@ -344,9 +377,11 @@ final class Downloads implements Closeable {
         }
         closed = true;
         try (csv;
-                jsonl) {
+                jsonl;
+                entities) {
             csv.flush();
             jsonl.flush();
+            entities.flush();
         }
     }
 
