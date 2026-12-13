@@ -41,8 +41,8 @@ import java.util.function.Supplier;
  * <p>Format: {@code {formatVersion, generatedAt, sources: [{id, name, authority, cc, url, status,
  * actions, fetchMs, error}], actions: [{id, source, cc, kind, date, party, amount, currency,
  * violations, programs, targets, summary, url, unread}], suspected: [{url, title, domain, seenAt,
- * programs, targets}]}}, newest first. {@code unread} marks an OFAC action whose notice the run
- * could not read in time, so that the next run reads it.
+ * image?, programs, targets}]}}, newest first. {@code unread} marks an OFAC action whose notice the
+ * run could not read in time, so that the next run reads it.
  */
 public final class EnforcementStep {
 
@@ -163,6 +163,7 @@ public final class EnforcementStep {
             n.put("title", b.title());
             n.put("domain", b.domain());
             n.put("seenAt", b.seenAt().toString());
+            b.image().ifPresent(v -> n.put("image", v));
             b.programs().forEach(n.putArray("programs")::add);
             if (b.programs().isEmpty()) {
                 n.putArray("programs");
@@ -289,7 +290,8 @@ public final class EnforcementStep {
                                     n.path("domain").asText(),
                                     Instant.parse(n.path("seenAt").asText()),
                                     strings(n.path("programs")),
-                                    strings(n.path("targets"))));
+                                    strings(n.path("targets")),
+                                    Optional.ofNullable(n.path("image").textValue())));
                 }
             } catch (IOException | RuntimeException e) {
                 System.err.println("Previous breach news unreadable: " + e.getMessage());

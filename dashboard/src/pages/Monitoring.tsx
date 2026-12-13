@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { NewsThumb } from '../components/NewsThumb';
 import { Header } from '../components/Header';
 import { Footer } from '../components/Footer';
 import { Flag } from '../components/Flag';
@@ -209,19 +210,16 @@ function News({ items }: { items: SuspectedBreach[] }) {
   if (!items.length) return <div className="empty">No news reports in this selection.</div>;
   return (
     <>
-      <div style={{ overflowX: 'auto' }}>
-        <table className="tbl">
-          <thead><tr><th>Seen</th><th>Headline</th><th>Programs</th><th>Site</th></tr></thead>
-          <tbody>{items.slice(0, n).map(b => (
-            <tr key={b.url}>
-              <td className="num" style={{ whiteSpace: 'nowrap' }}>{b.seenAt.slice(0, 10)}</td>
-              <td style={{ minWidth: 260 }}><a href={b.url} target="_blank" rel="noopener nofollow">{b.title}</a></td>
-              <td><div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>{b.programs.map(p => <Chip key={p}>{p}</Chip>)}</div></td>
-              <td className="small muted">{b.domain}</td>
-            </tr>
-          ))}</tbody>
-        </table>
-      </div>
+      <div className="news-grid">{items.slice(0, n).map(b => (
+        <a key={b.url} className="news-card" href={b.url} target="_blank" rel="noopener nofollow">
+          <NewsThumb image={b.image} domain={b.domain} size="lg" />
+          <div className="nc-b">
+            <span className="nc-t">{b.title}</span>
+            <span className="xs muted">{b.domain} · <span className="num">{b.seenAt.slice(0, 10)}</span></span>
+            {b.programs.length > 0 && <span className="nc-m">{b.programs.map(p => <Chip key={p}>{p}</Chip>)}</span>}
+          </div>
+        </a>
+      ))}</div>
       {n < items.length && <div className="map-foot"><span>Showing {fmt(n)} of {fmt(items.length)}</span><button className="btn sm" onClick={() => setN(v => v + 100)}>Show more</button></div>}
     </>
   );

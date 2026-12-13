@@ -9,8 +9,9 @@ import { Header } from '../components/Header';
 import { Footer } from '../components/Footer';
 import { Flag } from '../components/Flag';
 import { Badge, Chip } from '../components/Badges';
-import { Icon } from '../lib/icons';
-import { SIEVE, TOPIC_HINT, byTopicOrder, fetchJson, topicLabel } from '../data/snapshot';
+import { Icon, Mark, PATHS, TYPE_ICON, type IconName } from '../lib/icons';
+import { NewsThumb } from '../components/NewsThumb';
+import { SIEVE, TOPIC_HINT, TYPE_LABEL as ENTITY_LABEL, type EntityType, byTopicOrder, fetchJson, topicLabel } from '../data/snapshot';
 import { ISO_NUMERIC, UNNUMBERED_FEATURES, countryName } from '../data/iso';
 import { loadChanges, nightsOf, recordPath, sourceOf, type RawChanges } from '../data/changes';
 import { loadEnforcement, money, KIND_LABEL as ACTION_LABEL, type RawEnforcement } from '../data/enforcement';
@@ -20,7 +21,7 @@ import { RISK_LISTS, riskEntries, riskLevel } from '../data/jurisdictions';
 import { REGIMES, REGIME_BY_ID, regimesOf } from '../data/regimes';
 import { useTheme } from '../lib/theme';
 import { useToast } from '../lib/useToast';
-import { loadIndex, type Index } from '../data/search';
+import { loadIndex, TYPE_BY_CODE, type Index } from '../data/search';
 import { loadGraph, REL_LABEL, REL_TYPES, type RawRelations, type RelType } from '../data/relations';
 import { arcsOf, arcsOfKinds, flagArcsOf, type Arc, type FlagArc } from '../data/arcs';
 import { CORRIDOR_SOURCES, corridorCounts, corridorSourcesOf } from '../data/corridors';
@@ -71,7 +72,7 @@ type Win = 7 | 30 | 90 | 365;
 type Shade = 'listed' | 'risk' | 'flags' | 'export' | 'owners';
 
 /** One thing that happened, placed on the map by the countries it concerns. */
-interface Event { id: string; date: string; layer: Layer; countries: string[]; title: string; sub: string; to?: string; href?: string; tag?: string; regimes: string[]; live?: LiveItem }
+interface Event { id: string; date: string; layer: Layer; countries: string[]; title: string; sub: string; to?: string; href?: string; tag?: string; regimes: string[]; live?: LiveItem; /** Listings: what the record is. */ kind?: EntityType; /** News: the article's preview picture. */ image?: string; domain?: string }
 
 const ISO_BY_NUMERIC = Object.fromEntries(Object.entries(ISO_NUMERIC).map(([a, n]) => [n, a]));
 const LAYERS: Layer[] = ['added', 'removed', 'enforcement', 'news', 'notices'];
@@ -161,7 +162,7 @@ function eventsOf(changes: RawChanges | null, enforcement: RawEnforcement | null
         out.push({
           id: `${layer}:${night.date}:${r.k}`, date: night.date, layer, countries: r.c ?? [],
           title: r.n ?? r.k.slice(r.k.indexOf('/') + 1), sub: src?.name ?? sourceOf(r.k), tag: r.p?.[0],
-          to: layer === 'added' ? recordPath(r.k) : undefined, regimes: regimesOf(r.p),
+          to: layer === 'added' ? recordPath(r.k) : undefined, regimes: regimesOf(r.p), kind: r.t ? TYPE_BY_CODE[r.t] : undefined,
         });
       }
     }
@@ -174,7 +175,7 @@ function eventsOf(changes: RawChanges | null, enforcement: RawEnforcement | null
     });
   }
   for (const s of enforcement?.suspected ?? []) {
-    out.push({ id: 'news:' + s.url, date: s.seenAt.slice(0, 10), layer: 'news', countries: s.targets, title: s.title, sub: s.domain || host(s.url), tag: s.programs[0], href: s.url, regimes: regimesOf(s.programs) });
+    out.push({ id: 'news:' + s.url, date: s.seenAt.slice(0, 10), layer: 'news', countries: s.targets, title: s.title, sub: s.domain || host(s.url), tag: s.programs[0], href: s.url, regimes: regimesOf(s.programs), image: s.image, domain: s.domain || host(s.url) });
   }
   for (const n of enforcement?.notices ?? []) {
     out.push({ id: 'notice:' + n.url, date: n.date, layer: 'notices', countries: n.targets, title: n.title, sub: PUBLISHER[n.source] ?? n.source, tag: n.programs[0], href: n.url, regimes: regimesOf(n.programs) });
@@ -193,7 +194,7 @@ function liveEventsOf(items: LiveItem[], known: Set<string>): Event[] {
     if (known.has(id)) continue;
     out.push({
       id, date: it.published ?? it.seenAt.slice(0, 10), layer: LIVE_LAYER[it.type], countries: it.targets, title: it.title,
-      sub: it.type === 'NEWS' ? it.source : LIVE_SUB[it.source] ?? it.source, tag: it.programs[0], href: it.url, regimes: regimesOf(it.programs), live: it,
+      sub: it.type === 'NEWS' ? it.source : LIVE_SUB[it.source] ?? it.source, tag: it.programs[0], href: it.url, regimes: regimesOf(it.programs), live: it, image: it.image, domain: it.type === 'NEWS' ? it.source : undefined,
     });
   }
   return out;
@@ -480,11 +481,16 @@ function LiveStatus({ live }: { live: Live }) {
   return <span className={'watch-live xs ' + live.state} title={title}><i />{label}</span>;
 }
 
+/** The icon a feed row leads with: what the listed record is, or what kind of item it is. */
+const LAYER_ICON: Record<Layer, IconName> = { added: 'doc', removed: 'doc', enforcement: 'scale', news: 'newspaper', notices: 'megaphone' };
+const markOf = (e: Event): IconName => (e.kind ? TYPE_ICON[e.kind] : LAYER_ICON[e.layer]);
+
 function Row({ e, onCountry }: { e: Event; onCountry: (c: string) => void }) {
   const title = e.to ? <Link to={e.to}>{e.title}</Link> : e.href ? <a href={e.href} target="_blank" rel="noopener">{e.title}</a> : e.title;
+  const news = e.layer === 'news';
   return (
-    <li>
-      <i className="wdot" style={{ background: COLOR[e.layer] }} title={LABEL[e.layer]} />
+    <li className={news ? 'news' : undefined}>
+      {news ? <NewsThumb image={e.image} domain={e.domain} size="sm" /> : <Mark name={markOf(e)} color={COLOR[e.layer]} title={LABEL[e.layer] + (e.kind ? ' · ' + ENTITY_LABEL[e.kind] : '')} />}
       <div className="watch-row">
         <div className="nm">{title}</div>
         <div className="xs muted">
@@ -721,7 +727,7 @@ function WatchMap({ arcs, flagArcs, ports, mines, lanes, overlays, counts, on, c
   const fan = useMemo(() => {
     if (!city) return [];
     const rows = city[5].filter(r => r[1] !== 'I').slice(0, 60);
-    return fanOf(rows.length).map((d, i) => ({ row: rows[i], d }));
+    return fanOf(rows.length, FAN_GAP).map((d, i) => ({ row: rows[i], d }));
   }, [city]);
   // Labels from the biggest city down, each only where it overlaps no label already placed (right of the dot, else left).
   const cityLabels = useMemo(() => {
@@ -920,12 +926,13 @@ function WatchMap({ arcs, flagArcs, ports, mines, lanes, overlays, counts, on, c
                   {fan.map(({ row, d }, i) => (
                     <a key={i} href={`#/entity/${row[2][0][0]}/${encodeURIComponent(row[2][0][1])}`} onMouseMove={e => cityTip(e, city, row[0])} onMouseLeave={() => setTip(null)}>
                       <g transform={`translate(${d[0]},${d[1]})`}><g className={'watch-fan-dot t' + row[1]} style={{ animationDelay: `${i * 12}ms` }}>
-                        {row[1] === 'V' ? <path d="M0,-4.5 L4,3 L-4,3 Z" /> : row[1] === 'A' ? <rect x={-3.4} y={-3.4} width={6.8} height={6.8} transform="rotate(45)" /> : <circle r={3.8} />}
+                        <circle r={6.2} />
+                        <path className="ico" transform="translate(-4.4,-4.4) scale(0.366)" d={PATHS[PLACE_ICON[row[1]] ?? 'cube']} />
                       </g></g>
                     </a>
                   ))}
                   <circle r={at.r} className="watch-city-dot" />
-                  <text y={-(9 * (1.6 + Math.sqrt(fan.length + 1)) + 10)} textAnchor="middle" className="watch-city-l big">{city[0]} <tspan className="n">{fmt(city[3])}</tspan></text>
+                  <text y={-(FAN_GAP * (1.6 + Math.sqrt(fan.length + 1)) + 12)} textAnchor="middle" className="watch-city-l big">{city[0]} <tspan className="n">{fmt(city[3])}</tspan></text>
                 </g>
               );
             })()}
@@ -1032,6 +1039,12 @@ function WatchMap({ arcs, flagArcs, ports, mines, lanes, overlays, counts, on, c
 }
 
 /** The parties with an address in a picked city: filter, open a record. */
+/** Icons and tints of the party types places.json uses (I person, E company or organisation, V vessel, A aircraft, O other). */
+/** Spacing of a picked city's fanned-out parties, room for an icon in each. */
+const FAN_GAP = 14;
+const PLACE_ICON: Record<string, IconName> = { I: 'user', E: 'building', V: 'ship', A: 'aircraft', O: 'cube' };
+const PLACE_COLOR: Record<string, string> = { I: 'var(--muted)', E: 'var(--text-2)', V: 'var(--violet)', A: 'var(--blue)', O: 'var(--muted)' };
+
 function CityCard({ city, cc, left, onClose }: { city: CityPlace; cc: string; left: number; onClose: () => void }) {
   const [q, setQ] = useState('');
   useEffect(() => setQ(''), [city]);
@@ -1044,12 +1057,12 @@ function CityCard({ city, cc, left, onClose }: { city: CityPlace; cc: string; le
         <div><div className="wcc-t">{city[0]}</div><div className="xs muted"><Flag cc={cc} />{countryName(cc)} · {fmt(city[3])} listed {city[3] === 1 ? 'party' : 'parties'} with an address here</div></div>
         <button className="btn sm ghost" onClick={onClose} aria-label="Close">✕</button>
       </div>
-      <div className="wcc-mix">{['E', 'I', 'V', 'A', 'O'].filter(t => by[t]).map(t => <span key={t}><i className={'wcc-k t' + t} />{fmt(by[t])} {t === 'I' ? (by[t] === 1 ? 'person' : 'people') : t === 'E' ? 'companies and organisations' : TYPE_LABEL[t].toLowerCase() + (by[t] === 1 ? '' : 's')}</span>)}</div>
+      <div className="wcc-mix">{['E', 'I', 'V', 'A', 'O'].filter(t => by[t]).map(t => <span key={t}><Icon name={PLACE_ICON[t]} size={13} style={{ color: PLACE_COLOR[t] }} />{fmt(by[t])} {t === 'I' ? (by[t] === 1 ? 'person' : 'people') : t === 'E' ? 'companies and organisations' : TYPE_LABEL[t].toLowerCase() + (by[t] === 1 ? '' : 's')}</span>)}</div>
       {rows.length > 12 && <input className="input sm" placeholder={`Filter ${fmt(rows.length)} names`} value={q} onChange={e => setQ(e.target.value)} />}
       <ul className="wcc-list">
         {shown.map((r, i) => (
           <li key={i}>
-            <i className={'wcc-k t' + r[1]} title={TYPE_LABEL[r[1]]} />
+            <Mark name={PLACE_ICON[r[1]] ?? 'cube'} color={PLACE_COLOR[r[1]]} title={TYPE_LABEL[r[1]]} size={22} />
             <Link to={`/entity/${r[2][0][0]}/${encodeURIComponent(r[2][0][1])}`}>{r[0]}</Link>
             <span className="xs muted">{[...new Set(r[2].map(x => x[0].replace(/_/g, ' ')))].join(', ')}</span>
           </li>

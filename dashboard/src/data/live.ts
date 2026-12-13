@@ -28,6 +28,8 @@ export interface LiveItem {
   verified: boolean;
   programs: string[];
   targets: string[];
+  /** News: the picture the article shares as its preview, https only. */
+  image?: string;
 }
 
 export interface LiveSource { id: string; intervalSeconds: number; lastOk?: string; error?: string; items: number }

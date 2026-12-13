@@ -165,6 +165,7 @@ final class EventsHttp implements AutoCloseable {
             n.put("seeded", true);
         }
         n.put("verified", e.verified());
+        e.image().ifPresent(v -> n.put("image", v));
         e.programs().forEach(n.putArray("programs")::add);
         if (e.programs().isEmpty()) {
             n.putArray("programs");

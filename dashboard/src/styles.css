@@ -525,6 +525,9 @@ tr[aria-expanded="true"] .cv{transform:rotate(90deg)}
 .watch-list{list-style:none;overflow-y:auto;flex:1;min-height:0}
 .watch-list li{display:flex;gap:10px;padding:10px 16px;border-bottom:1px solid var(--border);font-size:13px}
 .watch-list li>.wdot{margin-top:5px}
+.watch-list li>.mark{margin-top:1px}
+.watch-list li.news{align-items:flex-start}
+.watch-list li.news .nm{font-weight:500;line-height:1.35}
 .watch-row{min-width:0;flex:1;display:grid;gap:3px}
 .watch-row .nm{font-weight:500;color:var(--heading);overflow-wrap:anywhere}
 .watch-row .nm a{color:inherit}
@@ -905,9 +908,11 @@ details.fold:not([open])>summary{border-bottom:0}
 @keyframes watch-fan-line{from{stroke-opacity:0}}
 .watch-fan-dot{animation:watch-fan-out .5s cubic-bezier(.2,.9,.3,1.4) both;cursor:pointer}
 @keyframes watch-fan-out{from{transform:scale(0);opacity:0}}
-.watch-fan-dot>*{fill:var(--map-city);stroke:var(--map-city-ink);stroke-width:1}
-.watch-fan-dot.tV>*{fill:var(--violet)}.watch-fan-dot.tA>*{fill:var(--blue)}.watch-fan-dot.tO>*{fill:var(--text-2)}
-.watch-fan a:hover .watch-fan-dot>*{stroke:var(--accent);stroke-width:2}
+.watch-fan-dot>circle{fill:var(--map-city);stroke:var(--map-city-ink);stroke-width:1}
+.watch-fan-dot.tV>circle{fill:var(--violet)}.watch-fan-dot.tA>circle{fill:var(--blue)}.watch-fan-dot.tO>circle{fill:var(--text-2)}
+.watch-fan-dot>.ico{fill:none;stroke:var(--map-city-ink);stroke-width:4.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.watch-fan-dot.tV>.ico,.watch-fan-dot.tA>.ico,.watch-fan-dot.tO>.ico{stroke:var(--surface)}
+.watch-fan a:hover .watch-fan-dot>circle{stroke:var(--accent);stroke-width:2}
 .watch-city-card{position:absolute;z-index:3;bottom:64px;width:340px;max-width:calc(100% - 16px);max-height:min(460px,calc(100% - 180px));display:flex;flex-direction:column;gap:8px;padding:12px 14px;
   background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(10px);border:1px solid var(--border-strong);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.35);animation:watch-hub-in .3s ease both}
 .wcc-h{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
@@ -1113,3 +1118,27 @@ details.fold:not([open])>summary{border-bottom:0}
 }
 .td-table td.num{white-space:nowrap}
 .pay-meta .td-check{display:flex;gap:6px;align-items:center}
+
+/* Type marks: an icon of what a row is about, tinted by what happened to it */
+.mark{display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:50%;border:1px solid}
+
+/* News pictures: the article's preview image, else the site's icon, else a newspaper glyph */
+.news-thumb{position:relative;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;flex:none;overflow:hidden;
+  border-radius:8px;border:1px solid var(--border);background:color-mix(in srgb,var(--violet) 8%,var(--surface-2,var(--surface)));color:var(--violet)}
+.news-thumb.sm{width:64px;height:48px}.news-thumb.md{width:120px;height:80px}.news-thumb.lg{width:100%;aspect-ratio:1.91/1;height:auto;border-radius:10px 10px 0 0;border-width:0 0 1px}
+.news-thumb.pic{background:var(--border)}
+.news-thumb>img{width:100%;height:100%;object-fit:cover;display:block}
+.news-thumb>img.fav{width:20px;height:20px;object-fit:contain;border-radius:4px}
+.news-thumb.lg>img.fav{width:32px;height:32px}
+.news-thumb .site{font-size:9.5px;line-height:1;color:var(--muted);max-width:90%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.news-thumb.sm .site{display:none}
+
+/* News cards (Enforcement page) */
+.news-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;padding:14px 16px}
+.news-card{display:flex;flex-direction:column;border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--surface);color:inherit;text-decoration:none;transition:border-color .15s,transform .15s}
+.news-card:hover{border-color:var(--border-strong);transform:translateY(-1px)}
+.news-card .nc-b{display:flex;flex-direction:column;gap:6px;padding:10px 12px 12px;flex:1}
+.news-card .nc-t{font-weight:600;font-size:13.5px;line-height:1.35;color:var(--heading)}
+.news-card .nc-m{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:auto}
+.e-news-list li{display:flex;gap:12px;align-items:flex-start}
+.e-news-list li>div{display:flex;flex-direction:column;gap:2px;min-width:0}
