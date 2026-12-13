@@ -30,7 +30,7 @@
     "@types/react-dom": "^19.3.0",
     "@types/topojson-client": "^3.1.5",
     "@types/topojson-specification": "^1.0.5",
-    "@vitejs/plugin-react": "^4.3.1",
+    "@vitejs/plugin-react": "^6.3.1",
     "fast-check": "^4.11.0",
     "playwright": "1.66.0",
     "typescript": "^5.5.4",
