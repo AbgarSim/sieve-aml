@@ -13,6 +13,7 @@ available when the server is running)
    :maxdepth: 2
 
    screening
+   resolution
    lists
    pep
    health

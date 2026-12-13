@@ -38,4 +38,19 @@ public record MatchResultDto(
                                 "How each fact beyond the name compared with the record; only"
                                         + " when such facts were given",
                         nullable = true)
-                List<FieldMatchDto> evidence) {}
+                List<FieldMatchDto> evidence,
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+                @Schema(
+                        description =
+                                "Id of the resolved entity this record belongs to: one party"
+                                        + " listed by several regimes has one id",
+                        example = "entity-ofac-sdn-36735",
+                        nullable = true)
+                String resolvedId,
+        @JsonInclude(JsonInclude.Include.NON_EMPTY)
+                @Schema(
+                        description =
+                                "The same party's records on other lists; results are"
+                                        + " collapsed to the best-scoring record per entity",
+                        nullable = true)
+                List<ListingDto> otherListings) {}

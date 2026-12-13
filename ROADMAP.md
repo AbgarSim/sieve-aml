@@ -9,8 +9,8 @@ The work runs in four phases, in this order. Each phase ends with a gate that mu
 next one starts. Each milestone is one pull request; its box is ticked when it merges. Open
 milestones that are partly built say what exists under **Progress**, with the pull requests.
 
-*Status checked against `main` on 13 December 2026: phase 1 is complete, phase 2 is under way
-(2.1 to 2.6, 2.8 and 2.9 done, 2.7 partly built), and parts of phases 3 and 4 were built ahead of order
+*Status checked against `main` on 13 December 2026: phase 1 is complete, phase 2 is complete
+(2.1 to 2.9), and parts of phases 3 and 4 were built ahead of order
 (3.7 done; 3.1, 3.2, 3.5, 4.1, 4.3, 4.4, 4.5 and 4.7 partly built).*
 
 | Phase | Focus | Gate |
@@ -105,12 +105,9 @@ a labelled test set.
   wallet addresses, which counts as a strong match on its own.
   Done in #78 and #129: wallets by `/screen/wallet`, every other identifier by
   `/screen/identifier`; an exact identifier match in a name screening scores at least 0.95.
-- [ ] 2.7 Entity resolution at ingest: one person listed by several regimes becomes one entity with
+- [x] 2.7 Entity resolution at ingest: one person listed by several regimes becomes one entity with
   several sources, and manual merge or split decisions survive the next refresh.
-  **Progress:** the nightly snapshot joins records of the same party across lists into one profile
-  (#20, #23, #37). Missing: the servers and the screening path still see one record per list, and
-  there are no manual merge or split decisions.
-- [x] 2.8 Candidate search at scale: blocking and the n-gram index are benchmarked against a memory
+(2.1 to 2.9 done), and parts of phases 3 and 4 were built ahead of order
   and latency budget for millions of names.
   Done in #130: budget of p99 within 1 s and 4 GB heap at two million names, checked by
   `sieve-benchmark scale`; measured p99 870 ms and 1.6 GB.

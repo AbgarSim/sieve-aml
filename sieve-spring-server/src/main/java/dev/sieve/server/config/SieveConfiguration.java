@@ -2,7 +2,12 @@ package dev.sieve.server.config;
 
 import dev.sieve.address.AddressMatchService;
 import dev.sieve.address.AddressNormalizer;
+import dev.sieve.core.dedup.DeduplicationIndex;
+import dev.sieve.core.index.EntityIndex;
+import dev.sieve.core.match.DeduplicatingMatchEngine;
 import dev.sieve.core.match.MatchEngine;
+import dev.sieve.core.resolution.FileResolutionDecisionStore;
+import dev.sieve.core.resolution.ResolutionDecisionStore;
 import dev.sieve.ingest.IngestionOrchestrator;
 import dev.sieve.ingest.ListProvider;
 import dev.sieve.ingest.eu.EuConsolidatedProvider;
@@ -18,6 +23,9 @@ import dev.sieve.match.NgramIndex;
 import dev.sieve.match.NormalizedNameCache;
 import dev.sieve.match.PhoneticMatchEngine;
 import dev.sieve.match.TokenMatchEngine;
+import dev.sieve.match.dedup.SimilarityDeduplicator;
+import dev.sieve.match.resolution.EntityResolutionService;
+import dev.sieve.match.resolution.EntityResolver;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
@@ -154,8 +162,50 @@ public class SieveConfiguration {
         return PublicFunctionCatalog.bundled();
     }
 
+    /**
+     * Resolved entities across lists, filled in the background by {@link #entityResolutionService}.
+     *
+     * @return the resolution index
+     */
     @Bean
-    public MatchEngine matchEngine(SieveProperties properties) {
+    public DeduplicationIndex entityResolution() {
+        return new DeduplicationIndex();
+    }
+
+    /**
+     * Keeps entity resolution current: resolves again after every refresh and every reviewer
+     * decision.
+     *
+     * @param properties the configuration
+     * @param entityIndex the loaded records
+     * @param entityResolution where resolved entities are published
+     * @return the running service
+     */
+    @Bean(destroyMethod = "close")
+    public EntityResolutionService entityResolutionService(
+            SieveProperties properties,
+            EntityIndex entityIndex,
+            DeduplicationIndex entityResolution) {
+        SieveProperties.ResolutionProperties config = properties.resolution();
+        String file = config.decisionsFile();
+        ResolutionDecisionStore store =
+                new FileResolutionDecisionStore(
+                        file == null || file.isBlank() ? null : java.nio.file.Path.of(file));
+        EntityResolutionService service =
+                new EntityResolutionService(
+                        entityIndex,
+                        new EntityResolver(new SimilarityDeduplicator()),
+                        store,
+                        entityResolution);
+        if (config.enabled()) {
+            service.start(config.pollSeconds());
+        }
+        return service;
+    }
+
+    @Bean
+    public MatchEngine matchEngine(
+            SieveProperties properties, DeduplicationIndex entityResolution) {
         NormalizedNameCache nameCache = new NormalizedNameCache();
         NgramIndex ngramIndex = new NgramIndex();
         EvidenceWeights weights = properties.screening().evidenceWeights();
@@ -165,13 +215,17 @@ public class SieveConfiguration {
                     weights.name(),
                     weights.values());
         }
-        return new CompositeMatchEngine(
-                List.of(
-                        new ExactMatchEngine(nameCache, ngramIndex),
-                        new FuzzyMatchEngine(nameCache, ngramIndex),
-                        new PhoneticMatchEngine(nameCache, ngramIndex),
-                        new TokenMatchEngine(nameCache, ngramIndex)),
-                weights);
+        CompositeMatchEngine engine =
+                new CompositeMatchEngine(
+                        List.of(
+                                new ExactMatchEngine(nameCache, ngramIndex),
+                                new FuzzyMatchEngine(nameCache, ngramIndex),
+                                new PhoneticMatchEngine(nameCache, ngramIndex),
+                                new TokenMatchEngine(nameCache, ngramIndex)),
+                        weights);
+        return properties.resolution().enabled()
+                ? new DeduplicatingMatchEngine(engine, entityResolution)
+                : engine;
     }
 
     /**

@@ -89,6 +89,15 @@ public final class DeduplicatingMatchEngine implements MatchEngine {
     }
 
     /**
+     * Returns the wrapped engine.
+     *
+     * @return the engine whose results are collapsed
+     */
+    public MatchEngine delegate() {
+        return delegate;
+    }
+
+    /**
      * Returns the underlying deduplication index.
      *
      * @return the dedup index, never {@code null}
