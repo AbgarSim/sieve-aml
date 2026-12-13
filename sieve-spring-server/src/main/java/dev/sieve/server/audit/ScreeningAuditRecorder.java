@@ -8,6 +8,9 @@ import dev.sieve.core.match.DeduplicatingMatchEngine;
 import dev.sieve.core.match.FieldMatch;
 import dev.sieve.core.match.MatchEngine;
 import dev.sieve.core.match.MatchResult;
+import dev.sieve.ingest.IngestionOrchestrator;
+import dev.sieve.ingest.dataset.DatasetVersion;
+import dev.sieve.ingest.dataset.DatasetVersions;
 import dev.sieve.match.CompositeMatchEngine;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -21,6 +24,7 @@ import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.info.BuildProperties;
 import org.springframework.stereotype.Component;
 
@@ -40,6 +44,7 @@ public class ScreeningAuditRecorder {
     private final EntityIndex index;
     private final ObjectMapper objectMapper;
     private final String algorithmVersion;
+    private final DatasetVersions datasetVersions;
 
     /**
      * Creates the recorder.
@@ -56,6 +61,34 @@ public class ScreeningAuditRecorder {
             MatchEngine matchEngine,
             ObjectMapper objectMapper,
             ObjectProvider<BuildProperties> buildProperties) {
+        this(trail, index, matchEngine, objectMapper, buildProperties, null);
+    }
+
+    /**
+     * Creates the recorder, naming the numbered dataset version in each record when the
+     * orchestrator keeps one.
+     *
+     * @param trail where records go
+     * @param index the screening index, read for the dataset version
+     * @param matchEngine the engine that scores screenings, named in the algorithm version
+     * @param objectMapper writes the JSON columns
+     * @param buildProperties the server's build, for its version; absent in tests
+     * @param orchestrator the ingestion orchestrator, whose dataset version log names the data
+     */
+    @Autowired
+    public ScreeningAuditRecorder(
+            AuditTrail trail,
+            EntityIndex index,
+            MatchEngine matchEngine,
+            ObjectMapper objectMapper,
+            ObjectProvider<BuildProperties> buildProperties,
+            ObjectProvider<IngestionOrchestrator> orchestrator) {
+        this.datasetVersions =
+                orchestrator == null
+                        ? null
+                        : Optional.ofNullable(orchestrator.getIfAvailable())
+                                .flatMap(IngestionOrchestrator::datasetVersions)
+                                .orElse(null);
         this.trail = Objects.requireNonNull(trail, "trail must not be null");
         this.index = Objects.requireNonNull(index, "index must not be null");
         this.objectMapper = Objects.requireNonNull(objectMapper, "objectMapper must not be null");
@@ -120,7 +153,11 @@ public class ScreeningAuditRecorder {
             String kind, UUID batchId, Caller caller, List<Screening> screenings) {
         try {
             String dataset = datasetJson();
-            String datasetVersion = AuditRecord.sha256(dataset).substring(0, 16);
+            String datasetVersion =
+                    Optional.ofNullable(datasetVersions)
+                            .flatMap(DatasetVersions::current)
+                            .map(DatasetVersion::label)
+                            .orElseGet(() -> AuditRecord.sha256(dataset).substring(0, 16));
             Instant now = Instant.now();
             List<AuditEntry> entries = new ArrayList<>(screenings.size());
             for (Screening s : screenings) {
@@ -170,6 +207,15 @@ public class ScreeningAuditRecorder {
                 "lastUpdated", stats.lastUpdated() == null ? null : stats.lastUpdated().toString());
         dataset.put("entities", stats.totalEntities());
         dataset.put("lists", bySource);
+        if (datasetVersions != null) {
+            datasetVersions
+                    .current()
+                    .ifPresent(
+                            v -> {
+                                dataset.put("version", v.number());
+                                dataset.put("contentDigest", v.contentDigest());
+                            });
+        }
         return objectMapper.writeValueAsString(dataset);
     }
 

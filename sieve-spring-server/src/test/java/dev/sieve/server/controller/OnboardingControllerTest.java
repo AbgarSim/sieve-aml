@@ -69,7 +69,9 @@ class OnboardingControllerTest {
                             dir.resolve("cases.jsonl").toString(),
                             List.of("https://sieveaml.org"),
                             10),
-                    new SieveProperties.ResolutionProperties(false, "", 30));
+                    new SieveProperties.ResolutionProperties(false, "", 30),
+                    null,
+                    null);
         }
 
         @Bean
