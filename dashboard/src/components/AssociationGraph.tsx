@@ -78,7 +78,7 @@ export function AssociationGraph({ entry, ix }: { entry: Entry; ix: Index }) {
   const [zt, setZt] = useState(d3.zoomIdentity);
   const wrap = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
-  const zoomRef = useRef<d3.ZoomBehavior<SVGSVGElement, unknown>>();
+  const zoomRef = useRef<d3.ZoomBehavior<SVGSVGElement, unknown> | undefined>(undefined);
 
   useEffect(() => { let live = true; loadGraph(ix).then(g => live && setGraph(g), e => live && setErr(String(e))); return () => { live = false; }; }, [ix]);
   useEffect(() => { loadWorld().then(setFeatures, () => setFeatures([])); }, []);

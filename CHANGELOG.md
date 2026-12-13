@@ -11,6 +11,7 @@ reconstructed afterwards from the existing code, so its dates are approximate.
 ## [Unreleased]
 
 ### Changed
+- Spring server on Spring Boot 4: controller tests use the new `WebMvcTest` package and `@MockitoBean`; Spring MVC now writes responses with Jackson 3, while the audit trail, onboarding case store and Postgres JSON columns keep a Jackson 2 `ObjectMapper` (`spring-boot-jackson2`, configured under `spring.jackson2`) so their stored JSON and the audit hash chain are unchanged; `GET /api/v1/onboarding/cases/{id}` returns the stored case JSON as written. The dashboard's two `useRef()` calls take the initial value React 19's types require.
 - Supply-chain hardening for the OpenSSF Scorecard: GitHub Actions pinned to commit hashes and Docker base images to digests, write token permissions moved to the jobs that need them, Dependabot for Maven, npm, Actions, Docker and pip, CodeQL on every push and pull request, and fast-check property tests that fuzz the dashboard's name matcher.
 - Dependencies with known vulnerabilities upgraded: Jackson 2.18.13 (all modules through the Jackson BOM), Logback 1.5.38, Apache POI 5.4.1, AssertJ 3.27.7, and in the dashboard Vite 6.4 and React Router 7.18.
 - The MCP server reports the version it was built as (from the jar's manifest) instead of a fixed 0.1.0, in `--version` and in the MCP `serverInfo`.
