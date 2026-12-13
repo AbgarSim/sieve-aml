@@ -14,6 +14,13 @@ A hosted copy runs at **`https://mcp.sieveaml.org/mcp`** (Streamable HTTP, no si
 
 It allows 60 requests a minute per address after a burst of 20. The names you screen are sent to it, though never logged (see the [privacy policy](PRIVACY.md)); for customer data, run the server yourself as below.
 
+## Try it on Glama
+
+[![Sieve sanctions screening MCP connector](https://glama.ai/mcp/connectors/org.sieveaml.mcp/sieve-sanctions-screening/badges/score.svg)](https://glama.ai/mcp/connectors/org.sieveaml.mcp/sieve-sanctions-screening)
+[![AbgarSim/sieve-aml MCP server](https://glama.ai/mcp/servers/AbgarSim/sieve-aml/badges/score.svg)](https://glama.ai/mcp/servers/AbgarSim/sieve-aml)
+
+The public server is listed on [Glama](https://glama.ai/mcp/connectors/org.sieveaml.mcp/sieve-sanctions-screening), where you can browse its tools, see its quality score and call it from the browser with the MCP Inspector before adding it to your own assistant.
+
 ## Tools
 
 All tools are read-only.
