@@ -1,7 +1,7 @@
-sphinx>=7.2
-furo>=2024.1
-sphinxcontrib-mermaid>=0.9
-sphinx-copybutton>=0.5
-sphinx-design>=0.5
-myst-parser>=2.0
-breathe>=4.35
+sphinx>=9.2.0
+furo>=2025.12.19
+sphinxcontrib-mermaid>=2.1.1
+sphinx-copybutton>=0.5.2
+sphinx-design>=0.8.0
+myst-parser>=5.2.0
+breathe>=5.1.0
