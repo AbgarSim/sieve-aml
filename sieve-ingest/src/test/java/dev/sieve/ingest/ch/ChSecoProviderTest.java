@@ -2,6 +2,9 @@ package dev.sieve.ingest.ch;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.sieve.core.model.EntityType;
+import dev.sieve.core.model.Identifier;
+import dev.sieve.core.model.IdentifierType;
 import dev.sieve.core.model.Relation;
 import dev.sieve.core.model.RelationType;
 import dev.sieve.core.model.SanctionedEntity;
@@ -59,5 +62,45 @@ class ChSecoProviderTest {
                                 null,
                                 null,
                                 null));
+    }
+
+    @Test
+    void shouldTypeAVesselObjectAsAVesselWithItsImoNumberWhenTheListWritesItAsAnObject() {
+        String xml =
+                """
+                <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+                <swiss-sanctions-list list-type="whole-list" date="2026-12-13">
+                  <target ssid="135854">
+                    <sanctions-set-id>135853</sanctions-set-id>
+                    <foreign-identifier>LYe.006</foreign-identifier>
+                    <object object-type="vessel">
+                      <identity ssid="135856" main="true">
+                        <name ssid="135857" name-type="primary-name" quality="good" lang="eng">
+                          <name-part order="1" name-part-type="whole-name"><value>Avax</value></name-part>
+                        </name>
+                      </identity>
+                      <other-information ssid="138655">IMO: 9058713. Listed pursuant to paragraphs 10(a) of resolution 2146 (2014).</other-information>
+                    </object>
+                  </target>
+                </swiss-sanctions-list>
+                """;
+
+        List<SanctionedEntity> entities =
+                new ChSecoProvider(URI.create("https://localhost/test"))
+                        .parseResponse(xml.strip().getBytes(StandardCharsets.UTF_8));
+
+        assertThat(entities).hasSize(1);
+        assertThat(entities.get(0).entityType()).isEqualTo(EntityType.VESSEL);
+        assertThat(entities.get(0).primaryName().fullName()).isEqualTo("Avax");
+        assertThat(entities.get(0).identifiers())
+                .containsExactly(new Identifier(IdentifierType.IMO_NUMBER, "9058713", null, null));
+    }
+
+    @Test
+    void shouldTypeObjectsByTheirObjectType() {
+        assertThat(ChSecoProvider.objectType("vessel")).isEqualTo(EntityType.VESSEL);
+        assertThat(ChSecoProvider.objectType("aircraft")).isEqualTo(EntityType.AIRCRAFT);
+        assertThat(ChSecoProvider.objectType("other")).isEqualTo(EntityType.ENTITY);
+        assertThat(ChSecoProvider.objectType(null)).isEqualTo(EntityType.ENTITY);
     }
 }
