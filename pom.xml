@@ -76,7 +76,7 @@
         <jackson.version>2.18.13</jackson.version>
         <poi.version>6.0.1</poi.version>
         <pdfbox.version>3.0.5</pdfbox.version>
-        <icu4j.version>78.3</icu4j.version>
+        <icu4j.version>79.1</icu4j.version>
         <beam.version>2.76.0</beam.version>
 
         <!-- Test dependency versions -->
