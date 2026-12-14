@@ -162,7 +162,14 @@ public class ScreeningReplayer {
      */
     public Replay replay(AuditRecord rec) {
         AuditEntry e = rec.entry();
-        if (!Set.of("NAME", "BATCH_NAME", "IDENTIFIER", "ADDRESS", "WALLET", "ONBOARDING")
+        if (!Set.of(
+                        "NAME",
+                        "BATCH_NAME",
+                        "IDENTIFIER",
+                        "ADDRESS",
+                        "WALLET",
+                        "ONBOARDING",
+                        "MONITORING")
                 .contains(e.kind())) {
             return Replay.refused(
                     rec, "Re-running " + e.kind() + " screenings is not supported yet");

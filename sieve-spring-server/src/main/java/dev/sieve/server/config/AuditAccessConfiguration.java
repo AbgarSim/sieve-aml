@@ -6,7 +6,10 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-/** Puts the audit endpoints behind their read token. */
+/**
+ * Puts the audit trail and the monitored portfolio behind the bearer token {@code
+ * sieve.audit.read-token}: both hold customer data.
+ */
 @Configuration
 public class AuditAccessConfiguration implements WebMvcConfigurer {
 
@@ -24,6 +27,10 @@ public class AuditAccessConfiguration implements WebMvcConfigurer {
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(new AuditAccessInterceptor(properties))
-                .addPathPatterns("/api/v1/audit", "/api/v1/audit/**");
+                .addPathPatterns(
+                        "/api/v1/audit",
+                        "/api/v1/audit/**",
+                        "/api/v1/monitoring",
+                        "/api/v1/monitoring/**");
     }
 }
