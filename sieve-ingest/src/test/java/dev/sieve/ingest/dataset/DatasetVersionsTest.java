@@ -44,6 +44,21 @@ class DatasetVersionsTest {
     }
 
     @Test
+    void shouldGiveTheSameContentDigestForTheSameRecords() {
+        EntityIndex index = new InMemoryEntityIndex();
+        DatasetVersions versions = new DatasetVersions(null);
+        versions.baseline(index);
+        index.replaceSource(
+                ListSource.OFAC_SDN,
+                List.of(entity("A", "Ivan Petrov", Instant.EPOCH), entity("B", "Olga", null)));
+        DatasetVersion v = versions.record(index, List.of(ListSource.OFAC_SDN)).orElseThrow();
+
+        assertThat(DatasetVersions.contentDigestOf(index.all())).isEqualTo(v.contentDigest());
+        assertThat(DatasetVersions.contentDigestOf(List.of(entity("A", "Ivan Petrov", null))))
+                .isNotEqualTo(v.contentDigest());
+    }
+
+    @Test
     void shouldContinueNumberingAfterRestart() {
         Path file = dir.resolve("versions.jsonl");
         EntityIndex index = new InMemoryEntityIndex();
