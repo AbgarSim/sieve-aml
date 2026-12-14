@@ -33,7 +33,19 @@ public record SieveProperties(
         @Valid @DefaultValue AuditProperties audit,
         @Valid @DefaultValue MonitoringProperties monitoring,
         @Valid @DefaultValue DecisionProperties decisions,
-        @Valid @DefaultValue QualityProperties quality) {
+        @Valid @DefaultValue QualityProperties quality,
+        @Valid @DefaultValue PrivacyProperties privacy) {
+
+    /**
+     * Personal data rules (roadmap 4.6).
+     *
+     * @param accessLog whether each response holding a PEP or relative record is logged on {@code
+     *     dev.sieve.personal-data.access}
+     * @param removalsFile a file of this deployment's own removals, in the format of the shipped
+     *     {@code removals.tsv}, applied on top of it; empty for none
+     */
+    public record PrivacyProperties(
+            @DefaultValue("true") boolean accessLog, @DefaultValue("") String removalsFile) {}
 
     /**
      * Data quality checks (roadmap 4.5), run on every list each dataset version changes. Each limit

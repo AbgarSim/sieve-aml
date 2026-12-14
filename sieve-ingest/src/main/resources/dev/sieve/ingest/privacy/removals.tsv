@@ -1,0 +1,7 @@
+# Records removed at the request of the person they describe (roadmap 4.6).
+# See docs/personal-data.rst. One record per line, tab-separated:
+#   list<TAB>record id<TAB>date removed (YYYY-MM-DD)<TAB>ground
+# Grounds: erasure (GDPR Art. 17 request), objection (Art. 21), inaccurate, no-longer-pep.
+# Only records that are PEP or relative entries and nothing else can be removed: official
+# sanctions, wanted, debarment and crime listings stay. Never write a name or a reason in
+# words here; the id is enough, and this file is public.
