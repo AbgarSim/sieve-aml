@@ -86,6 +86,7 @@ Supported Sanctions Lists
    cli/index
    algorithms/index
    behavioural-risk
+   personal-data
    architecture/index
    performance/index
    java-api/index

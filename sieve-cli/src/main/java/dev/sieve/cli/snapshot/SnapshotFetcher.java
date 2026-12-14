@@ -3,6 +3,7 @@ package dev.sieve.cli.snapshot;
 import dev.sieve.core.model.ListSource;
 import dev.sieve.core.model.SanctionedEntity;
 import dev.sieve.ingest.ListProvider;
+import dev.sieve.ingest.privacy.Removals;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -86,7 +87,7 @@ public final class SnapshotFetcher {
         }
         Instant start = Instant.now();
         try {
-            List<SanctionedEntity> entities = provider.fetch();
+            List<SanctionedEntity> entities = Removals.standard().apply(source, provider.fetch());
             Duration duration = Duration.between(start, Instant.now());
             log.info(
                     "Provider fetched [source={}, entities={}, duration={}ms]",
