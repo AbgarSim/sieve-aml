@@ -98,7 +98,8 @@ A refresh keeps the previously loaded records of a list, and raises an alert, wh
 * the fetch returns no records while the list had some, or loses more than
   ``sieve.alerts.max-drop-share`` of a list's records (default 0.5, that is half) on a list of at
   least ``sieve.alerts.min-records`` records (default 20) (``SHARP_DROP``). A genuine large
-  delisting is then loaded only after the limit is raised or the list is reloaded by hand.
+  delisting is then loaded only after the limit is raised or the list is reloaded by hand;
+* the records were loaded but fail a data quality check (``QUALITY_FAILED``, see below).
 
 ``GET /api/v1/alerts`` lists the most recent 200 alerts since the server started, newest first:
 
@@ -119,6 +120,62 @@ When ``sieve.alerts.webhook-url`` is set, each alert is also posted there as the
 (``Content-Type: application/json``). Delivery is best effort: a failed post is logged and not
 retried.
 
+Data quality
+------------
+
+Every dataset version is published with a quality report for each list it changed (roadmap 4.5).
+The checks look for what makes screening on a list less reliable:
+
+.. list-table::
+   :header-rows: 1
+
+   * - Check
+     - Fails when
+   * - ``records``
+     - the list holds no record
+   * - ``unusable-name``
+     - more than ``sieve.quality.unusable-name`` (1%) of records have a blank primary name or one
+       without a letter, such as ``18``
+   * - ``duplicate-id``
+     - two records share an id
+   * - ``bad-birth-date``
+     - more than ``sieve.quality.bad-birth-date`` (1%) of dates of birth lie in the future or
+       before 1880
+   * - ``unresolved-country``
+     - more than ``sieve.quality.unresolved-country`` (5%) of nationality, citizenship and address
+       country values resolve to no country (lists write some places as regions or former
+       countries, hence the higher limit)
+
+Each check reports its count, the number of values it looked at, the share, the limit and up to
+five failing examples. A report also gives completeness for information: the share of
+individuals with a date of birth, and of records with a country, an identifier or an alias. A
+list that fails a check is still loaded, and a ``QUALITY_FAILED`` alert goes to
+``GET /api/v1/alerts`` and the alert webhook. On its first start with stored data the server
+checks every list once.
+
+``GET /api/v1/quality`` gives each list's latest report and whether all pass;
+``GET /api/v1/datasets/{number}/quality`` gives the reports published with one version.
+
+.. code-block:: json
+
+   {
+     "passed": false,
+     "failing": ["UN_CONSOLIDATED"],
+     "lists": [
+       {
+         "source": "UN_CONSOLIDATED", "version": 42, "checkedAt": "2026-12-14T02:31:05Z",
+         "records": 1002, "passed": false,
+         "checks": [
+           {"name": "unresolved-country",
+            "description": "Nationality, citizenship or address country that resolves to no country",
+            "count": 61, "total": 980, "share": 0.0622, "limit": 0.05, "passed": false,
+            "examples": ["Kashmir", "Netherlands Antilles"]}
+         ],
+         "completeness": {"dateOfBirth": 0.91, "country": 0.88, "identifier": 0.64, "alias": 0.77}
+       }
+     ]
+   }
+
 Configuration
 -------------
 
@@ -131,3 +188,7 @@ Configuration
        webhook-url: ""                     # e.g. a Slack or Teams incoming webhook
        max-drop-share: 0.5                 # 1.0 turns the drop check off
        min-records: 20
+     quality:                              # highest share of failing values that still passes
+       unusable-name: 0.01
+       bad-birth-date: 0.01
+       unresolved-country: 0.05
