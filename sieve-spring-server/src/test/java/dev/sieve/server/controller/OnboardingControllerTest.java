@@ -85,6 +85,7 @@ class OnboardingControllerTest {
                     null,
                     null,
                     null,
+                    null,
                     null);
         }
 
