@@ -7,6 +7,7 @@ import dev.sieve.core.model.SanctionedEntity;
 import dev.sieve.core.provenance.ProvenanceStamper;
 import dev.sieve.ingest.dataset.DatasetVersion;
 import dev.sieve.ingest.dataset.DatasetVersions;
+import dev.sieve.ingest.privacy.Removals;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.EnumMap;
@@ -43,6 +44,7 @@ public final class IngestionOrchestrator {
     private volatile double maxDropShare = DEFAULT_MAX_DROP_SHARE;
     private volatile int dropGuardMinimum = DEFAULT_DROP_GUARD_MINIMUM;
     private volatile DatasetVersions datasetVersions;
+    private volatile Removals removals = Removals.standard();
 
     /** A fetch with fewer than half the records the list had is not loaded, by default. */
     public static final double DEFAULT_MAX_DROP_SHARE = 0.5;
@@ -85,6 +87,18 @@ public final class IngestionOrchestrator {
         }
         this.maxDropShare = maxDropShare;
         this.dropGuardMinimum = Math.max(0, minimum);
+        return this;
+    }
+
+    /**
+     * Replaces the shipped removal list (roadmap 4.6), for example with one that also holds a
+     * deployment's own removals.
+     *
+     * @param removals the records to leave out of every fetch
+     * @return this orchestrator
+     */
+    public IngestionOrchestrator withRemovals(Removals removals) {
+        this.removals = Objects.requireNonNull(removals, "removals must not be null");
         return this;
     }
 
@@ -244,7 +258,11 @@ public final class IngestionOrchestrator {
                                 Instant providerStart = Instant.now();
                                 try {
                                     List<SanctionedEntity> entities =
-                                            stamp(index, provider, provider.fetch(), Instant.now());
+                                            stamp(
+                                                    index,
+                                                    provider,
+                                                    removals.apply(source, provider.fetch()),
+                                                    Instant.now());
                                     int previous = index.findBySource(source).size();
                                     checkDrop(source, previous, entities.size());
                                     int removed = replaceSource(index, source, entities);

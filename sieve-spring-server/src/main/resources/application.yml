@@ -70,6 +70,9 @@ sieve:
     unusable-name: 0.01
     bad-birth-date: 0.01
     unresolved-country: 0.05
+  privacy:
+    access-log: true             # log who reads PEP and relative records
+    removals-file: ${SIEVE_REMOVALS_FILE:}
   address:
     libpostal-enabled: false
     libpostal-data-dir: /opt/libpostal-data
