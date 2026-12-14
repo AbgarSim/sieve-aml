@@ -27,6 +27,9 @@ The Spring server stores every screening in the PostgreSQL table ``screening_aud
      - ``POST /api/v1/screen/wallet`` (threshold 1.0: an exact lookup)
    * - ``ONBOARDING``
      - ``POST /api/v1/onboarding/screen``; the result is the whole scan response, case id included
+   * - ``MONITORING``
+     - a monitored customer screened when added (``PUT /api/v1/monitoring/customers/{reference}``)
+       or re-screened after a dataset change; the records of one run share a ``batchId``
 
 A record holds:
 
@@ -153,6 +156,81 @@ after the business relationship ends under the EU AML rules.
    Someone with full rights on the database can still disable the triggers. The hash chain is
    what shows that happened: keep the ``headHash`` that ``verify`` returns somewhere outside the
    database from time to time.
+
+Ongoing monitoring of customers
+-------------------------------
+
+A customer screened once can be listed tomorrow. The Spring server keeps a portfolio of customers
+and re-screens all of them whenever a list refresh records a new dataset version, then reports
+what changed for each customer (roadmap 4.3). The endpoints hold customer names, so they sit
+behind the same bearer token as the audit trail.
+
+.. list-table::
+   :header-rows: 1
+
+   * - Endpoint
+     - What it does
+   * - ``PUT /api/v1/monitoring/customers/{reference}``
+     - Adds a customer under your own reference with a normal screening request (name, date of
+       birth, country, identifiers, threshold...), screens it now and returns its hits: ``201``
+       when added, ``200`` when an existing customer's request was replaced.
+   * - ``GET /api/v1/monitoring/customers/{reference}``
+     - The customer, its request and the hits it has now.
+   * - ``GET /api/v1/monitoring/customers?after=&limit=``
+     - Lists customers in reference order; pass ``next`` as ``after`` for the next page.
+   * - ``DELETE /api/v1/monitoring/customers/{reference}``
+     - Stops monitoring; the customer's logged changes and audit records stay.
+   * - ``GET /api/v1/monitoring/events?reference=&after=&limit=``
+     - The change log, oldest first. Poll with ``after`` set to the last ``next`` to get only
+       what is new.
+   * - ``POST /api/v1/monitoring/run``
+     - Re-screens every customer now and returns the run.
+   * - ``GET /api/v1/monitoring/status``
+     - Portfolio size, settings and the last run.
+
+**What counts as a change.** Each customer's current hits are stored with a digest of the listed
+record. After a re-screen a hit is ``NEW`` (the customer did not match the record before),
+``CHANGED`` (still a hit, but the list changed the record, for example a new alias or program) or
+``REMOVED`` (no longer a hit, for example after a delisting). A score that moves while the record
+stays the same is not a change. Every change goes to the append-only ``monitoring_event`` table
+with the run, the dataset version and the audit record of the screening that found it.
+
+**Audit trail.** Every screening of a monitored customer is stored in the audit trail as kind
+``MONITORING`` with the customer's reference: on add with the caller's ``X-Sieve-Actor``, in a
+run with actor ``sieve-monitoring`` and the run id as ``batchId``. These records can be re-run
+with ``POST /api/v1/audit/{auditId}/replay`` like a name screening.
+
+**Webhook.** Set ``sieve.monitoring.webhook-url`` (``SIEVE_MONITORING_WEBHOOK_URL``) and each run
+that found changes is posted as JSON. Runs without changes post nothing; a customer being added
+posts nothing either, since the caller already has the hits. More than 500 changes are split into
+several posts with ``part`` and ``parts``.
+
+.. code-block:: json
+
+   {
+     "text": "Sieve monitoring: 1 change for 1 customer at v42:9f1c0a7d3e5b2a10",
+     "runId": "e914d8a8-2103-4a7e-abc7-b2bd69cad054",
+     "cause": "DATASET",
+     "datasetVersion": "v42:9f1c0a7d3e5b2a10",
+     "screened": 1250,
+     "changes": [
+       {"id": 311, "at": "2026-12-14T03:12:09Z", "cause": "DATASET", "reference": "CUST-1",
+        "change": "NEW", "list": "OFAC_SDN", "entityId": "36735", "name": "PETROV, Ivan",
+        "score": 0.97, "datasetVersion": "v42:9f1c0a7d3e5b2a10",
+        "auditId": "dc2efcb2-b1cd-464e-942e-3a6c2ae2e5cb"}
+     ]
+   }
+
+.. code-block:: yaml
+
+   sieve:
+     monitoring:
+       enabled: true          # re-screen after every new dataset version
+       webhook-url: ${SIEVE_MONITORING_WEBHOOK_URL:}
+
+Runs happen one at a time on a background thread; versions recorded while a run is waiting share
+it. Each run re-screens the whole portfolio, which takes about as long as screening each customer
+once.
 
 Audit events in the library and Vert.x server
 ---------------------------------------------

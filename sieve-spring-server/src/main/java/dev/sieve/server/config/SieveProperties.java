@@ -28,7 +28,19 @@ public record SieveProperties(
         @Valid @DefaultValue ResolutionProperties resolution,
         @Valid @DefaultValue DatasetProperties datasets,
         @Valid @DefaultValue AlertProperties alerts,
-        @Valid @DefaultValue AuditProperties audit) {
+        @Valid @DefaultValue AuditProperties audit,
+        @Valid @DefaultValue MonitoringProperties monitoring) {
+
+    /**
+     * Ongoing monitoring of customer portfolios (roadmap 4.3): stored customers are re-screened
+     * after every dataset change.
+     *
+     * @param enabled whether customers are re-screened when a new dataset version is recorded
+     * @param webhookUrl URL each run's new, changed and removed hits are posted to as JSON; empty
+     *     for none (changes are still listed at {@code GET /api/v1/monitoring/events})
+     */
+    public record MonitoringProperties(
+            @DefaultValue("true") boolean enabled, @DefaultValue("") String webhookUrl) {}
 
     /**
      * The screening audit trail (roadmap 4.1).
