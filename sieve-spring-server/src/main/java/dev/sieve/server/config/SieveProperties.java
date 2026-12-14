@@ -32,7 +32,21 @@ public record SieveProperties(
         @Valid @DefaultValue AlertProperties alerts,
         @Valid @DefaultValue AuditProperties audit,
         @Valid @DefaultValue MonitoringProperties monitoring,
-        @Valid @DefaultValue DecisionProperties decisions) {
+        @Valid @DefaultValue DecisionProperties decisions,
+        @Valid @DefaultValue QualityProperties quality) {
+
+    /**
+     * Data quality checks (roadmap 4.5), run on every list each dataset version changes. Each limit
+     * is the highest share of failing values a list may have and still pass.
+     *
+     * @param unusableName records whose primary name is blank or has no letter
+     * @param badBirthDate dates of birth in the future or before 1880
+     * @param unresolvedCountry country values that resolve to no country
+     */
+    public record QualityProperties(
+            @DefaultValue("0.01") @DecimalMin("0.0") @DecimalMax("1.0") double unusableName,
+            @DefaultValue("0.01") @DecimalMin("0.0") @DecimalMax("1.0") double badBirthDate,
+            @DefaultValue("0.05") @DecimalMin("0.0") @DecimalMax("1.0") double unresolvedCountry) {}
 
     /**
      * Alert handling (roadmap 4.4): decisions that confirm or clear a hit.

@@ -151,6 +151,16 @@ public final class IngestionOrchestrator {
         return providers.stream().map(ListProvider::source).toList();
     }
 
+    /**
+     * Raises an alert found outside a fetch, such as a failed data quality check: it is kept with
+     * the recent alerts and passed to every alert listener.
+     *
+     * @param alert the alert
+     */
+    public void raise(IngestionAlert alert) {
+        alert(Objects.requireNonNull(alert, "alert must not be null"));
+    }
+
     private void alert(IngestionAlert alert) {
         recentAlerts.addFirst(alert);
         while (recentAlerts.size() > KEPT_ALERTS) {

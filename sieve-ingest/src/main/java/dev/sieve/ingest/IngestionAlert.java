@@ -6,7 +6,8 @@ import java.util.Objects;
 
 /**
  * Something about a list fetch that an operator should look at. The list's previous records stay
- * loaded whenever an alert is raised.
+ * loaded when a fetch fails or drops sharply; a quality alert is raised on records that were
+ * loaded.
  *
  * @param source the list
  * @param kind what happened
@@ -28,7 +29,9 @@ public record IngestionAlert(
         /** The fetch or the parse failed. */
         FETCH_FAILED,
         /** The fetch returned far fewer records than the list had, or none. */
-        SHARP_DROP
+        SHARP_DROP,
+        /** The list's records failed a data quality check (roadmap 4.5); they are loaded. */
+        QUALITY_FAILED
     }
 
     /**

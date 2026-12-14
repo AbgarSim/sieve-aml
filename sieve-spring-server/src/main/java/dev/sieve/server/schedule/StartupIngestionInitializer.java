@@ -6,8 +6,10 @@ import dev.sieve.ingest.dataset.DatasetVersion;
 import dev.sieve.ingest.dataset.DatasetVersions;
 import dev.sieve.server.persistence.EntityRevisionStore;
 import dev.sieve.server.persistence.PersistentEntityIndex;
+import dev.sieve.server.quality.QualityChecker;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
@@ -28,14 +30,17 @@ public class StartupIngestionInitializer {
     private final IngestionOrchestrator orchestrator;
     private final PersistentEntityIndex entityIndex;
     private final EntityRevisionStore revisions;
+    private final ObjectProvider<QualityChecker> quality;
 
     public StartupIngestionInitializer(
             IngestionOrchestrator orchestrator,
             PersistentEntityIndex entityIndex,
-            EntityRevisionStore revisions) {
+            EntityRevisionStore revisions,
+            ObjectProvider<QualityChecker> quality) {
         this.orchestrator = orchestrator;
         this.entityIndex = entityIndex;
         this.revisions = revisions;
+        this.quality = quality;
         // Keep the records of every dataset version so past screenings can be re-run.
         orchestrator.onDatasetVersion(revisions::record);
     }
@@ -55,6 +60,14 @@ public class StartupIngestionInitializer {
                 revisions.seedIfEmpty(entityIndex.all(), version);
             } catch (RuntimeException e) {
                 log.error("Seeding record revisions failed", e);
+            }
+            QualityChecker checker = quality.getIfAvailable();
+            if (checker != null) {
+                try {
+                    checker.checkAllIfEmpty(version, entityIndex);
+                } catch (RuntimeException e) {
+                    log.error("First quality checks failed", e);
+                }
             }
             return;
         }
