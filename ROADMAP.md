@@ -11,7 +11,7 @@ milestones that are partly built say what exists under **Progress**, with the pu
 
 *Status checked against `main` on 13 December 2026: phase 1 is complete, phase 2 is complete
 (2.1 to 2.9), and parts of phases 3 and 4 were built ahead of order
-(3.1, 3.2, 3.5, 3.7 and 4.1 to 4.4 done; 4.5 and 4.7 partly built).*
+(3.1, 3.2, 3.5, 3.7 and 4.1 to 4.5 done; 4.7 partly built).*
 
 | Phase | Focus | Gate |
 | --- | --- | --- |
@@ -186,11 +186,12 @@ ongoing monitoring of customers, and a record of how every alert was handled.
   customer reference, with an optional second reviewer; a clearance in force stops the hit
   alerting in screenings and monitoring until the list changes the record, and every decision is
   in the audit trail. A hit can also get an advisory second opinion on the site (#116).
-- [ ] 4.5 Data quality report: per-source checks (missing names, bad dates, unresolved countries)
+- [x] 4.5 Data quality report: per-source checks (missing names, bad dates, unresolved countries)
   published with each dataset version.
-  **Progress:** the site's Quality section shows field completeness, names by script, identifiers
-  by type and unresolved countries, rebuilt every night. Missing: checks per source with a pass or
-  fail.
+  Done: the Spring server checks every list a dataset version changes (unusable names, duplicate
+  ids, impossible dates of birth, unresolved countries) against set limits, stores each report
+  with the version, serves them at `/api/v1/quality` and raises a list alert when a list fails.
+  The site's Quality section keeps showing field completeness and unresolved countries nightly.
 - [ ] 4.6 Personal data rules: PEP and relative data covers people who are not sanctioned, so it
   gets a stated legal basis, a retention policy, a removal-request process and access logging.
 - [ ] 4.7 Source licences: each source's licence and attribution is recorded and shown on entity
