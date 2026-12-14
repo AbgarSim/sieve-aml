@@ -14,6 +14,7 @@ import dev.sieve.ingest.dataset.DatasetVersions;
 import dev.sieve.match.CompositeMatchEngine;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -160,12 +161,33 @@ public class ScreeningAuditRecorder {
      */
     public List<UUID> recordAll(
             String kind, UUID batchId, Caller caller, List<Screening> screenings) {
+        return recordEach(
+                kind, batchId, Collections.nCopies(screenings.size(), caller), screenings);
+    }
+
+    /**
+     * Records screenings made for different callers, such as one monitoring run over many
+     * customers, in one transaction.
+     *
+     * @param kind what was screened, for example {@code MONITORING}
+     * @param batchId shared by all records, or {@code null}
+     * @param callers who asked and their reference, one per screening
+     * @param screenings the screenings
+     * @return the record ids in the same order, or an empty list when they could not be stored
+     */
+    public List<UUID> recordEach(
+            String kind, UUID batchId, List<Caller> callers, List<Screening> screenings) {
+        if (callers.size() != screenings.size()) {
+            throw new IllegalArgumentException("one caller is needed per screening");
+        }
         try {
             String dataset = datasetJson();
             String datasetVersion = datasetVersion(dataset);
             Instant now = Instant.now();
             List<AuditEntry> entries = new ArrayList<>(screenings.size());
-            for (Screening s : screenings) {
+            for (int i = 0; i < screenings.size(); i++) {
+                Screening s = screenings.get(i);
+                Caller caller = callers.get(i);
                 Double top =
                         s.results().stream()
                                 .mapToDouble(MatchResult::score)
