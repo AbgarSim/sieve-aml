@@ -7,7 +7,7 @@ import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /**
- * Puts the audit trail and the monitored portfolio behind the bearer token {@code
+ * Puts the audit trail, the monitored portfolio and hit decisions behind the bearer token {@code
  * sieve.audit.read-token}: both hold customer data.
  */
 @Configuration
@@ -31,6 +31,8 @@ public class AuditAccessConfiguration implements WebMvcConfigurer {
                         "/api/v1/audit",
                         "/api/v1/audit/**",
                         "/api/v1/monitoring",
-                        "/api/v1/monitoring/**");
+                        "/api/v1/monitoring/**",
+                        "/api/v1/decisions",
+                        "/api/v1/decisions/**");
     }
 }

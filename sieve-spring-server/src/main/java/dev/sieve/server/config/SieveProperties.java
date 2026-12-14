@@ -7,7 +7,9 @@ import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
@@ -29,7 +31,29 @@ public record SieveProperties(
         @Valid @DefaultValue DatasetProperties datasets,
         @Valid @DefaultValue AlertProperties alerts,
         @Valid @DefaultValue AuditProperties audit,
-        @Valid @DefaultValue MonitoringProperties monitoring) {
+        @Valid @DefaultValue MonitoringProperties monitoring,
+        @Valid @DefaultValue DecisionProperties decisions) {
+
+    /**
+     * Alert handling (roadmap 4.4): decisions that confirm or clear a hit.
+     *
+     * @param secondReview which decisions a second person must approve before they apply: {@code
+     *     none}, {@code cleared} (clearances only) or {@code all}
+     */
+    public record DecisionProperties(
+            @DefaultValue("none") @Pattern(regexp = "(?i)none|cleared|all") String secondReview) {
+
+        /**
+         * Whether a decision of this kind needs a second reviewer.
+         *
+         * @param decision {@code CONFIRMED} or {@code CLEARED}
+         * @return {@code true} when it does
+         */
+        public boolean needsReview(String decision) {
+            String mode = secondReview == null ? "none" : secondReview.toLowerCase(Locale.ROOT);
+            return mode.equals("all") || (mode.equals("cleared") && "CLEARED".equals(decision));
+        }
+    }
 
     /**
      * Ongoing monitoring of customer portfolios (roadmap 4.3): stored customers are re-screened

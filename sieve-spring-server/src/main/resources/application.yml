@@ -64,6 +64,8 @@ sieve:
   monitoring:
     enabled: true
     webhook-url: ${SIEVE_MONITORING_WEBHOOK_URL:}
+  decisions:
+    second-review: ${SIEVE_SECOND_REVIEW:none}   # none, cleared or all
   address:
     libpostal-enabled: false
     libpostal-data-dir: /opt/libpostal-data

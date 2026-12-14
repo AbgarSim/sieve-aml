@@ -15,6 +15,10 @@ import java.util.List;
  *     name
  * @param evidence how each fact beyond the name compared with the record; present only when the
  *     request gave such facts
+ * @param resolvedId id of the resolved entity this record belongs to
+ * @param otherListings the same party's records on other lists
+ * @param decision the decision in force on this hit for the customer named in {@code
+ *     X-Sieve-Reference}; absent when there is none
  */
 @Schema(description = "A single match result from screening")
 public record MatchResultDto(
@@ -53,4 +57,64 @@ public record MatchResultDto(
                                 "The same party's records on other lists; results are"
                                         + " collapsed to the best-scoring record per entity",
                         nullable = true)
-                List<ListingDto> otherListings) {}
+                List<ListingDto> otherListings,
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+                @Schema(
+                        description =
+                                "The decision in force on this hit for the customer named in"
+                                        + " X-Sieve-Reference; absent when there is none",
+                        nullable = true)
+                HitDecisionDto decision) {
+
+    /**
+     * Creates a result without a decision.
+     *
+     * @param entity the matched record
+     * @param score the score
+     * @param matchedField the field that matched
+     * @param matchAlgorithm the algorithm
+     * @param nameScore the name's own score, or {@code null}
+     * @param evidence the evidence, or {@code null}
+     * @param resolvedId the resolved entity's id, or {@code null}
+     * @param otherListings the party's other records
+     */
+    public MatchResultDto(
+            EntityDto entity,
+            double score,
+            String matchedField,
+            String matchAlgorithm,
+            Double nameScore,
+            List<FieldMatchDto> evidence,
+            String resolvedId,
+            List<ListingDto> otherListings) {
+        this(
+                entity,
+                score,
+                matchedField,
+                matchAlgorithm,
+                nameScore,
+                evidence,
+                resolvedId,
+                otherListings,
+                null);
+    }
+
+    /**
+     * Returns this result with the decision in force on it.
+     *
+     * @param decision the decision
+     * @return the result
+     */
+    public MatchResultDto withDecision(HitDecisionDto decision) {
+        return new MatchResultDto(
+                entity,
+                score,
+                matchedField,
+                matchAlgorithm,
+                nameScore,
+                evidence,
+                resolvedId,
+                otherListings,
+                decision);
+    }
+}
