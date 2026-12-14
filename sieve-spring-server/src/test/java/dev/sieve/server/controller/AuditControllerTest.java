@@ -7,6 +7,7 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.asyncDispatch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -17,6 +18,7 @@ import dev.sieve.server.audit.AuditEntry;
 import dev.sieve.server.audit.AuditRecord;
 import dev.sieve.server.audit.AuditTrail;
 import dev.sieve.server.audit.ChainVerification;
+import dev.sieve.server.audit.ScreeningReplayer;
 import dev.sieve.server.config.SieveProperties;
 import java.time.Instant;
 import java.util.List;
@@ -39,6 +41,7 @@ class AuditControllerTest {
 
     @MockitoBean private AuditTrail trail;
     @MockitoBean private SieveProperties properties;
+    @MockitoBean private ScreeningReplayer replayer;
 
     @BeforeEach
     void setUp() {
@@ -169,6 +172,37 @@ class AuditControllerTest {
         mockMvc.perform(get("/api/v1/audit/export").header("Authorization", "Bearer "))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.error").exists());
+    }
+
+    @Test
+    void shouldReplayAStoredScreening() throws Exception {
+        AuditRecord rec = record(1, "John Doe");
+        when(trail.find(rec.entry().id())).thenReturn(Optional.of(rec));
+        when(replayer.replay(rec))
+                .thenReturn(
+                        new ScreeningReplayer.Replay(
+                                rec.entry().id().toString(),
+                                "NAME",
+                                "John Doe",
+                                "v3:abcdef0123456789",
+                                true,
+                                null,
+                                true,
+                                10,
+                                "a",
+                                "a",
+                                true,
+                                List.of(),
+                                List.of()));
+
+        mockMvc.perform(
+                        post("/api/v1/audit/" + rec.entry().id() + "/replay")
+                                .header("Authorization", "Bearer " + TOKEN))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.datasetReproduced").value(true))
+                .andExpect(jsonPath("$.sameResults").value(true));
+        mockMvc.perform(post("/api/v1/audit/" + rec.entry().id() + "/replay"))
+                .andExpect(status().isUnauthorized());
     }
 
     @Test

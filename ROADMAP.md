@@ -11,7 +11,7 @@ milestones that are partly built say what exists under **Progress**, with the pu
 
 *Status checked against `main` on 13 December 2026: phase 1 is complete, phase 2 is complete
 (2.1 to 2.9), and parts of phases 3 and 4 were built ahead of order
-(3.1, 3.2, 3.5, 3.7 and 4.1 done; 4.3, 4.4, 4.5 and 4.7 partly built).*
+(3.1, 3.2, 3.5, 3.7 and 4.1 done; 4.2, 4.3, 4.4, 4.5 and 4.7 partly built).*
 
 | Phase | Focus | Gate |
 | --- | --- | --- |
@@ -170,6 +170,10 @@ ongoing monitoring of customers, and a record of how every alert was handled.
   past a set retention period are removed by a daily purge that keeps the chain verifiable. The
   Vert.x server only logs screenings; it gets the trail, or is retired, under 3.3.
 - [ ] 4.2 Reproducible results: any past screening can be re-run against the dataset version it used.
+  **Progress:** the Spring server keeps every record revision per dataset version, and
+  `POST /api/v1/audit/{id}/replay` rebuilds the version a screening used, checks it against the
+  version's content digest and re-runs name, batch and identifier screenings with a comparison.
+  Missing: address, wallet and onboarding re-runs.
 - [ ] 4.3 Ongoing monitoring: customer portfolios are re-screened against each delta, and new or
   changed hits go to a webhook.
   **Progress:** the site's Daily rescreen screens an uploaded customer file and marks new hits

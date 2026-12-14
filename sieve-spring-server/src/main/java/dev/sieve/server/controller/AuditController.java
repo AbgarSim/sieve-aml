@@ -5,6 +5,7 @@ import dev.sieve.server.audit.AuditRecord;
 import dev.sieve.server.audit.AuditTrail;
 import dev.sieve.server.audit.AuditTrail.AuditFilter;
 import dev.sieve.server.audit.ChainVerification;
+import dev.sieve.server.audit.ScreeningReplayer;
 import dev.sieve.server.dto.AuditPageDto;
 import dev.sieve.server.dto.AuditRecordDto;
 import io.swagger.v3.oas.annotations.Operation;
@@ -25,6 +26,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -42,16 +44,42 @@ public class AuditController {
 
     private final AuditTrail trail;
     private final ObjectMapper objectMapper;
+    private final ScreeningReplayer replayer;
 
     /**
      * Creates the controller.
      *
      * @param trail the audit trail
      * @param objectMapper writes the export lines
+     * @param replayer re-runs a stored screening against the data it used
      */
-    public AuditController(AuditTrail trail, ObjectMapper objectMapper) {
+    public AuditController(
+            AuditTrail trail, ObjectMapper objectMapper, ScreeningReplayer replayer) {
         this.trail = trail;
         this.objectMapper = objectMapper;
+        this.replayer = replayer;
+    }
+
+    /**
+     * Re-runs a stored screening against the dataset version it used.
+     *
+     * @param id the auditId
+     * @return the re-run's results and how they compare, or 404
+     */
+    @PostMapping("/{id}/replay")
+    @Operation(
+            summary = "Re-run a stored screening against the data it used",
+            description =
+                    "Rebuilds the records of the dataset version the screening ran against, checks"
+                            + " them against that version's content digest, runs the stored request"
+                            + " again and compares the results with the stored ones. Name, batch"
+                            + " and identifier screenings can be re-run; the first call for a"
+                            + " version takes a few seconds while its records are loaded.")
+    public ResponseEntity<ScreeningReplayer.Replay> replay(@PathVariable UUID id) {
+        return trail.find(id)
+                .map(replayer::replay)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     /**
