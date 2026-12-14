@@ -97,13 +97,16 @@ that version's content digest, runs the stored request again and compares the re
 - ``datasetReproduced`` is ``true`` when the rebuilt data is exactly the version's data.
 - ``sameResults`` is ``true`` when the same records came back with the same scores in the same
   order; otherwise ``differences`` lists each record found only once or scored differently, with
-  ``scoreThen`` and ``scoreNow``.
+  ``scoreThen`` and ``scoreNow``, and any other change (a wallet's ``linkedTo``, an onboarding
+  ``verdict``) as ``field``, ``then`` and ``now``.
 - The re-run uses today's match code and settings. When ``algorithmNow`` differs from
   ``algorithmThen``, a difference may come from the code rather than the data. Entity resolution,
   when the screening used it, is run on the rebuilt data with today's merge and split decisions.
-- Name, batch and identifier screenings can be re-run. Address, wallet and onboarding
-  screenings, screenings recorded before dataset versions were numbered, and versions older than
-  the first kept one answer ``replayed: false`` with a ``reason``.
+- Every kind of screening can be re-run: name, batch, identifier, address, wallet and onboarding.
+  For a wallet the comparison also covers the linked holders, and for an onboarding scan the
+  verdict and each party's hits (scores to two decimals, as the scan returns them). Screenings
+  recorded before dataset versions were numbered, and versions older than the first kept one,
+  answer ``replayed: false`` with a ``reason``.
 - A server that already held data starts keeping revisions from the version it had at its first
   start with this feature. The first re-run of a version takes a few seconds while its records
   are loaded; the last rebuilt version is kept in memory.

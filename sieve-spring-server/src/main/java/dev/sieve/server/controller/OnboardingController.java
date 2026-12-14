@@ -110,15 +110,7 @@ public class OnboardingController {
                 request.threshold() != null
                         ? request.threshold()
                         : properties.screening().defaultThreshold();
-        OnboardingProfile profile =
-                new OnboardingProfile(
-                        party(request.customer(), "customer"),
-                        request.relatedParties() == null
-                                ? List.of()
-                                : request.relatedParties().stream()
-                                        .map(p -> party(p, "representative"))
-                                        .toList(),
-                        request.wallets());
+        OnboardingProfile profile = profile(request);
         int maxHits = properties.onboarding() == null ? 10 : properties.onboarding().maxHits();
         OnboardingResult result = screener.screen(profile, entityIndex, threshold, maxHits);
         OnboardingResponseDto response = toDto(result, request);
@@ -162,6 +154,23 @@ public class OnboardingController {
                 .map(JsonNode::toString)
                 .map(json -> ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).body(json))
                 .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    /**
+     * Turns a request into the profile the screener reads; also used to re-run a stored scan.
+     *
+     * @param request the request as sent
+     * @return the profile
+     */
+    public static OnboardingProfile profile(OnboardingRequestDto request) {
+        return new OnboardingProfile(
+                party(request.customer(), "customer"),
+                request.relatedParties() == null
+                        ? List.of()
+                        : request.relatedParties().stream()
+                                .map(p -> party(p, "representative"))
+                                .toList(),
+                request.wallets());
     }
 
     private static OnboardingParty party(PartyDto p, String defaultRole) {
