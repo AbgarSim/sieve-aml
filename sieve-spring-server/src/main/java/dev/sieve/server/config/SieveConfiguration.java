@@ -281,6 +281,19 @@ public class SieveConfiguration {
                         URI.create(alerts.webhookUrl().strip()).getHost());
             }
         }
+        SieveProperties.PrivacyProperties privacy = properties.privacy();
+        String removals = privacy == null ? null : privacy.removalsFile();
+        if (removals != null && !removals.isBlank()) {
+            try {
+                dev.sieve.ingest.privacy.Removals own =
+                        dev.sieve.ingest.privacy.Removals.load(
+                                java.nio.file.Path.of(removals.strip()));
+                orchestrator.withRemovals(dev.sieve.ingest.privacy.Removals.standard().plus(own));
+                log.info("Own removals applied [file={}, records={}]", removals, own.size());
+            } catch (java.io.IOException e) {
+                throw new IllegalStateException("Cannot read removals file " + removals, e);
+            }
+        }
         SieveProperties.DatasetProperties datasets = properties.datasets();
         String file = datasets == null ? null : datasets.file();
         orchestrator.withDatasetVersions(

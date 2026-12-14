@@ -1,0 +1,108 @@
+Personal Data
+=============
+
+Sieve's sanctions, wanted and debarment lists name people because an authority listed them. Its
+politically exposed person (PEP) data is different. It names people because of the office they
+hold, and their relatives and close associates (RCAs) because of who they are related to, not
+because anyone accused them of anything. This page sets out how Sieve handles that data
+(roadmap 4.6).
+
+.. note::
+
+   This page states how the Sieve project handles personal data. It is not legal advice. If you
+   run Sieve, you are the controller of the data your deployment holds and screens against.
+   Check your own legal basis and retention rules with your data protection officer.
+
+What is held
+------------
+
+* **PEPs** come from Wikidata (CC0): living people who hold, or held in the last five years, a
+  national office of the kinds in Article 3(9) of Directive (EU) 2015/849: heads of state and
+  government, ministers and deputy ministers, central bank governors, chiefs of defence and
+  commanders-in-chief, members of parliament, judges, ambassadors, attorneys general and party
+  leaders. The heads of first-level regions, such as state governors, are included as well.
+* **RCAs** are the living people Wikidata links to a PEP as spouse, partner, child, parent,
+  sibling, other relative or business partner.
+* For each person Sieve keeps the name and aliases, dates of birth, citizenships, the offices or
+  links that make them a PEP or RCA, and the Wikidata item. It holds no contact details,
+  addresses or identity document numbers for them.
+
+Where it goes
+-------------
+
+* The public site and its nightly snapshot show **counts only**: no PEP or RCA record is
+  published there, in the bulk downloads or through the public MCP server.
+* A Sieve server that loads the PEP list screens against it and returns these records to its
+  own users. That is the deployment's processing, under the deployment's legal basis.
+
+Legal basis
+-----------
+
+Sieve holds PEP and RCA data so that firms can meet the enhanced due diligence duties that
+anti-money-laundering law places on them for PEPs, their family members and persons known to be
+close associates (Articles 18, 20 to 23 of Directive (EU) 2015/849, and the EU AML Regulation
+from 10 July 2027). The project relies on **legitimate interests** (Article 6(1)(f) GDPR and UK
+GDPR): supporting the prevention of money laundering, terrorist financing and corruption, which
+the AML rules themselves recognise as a matter of public interest. The data is limited to what
+identifies the person and explains their exposure. It comes from public sources only, and it is
+not published record by record.
+
+PEP status is not special category data and is not data about criminal offences. Sieve does not
+infer or store political opinions.
+
+Because the data is not collected from the people themselves, this page also serves as the
+information that Article 14 GDPR requires.
+
+Retention
+---------
+
+* A PEP is kept while in office and for **five years** after leaving it. That is longer than the
+  twelve months the EU minimum requires (Article 22 of Directive (EU) 2015/849) and in line with
+  the risk-based practice most firms follow. A term with no recorded end that began more than 40
+  years ago is treated as ended.
+* An RCA is kept only while they are linked to a PEP who is kept.
+* Each nightly refresh rebuilds the list from Wikidata, so a person who falls outside these
+  rules leaves the data with the next refresh.
+* A server keeps past record versions so past screenings can be re-run (roadmap 4.2). These
+  are kept as long as the audit trail requires, set by ``sieve.audit.retention-days``.
+
+Your rights and removal requests
+--------------------------------
+
+Anyone may ask whether Sieve holds data about them, ask for it to be corrected, object to it, or
+ask for it to be erased. Write to **privacy@sieveaml.org** and say which record you mean (a
+Wikidata item or the name and office is enough). We answer within one month.
+
+* A PEP or RCA record that is not also an official listing is removed when the request is
+  upheld. It is added to ``removals.tsv`` in ``sieve-ingest``
+  (``dev/sieve/ingest/privacy/removals.tsv``) with the list, the record id, the date and a
+  ground (``erasure``, ``objection``, ``inaccurate`` or ``no-longer-pep``). The file holds ids
+  only, never names or reasons in words.
+* Every fetch applies the file, so the record leaves the screening index, the snapshot counts
+  and every Sieve server with the next refresh, and stays out even while Wikidata still holds
+  it. What other records say about the person goes too: the relation, the remark and program
+  that name them, and a relative whose only link was to them.
+* An official sanctions, wanted, debarment, export-control or crime listing is not removed,
+  because firms are required to screen against it. The request then goes to the authority that
+  publishes the list, and Sieve follows its decision with the next refresh.
+* Wrong data is best corrected at the source as well. Wikidata can be edited by anyone, and
+  Sieve picks the change up the next night.
+
+A deployment can add its own removals on top of the shipped file with
+``sieve.privacy.removals-file`` (``SIEVE_REMOVALS_FILE``), in the same format.
+
+Access logging
+--------------
+
+The Spring server writes one line to the ``dev.sieve.personal-data.access`` logger for every
+response that returns a PEP or RCA record. The line holds the path, the ``X-Sieve-Actor`` header,
+the remote address and the record ids, never names. It covers screening results, batch
+screening and the entity pages of a list. Route the logger to its own file and keep it as long
+as your rules require. It can be turned off with ``sieve.privacy.access-log=false``.
+
+.. code-block:: yaml
+
+   sieve:
+     privacy:
+       access-log: true
+       removals-file: ${SIEVE_REMOVALS_FILE:}
