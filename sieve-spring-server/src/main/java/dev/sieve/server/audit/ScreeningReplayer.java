@@ -2,6 +2,9 @@ package dev.sieve.server.audit;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import dev.sieve.address.AddressMatchService;
+import dev.sieve.address.AddressMatchService.AddressMatchResult;
+import dev.sieve.core.crypto.WalletLookup;
 import dev.sieve.core.dedup.DeduplicationIndex;
 import dev.sieve.core.index.EntityIndex;
 import dev.sieve.core.index.InMemoryEntityIndex;
@@ -15,11 +18,19 @@ import dev.sieve.core.resolution.FileResolutionDecisionStore;
 import dev.sieve.ingest.dataset.DatasetVersions;
 import dev.sieve.match.IdentifierLookup;
 import dev.sieve.match.dedup.SimilarityDeduplicator;
+import dev.sieve.match.onboarding.OnboardingHit;
+import dev.sieve.match.onboarding.OnboardingResult;
+import dev.sieve.match.onboarding.OnboardingScreener;
+import dev.sieve.match.onboarding.PartyResult;
 import dev.sieve.match.resolution.EntityResolver;
 import dev.sieve.server.config.SieveConfiguration;
 import dev.sieve.server.config.SieveProperties;
+import dev.sieve.server.controller.OnboardingController;
+import dev.sieve.server.dto.AddressScreeningRequestDto;
 import dev.sieve.server.dto.IdentifierScreeningRequestDto;
+import dev.sieve.server.dto.OnboardingRequestDto;
 import dev.sieve.server.dto.ScreeningRequestDto;
+import dev.sieve.server.dto.WalletScreeningRequestDto;
 import dev.sieve.server.mapper.ScreeningMapper;
 import dev.sieve.server.persistence.EntityRevisionStore;
 import java.io.IOException;
@@ -27,6 +38,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -59,6 +71,7 @@ public class ScreeningReplayer {
     private final SieveProperties properties;
     private final ScreeningAuditRecorder recorder;
     private final ObjectMapper objectMapper;
+    private final AddressMatchService addresses;
     private final IdentifierLookup identifiers = new IdentifierLookup();
 
     private Snapshot cached;
@@ -71,18 +84,21 @@ public class ScreeningReplayer {
      * @param properties current screening settings
      * @param recorder knows the algorithm version this server records
      * @param objectMapper reads the stored request and results
+     * @param addresses re-runs address screenings
      */
     public ScreeningReplayer(
             EntityRevisionStore revisions,
             ScreeningMapper mapper,
             SieveProperties properties,
             ScreeningAuditRecorder recorder,
-            ObjectMapper objectMapper) {
+            ObjectMapper objectMapper,
+            AddressMatchService addresses) {
         this.revisions = Objects.requireNonNull(revisions, "revisions must not be null");
         this.mapper = Objects.requireNonNull(mapper, "mapper must not be null");
         this.properties = Objects.requireNonNull(properties, "properties must not be null");
         this.recorder = Objects.requireNonNull(recorder, "recorder must not be null");
         this.objectMapper = Objects.requireNonNull(objectMapper, "objectMapper must not be null");
+        this.addresses = Objects.requireNonNull(addresses, "addresses must not be null");
     }
 
     /**
@@ -146,7 +162,8 @@ public class ScreeningReplayer {
      */
     public Replay replay(AuditRecord rec) {
         AuditEntry e = rec.entry();
-        if (!Set.of("NAME", "BATCH_NAME", "IDENTIFIER").contains(e.kind())) {
+        if (!Set.of("NAME", "BATCH_NAME", "IDENTIFIER", "ADDRESS", "WALLET", "ONBOARDING")
+                .contains(e.kind())) {
             return Replay.refused(
                     rec, "Re-running " + e.kind() + " screenings is not supported yet");
         }
@@ -167,10 +184,11 @@ public class ScreeningReplayer {
         Snapshot snapshot = snapshot(version);
         boolean reproduced = snapshot.digest().equals(m.group(2));
         try {
-            List<MatchResult> found = run(e, snapshot);
-            List<Map<String, Object>> now = ScreeningAuditRecorder.hits(found);
-            List<Map<String, Object>> then = objectMapper.readValue(e.result(), HITS);
-            List<Map<String, Object>> differences = differences(then, now);
+            Compared c = compare(e, snapshot);
+            List<Map<String, Object>> then = c.then();
+            List<Map<String, Object>> now = c.now();
+            List<Map<String, Object>> differences = new ArrayList<>(c.differences());
+            differences.addAll(differences(then, now));
             return new Replay(
                     e.id().toString(),
                     e.kind(),
@@ -190,6 +208,135 @@ public class ScreeningReplayer {
             return Replay.refused(
                     rec, "The stored request could not be re-run: " + ex.getMessage());
         }
+    }
+
+    /** Stored and re-run results as comparable hits, plus differences beyond the hits. */
+    private record Compared(
+            List<Map<String, Object>> then,
+            List<Map<String, Object>> now,
+            List<Map<String, Object>> differences) {}
+
+    private Compared compare(AuditEntry e, Snapshot snapshot) throws IOException {
+        int max = properties.screening().maxResults();
+        switch (e.kind()) {
+            case "ADDRESS" -> {
+                AddressScreeningRequestDto dto =
+                        objectMapper.readValue(e.request(), AddressScreeningRequestDto.class);
+                List<Map<String, Object>> now = new ArrayList<>();
+                for (AddressMatchResult r :
+                        addresses.screen(dto.address(), snapshot.index(), e.threshold(), max)) {
+                    now.add(hit(r.entity(), r.score()));
+                }
+                return new Compared(objectMapper.readValue(e.result(), HITS), now, List.of());
+            }
+            case "WALLET" -> {
+                WalletScreeningRequestDto dto =
+                        objectMapper.readValue(e.request(), WalletScreeningRequestDto.class);
+                WalletLookup.Result r =
+                        WalletLookup.screen(
+                                dto.address(),
+                                snapshot.index().all(),
+                                sources(dto.sources()),
+                                snapshot.index()::findById);
+                Map<String, Object> stored =
+                        objectMapper.readValue(e.result(), new TypeReference<>() {});
+                List<Map<String, Object>> then = new ArrayList<>();
+                for (Object key : (List<?>) stored.getOrDefault("matches", List.of())) {
+                    then.add(hit(String.valueOf(key), 1.0));
+                }
+                List<Map<String, Object>> now = new ArrayList<>();
+                for (SanctionedEntity m : r.matches()) {
+                    now.add(hit(m, 1.0));
+                }
+                List<Map<String, Object>> extra = new ArrayList<>();
+                List<String> linkedThen =
+                        ((List<?>) stored.getOrDefault("linkedTo", List.of()))
+                                .stream().map(String::valueOf).toList();
+                List<String> linkedNow =
+                        r.holders().stream()
+                                .map(h -> h.listSource().name() + "/" + h.id())
+                                .toList();
+                if (!linkedThen.equals(linkedNow)) {
+                    extra.add(field("linkedTo", linkedThen, linkedNow));
+                }
+                return new Compared(then, now, extra);
+            }
+            case "ONBOARDING" -> {
+                OnboardingRequestDto dto =
+                        objectMapper.readValue(e.request(), OnboardingRequestDto.class);
+                int maxHits =
+                        properties.onboarding() == null ? 10 : properties.onboarding().maxHits();
+                OnboardingResult r =
+                        new OnboardingScreener(snapshot.engine(e))
+                                .screen(
+                                        OnboardingController.profile(dto),
+                                        snapshot.index(),
+                                        e.threshold(),
+                                        maxHits);
+                Map<String, Object> stored =
+                        objectMapper.readValue(e.result(), new TypeReference<>() {});
+                List<Map<String, Object>> then = new ArrayList<>();
+                for (Object party : (List<?>) stored.getOrDefault("parties", List.of())) {
+                    for (Object h :
+                            ((Map<?, ?>) party).get("hits") instanceof List<?> l ? l : List.of()) {
+                        Map<?, ?> hit = (Map<?, ?>) h;
+                        Object score = hit.get("score");
+                        then.add(
+                                hit(
+                                        String.valueOf(hit.get("key")),
+                                        score instanceof Number n ? n.doubleValue() : null));
+                    }
+                }
+                List<Map<String, Object>> now = new ArrayList<>();
+                for (PartyResult p : r.parties()) {
+                    for (OnboardingHit h : p.hits()) {
+                        now.add(hit(h.entity(), Math.round(h.score() * 100) / 100.0));
+                    }
+                }
+                String verdictThen = String.valueOf(stored.get("verdict"));
+                String verdictNow = r.verdict().name().toLowerCase(Locale.ROOT);
+                return new Compared(
+                        then,
+                        now,
+                        verdictThen.equals(verdictNow)
+                                ? List.of()
+                                : List.of(field("verdict", verdictThen, verdictNow)));
+            }
+            default -> {
+                return new Compared(
+                        objectMapper.readValue(e.result(), HITS),
+                        ScreeningAuditRecorder.hits(run(e, snapshot)),
+                        List.of());
+            }
+        }
+    }
+
+    private static Optional<Set<ListSource>> sources(Set<String> names) {
+        return names == null || names.isEmpty()
+                ? Optional.empty()
+                : Optional.of(
+                        names.stream().map(ListSource::fromString).collect(Collectors.toSet()));
+    }
+
+    private static Map<String, Object> hit(SanctionedEntity entity, Double score) {
+        return hit(entity.listSource().name() + "/" + entity.id(), score);
+    }
+
+    private static Map<String, Object> hit(String key, Double score) {
+        int slash = key.indexOf('/');
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("entityId", slash < 0 ? key : key.substring(slash + 1));
+        m.put("list", slash < 0 ? null : key.substring(0, slash));
+        m.put("score", score);
+        return m;
+    }
+
+    private static Map<String, Object> field(String name, Object then, Object now) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("field", name);
+        m.put("then", then);
+        m.put("now", now);
+        return m;
     }
 
     private List<MatchResult> run(AuditEntry e, Snapshot snapshot) throws IOException {
