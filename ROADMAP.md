@@ -11,7 +11,7 @@ milestones that are partly built say what exists under **Progress**, with the pu
 
 *Status checked against `main` on 13 December 2026: phase 1 is complete, phase 2 is complete
 (2.1 to 2.9), and parts of phases 3 and 4 were built ahead of order
-(3.1, 3.2, 3.5, 3.7, 4.1, 4.2 and 4.3 done; 4.4, 4.5 and 4.7 partly built).*
+(3.1, 3.2, 3.5, 3.7 and 4.1 to 4.4 done; 4.5 and 4.7 partly built).*
 
 | Phase | Focus | Gate |
 | --- | --- | --- |
@@ -180,10 +180,12 @@ ongoing monitoring of customers, and a record of how every alert was handled.
   version and logs each new, changed or removed hit, with an audit record per screening and a
   webhook per run. The site's Daily rescreen does the same for an uploaded file in the browser
   (#115).
-- [ ] 4.4 Alert handling: mark a hit as confirmed or false positive with a note, keep an allow list
+- [x] 4.4 Alert handling: mark a hit as confirmed or false positive with a note, keep an allow list
   so cleared customers stop alerting, and optionally require a second reviewer.
-  **Progress:** a hit can get an advisory second opinion (#116) and onboarding stores a case record
-  (#81). Missing: confirm or clear decisions, the allow list and the second reviewer.
+  Done: the Spring server stores confirm and clear decisions on hits of audited screenings, per
+  customer reference, with an optional second reviewer; a clearance in force stops the hit
+  alerting in screenings and monitoring until the list changes the record, and every decision is
+  in the audit trail. A hit can also get an advisory second opinion on the site (#116).
 - [ ] 4.5 Data quality report: per-source checks (missing names, bad dates, unresolved countries)
   published with each dataset version.
   **Progress:** the site's Quality section shows field completeness, names by script, identifiers

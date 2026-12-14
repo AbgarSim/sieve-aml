@@ -5,6 +5,7 @@ import dev.sieve.core.index.EntityIndex;
 import dev.sieve.core.match.MatchEngine;
 import dev.sieve.ingest.IngestionOrchestrator;
 import dev.sieve.server.audit.ScreeningAuditRecorder;
+import dev.sieve.server.decision.AlertDecisions;
 import dev.sieve.server.mapper.ScreeningMapper;
 import dev.sieve.server.monitoring.MonitoringStore;
 import dev.sieve.server.monitoring.MonitoringWebhook;
@@ -12,6 +13,7 @@ import dev.sieve.server.monitoring.PortfolioMonitor;
 import java.net.URI;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -48,6 +50,7 @@ public class MonitoringConfiguration {
      * @param recorder stores each screening in the audit trail
      * @param orchestrator records dataset versions
      * @param objectMapper writes the webhook body
+     * @param decisions the decisions in force, so changes on cleared hits are not sent
      * @return the monitor
      */
     @Bean(destroyMethod = "close")
@@ -59,7 +62,8 @@ public class MonitoringConfiguration {
             SieveProperties properties,
             ScreeningAuditRecorder recorder,
             IngestionOrchestrator orchestrator,
-            ObjectMapper objectMapper) {
+            ObjectMapper objectMapper,
+            ObjectProvider<AlertDecisions> decisions) {
         String url = properties.monitoring().webhookUrl();
         MonitoringWebhook webhook =
                 url == null || url.isBlank()
@@ -74,7 +78,8 @@ public class MonitoringConfiguration {
                         properties,
                         recorder,
                         orchestrator,
-                        webhook);
+                        webhook,
+                        decisions.getIfAvailable());
         orchestrator.onDatasetVersion(monitor::onDatasetVersion);
         log.info(
                 "Customer monitoring {} [webhook={}]",

@@ -89,7 +89,8 @@ class PortfolioMonitorIT {
                         properties,
                         recorder,
                         null,
-                        posted::add);
+                        posted::add,
+                        null);
     }
 
     @AfterEach

@@ -30,6 +30,8 @@ The Spring server stores every screening in the PostgreSQL table ``screening_aud
    * - ``MONITORING``
      - a monitored customer screened when added (``PUT /api/v1/monitoring/customers/{reference}``)
        or re-screened after a dataset change; the records of one run share a ``batchId``
+   * - ``DECISION`` / ``DECISION_REVIEW``
+     - a hit confirmed or cleared, and a second reviewer's answer (see below)
 
 A record holds:
 
@@ -231,6 +233,59 @@ several posts with ``part`` and ``parts``.
 Runs happen one at a time on a background thread; versions recorded while a run is waiting share
 it. Each run re-screens the whole portfolio, which takes about as long as screening each customer
 once.
+
+Handling alerts: confirm or clear a hit
+---------------------------------------
+
+An analyst who has looked at a hit records the outcome (roadmap 4.4). A decision is taken on one
+hit of a screening stored in the audit trail, for the customer that screening named in
+``X-Sieve-Reference``: ``CONFIRMED`` (the hit is the customer) or ``CLEARED`` (a false
+positive), always with a note and the analyst in ``X-Sieve-Actor``. Decisions sit behind the
+same bearer token as the audit trail.
+
+.. code-block:: bash
+
+   curl -X POST http://localhost:8080/api/v1/decisions \
+        -H "Authorization: Bearer $SIEVE_AUDIT_TOKEN" -H "X-Sieve-Actor: alice" \
+        -H "Content-Type: application/json" \
+        -d '{"auditId": "870a2130-b118-4c3d-b416-68ebef6f018e", "list": "OFAC_SDN",
+             "entityId": "36735", "decision": "CLEARED",
+             "note": "Customer born 1990, the listed person 1965"}'
+
+.. list-table::
+   :header-rows: 1
+
+   * - Endpoint
+     - What it does
+   * - ``POST /api/v1/decisions``
+     - Confirms or clears a hit (``201``). Refused with ``400`` when the screening has no
+       reference, the record was not one of its hits, or there is no note or actor.
+   * - ``GET /api/v1/decisions?reference=&pending=&before=&limit=``
+     - Decisions, newest first; ``pending=true`` lists those waiting for a second reviewer.
+   * - ``GET /api/v1/decisions/{id}``
+     - One decision with its review and ``status``: ``IN_FORCE``, ``PENDING`` or ``REJECTED``.
+   * - ``POST /api/v1/decisions/{id}/review``
+     - ``{"approved": true, "note": "..."}`` from a second reviewer, who must not be the person
+       who decided. A decision is reviewed once.
+
+**Allow list.** A clearance in force works as an allow list entry for that customer and record:
+later screenings sent with the same ``X-Sieve-Reference`` mark the hit with its ``decision``,
+and ``openMatches`` counts only the hits still alerting. Monitoring logs a change on a cleared
+hit with ``cleared: true`` and leaves it out of the webhook. The clearance keeps a digest of the
+record as it was listed: when the list changes the record (a new alias, date of birth or
+program), the clearance stops applying, the hit shows ``recordChanged: true`` and alerts again
+until someone looks at it. The latest decision in force on a hit wins, so a later confirmation
+replaces a clearance.
+
+**Second reviewer.** ``sieve.decisions.second-review`` (``SIEVE_SECOND_REVIEW``) sets which
+decisions need a second person before they apply: ``none`` (default), ``cleared`` (four eyes on
+every clearance) or ``all``. A pending or rejected decision leaves the one before it in force.
+
+**Record.** Decisions and reviews are append-only (``alert_decision`` and ``alert_review``,
+Flyway V8) and each is also stored in the audit trail as kind ``DECISION`` (outcome the
+decision) or ``DECISION_REVIEW`` (outcome ``APPROVED`` or ``REJECTED``), with the customer's
+reference. Together with the screening it was taken on and that screening's dataset version, a
+decision can be explained end to end.
 
 Audit events in the library and Vert.x server
 ---------------------------------------------
