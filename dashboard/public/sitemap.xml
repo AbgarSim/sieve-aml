@@ -5,4 +5,8 @@
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
+  <url>
+    <loc>https://sieveaml.org/mcp/</loc>
+    <changefreq>monthly</changefreq>
+  </url>
 </urlset>
