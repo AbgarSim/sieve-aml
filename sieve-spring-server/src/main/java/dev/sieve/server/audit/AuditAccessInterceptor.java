@@ -44,7 +44,7 @@ public class AuditAccessInterceptor implements HandlerInterceptor {
             refuse(
                     response,
                     HttpServletResponse.SC_FORBIDDEN,
-                    "The audit trail cannot be read until sieve.audit.read-token is set");
+                    "These endpoints stay closed until sieve.audit.read-token is set");
             return false;
         }
         String header = request.getHeader(HttpHeaders.AUTHORIZATION);
