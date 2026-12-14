@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sieve MCP server - sanctions screening from an AI assistant</title>
+  <meta name="description" content="Connect an AI assistant to Sieve over MCP and screen names, crypto wallets and identifiers against 40+ official sanctions, PEP and watch lists.">
+  <link rel="canonical" href="https://sieveaml.org/mcp/">
+  <link rel="icon" href="../sieve-aml-icon.svg" type="image/svg+xml">
+  <style>
+    body { font: 16px/1.55 system-ui, -apple-system, Segoe UI, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 20px; color: #1b1f24; }
+    h1 { font-size: 1.6rem; margin-bottom: .2rem; }
+    code { background: #f0f2f5; padding: 2px 5px; border-radius: 4px; }
+    a { color: #0b62c4; }
+    @media (prefers-color-scheme: dark) { body { background: #0f1216; color: #e6e9ee; } code { background: #1d232b; } a { color: #6cb0ff; } }
+  </style>
+</head>
+<body>
+  <p><a href="../">Sieve</a></p>
+  <h1>Sieve MCP server</h1>
+  <p>Screen names, crypto wallets and identifiers against 40+ official sanctions, PEP and watch lists, rebuilt nightly, from any assistant that speaks the Model Context Protocol. Read-only, no key.</p>
+
+  <h2>Public endpoint</h2>
+  <p><code>https://mcp.sieveaml.org/mcp</code> (Streamable HTTP, 60 requests a minute per address)</p>
+  <p>In Claude, add it under Settings &rarr; Connectors. In Claude Code: <code>claude mcp add --transport http sieve https://mcp.sieveaml.org/mcp</code></p>
+
+  <h2>Listings</h2>
+  <ul>
+    <li><a href="https://glama.ai/mcp/connectors/org.sieveaml.mcp/sieve-sanctions-screening">Sieve sanctions screening on Glama</a></li>
+    <li><a href="https://registry.modelcontextprotocol.io/v0/servers?search=io.github.AbgarSim">Official MCP Registry entry</a></li>
+  </ul>
+
+  <h2>Run it yourself</h2>
+  <p>The server is open source (MIT). Jar, Docker image and setup guide: <a href="https://github.com/AbgarSim/sieve-aml/tree/main/sieve-mcp">sieve-mcp on GitHub</a>. Privacy: <a href="https://github.com/AbgarSim/sieve-aml/blob/main/sieve-mcp/PRIVACY.md">what the public server keeps</a>.</p>
+</body>
+</html>
