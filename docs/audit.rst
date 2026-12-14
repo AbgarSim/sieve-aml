@@ -65,9 +65,48 @@ found by the next check.
    * - ``GET /api/v1/audit/verify``
      - Recomputes the whole chain; returns ``intact``, the record count, ``headHash`` and, after
        a retention purge, ``purgedUpTo``
+   * - ``POST /api/v1/audit/{auditId}/replay``
+     - Re-runs the screening against the data it used (see below)
 
 Write down ``headHash`` from time to time (in a ticket, an email or a signed report): a later
 check that still reaches that hash proves nothing up to that point was changed.
+
+**Re-running a past screening.** The server keeps every content each record has had, tagged
+with the dataset versions it was valid in (table ``entity_revision``), so the records of any
+version since it started keeping them can be rebuilt. ``POST /api/v1/audit/{auditId}/replay``
+rebuilds the version named in the record's ``datasetVersion``, checks the rebuilt records against
+that version's content digest, runs the stored request again and compares the results:
+
+.. code-block:: json
+
+   {
+     "auditId": "91f596dd-386e-4e11-9e03-b6f8e777276e",
+     "kind": "NAME",
+     "query": "John Doe",
+     "datasetVersion": "v42:9c1e0b7d4a2f3e61",
+     "replayed": true,
+     "datasetReproduced": true,
+     "records": 237796,
+     "algorithmThen": "sieve 0.1.0 CompositeMatchEngine+resolution",
+     "algorithmNow": "sieve 0.1.0 CompositeMatchEngine+resolution",
+     "sameResults": true,
+     "differences": [],
+     "results": [ ... ]
+   }
+
+- ``datasetReproduced`` is ``true`` when the rebuilt data is exactly the version's data.
+- ``sameResults`` is ``true`` when the same records came back with the same scores in the same
+  order; otherwise ``differences`` lists each record found only once or scored differently, with
+  ``scoreThen`` and ``scoreNow``.
+- The re-run uses today's match code and settings. When ``algorithmNow`` differs from
+  ``algorithmThen``, a difference may come from the code rather than the data. Entity resolution,
+  when the screening used it, is run on the rebuilt data with today's merge and split decisions.
+- Name, batch and identifier screenings can be re-run. Address, wallet and onboarding
+  screenings, screenings recorded before dataset versions were numbered, and versions older than
+  the first kept one answer ``replayed: false`` with a ``reason``.
+- A server that already held data starts keeping revisions from the version it had at its first
+  start with this feature. The first re-run of a version takes a few seconds while its records
+  are loaded; the last rebuilt version is kept in memory.
 
 **Checking an export yourself.** A record's ``hash`` is SHA-256 over ``prevHash`` followed by
 ``seq``, ``id``, ``recordedAt``, ``kind``, ``batchId``, ``actor``, ``reference``, ``query``,

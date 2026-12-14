@@ -239,13 +239,32 @@ public final class DatasetVersions {
     private String contentDigest() {
         long sum = 0;
         for (Map.Entry<String, Long> e : digests.entrySet()) {
-            long h = e.getKey().hashCode() * 0x9E3779B97F4A7C15L ^ e.getValue();
-            h ^= h >>> 33;
-            h *= 0xff51afd7ed558ccdL;
-            h ^= h >>> 33;
-            sum += h;
+            sum += mix(e.getKey(), e.getValue());
         }
         return String.format("%016x", sum);
+    }
+
+    /**
+     * The content digest of a set of records, as a version computed when it held exactly these
+     * records. Lets a rebuilt past dataset be checked against the version it claims to be.
+     *
+     * @param entities the records
+     * @return the digest, 16 hex digits
+     */
+    public static String contentDigestOf(Collection<SanctionedEntity> entities) {
+        long sum = 0;
+        for (SanctionedEntity e : entities) {
+            sum += mix(e.id(), EntityDigest.of(e));
+        }
+        return String.format("%016x", sum);
+    }
+
+    private static long mix(String id, long digest) {
+        long h = id.hashCode() * 0x9E3779B97F4A7C15L ^ digest;
+        h ^= h >>> 33;
+        h *= 0xff51afd7ed558ccdL;
+        h ^= h >>> 33;
+        return h;
     }
 
     private static List<String> sorted(List<String> ids) {

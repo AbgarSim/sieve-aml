@@ -2,6 +2,7 @@ package dev.sieve.server.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.sieve.server.audit.AuditTrail;
+import dev.sieve.server.persistence.EntityRevisionStore;
 import dev.sieve.server.persistence.PersistentEntityIndex;
 import dev.sieve.server.persistence.PostgresEntityStore;
 import org.slf4j.Logger;
@@ -34,6 +35,20 @@ public class PostgresConfiguration {
     public PostgresEntityStore postgresEntityStore(
             JdbcTemplate jdbc, TransactionTemplate transactions, ObjectMapper objectMapper) {
         return new PostgresEntityStore(jdbc, transactions, objectMapper);
+    }
+
+    /**
+     * Creates the store of record revisions, which keeps the data of past dataset versions.
+     *
+     * @param jdbc access to the database
+     * @param transactions runs each version's changes in one transaction
+     * @param objectMapper writes the JSON column
+     * @return the store
+     */
+    @Bean
+    public EntityRevisionStore entityRevisionStore(
+            JdbcTemplate jdbc, TransactionTemplate transactions, ObjectMapper objectMapper) {
+        return new EntityRevisionStore(jdbc, transactions, objectMapper);
     }
 
     /**

@@ -117,6 +117,15 @@ public class ScreeningAuditRecorder {
      * The engine's name for the algorithm version: a resolving engine is named after the engine it
      * wraps, with {@code +resolution}.
      */
+    /**
+     * The algorithm version this server records with each screening.
+     *
+     * @return the Sieve version and match engine
+     */
+    public String algorithmVersion() {
+        return algorithmVersion;
+    }
+
     static String algorithmName(MatchEngine engine) {
         if (engine instanceof DeduplicatingMatchEngine resolving) {
             return algorithmName(resolving.delegate()) + "+resolution";
@@ -278,7 +287,7 @@ public class ScreeningAuditRecorder {
         return objectMapper.writeValueAsString(dataset);
     }
 
-    private static List<Map<String, Object>> hits(List<MatchResult> results) {
+    static List<Map<String, Object>> hits(List<MatchResult> results) {
         List<Map<String, Object>> hits = new ArrayList<>(results.size());
         for (MatchResult r : results) {
             Map<String, Object> hit = new LinkedHashMap<>();

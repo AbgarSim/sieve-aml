@@ -5,6 +5,7 @@ import dev.sieve.core.index.EntityIndex;
 import dev.sieve.core.model.ListSource;
 import dev.sieve.core.model.SanctionedEntity;
 import dev.sieve.core.provenance.ProvenanceStamper;
+import dev.sieve.ingest.dataset.DatasetVersion;
 import dev.sieve.ingest.dataset.DatasetVersions;
 import java.time.Duration;
 import java.time.Instant;
@@ -35,6 +36,8 @@ public final class IngestionOrchestrator {
     private final Map<ListSource, ProviderResult> lastResults = new ConcurrentHashMap<>();
     private final java.util.Deque<IngestionAlert> recentAlerts =
             new java.util.concurrent.ConcurrentLinkedDeque<>();
+    private final List<java.util.function.BiConsumer<DatasetVersion, EntityIndex>>
+            versionListeners = new java.util.concurrent.CopyOnWriteArrayList<>();
     private final List<java.util.function.Consumer<IngestionAlert>> alertListeners =
             new java.util.concurrent.CopyOnWriteArrayList<>();
     private volatile double maxDropShare = DEFAULT_MAX_DROP_SHARE;
@@ -93,6 +96,20 @@ public final class IngestionOrchestrator {
      */
     public IngestionOrchestrator withDatasetVersions(DatasetVersions versions) {
         this.datasetVersions = versions;
+        return this;
+    }
+
+    /**
+     * Calls {@code listener} after each new dataset version is recorded, with the index that holds
+     * the version's data, on the ingesting thread. A listener that throws is logged and does not
+     * stop the others.
+     *
+     * @param listener the listener, for example one that stores record revisions
+     * @return this orchestrator
+     */
+    public IngestionOrchestrator onDatasetVersion(
+            java.util.function.BiConsumer<DatasetVersion, EntityIndex> listener) {
+        versionListeners.add(Objects.requireNonNull(listener, "listener must not be null"));
         return this;
     }
 
@@ -290,7 +307,20 @@ public final class IngestionOrchestrator {
         }
 
         if (versions != null && !replaced.isEmpty()) {
-            versions.record(index, replaced);
+            versions.record(index, replaced)
+                    .ifPresent(
+                            version -> {
+                                for (var listener : versionListeners) {
+                                    try {
+                                        listener.accept(version, index);
+                                    } catch (RuntimeException e) {
+                                        log.error(
+                                                "Dataset version listener failed [version={}]",
+                                                version.number(),
+                                                e);
+                                    }
+                                }
+                            });
         }
 
         Duration totalDuration = Duration.between(start, Instant.now());
