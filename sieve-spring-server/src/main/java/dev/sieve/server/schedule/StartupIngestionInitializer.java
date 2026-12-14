@@ -2,6 +2,9 @@ package dev.sieve.server.schedule;
 
 import dev.sieve.ingest.IngestionOrchestrator;
 import dev.sieve.ingest.IngestionReport;
+import dev.sieve.ingest.dataset.DatasetVersion;
+import dev.sieve.ingest.dataset.DatasetVersions;
+import dev.sieve.server.persistence.EntityRevisionStore;
 import dev.sieve.server.persistence.PersistentEntityIndex;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,11 +27,17 @@ public class StartupIngestionInitializer {
 
     private final IngestionOrchestrator orchestrator;
     private final PersistentEntityIndex entityIndex;
+    private final EntityRevisionStore revisions;
 
     public StartupIngestionInitializer(
-            IngestionOrchestrator orchestrator, PersistentEntityIndex entityIndex) {
+            IngestionOrchestrator orchestrator,
+            PersistentEntityIndex entityIndex,
+            EntityRevisionStore revisions) {
         this.orchestrator = orchestrator;
         this.entityIndex = entityIndex;
+        this.revisions = revisions;
+        // Keep the records of every dataset version so past screenings can be re-run.
+        orchestrator.onDatasetVersion(revisions::record);
     }
 
     @EventListener(ApplicationReadyEvent.class)
@@ -36,6 +45,17 @@ public class StartupIngestionInitializer {
         int loaded = entityIndex.load();
         if (loaded > 0) {
             log.info("Loaded stored entities, skipping startup import [entities={}]", loaded);
+            long version =
+                    orchestrator
+                            .datasetVersions()
+                            .flatMap(DatasetVersions::current)
+                            .map(DatasetVersion::number)
+                            .orElse(0L);
+            try {
+                revisions.seedIfEmpty(entityIndex.all(), version);
+            } catch (RuntimeException e) {
+                log.error("Seeding record revisions failed", e);
+            }
             return;
         }
 

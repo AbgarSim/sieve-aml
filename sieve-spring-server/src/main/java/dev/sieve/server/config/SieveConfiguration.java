@@ -207,8 +207,6 @@ public class SieveConfiguration {
     @Bean
     public MatchEngine matchEngine(
             SieveProperties properties, DeduplicationIndex entityResolution) {
-        NormalizedNameCache nameCache = new NormalizedNameCache();
-        NgramIndex ngramIndex = new NgramIndex();
         EvidenceWeights weights = properties.screening().evidenceWeights();
         if (!weights.isStandard()) {
             log.info(
@@ -216,17 +214,29 @@ public class SieveConfiguration {
                     weights.name(),
                     weights.values());
         }
-        CompositeMatchEngine engine =
-                new CompositeMatchEngine(
-                        List.of(
-                                new ExactMatchEngine(nameCache, ngramIndex),
-                                new FuzzyMatchEngine(nameCache, ngramIndex),
-                                new PhoneticMatchEngine(nameCache, ngramIndex),
-                                new TokenMatchEngine(nameCache, ngramIndex)),
-                        weights);
+        CompositeMatchEngine engine = compositeEngine(weights);
         return properties.resolution().enabled()
                 ? new DeduplicatingMatchEngine(engine, entityResolution)
                 : engine;
+    }
+
+    /**
+     * Builds the name match engine with its own name caches, so screening another index (such as a
+     * past dataset version) does not disturb the caches of the live one.
+     *
+     * @param weights the evidence weights
+     * @return a new engine
+     */
+    public static CompositeMatchEngine compositeEngine(EvidenceWeights weights) {
+        NormalizedNameCache nameCache = new NormalizedNameCache();
+        NgramIndex ngramIndex = new NgramIndex();
+        return new CompositeMatchEngine(
+                List.of(
+                        new ExactMatchEngine(nameCache, ngramIndex),
+                        new FuzzyMatchEngine(nameCache, ngramIndex),
+                        new PhoneticMatchEngine(nameCache, ngramIndex),
+                        new TokenMatchEngine(nameCache, ngramIndex)),
+                weights);
     }
 
     /**
