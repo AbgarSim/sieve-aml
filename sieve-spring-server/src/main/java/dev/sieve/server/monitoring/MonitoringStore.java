@@ -27,7 +27,7 @@ public class MonitoringStore {
                     + " last_audit_id";
     private static final String EVENT_COLUMNS =
             "id, at, run_id, cause, reference, change, list_source, entity_id, name, score,"
-                    + " previous_score, dataset_version, audit_id";
+                    + " previous_score, dataset_version, audit_id, cleared";
 
     private final JdbcTemplate jdbc;
     private final TransactionTemplate transactions;
@@ -60,6 +60,7 @@ public class MonitoringStore {
      * @param runId the monitoring run, or {@code null}
      * @param datasetVersion the dataset version screened against, or {@code null}
      * @param auditId the screening's audit record, or {@code null}
+     * @param cleared {@code LIST/id} of the hits the customer is cleared for
      */
     record Screened(
             String reference,
@@ -70,7 +71,8 @@ public class MonitoringStore {
             String cause,
             UUID runId,
             String datasetVersion,
-            UUID auditId) {}
+            UUID auditId,
+            java.util.Set<String> cleared) {}
 
     /**
      * Number of monitored customers.
@@ -199,13 +201,18 @@ public class MonitoringStore {
                                     HitChanges.between(hits(s.reference()), s.found());
                             List<MonitoringEvent> logged = new ArrayList<>(changes.size());
                             for (HitChanges.Change c : changes) {
+                                boolean cleared =
+                                        !"REMOVED".equals(c.change())
+                                                && s.cleared()
+                                                        .contains(c.list() + "/" + c.entityId());
                                 Long id =
                                         jdbc.queryForObject(
                                                 "INSERT INTO monitoring_event (at, run_id, cause,"
                                                         + " reference, change, list_source,"
                                                         + " entity_id, name, score, previous_score,"
-                                                        + " dataset_version, audit_id) VALUES"
-                                                        + " (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+                                                        + " dataset_version, audit_id, cleared)"
+                                                        + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?,"
+                                                        + " ?, ?, ?)"
                                                         + " RETURNING id",
                                                 Long.class,
                                                 at,
@@ -219,7 +226,8 @@ public class MonitoringStore {
                                                 c.score(),
                                                 c.previousScore(),
                                                 s.datasetVersion(),
-                                                s.auditId());
+                                                s.auditId(),
+                                                cleared);
                                 logged.add(
                                         new MonitoringEvent(
                                                 id,
@@ -234,7 +242,8 @@ public class MonitoringStore {
                                                 c.score(),
                                                 c.previousScore(),
                                                 s.datasetVersion(),
-                                                s.auditId()));
+                                                s.auditId(),
+                                                cleared));
                             }
                             replaceHits(s, at);
                             jdbc.update(
@@ -340,7 +349,8 @@ public class MonitoringStore {
                 (Double) rs.getObject("score"),
                 (Double) rs.getObject("previous_score"),
                 rs.getString("dataset_version"),
-                rs.getObject("audit_id", UUID.class));
+                rs.getObject("audit_id", UUID.class),
+                rs.getBoolean("cleared"));
     }
 
     private static Instant instant(ResultSet rs, String column) throws SQLException {

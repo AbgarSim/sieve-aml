@@ -86,7 +86,8 @@ class MonitoringControllerTest {
                         0.97,
                         null,
                         "v3:00ff",
-                        UUID.randomUUID());
+                        UUID.randomUUID(),
+                        false);
         when(monitor.add(eq("CUST-1"), any(), eq("analyst")))
                 .thenReturn(
                         new PortfolioMonitor.Added(
@@ -153,7 +154,8 @@ class MonitoringControllerTest {
                         null,
                         0.97,
                         "v4:0aa0",
-                        UUID.randomUUID());
+                        UUID.randomUUID(),
+                        false);
         when(store.events(null, 7L, 1)).thenReturn(List.of(e));
 
         mockMvc.perform(
