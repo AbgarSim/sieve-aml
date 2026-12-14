@@ -17,7 +17,8 @@ import org.slf4j.LoggerFactory;
  * Posts the changes of a monitoring run as JSON to {@code sieve.monitoring.webhook-url}: {@code
  * text} (a line chat tools such as Slack show as is), {@code runId}, {@code cause}, {@code
  * datasetVersion}, {@code screened} and {@code changes}. A run with more than {@value #CHUNK}
- * changes is sent in several posts, each with {@code part} and {@code parts}.
+ * changes is sent in several posts, each with {@code part} and {@code parts}. Changes on hits the
+ * customer is cleared for are left out.
  */
 public final class MonitoringWebhook implements Consumer<PortfolioMonitor.Run> {
 
@@ -42,24 +43,28 @@ public final class MonitoringWebhook implements Consumer<PortfolioMonitor.Run> {
 
     @Override
     public void accept(PortfolioMonitor.Run run) {
-        List<MonitoringEvent> changes = run.changes();
+        List<MonitoringEvent> changes = run.changes().stream().filter(e -> !e.cleared()).toList();
         int parts = (changes.size() + CHUNK - 1) / CHUNK;
         for (int part = 0; part < parts; part++) {
             List<MonitoringEvent> chunk =
                     changes.subList(part * CHUNK, Math.min(changes.size(), (part + 1) * CHUNK));
-            post(body(run, chunk, part + 1, parts));
+            post(body(run, changes, chunk, part + 1, parts));
         }
     }
 
     static Map<String, Object> body(
-            PortfolioMonitor.Run run, List<MonitoringEvent> chunk, int part, int parts) {
-        long customers = run.changes().stream().map(MonitoringEvent::reference).distinct().count();
+            PortfolioMonitor.Run run,
+            List<MonitoringEvent> changes,
+            List<MonitoringEvent> chunk,
+            int part,
+            int parts) {
+        long customers = changes.stream().map(MonitoringEvent::reference).distinct().count();
         Map<String, Object> body = new LinkedHashMap<>();
         body.put(
                 "text",
                 "Sieve monitoring: "
-                        + run.changes().size()
-                        + (run.changes().size() == 1 ? " change" : " changes")
+                        + changes.size()
+                        + (changes.size() == 1 ? " change" : " changes")
                         + " for "
                         + customers
                         + (customers == 1 ? " customer" : " customers")

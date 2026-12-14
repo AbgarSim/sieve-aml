@@ -24,6 +24,8 @@ import java.util.UUID;
  * @param previousScore the score before, {@code null} for a new hit
  * @param datasetVersion the dataset version screened against, may be {@code null}
  * @param auditId the audit record of the screening that found it
+ * @param cleared whether the customer is cleared for this record by a decision in force; such a
+ *     change is logged but not sent to the webhook
  */
 @Schema(description = "A change in a monitored customer's hits")
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -40,4 +42,5 @@ public record MonitoringEvent(
         Double score,
         Double previousScore,
         String datasetVersion,
-        UUID auditId) {}
+        UUID auditId,
+        boolean cleared) {}

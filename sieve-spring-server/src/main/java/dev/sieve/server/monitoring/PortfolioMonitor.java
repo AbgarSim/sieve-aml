@@ -12,6 +12,8 @@ import dev.sieve.server.audit.ScreeningAuditRecorder;
 import dev.sieve.server.audit.ScreeningAuditRecorder.Caller;
 import dev.sieve.server.audit.ScreeningAuditRecorder.Screening;
 import dev.sieve.server.config.SieveProperties;
+import dev.sieve.server.decision.AlertDecision;
+import dev.sieve.server.decision.AlertDecisions;
 import dev.sieve.server.dto.ScreeningRequestDto;
 import dev.sieve.server.mapper.ScreeningMapper;
 import java.time.Duration;
@@ -54,6 +56,7 @@ public class PortfolioMonitor implements AutoCloseable {
     private final ScreeningAuditRecorder recorder;
     private final Optional<DatasetVersions> versions;
     private final Consumer<Run> webhook;
+    private final AlertDecisions decisions;
     private final ExecutorService worker =
             Executors.newSingleThreadExecutor(
                     r -> {
@@ -97,6 +100,7 @@ public class PortfolioMonitor implements AutoCloseable {
      * @param recorder stores every screening in the audit trail
      * @param orchestrator names the dataset version; may be {@code null}
      * @param webhook receives each run that found changes
+     * @param decisions the decisions in force, so cleared hits are marked; may be {@code null}
      */
     public PortfolioMonitor(
             MonitoringStore store,
@@ -106,7 +110,8 @@ public class PortfolioMonitor implements AutoCloseable {
             SieveProperties properties,
             ScreeningAuditRecorder recorder,
             IngestionOrchestrator orchestrator,
-            Consumer<Run> webhook) {
+            Consumer<Run> webhook,
+            AlertDecisions decisions) {
         this.store = Objects.requireNonNull(store, "store must not be null");
         this.engine = Objects.requireNonNull(engine, "engine must not be null");
         this.index = Objects.requireNonNull(index, "index must not be null");
@@ -115,6 +120,7 @@ public class PortfolioMonitor implements AutoCloseable {
         this.recorder = Objects.requireNonNull(recorder, "recorder must not be null");
         this.versions = orchestrator == null ? Optional.empty() : orchestrator.datasetVersions();
         this.webhook = webhook == null ? run -> {} : webhook;
+        this.decisions = decisions;
     }
 
     /**
@@ -154,18 +160,20 @@ public class PortfolioMonitor implements AutoCloseable {
                                         s.results(),
                                         s.durationMs()))
                         .orElse(null);
+        List<HitChanges.Found> found = found(s.results());
         List<MonitoringEvent> changes =
                 store.store(
                         new MonitoringStore.Screened(
                                 reference,
                                 request,
                                 actor,
-                                found(s.results()),
+                                found,
                                 Instant.now(),
                                 cause,
                                 null,
                                 currentVersion(),
-                                auditId));
+                                auditId,
+                                cleared(reference, found)));
         MonitoredCustomer customer =
                 store.find(reference)
                         .orElseThrow(() -> new IllegalStateException("customer not stored"));
@@ -254,20 +262,20 @@ public class PortfolioMonitor implements AutoCloseable {
             for (int i = 0; i < done.size(); i++) {
                 MonitoredCustomer c = done.get(i);
                 try {
+                    List<HitChanges.Found> found = found(results.get(i).results());
                     changes.addAll(
                             store.store(
                                     new MonitoringStore.Screened(
                                             c.reference(),
                                             c.request(),
                                             null,
-                                            found(results.get(i).results()),
+                                            found,
                                             Instant.now(),
                                             cause,
                                             runId,
                                             version,
-                                            auditIds.size() == done.size()
-                                                    ? auditIds.get(i)
-                                                    : null)));
+                                            auditIds.size() == done.size() ? auditIds.get(i) : null,
+                                            cleared(c.reference(), found))));
                     screened++;
                 } catch (RuntimeException e) {
                     failed++;
@@ -295,7 +303,7 @@ public class PortfolioMonitor implements AutoCloseable {
                 failed,
                 changes.size(),
                 run.durationMs());
-        if (!changes.isEmpty()) {
+        if (changes.stream().anyMatch(e -> !e.cleared())) {
             try {
                 webhook.accept(run);
             } catch (RuntimeException e) {
@@ -335,6 +343,22 @@ public class PortfolioMonitor implements AutoCloseable {
             }
         }
         return found;
+    }
+
+    /** The hits the customer is cleared for by a decision in force on an unchanged record. */
+    private java.util.Set<String> cleared(String reference, List<HitChanges.Found> found) {
+        if (decisions == null || found.isEmpty()) {
+            return java.util.Set.of();
+        }
+        var inForce = decisions.inForce(reference);
+        java.util.Set<String> cleared = new java.util.HashSet<>();
+        for (HitChanges.Found f : found) {
+            AlertDecision d = inForce.get(f.key());
+            if (d != null && d.clears(f.recordDigest())) {
+                cleared.add(f.key());
+            }
+        }
+        return cleared;
     }
 
     private String currentVersion() {

@@ -8,6 +8,7 @@ import dev.sieve.server.audit.ScreeningAuditRecorder;
 import dev.sieve.server.audit.ScreeningAuditRecorder.Caller;
 import dev.sieve.server.audit.ScreeningAuditRecorder.Screening;
 import dev.sieve.server.config.SieveProperties;
+import dev.sieve.server.decision.AlertDecisions;
 import dev.sieve.server.dto.BatchScreeningRequestDto;
 import dev.sieve.server.dto.BatchScreeningResponseDto;
 import dev.sieve.server.dto.ScreeningRequestDto;
@@ -24,6 +25,7 @@ import java.util.Optional;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -50,6 +52,7 @@ public class ScreeningController {
     private final ScreeningMapper mapper;
     private final SieveProperties properties;
     private final ScreeningAuditRecorder auditRecorder;
+    private final ObjectProvider<AlertDecisions> decisions;
 
     /**
      * Creates a new screening controller.
@@ -59,18 +62,21 @@ public class ScreeningController {
      * @param mapper the DTO mapper
      * @param properties the Sieve configuration properties
      * @param auditRecorder stores every screening in the audit trail
+     * @param decisions marks hits with the decisions in force for the customer
      */
     public ScreeningController(
             MatchEngine matchEngine,
             EntityIndex entityIndex,
             ScreeningMapper mapper,
             SieveProperties properties,
-            ScreeningAuditRecorder auditRecorder) {
+            ScreeningAuditRecorder auditRecorder,
+            ObjectProvider<AlertDecisions> decisions) {
         this.matchEngine = matchEngine;
         this.entityIndex = entityIndex;
         this.mapper = mapper;
         this.properties = properties;
         this.auditRecorder = auditRecorder;
+        this.decisions = decisions;
     }
 
     /**
@@ -120,6 +126,7 @@ public class ScreeningController {
         if (auditId.isPresent()) {
             response = response.withAuditId(auditId.get());
         }
+        response = marked(reference, results, response);
 
         log.debug(
                 "Screening complete [name={}, matches={}]",
@@ -178,6 +185,9 @@ public class ScreeningController {
                 responses.set(i, responses.get(i).withAuditId(auditIds.get(i)));
             }
         }
+        for (int i = 0; i < responses.size(); i++) {
+            responses.set(i, marked(reference, screenings.get(i).results(), responses.get(i)));
+        }
 
         BatchScreeningResponseDto response =
                 new BatchScreeningResponseDto(batchDto.requests().size(), Instant.now(), responses);
@@ -188,6 +198,13 @@ public class ScreeningController {
                 responses.stream().mapToInt(ScreeningResponseDto::totalMatches).sum());
 
         return ResponseEntity.ok(response);
+    }
+
+    /** Marks hits with the decisions in force for the customer, when there is a reference. */
+    private ScreeningResponseDto marked(
+            String reference, List<MatchResult> results, ScreeningResponseDto response) {
+        AlertDecisions d = decisions == null ? null : decisions.getIfAvailable();
+        return d == null ? response : d.mark(reference, results, response);
     }
 
     /** The results the response returns, so the audit trail stores exactly what the caller saw. */

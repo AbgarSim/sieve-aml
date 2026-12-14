@@ -9,6 +9,7 @@ import dev.sieve.server.audit.ScreeningAuditRecorder;
 import dev.sieve.server.audit.ScreeningAuditRecorder.Caller;
 import dev.sieve.server.audit.ScreeningAuditRecorder.Screening;
 import dev.sieve.server.config.SieveProperties;
+import dev.sieve.server.decision.AlertDecisions;
 import dev.sieve.server.dto.IdentifierScreeningRequestDto;
 import dev.sieve.server.dto.ScreeningResponseDto;
 import dev.sieve.server.mapper.ScreeningMapper;
@@ -21,6 +22,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -41,6 +43,7 @@ public class IdentifierScreeningController {
     private final ScreeningMapper mapper;
     private final SieveProperties properties;
     private final ScreeningAuditRecorder auditRecorder;
+    private final ObjectProvider<AlertDecisions> decisions;
     private final IdentifierLookup lookup = new IdentifierLookup();
 
     /**
@@ -50,16 +53,19 @@ public class IdentifierScreeningController {
      * @param mapper the DTO mapper
      * @param properties the Sieve configuration properties
      * @param auditRecorder stores every screening in the audit trail
+     * @param decisions marks hits with the decisions in force for the customer
      */
     public IdentifierScreeningController(
             EntityIndex entityIndex,
             ScreeningMapper mapper,
             SieveProperties properties,
-            ScreeningAuditRecorder auditRecorder) {
+            ScreeningAuditRecorder auditRecorder,
+            ObjectProvider<AlertDecisions> decisions) {
         this.entityIndex = entityIndex;
         this.mapper = mapper;
         this.properties = properties;
         this.auditRecorder = auditRecorder;
+        this.decisions = decisions;
     }
 
     /**
@@ -118,6 +124,10 @@ public class IdentifierScreeningController {
                         new Screening(query, requestDto, SCORE, results, durationMs));
         if (auditId.isPresent()) {
             response = response.withAuditId(auditId.get());
+        }
+        AlertDecisions d = decisions.getIfAvailable();
+        if (d != null) {
+            response = d.mark(reference, results, response);
         }
         return ResponseEntity.ok(response);
     }

@@ -14,6 +14,8 @@ import java.util.UUID;
  * @param screenedAt timestamp of the screening
  * @param results the list of match results
  * @param auditId id of the audit record storing this screening, or {@code null}
+ * @param openMatches results that still alert for the customer named in {@code X-Sieve-Reference}:
+ *     all but those cleared by a decision in force; absent without a reference
  */
 @Schema(description = "Screening response containing matched sanctioned entities")
 public record ScreeningResponseDto(
@@ -28,7 +30,15 @@ public record ScreeningResponseDto(
                                 "Id of the audit record that stores this screening; absent when"
                                         + " it could not be stored",
                         nullable = true)
-                UUID auditId) {
+                UUID auditId,
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+                @Schema(
+                        description =
+                                "Results that still alert for the customer named in"
+                                        + " X-Sieve-Reference: all but those cleared by a decision"
+                                        + " in force; absent without a reference",
+                        nullable = true)
+                Integer openMatches) {
 
     /**
      * Creates a response not yet stored in the audit trail.
@@ -40,7 +50,7 @@ public record ScreeningResponseDto(
      */
     public ScreeningResponseDto(
             String query, int totalMatches, Instant screenedAt, List<MatchResultDto> results) {
-        this(query, totalMatches, screenedAt, results, null);
+        this(query, totalMatches, screenedAt, results, null, null);
     }
 
     /**
@@ -50,6 +60,17 @@ public record ScreeningResponseDto(
      * @return the response
      */
     public ScreeningResponseDto withAuditId(UUID id) {
-        return new ScreeningResponseDto(query, totalMatches, screenedAt, results, id);
+        return new ScreeningResponseDto(query, totalMatches, screenedAt, results, id, openMatches);
+    }
+
+    /**
+     * Returns this response with its results marked with the decisions in force.
+     *
+     * @param marked the results, in the same order
+     * @param open how many still alert
+     * @return the response
+     */
+    public ScreeningResponseDto withDecisions(List<MatchResultDto> marked, int open) {
+        return new ScreeningResponseDto(query, totalMatches, screenedAt, marked, auditId, open);
     }
 }
