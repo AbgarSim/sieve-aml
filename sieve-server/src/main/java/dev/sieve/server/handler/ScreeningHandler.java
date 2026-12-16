@@ -3,6 +3,7 @@ package dev.sieve.server.handler;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.sieve.core.audit.ScreeningAuditEmitter;
 import dev.sieve.core.audit.ScreeningAuditEvent;
+import dev.sieve.core.crypto.WalletLookup;
 import dev.sieve.core.dedup.DeduplicationIndex;
 import dev.sieve.core.index.EntityIndex;
 import dev.sieve.core.match.FieldMatch;
@@ -87,6 +88,16 @@ public final class ScreeningHandler {
     public void handleIdentifier(RoutingContext ctx) {
         byte[] requestBody = ctx.body().buffer().getBytes();
         respond(ctx, () -> screenIdentifiers(requestBody), "Identifier screening request failed");
+    }
+
+    /**
+     * Screens a wallet address on a worker thread: an exact match, after per-chain normalisation,
+     * against the crypto addresses on the loaded lists, with the records each list links the wallet
+     * to. Same request and response fields as the Spring server.
+     */
+    public void handleWallet(RoutingContext ctx) {
+        byte[] requestBody = ctx.body().buffer().getBytes();
+        respond(ctx, () -> screenWallet(requestBody), "Wallet screening request failed");
     }
 
     /** Screens a batch of names on a worker thread, as {@link #handle} does for one. */
@@ -277,9 +288,8 @@ public final class ScreeningHandler {
         return singleResponse;
     }
 
-    private Map<String, Object> toMatchMap(MatchResult result) {
-        SanctionedEntity entity = result.entity();
-        Map<String, Object> entityMap = new HashMap<>(12);
+    private Map<String, Object> toEntityMap(SanctionedEntity entity) {
+        Map<String, Object> entityMap = new HashMap<>(16);
         entityMap.put("id", entity.id());
         entityMap.put("entityType", entity.entityType().name());
         entityMap.put("listSource", entity.listSource().name());
@@ -296,6 +306,12 @@ public final class ScreeningHandler {
         entityMap.put("vessel", entity.vessel());
         entityMap.put("images", entity.images());
         entityMap.put("links", entity.links());
+        return entityMap;
+    }
+
+    private Map<String, Object> toMatchMap(MatchResult result) {
+        SanctionedEntity entity = result.entity();
+        Map<String, Object> entityMap = toEntityMap(result.entity());
 
         Map<String, Object> map = new HashMap<>(4);
         map.put("entity", entityMap);
@@ -388,6 +404,39 @@ public final class ScreeningHandler {
         response.put("totalMatches", resultMaps.size());
         response.put("screenedAt", Instant.now());
         response.put("results", resultMaps);
+        return new Reply(200, objectMapper.writeValueAsBytes(response));
+    }
+
+    private Reply screenWallet(byte[] requestBody) throws IOException {
+        Map<String, Object> body = objectMapper.readValue(requestBody, Map.class);
+        String address = text(body, "address");
+        if (address == null || address.isBlank()) {
+            return Reply.error("Address must not be blank");
+        }
+        Optional<Set<ListSource>> sources;
+        try {
+            List<String> sourceList = strings(body.get("sources"));
+            sources =
+                    sourceList.isEmpty()
+                            ? Optional.empty()
+                            : Optional.of(
+                                    sourceList.stream()
+                                            .map(ListSource::fromString)
+                                            .collect(Collectors.toSet()));
+        } catch (IllegalArgumentException | ClassCastException e) {
+            return Reply.error(String.valueOf(e.getMessage()).replace("\"", "'"));
+        }
+        WalletLookup.Result result =
+                WalletLookup.screen(address, entityIndex.all(), sources, entityIndex::findById);
+        Map<String, Object> response = new java.util.LinkedHashMap<>(8);
+        response.put("address", result.address());
+        response.put("normalizedAddress", result.normalizedAddress());
+        response.put("chain", result.chain());
+        response.put("listed", result.hit());
+        response.put("totalMatches", result.matches().size());
+        response.put("screenedAt", Instant.now());
+        response.put("matches", result.matches().stream().map(this::toEntityMap).toList());
+        response.put("linkedTo", result.holders().stream().map(this::toEntityMap).toList());
         return new Reply(200, objectMapper.writeValueAsBytes(response));
     }
 

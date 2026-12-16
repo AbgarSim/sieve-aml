@@ -150,6 +150,7 @@ public final class SieveServer {
         router.post("/api/v1/screen").handler(screeningHandler::handle);
         router.post("/api/v1/screen/batch").handler(screeningHandler::handleBatch);
         router.post("/api/v1/screen/identifier").handler(screeningHandler::handleIdentifier);
+        router.post("/api/v1/screen/wallet").handler(screeningHandler::handleWallet);
         router.post("/api/v1/screen/address").handler(addressScreeningHandler::handle);
         router.post("/api/v1/risk/assess").handler(riskHandler::handle);
         router.get("/api/v1/health").handler(healthHandler::handle);

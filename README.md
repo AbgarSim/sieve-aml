@@ -365,7 +365,7 @@ curl -X POST http://localhost:8080/api/v1/screen \
   -H "Content-Type: application/json" \
   -d '{"name": "John Doe", "dateOfBirth": "1970", "country": "GB", "identifiers": ["AB123456"]}'
 
-# Screen a crypto wallet address (Spring server): the records carrying it and who the lists name as holder
+# Screen a crypto wallet address (both servers): the records carrying it and who the lists name as holder
 curl -X POST http://localhost:8080/api/v1/screen/wallet \
   -H "Content-Type: application/json" \
   -d '{"address": "0x098B716B8Aaf21512996dC57EB0615e2383E2f96"}'
