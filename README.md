@@ -33,7 +33,7 @@
   <br><sub>The <a href="https://sieveaml.org/">Sanctions watch</a>, pictured every night from the live data.</sub>
 </p>
 
-Sieve fetches sanctions, export-control, debarment, wanted-person and politically exposed person (PEP) lists from 45 official sources, turns them into one entity model with relations and provenance, and screens names, crypto wallets, customers and payment messages against them. It runs as a CLI, two REST servers, an MCP server for AI assistants and a public site, **[sieveaml.org](https://sieveaml.org/)**, rebuilt from the lists every night. MIT licensed.
+Sieve fetches sanctions, export-control, debarment, wanted-person and politically exposed person (PEP) lists from 46 official sources, turns them into one entity model with relations and provenance, and screens names, crypto wallets, customers and payment messages against them. It runs as a CLI, two REST servers, an MCP server for AI assistants and a public site, **[sieveaml.org](https://sieveaml.org/)**, rebuilt from the lists every night. MIT licensed.
 
 ## Why Sieve
 
@@ -102,7 +102,7 @@ cd dashboard && npm install && npm run dev
 
 ## Data sources
 
-**45 list sources**: 26 national governments, the United Nations, the European Union (5 lists, including Europol's most wanted), the World Bank, and two open registries (Wikidata for PEPs, GLEIF for state-owned and sanction-linked companies). 44 are fetched every night; Ukraine's list waits on an API key. Each source's licence is checked before its records go into the [nightly downloads](https://sieveaml.org/#/downloads).
+**46 list sources**: 27 national governments and registers, the United Nations, the European Union (5 lists, including Europol's most wanted), the World Bank, two open registries (Wikidata for PEPs, GLEIF for state-owned and sanction-linked companies) and the UK company register for companies that listed parties control. 45 are fetched every night; Ukraine's list waits on an API key. Each source's licence is checked before its records go into the [nightly downloads](https://sieveaml.org/#/downloads).
 
 | Region | Lists | Includes |
 |--------|------:|----------|
@@ -155,6 +155,7 @@ cd dashboard && npm install && npm run dev
 | Wikidata PEPs | Wikidata — living holders of national offices (heads of state and government, ministers, central bank governors, military chiefs, members of parliament, judges, deputy ministers, ambassadors, attorneys general, party leaders) and the heads of first-level regions (state governors, regional premiers), current or within 5 years, plus their living relatives and close associates (spouses, partners, children, parents, siblings, relatives, business partners), each linked to their PEP; each PEP's listing reasons cite the directive category of the office and the state's own entry in the EU list of prominent public functions (OJ C/2023/724), which Sieve ships as a reference table | JSON (SPARQL) | ~81,000 PEPs, ~7,500 RCAs |
 | GLEIF State-Owned | Global Legal Entity Identifier Foundation — companies whose direct or ultimate accounting parent in the LEI register is a government entity (states, regions, cities, sovereign and public pension funds), with their government owners and the ownership links between them; LEI, registration number and BIC as identifiers | JSON (API) + CSV (relationship file) | ~1,300 |
 | GLEIF Sanction-Linked | Global Legal Entity Identifier Foundation — companies whose accounts a party on the OFAC SDN or EU consolidated list consolidates, directly or through other companies, found by following the LEI register's relationship records down from the LEIs those lists state (the OFAC and EU 50% rules); each carries a link to the listed owner's record and is left out when it is listed itself | JSON (API) + CSV (relationship file) | ~70 |
+| UK PSC Sanction-Linked | Companies House — UK companies that a party on the UK, OFAC SDN, EU or UN list controls (more than 50% of shares or votes, or the right to appoint the board), directly or through other UK companies, found by streaming the daily register of people with significant control; people are matched by name and month and year of birth (plus nationality for short names), companies by UK company number or by name and country; each carries a link to the listed owner's record, and dissolved or listed companies are left out | JSON (2.7 GB zip, streamed) + CSV | ~30 |
 | MC Fund Freezing | Monaco — Budget and Treasury Dept | JSON | ~6,000 |
 | MD Terror | Moldova — Security and Intelligence Service | XLSX | ~710 |
 | NL Terrorism List | Netherlands — Ministry of Foreign Affairs national terrorism list (Sanctieregeling terrorisme 2007-II), with aliases, date and place of birth and the decision date | ODS | ~115 |
@@ -207,7 +208,7 @@ How data moves through Sieve:
 
 ```mermaid
 flowchart LR
-    SRC["45 publishers<br/>XML · JSON · CSV · XLSX · ODS · HTML · PDF · SPARQL"] -->|"providers fetch in parallel<br/>(virtual threads)"| ING["sieve-ingest<br/>parse · stable ids · relations<br/>country and name normalisation"]
+    SRC["46 publishers<br/>XML · JSON · CSV · XLSX · ODS · HTML · PDF · SPARQL"] -->|"providers fetch in parallel<br/>(virtual threads)"| ING["sieve-ingest<br/>parse · stable ids · relations<br/>country and name normalisation"]
     ING -->|"replace a list on refresh<br/>stamp first/last seen"| IDX[("Entity index<br/>in memory")]
     ING -->|Spring Boot server| PG[("PostgreSQL<br/>system of record<br/>removed-entity history")]
     PG -->|load at startup| IDX
@@ -465,7 +466,7 @@ docker compose up sieve-server
 
 | Area | State |
 |------|-------|
-| Data coverage | 45 list sources, 44 fetched nightly (Ukraine waits on an API key); roadmap Phase 1 complete |
+| Data coverage | 46 list sources, 45 fetched nightly (Ukraine waits on an API key); roadmap Phase 1 complete |
 | Matching | Exact, Jaro-Winkler, Double Metaphone and token engines on one transliterating name key; date of birth, country, identifiers, address and gender weighed into the score; wallet addresses matched exactly; cross-list entity resolution in the published snapshot |
 | Screening | Names, crypto wallets, customers with their owners and directors (onboarding), ISO 20022 and SWIFT MT103 payment messages, and a daily rescreen of a customer file |
 | Storage | In memory (Vert.x server, CLI); PostgreSQL system of record with first-seen and last-seen per value and a hash-chained screening audit trail (Spring Boot server) |

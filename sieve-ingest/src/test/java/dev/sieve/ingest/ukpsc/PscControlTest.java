@@ -55,4 +55,18 @@ class PscControlTest {
                                 + " appoints and removes the board");
         assertThat(control.share()).isEqualTo(75.0);
     }
+
+    @Test
+    void shouldDescribeOverseasEntityBands() {
+        PscControl control =
+                new PscControl(
+                        List.of(
+                                "ownership-of-shares-more-than-25-percent-registered-overseas-entity",
+                                "right-to-appoint-and-remove-directors-registered-overseas-entity"));
+
+        assertThat(control.majority()).isTrue();
+        assertThat(control.describe())
+                .isEqualTo("more than 25% of shares, appoints and removes the board");
+        assertThat(control.share()).isEqualTo(25.0);
+    }
 }

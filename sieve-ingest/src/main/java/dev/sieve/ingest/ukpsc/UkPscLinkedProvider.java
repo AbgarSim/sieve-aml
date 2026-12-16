@@ -254,14 +254,6 @@ public final class UkPscLinkedProvider extends AbstractListProvider {
                 entities.add(toEntity(companies.get(number), kept));
             }
         }
-        for (SanctionedEntity e : entities) { // TEMP report
-            log.info(
-                    "TEMP UKPSC {} | {} | {} | {}",
-                    e.id(),
-                    e.primaryName().fullName(),
-                    e.programs().stream().map(SanctionsProgram::code).toList(),
-                    e.remarks().replace("\n", " || "));
-        }
         return entities;
     }
 

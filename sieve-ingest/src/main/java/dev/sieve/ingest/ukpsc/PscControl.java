@@ -69,7 +69,11 @@ record PscControl(List<String> natures) {
             double band =
                     n.contains("-75-to-100-")
                             ? 75
-                            : n.contains("-50-to-75-") ? 50 : n.contains("-25-to-50-") ? 25 : 0;
+                            : n.contains("-50-to-75-")
+                                    ? 50
+                                    : n.contains("-25-to-50-") || n.contains("-more-than-25-")
+                                            ? 25
+                                            : 0;
             if (band > 0 && (share == null || band > share)) {
                 share = band;
             }
@@ -106,7 +110,10 @@ record PscControl(List<String> natures) {
                         ? "75% or more of "
                         : nature.contains("-50-to-75-")
                                 ? "more than 50% of "
-                                : nature.contains("-25-to-50-") ? "more than 25% of " : "";
+                                : nature.contains("-25-to-50-")
+                                                || nature.contains("-more-than-25-percent")
+                                        ? "more than 25% of "
+                                        : "";
         if (nature.startsWith("ownership-of-shares-")) {
             return band + "shares" + how;
         }
