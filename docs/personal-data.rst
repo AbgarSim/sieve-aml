@@ -27,6 +27,13 @@ What is held
   links that make them a PEP or RCA, and the Wikidata item. It holds no contact details,
   addresses or identity document numbers for them.
 
+* **UK company owners.** The UK PSC Sanction-Linked source reads the Companies House register
+  of people with significant control, which names the living people who own or control UK
+  companies, with their month and year of birth, nationality and address. Sieve uses those
+  details only to recognise the parties that are already on a sanctions list, and keeps nothing
+  about anyone else: what it stores is the controlled company and a link to the listed party's
+  own record.
+
 Where it goes
 -------------
 
