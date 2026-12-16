@@ -37,6 +37,7 @@ import dev.sieve.server.handler.DatasetHandler;
 import dev.sieve.server.handler.HealthHandler;
 import dev.sieve.server.handler.ListHandler;
 import dev.sieve.server.handler.PublicFunctionHandler;
+import dev.sieve.server.handler.ResolutionHandler;
 import dev.sieve.server.handler.RiskHandler;
 import dev.sieve.server.handler.ScreeningHandler;
 import io.vertx.core.Vertx;
@@ -81,10 +82,11 @@ public final class SieveServer {
         EntityIndex entityIndex = new InMemoryEntityIndex();
         DeduplicationIndex entityResolution = new DeduplicationIndex();
         MatchEngine matchEngine = createMatchEngine();
+        EntityResolutionService resolutionService = null;
         if (envFlag("SIEVE_RESOLUTION_ENABLED", true)) {
             matchEngine = new DeduplicatingMatchEngine(matchEngine, entityResolution);
             String file = System.getenv("SIEVE_RESOLUTION_DECISIONS");
-            EntityResolutionService resolutionService =
+            resolutionService =
                     new EntityResolutionService(
                             entityIndex,
                             new EntityResolver(new SimilarityDeduplicator()),
@@ -144,6 +146,11 @@ public final class SieveServer {
         PublicFunctionHandler publicFunctionHandler =
                 new PublicFunctionHandler(PublicFunctionCatalog.bundled(), objectMapper);
         RiskHandler riskHandler = new RiskHandler(matchEngine, entityIndex, objectMapper, config);
+        ResolutionHandler resolutionHandler =
+                new ResolutionHandler(
+                        java.util.Optional.ofNullable(resolutionService),
+                        entityIndex,
+                        objectMapper);
         DatasetHandler datasetHandler =
                 new DatasetHandler(new DatasetApi(orchestrator), objectMapper);
 
@@ -157,6 +164,11 @@ public final class SieveServer {
         router.get("/api/v1/lists").handler(listHandler::handleGetLists);
         router.get("/api/v1/lists/:source/entities").handler(listHandler::handleGetEntities);
         router.post("/api/v1/lists/refresh").handler(ctx -> listHandler.handleRefresh(ctx, vertx));
+        router.get("/api/v1/resolution/entities/:id").handler(resolutionHandler::handleEntity);
+        router.get("/api/v1/resolution/decisions").handler(resolutionHandler::handleDecisions);
+        router.post("/api/v1/resolution/decisions").handler(resolutionHandler::handleDecide);
+        router.delete("/api/v1/resolution/decisions/:id")
+                .handler(resolutionHandler::handleWithdraw);
         router.get("/api/v1/datasets").handler(datasetHandler::handleDatasets);
         router.get("/api/v1/datasets/:number").handler(datasetHandler::handleDataset);
         router.get("/api/v1/changes").handler(datasetHandler::handleChanges);
@@ -188,7 +200,12 @@ public final class SieveServer {
                 .onFailure(err -> log.error("Failed to start server", err));
     }
 
-    static ObjectMapper createObjectMapper() {
+    /**
+     * The JSON settings every Vert.x response uses: ISO dates, null fields left out.
+     *
+     * @return a configured mapper
+     */
+    public static ObjectMapper createObjectMapper() {
         return new ObjectMapper()
                 .registerModule(new JavaTimeModule())
                 .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)

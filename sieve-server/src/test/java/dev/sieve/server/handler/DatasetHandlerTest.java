@@ -2,7 +2,6 @@ package dev.sieve.server.handler;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.sieve.ingest.IngestionOrchestrator;
 import dev.sieve.ingest.dataset.DatasetApi;
 import dev.sieve.ingest.dataset.DatasetVersions;
@@ -31,7 +30,9 @@ class DatasetHandlerTest {
                 new IngestionOrchestrator(List.of(new EuConsolidatedProvider()))
                         .withDatasetVersions(new DatasetVersions((Path) null));
         DatasetHandler handler =
-                new DatasetHandler(new DatasetApi(orchestrator), new ObjectMapper());
+                new DatasetHandler(
+                        new DatasetApi(orchestrator),
+                        dev.sieve.server.SieveServer.createObjectMapper());
         Router router = Router.router(vertx);
         router.get("/api/v1/datasets").handler(handler::handleDatasets);
         router.get("/api/v1/datasets/:number").handler(handler::handleDataset);
