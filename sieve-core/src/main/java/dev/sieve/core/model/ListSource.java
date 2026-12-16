@@ -148,7 +148,13 @@ public enum ListSource {
     BR_SLAVE_LABOUR("BR Slave Labour Register"),
 
     /** Israel NBCTF administrative seizure orders against cryptocurrency wallets. */
-    IL_NBCTF_CRYPTO("IL NBCTF Crypto Seizures");
+    IL_NBCTF_CRYPTO("IL NBCTF Crypto Seizures"),
+
+    /**
+     * UK companies controlled by sanctioned parties, derived from the Companies House register of
+     * people with significant control.
+     */
+    UK_PSC_LINKED("UK PSC Sanction-Linked");
 
     private final String displayName;
 
