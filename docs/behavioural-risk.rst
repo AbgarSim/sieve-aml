@@ -8,7 +8,7 @@ evasion, and returns a score from 0 to 100 with every rule that fired and what
 it saw, so an analyst can check the reasoning against the transactions.
 
 It lives in the ``sieve-risk`` module and is available from the CLI
-(``sieve risk``), the Vert.x server (``POST /api/v1/risk/assess``), the Java
+(``sieve risk``), both servers (``POST /api/v1/risk/assess``), the Java
 API (``BehaviouralRiskScorer``) and an Apache Beam pipeline (``sieve-beam``).
 
 Rules
@@ -77,7 +77,7 @@ Exit codes: ``0`` every subject is ``LOW``, ``1`` a subject is ``MEDIUM`` or
 REST API
 --------
 
-``POST /api/v1/risk/assess`` (Vert.x server) screens counterparties against the
+``POST /api/v1/risk/assess`` (both servers) screens counterparties against the
 lists the server has loaded::
 
    {"transactions": [
