@@ -19,6 +19,15 @@ available when the server is running)
    pep
    health
 
+Two servers, one API
+--------------------
+
+Sieve ships two servers, Spring Boot (``sieve-spring-server``) and Vert.x
+(``sieve-server``), and both are supported. They load the same lists and are
+meant to offer the same API. `routes.tsv <routes.tsv>`_ lists every route and
+which server offers it today; a ``no`` there is a gap still to close. Each
+server has a test that fails when its routes and that table disagree.
+
 Error Handling
 --------------
 

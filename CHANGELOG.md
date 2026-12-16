@@ -11,6 +11,7 @@ reconstructed afterwards from the existing code, so its dates are approximate.
 ## [Unreleased]
 
 ### Changed
+- `POST /api/v1/risk/assess` on the Spring server too, with the request and response logic moved into `sieve-risk` (`RiskApi`) so both servers answer the same way. `docs/api/routes.tsv` lists every route and which server offers it; a test in each server fails when its routes and the table disagree.
 - Spring server loads every list, like the Vert.x server, instead of four: both servers pick their lists through one shared `ProviderRegistry.select`. `sieve.lists.<list>` entries switch a list off, override its URL where the provider takes one and set its own refresh cron; `sieve.load-all-lists: false` (`SIEVE_LOAD_ALL_LISTS`) loads only the lists enabled there. The Spring Dockerfile copies every module POM before resolving dependencies. Both servers stay supported (roadmap 3.3).
 - Site: a plain HTML page at `/mcp/` for the MCP server (endpoint, how to add it, Glama and MCP Registry links) that works without JavaScript, linked from the no-script text and the sitemap.
 - Downloads page: a card for the public MCP server (address, how to add it, privacy policy, MCP Registry and Glama links); the README and `sieve-mcp/README.md` link to the Glama listings.
