@@ -355,6 +355,13 @@ public final class SourceCatalog {
                 "IL",
                 Format.JSON,
                 "https://nbctf.mod.gov.il/en/sanctions/");
+        put(
+                map,
+                ListSource.UK_PSC_LINKED,
+                "Companies House",
+                "GB",
+                Format.JSON,
+                "https://download.companieshouse.gov.uk/en_pscdata.html");
         return Collections.unmodifiableMap(map);
     }
 
@@ -473,6 +480,11 @@ public final class SourceCatalog {
                             "CC BY 4.0",
                             "https://www.argentina.gob.ar/terminos-y-condiciones",
                             "Source: Ministerio de Justicia, RePET, CC BY 4.0.");
+            case UK_PSC_LINKED ->
+                    open(
+                            "Public register, no reuse conditions",
+                            "https://www.gov.uk/guidance/companies-house-data-products",
+                            "Contains information from the Companies House register.");
             case GLEIF_STATE_OWNED, GLEIF_SANCTION_LINKED ->
                     open(
                             "CC0 1.0",
@@ -693,6 +705,11 @@ public final class SourceCatalog {
                             + "terror funds, published by the National Bureau for Counter Terror "
                             + "Financing, with the designated people and organisations each order "
                             + "names as holder.";
+            case UK_PSC_LINKED ->
+                    "UK companies that are not listed themselves but that a sanctioned party "
+                            + "controls, directly or through other UK companies, according to the "
+                            + "Companies House register of people with significant control: more "
+                            + "than half of the shares or votes, or the right to appoint the board.";
             case BR_SLAVE_LABOUR ->
                     "Brazil's register of employers found keeping workers in conditions analogous to"
                             + " slavery, published by the Ministry of Labour and Employment after a labour "
