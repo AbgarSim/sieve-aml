@@ -9,6 +9,7 @@ import dev.sieve.core.match.MatchEngine;
 import dev.sieve.core.model.ListSource;
 import dev.sieve.core.resolution.FileResolutionDecisionStore;
 import dev.sieve.core.resolution.ResolutionDecisionStore;
+import dev.sieve.ingest.AlertWebhook;
 import dev.sieve.ingest.IngestionOrchestrator;
 import dev.sieve.ingest.ListProvider;
 import dev.sieve.ingest.ProviderRegistry;

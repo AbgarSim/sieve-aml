@@ -1,7 +1,7 @@
 Dataset versions and list health
 ================================
 
-The Spring server numbers every refresh that changes the loaded data, keeps what each one added,
+Both servers number every refresh that changes the loaded data, keeps what each one added,
 changed and removed, and raises an alert when a list fails to load or shrinks sharply. These
 endpoints let a system that mirrors Sieve's data catch up on changes, and let an operator see
 which lists need attention.
@@ -91,6 +91,12 @@ alone, so a slow or failing site does not hold up the others.
 
 List alerts
 -----------
+
+On the Vert.x server the same settings come from the environment: ``SIEVE_DATASETS_FILE``
+(default ``data/dataset-versions.jsonl``; empty keeps versions in memory only),
+``SIEVE_ALERTS_MAX_DROP_SHARE``, ``SIEVE_ALERTS_MIN_RECORDS`` and ``SIEVE_ALERTS_WEBHOOK_URL``.
+The Vert.x server refreshes every list on one schedule and does not run the data quality checks
+yet, so it raises no ``QUALITY_FAILED`` alerts.
 
 A refresh keeps the previously loaded records of a list, and raises an alert, when:
 

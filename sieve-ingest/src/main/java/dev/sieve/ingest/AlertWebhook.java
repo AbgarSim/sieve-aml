@@ -1,7 +1,6 @@
-package dev.sieve.server.config;
+package dev.sieve.ingest;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import dev.sieve.ingest.IngestionAlert;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -14,11 +13,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Posts each list alert as JSON to a webhook ({@code sieve.alerts.webhook-url}): {@code source},
- * {@code kind}, {@code message}, {@code previousCount}, {@code fetchedCount}, {@code at}, and a
- * {@code text} line that chat tools such as Slack show as is.
+ * Posts each list alert as JSON to a webhook (Spring {@code sieve.alerts.webhook-url}, Vert.x
+ * {@code SIEVE_ALERTS_WEBHOOK_URL}): {@code source}, {@code kind}, {@code message}, {@code
+ * previousCount}, {@code fetchedCount}, {@code at}, and a {@code text} line that chat tools such as
+ * Slack show as is.
  */
-final class AlertWebhook implements Consumer<IngestionAlert> {
+public final class AlertWebhook implements Consumer<IngestionAlert> {
 
     private static final Logger log = LoggerFactory.getLogger(AlertWebhook.class);
 
@@ -27,7 +27,12 @@ final class AlertWebhook implements Consumer<IngestionAlert> {
             HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
     private final ObjectMapper json = new ObjectMapper();
 
-    AlertWebhook(URI url) {
+    /**
+     * Creates the webhook.
+     *
+     * @param url where alerts are posted
+     */
+    public AlertWebhook(URI url) {
         this.url = url;
     }
 
