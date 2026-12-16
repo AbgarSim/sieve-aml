@@ -81,6 +81,7 @@ class SieveServerTest {
                 new PublicFunctionHandler(PublicFunctionCatalog.bundled(), objectMapper);
 
         router.post("/api/v1/screen").handler(screeningHandler::handle);
+        router.post("/api/v1/screen/wallet").handler(screeningHandler::handleWallet);
         router.post("/api/v1/risk/assess")
                 .handler(new RiskHandler(matchEngine, entityIndex, objectMapper, config)::handle);
         router.get("/api/v1/health").handler(healthHandler::handle);
@@ -116,6 +117,63 @@ class SieveServerTest {
                                         testContext.completeNow();
                                     });
                         })
+                .onFailure(testContext::failNow);
+
+        assertThat(testContext.awaitCompletion(5, TimeUnit.SECONDS)).isTrue();
+    }
+
+    @Test
+    void walletEndpointAnswersWithSpringFieldsWhenAddressIsNotListed(
+            Vertx vertx, VertxTestContext testContext) throws Exception {
+        String requestBody = "{\"address\":\"0x8576ACC5C05D6CE88F4E49BF65BDF0C62F91353C\"}";
+
+        vertx.createHttpClient()
+                .request(HttpMethod.POST, actualPort, "localhost", "/api/v1/screen/wallet")
+                .compose(
+                        req ->
+                                req.putHeader("content-type", "application/json")
+                                        .send(Buffer.buffer(requestBody)))
+                .compose(HttpClientResponse::body)
+                .onSuccess(
+                        body ->
+                                testContext.verify(
+                                        () -> {
+                                            Map<String, Object> json =
+                                                    objectMapper.readValue(
+                                                            body.getBytes(), Map.class);
+                                            assertThat(json.get("listed")).isEqualTo(false);
+                                            assertThat(json.get("totalMatches")).isEqualTo(0);
+                                            assertThat(json)
+                                                    .containsKeys(
+                                                            "address",
+                                                            "normalizedAddress",
+                                                            "chain",
+                                                            "screenedAt",
+                                                            "matches",
+                                                            "linkedTo");
+                                            testContext.completeNow();
+                                        }))
+                .onFailure(testContext::failNow);
+
+        assertThat(testContext.awaitCompletion(5, TimeUnit.SECONDS)).isTrue();
+    }
+
+    @Test
+    void walletEndpointRejectsBlankAddress(Vertx vertx, VertxTestContext testContext)
+            throws Exception {
+        vertx.createHttpClient()
+                .request(HttpMethod.POST, actualPort, "localhost", "/api/v1/screen/wallet")
+                .compose(
+                        req ->
+                                req.putHeader("content-type", "application/json")
+                                        .send(Buffer.buffer("{\"address\":\" \"}")))
+                .onSuccess(
+                        response ->
+                                testContext.verify(
+                                        () -> {
+                                            assertThat(response.statusCode()).isEqualTo(400);
+                                            testContext.completeNow();
+                                        }))
                 .onFailure(testContext::failNow);
 
         assertThat(testContext.awaitCompletion(5, TimeUnit.SECONDS)).isTrue();

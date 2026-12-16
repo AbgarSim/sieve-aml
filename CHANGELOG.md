@@ -11,6 +11,7 @@ reconstructed afterwards from the existing code, so its dates are approximate.
 ## [Unreleased]
 
 ### Changed
+- Vert.x server: `POST /api/v1/screen/wallet`, with the same request and response fields as the Spring server (no audit record, since the Vert.x server keeps no audit trail yet).
 - Vert.x server: `GET /api/v1/datasets`, `/datasets/{number}`, `/changes` and `/alerts`, with the same dataset version log, drop guard and alert webhook as the Spring server (`SIEVE_DATASETS_FILE`, `SIEVE_ALERTS_MAX_DROP_SHARE`, `SIEVE_ALERTS_MIN_RECORDS`, `SIEVE_ALERTS_WEBHOOK_URL`). The endpoint logic lives in `DatasetApi` and `AlertWebhook` in `sieve-ingest`, shared by both servers.
 - `POST /api/v1/risk/assess` on the Spring server too, with the request and response logic moved into `sieve-risk` (`RiskApi`) so both servers answer the same way. `docs/api/routes.tsv` lists every route and which server offers it; a test in each server fails when its routes and the table disagree.
 - Spring server loads every list, like the Vert.x server, instead of four: both servers pick their lists through one shared `ProviderRegistry.select`. `sieve.lists.<list>` entries switch a list off, override its URL where the provider takes one and set its own refresh cron; `sieve.load-all-lists: false` (`SIEVE_LOAD_ALL_LISTS`) loads only the lists enabled there. The Spring Dockerfile copies every module POM before resolving dependencies. Both servers stay supported (roadmap 3.3).
