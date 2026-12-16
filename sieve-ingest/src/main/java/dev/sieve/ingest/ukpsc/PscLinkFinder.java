@@ -34,12 +34,15 @@ import java.util.regex.Pattern;
  *   <li>a <b>person</b> by name and date of birth: the given, middle and family names in the
  *       register, in any order, equal a name of a listed person (all of it, or given and family
  *       name alone), and the register's month and year of birth equal a date of birth the list
- *       states (the year alone when the list states only a year). A listed person with no date of
- *       birth is never matched, as a name alone picks up namesakes;
+ *       states. A name of two words must also come with a nationality the list states, as two-word
+ *       names are shared by many people. When the list states only a year of birth, the name must
+ *       have three words or more and the nationality must agree. A listed person with no date of
+ *       birth is never matched;
  *   <li>a <b>company</b> by UK company number: the register states the owner's registration number,
  *       and a list states the same number for a party as a UK company number;
- *   <li>a <b>company</b> by name: the owner's name equals a listed company's name, letters and
- *       digits only, with "Ltd" read as "Limited".
+ *   <li>a <b>company</b> by name and country: the owner's name equals a listed company's name,
+ *       letters and digits only, with "Ltd" read as "Limited", and the owner is registered in a
+ *       country the list gives for the company (its address or nationality).
  * </ul>
  *
  * <p>Only entries that give control count (see {@link PscControl#majority()}), and entries the
@@ -201,7 +204,12 @@ final class PscLinkFinder {
                 party = new Party(companyNumbers.get(number), "UK company number " + number);
             } else if (name != null) {
                 SanctionedEntity byName = companyNames.get(companyKey(name));
-                if (byName != null) {
+                Set<String> registered = countries(id.path("country_registered").asText(null));
+                if (registered.isEmpty()) {
+                    registered = countries(id.path("legal_authority").asText(null));
+                }
+                // a name alone is shared by unrelated companies in other countries
+                if (byName != null && sameCountry(registered, listedCountries(byName, true))) {
                     party = new Party(byName, "name");
                 }
             }
@@ -321,18 +329,126 @@ final class PscLinkFinder {
             short_.addAll(family);
             keys.add(key(short_));
         }
+        Set<String> nationality = countries(text(data.get("nationality")));
         for (String key : keys) {
+            int words = key.split(" ").length;
             for (Listed person : people.getOrDefault(key, List.of())) {
+                boolean sameNationality =
+                        sameCountry(nationality, listedCountries(person.entity(), false));
                 for (LocalDate born : person.datesOfBirth()) {
+                    if (born.getYear() != year) {
+                        continue;
+                    }
+                    // the lists write a year of birth alone as 1 January
                     boolean monthKnown = !(born.getMonthValue() == 1 && born.getDayOfMonth() == 1);
-                    if (born.getYear() == year
-                            && (!monthKnown || month == 0 || born.getMonthValue() == month)) {
+                    boolean sameMonth = monthKnown && month == born.getMonthValue();
+                    if (sameMonth && (words >= 3 || sameNationality)) {
                         return new Party(person.entity(), "name and date of birth");
+                    }
+                    if (!monthKnown && words >= 3 && sameNationality) {
+                        return new Party(person.entity(), "name, year of birth and nationality");
                     }
                 }
             }
         }
         return null;
+    }
+
+    /**
+     * The countries a listed party is tied to: its nationalities and citizenships, and for a
+     * company also the countries of its addresses.
+     */
+    static Set<String> listedCountries(SanctionedEntity entity, boolean addresses) {
+        Set<String> countries = new LinkedHashSet<>();
+        for (String value : entity.nationalities()) {
+            countries.addAll(countries(value));
+        }
+        for (String value : entity.citizenships()) {
+            countries.addAll(countries(value));
+        }
+        if (addresses) {
+            for (dev.sieve.core.model.Address address : entity.addresses()) {
+                countries.addAll(countries(address.country()));
+            }
+        }
+        return countries;
+    }
+
+    /** Whether two sets of country keys share one; never when either is empty. */
+    static boolean sameCountry(Set<String> a, Set<String> b) {
+        for (String country : a) {
+            if (b.contains(country)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Rough country keys for country names and nationality words, so that "Russian" and "Russian
+     * Federation", or "Cypriot" and "Cyprus", agree: the first four letters of the name, with the
+     * parts of the UK, the US, the Emirates and a few irregular words mapped by hand.
+     *
+     * @param text one or more countries or nationalities, separated by commas or slashes
+     * @return the keys, empty when the text names none
+     */
+    static Set<String> countries(String text) {
+        Set<String> keys = new LinkedHashSet<>();
+        if (text == null) {
+            return keys;
+        }
+        for (String part : text.split("[,/;]| and ")) {
+            List<String> words = tokens(part);
+            if (words.isEmpty()) {
+                continue;
+            }
+            String joined = String.join(" ", words);
+            String key =
+                    switch (joined) {
+                        case "uk",
+                                        "gb",
+                                        "gbr",
+                                        "united kingdom",
+                                        "great britain",
+                                        "britain",
+                                        "british",
+                                        "england",
+                                        "wales",
+                                        "scotland",
+                                        "northern ireland",
+                                        "english",
+                                        "welsh",
+                                        "scottish",
+                                        "england wales",
+                                        "citizen uk" ->
+                                "uk";
+                        case "us", "usa", "united states", "united states of america", "american" ->
+                                "us";
+                        case "uae", "united arab emirates", "emirati" -> "ae";
+                        case "dutch", "netherlands", "the netherlands" -> "nl";
+                        case "swiss", "switzerland" -> "ch";
+                        case "french", "france" -> "fr";
+                        case "turkish", "turkey", "turkiye" -> "tr";
+                        default -> null;
+                    };
+            if (key == null) {
+                String first = words.get(0);
+                boolean twoWords =
+                        words.size() > 1
+                                && Set.of(
+                                                "south", "north", "new", "sri", "el", "costa",
+                                                "saint", "hong", "sierra", "san", "papua",
+                                                "burkina", "united", "czech", "the")
+                                        .contains(first);
+                key = twoWords ? first + " " + stem(words.get(1)) : stem(first);
+            }
+            keys.add(key);
+        }
+        return keys;
+    }
+
+    private static String stem(String word) {
+        return word.length() <= 4 ? word : word.substring(0, 4);
     }
 
     /** Name keys of a listed person: every name in full, and given plus family name alone. */

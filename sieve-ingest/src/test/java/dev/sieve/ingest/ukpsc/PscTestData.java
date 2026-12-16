@@ -75,10 +75,35 @@ final class PscTestData {
                     name("Volga Trade Ltd"),
                     List.of(),
                     List.of(),
-                    "RUSSIA-EO14024");
+                    "RUSSIA-EO14024",
+                    "Russia");
+
+    /** A listed person with a two-word name, born in June 1975. */
+    static final SanctionedEntity SHORT_NAME =
+            entity(
+                    "un-9005",
+                    EntityType.INDIVIDUAL,
+                    ListSource.UN_CONSOLIDATED,
+                    name("CHEN Wei"),
+                    List.of(),
+                    List.of(LocalDate.of(1975, 6, 2)),
+                    "KPi",
+                    "China");
+
+    /** A listed person whose list states only a year of birth (written as 1 January). */
+    static final SanctionedEntity YEAR_ONLY =
+            entity(
+                    "un-9006",
+                    EntityType.INDIVIDUAL,
+                    ListSource.UN_CONSOLIDATED,
+                    name("Omar Abdul Karim"),
+                    List.of(),
+                    List.of(LocalDate.of(1965, 1, 1)),
+                    "SOi",
+                    "Somalia");
 
     static List<SanctionedEntity> listed() {
-        return List.of(PERSON, NO_BIRTH, HOLDING, FOREIGN);
+        return List.of(PERSON, NO_BIRTH, HOLDING, FOREIGN, SHORT_NAME, YEAR_ONLY);
     }
 
     /** Register lines: one per entry, made up. */
@@ -155,6 +180,57 @@ final class PscTestData {
                         "1027700000000",
                         "Russia",
                         "voting-rights-75-to-100-percent-as-firm"),
+                // a namesake of the listed foreign company, registered in another country
+                corporate(
+                        "10101010",
+                        "Volga Trade Limited",
+                        "556677",
+                        "Cyprus",
+                        "ownership-of-shares-75-to-100-percent"),
+                // two-word name and birth month agree, nationality agrees: a match
+                person(
+                        "13131313",
+                        "Wei",
+                        null,
+                        "Chen",
+                        6,
+                        1975,
+                        "ownership-of-shares-75-to-100-percent",
+                        null,
+                        "Chinese"),
+                // two-word name and birth month agree, but another nationality: a namesake
+                person(
+                        "14141414",
+                        "Wei",
+                        null,
+                        "Chen",
+                        6,
+                        1975,
+                        "ownership-of-shares-75-to-100-percent",
+                        null,
+                        "British"),
+                // year-only listing: three-word name, year and nationality agree
+                person(
+                        "15151515",
+                        "Omar",
+                        "Abdul",
+                        "Karim",
+                        4,
+                        1965,
+                        "ownership-of-shares-75-to-100-percent",
+                        null,
+                        "Somali"),
+                // year-only listing, nationality differs: a namesake
+                person(
+                        "16161616",
+                        "Omar",
+                        "Abdul",
+                        "Karim",
+                        4,
+                        1965,
+                        "ownership-of-shares-75-to-100-percent",
+                        null,
+                        "British"),
                 // 11111111 owns the listed company itself: skipped as listed
                 corporate(
                         "00123456",
@@ -214,6 +290,19 @@ final class PscTestData {
             int year,
             String nature,
             String ceased) {
+        return person(company, given, middle, family, month, year, nature, ceased, "Russian");
+    }
+
+    static String person(
+            String company,
+            String given,
+            String middle,
+            String family,
+            int month,
+            int year,
+            String nature,
+            String ceased,
+            String nationality) {
         return "{\"company_number\":\""
                 + company
                 + "\",\"data\":{"
@@ -236,7 +325,9 @@ final class PscTestData {
                 + ",\"year\":"
                 + year
                 + "},"
-                + "\"nationality\":\"Russian\",\"country_of_residence\":\"Cyprus\","
+                + "\"nationality\":\""
+                + nationality
+                + "\",\"country_of_residence\":\"Cyprus\","
                 + "\"natures_of_control\":[\""
                 + nature
                 + "\"],"
@@ -276,7 +367,8 @@ final class PscTestData {
             NameInfo name,
             List<Identifier> identifiers,
             List<LocalDate> born,
-            String program) {
+            String program,
+            String... countries) {
         return new SanctionedEntity(
                 id,
                 type,
@@ -285,7 +377,7 @@ final class PscTestData {
                 List.of(),
                 List.of(),
                 identifiers,
-                List.of(),
+                List.of(countries),
                 List.of(),
                 born,
                 List.of(),

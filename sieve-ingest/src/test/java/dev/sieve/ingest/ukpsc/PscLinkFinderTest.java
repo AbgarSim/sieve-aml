@@ -27,7 +27,14 @@ class PscLinkFinderTest {
         // person by name and birth month, listed company's subsidiary by number and the company
         // below it, foreign company by name, and the dissolved one (dropped later, by the provider)
         assertThat(found)
-                .containsOnlyKeys("11111111", "66666666", "77777777", "88888888", "99999999");
+                .containsOnlyKeys(
+                        "11111111",
+                        "66666666",
+                        "77777777",
+                        "88888888",
+                        "99999999",
+                        "13131313",
+                        "15151515");
         assertThat(found.get("11111111").get(0).party().entity().id()).isEqualTo("uk-RUS9001");
         assertThat(found.get("11111111").get(0).party().matchedBy())
                 .isEqualTo("name and date of birth");
@@ -35,12 +42,32 @@ class PscLinkFinderTest {
         assertThat(found.get("77777777").get(0).party()).isNull();
         assertThat(found.get("77777777").get(0).ownerCompany()).isEqualTo("66666666");
         assertThat(found.get("88888888").get(0).party().matchedBy()).isEqualTo("name");
+        assertThat(found.get("15151515").get(0).party().matchedBy())
+                .isEqualTo("name, year of birth and nationality");
     }
 
     @Test
     void shouldNotMatchNamesakesMinorityHoldersCeasedEntriesOrPeopleWithoutBirthDates()
             throws Exception {
-        assertThat(found()).doesNotContainKeys("22222222", "33333333", "44444444", "55555555");
+        assertThat(found())
+                .doesNotContainKeys(
+                        "22222222", "33333333", "44444444", "55555555", "14141414", "16161616");
+    }
+
+    @Test
+    void shouldNotMatchACompanyByNameWhenRegisteredInAnotherCountry() throws Exception {
+        assertThat(found()).doesNotContainKey("10101010");
+    }
+
+    @Test
+    void shouldReadNationalitiesAndCountriesAsTheSameKeys() {
+        assertThat(PscLinkFinder.countries("Russian")).isEqualTo(PscLinkFinder.countries("Russia"));
+        assertThat(PscLinkFinder.countries("Cypriot")).isEqualTo(PscLinkFinder.countries("Cyprus"));
+        assertThat(PscLinkFinder.countries("England & Wales"))
+                .isEqualTo(PscLinkFinder.countries("United Kingdom"));
+        assertThat(PscLinkFinder.countries("British,Russian")).containsExactly("uk", "russ");
+        assertThat(PscLinkFinder.countries("South Korea"))
+                .isNotEqualTo(PscLinkFinder.countries("South Africa"));
     }
 
     @Test
