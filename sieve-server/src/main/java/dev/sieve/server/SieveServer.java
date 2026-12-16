@@ -13,10 +13,13 @@ import dev.sieve.core.match.DeduplicatingMatchEngine;
 import dev.sieve.core.match.MatchEngine;
 import dev.sieve.core.model.ListSource;
 import dev.sieve.core.resolution.FileResolutionDecisionStore;
+import dev.sieve.ingest.AlertWebhook;
 import dev.sieve.ingest.IngestionOrchestrator;
 import dev.sieve.ingest.IngestionReport;
 import dev.sieve.ingest.ListProvider;
 import dev.sieve.ingest.ProviderRegistry;
+import dev.sieve.ingest.dataset.DatasetApi;
+import dev.sieve.ingest.dataset.DatasetVersions;
 import dev.sieve.ingest.pep.PublicFunctionCatalog;
 import dev.sieve.match.CompositeMatchEngine;
 import dev.sieve.match.EvidenceWeights;
@@ -30,6 +33,7 @@ import dev.sieve.match.dedup.SimilarityDeduplicator;
 import dev.sieve.match.resolution.EntityResolutionService;
 import dev.sieve.match.resolution.EntityResolver;
 import dev.sieve.server.handler.AddressScreeningHandler;
+import dev.sieve.server.handler.DatasetHandler;
 import dev.sieve.server.handler.HealthHandler;
 import dev.sieve.server.handler.ListHandler;
 import dev.sieve.server.handler.PublicFunctionHandler;
@@ -41,6 +45,7 @@ import io.vertx.core.http.HttpServer;
 import io.vertx.core.http.HttpServerOptions;
 import io.vertx.ext.web.Router;
 import io.vertx.ext.web.handler.BodyHandler;
+import java.net.URI;
 import java.nio.file.Path;
 import java.util.EnumMap;
 import java.util.List;
@@ -92,7 +97,7 @@ public final class SieveServer {
             resolutionService.start(30);
         }
         List<ListProvider> providers = createProviders(config);
-        IngestionOrchestrator orchestrator = new IngestionOrchestrator(providers);
+        IngestionOrchestrator orchestrator = operations(new IngestionOrchestrator(providers));
 
         // Initial ingestion on a background thread
         Thread.ofVirtual()
@@ -139,6 +144,8 @@ public final class SieveServer {
         PublicFunctionHandler publicFunctionHandler =
                 new PublicFunctionHandler(PublicFunctionCatalog.bundled(), objectMapper);
         RiskHandler riskHandler = new RiskHandler(matchEngine, entityIndex, objectMapper, config);
+        DatasetHandler datasetHandler =
+                new DatasetHandler(new DatasetApi(orchestrator), objectMapper);
 
         router.post("/api/v1/screen").handler(screeningHandler::handle);
         router.post("/api/v1/screen/batch").handler(screeningHandler::handleBatch);
@@ -149,6 +156,10 @@ public final class SieveServer {
         router.get("/api/v1/lists").handler(listHandler::handleGetLists);
         router.get("/api/v1/lists/:source/entities").handler(listHandler::handleGetEntities);
         router.post("/api/v1/lists/refresh").handler(ctx -> listHandler.handleRefresh(ctx, vertx));
+        router.get("/api/v1/datasets").handler(datasetHandler::handleDatasets);
+        router.get("/api/v1/datasets/:number").handler(datasetHandler::handleDataset);
+        router.get("/api/v1/changes").handler(datasetHandler::handleChanges);
+        router.get("/api/v1/alerts").handler(datasetHandler::handleAlerts);
         router.get("/api/v1/pep/functions").handler(publicFunctionHandler::handleGetSummary);
         router.get("/api/v1/pep/functions/:jurisdiction")
                 .handler(publicFunctionHandler::handleGetJurisdiction);
@@ -189,6 +200,36 @@ public final class SieveServer {
      * {@code SIEVE_EVIDENCE_WEIGHTS} environment variable, for example {@code name=strict,
      * dob-exact=0.5}.
      */
+    /**
+     * The same list health and dataset version settings as the Spring server, read from the
+     * environment: {@code SIEVE_DATASETS_FILE} (default {@code data/dataset-versions.jsonl}, empty
+     * keeps versions in memory only), {@code SIEVE_ALERTS_MAX_DROP_SHARE} (0.5), {@code
+     * SIEVE_ALERTS_MIN_RECORDS} (20) and {@code SIEVE_ALERTS_WEBHOOK_URL}.
+     */
+    static IngestionOrchestrator operations(IngestionOrchestrator orchestrator) {
+        orchestrator.withDropGuard(
+                envDouble("SIEVE_ALERTS_MAX_DROP_SHARE", 0.5),
+                (int) envDouble("SIEVE_ALERTS_MIN_RECORDS", 20));
+        String webhook = System.getenv("SIEVE_ALERTS_WEBHOOK_URL");
+        if (webhook != null && !webhook.isBlank()) {
+            URI url = URI.create(webhook.strip());
+            orchestrator.onAlert(new AlertWebhook(url));
+            log.info("List alerts go to a webhook [host={}]", url.getHost());
+        }
+        String file = System.getenv("SIEVE_DATASETS_FILE");
+        if (file == null) {
+            file = "data/dataset-versions.jsonl";
+        }
+        orchestrator.withDatasetVersions(
+                new DatasetVersions(file.isBlank() ? null : Path.of(file.strip())));
+        return orchestrator;
+    }
+
+    private static double envDouble(String key, double fallback) {
+        String value = System.getenv(key);
+        return value == null || value.isBlank() ? fallback : Double.parseDouble(value.strip());
+    }
+
     private static boolean envFlag(String key, boolean fallback) {
         String value = System.getenv(key);
         return value == null || value.isBlank() ? fallback : Boolean.parseBoolean(value.strip());

@@ -3,15 +3,15 @@
 # fails when a route is added to or removed from that server without updating this table.
 # method	path	spring	vertx
 POST	/api/v1/adverse-media	yes	no
-GET	/api/v1/alerts	yes	no
+GET	/api/v1/alerts	yes	yes
 GET	/api/v1/audit	yes	no
 GET	/api/v1/audit/export	yes	no
 GET	/api/v1/audit/verify	yes	no
 GET	/api/v1/audit/{id}	yes	no
 POST	/api/v1/audit/{id}/replay	yes	no
-GET	/api/v1/changes	yes	no
-GET	/api/v1/datasets	yes	no
-GET	/api/v1/datasets/{number}	yes	no
+GET	/api/v1/changes	yes	yes
+GET	/api/v1/datasets	yes	yes
+GET	/api/v1/datasets/{number}	yes	yes
 GET	/api/v1/datasets/{number}/quality	yes	no
 GET	/api/v1/decisions	yes	no
 POST	/api/v1/decisions	yes	no
