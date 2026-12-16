@@ -435,7 +435,7 @@ Two ways to ask GDELT:
 java -jar sieve-cli/target/sieve-cli-0.1.0-SNAPSHOT.jar media "John Doe" "Acme Holdings"
 java -jar sieve-cli/target/sieve-cli-0.1.0-SNAPSHOT.jar media --index doc-api --days 30 "John Doe"
 
-# Spring Boot server, with sieve.adverse-media.enabled=true (off by default)
+# Either server, off by default: sieve.adverse-media.enabled=true (Spring) or SIEVE_ADVERSE_MEDIA_ENABLED=true (Vert.x)
 curl -X POST http://localhost:8080/api/v1/adverse-media \
   -H "Content-Type: application/json" \
   -d '{"name": "John Doe", "lookbackDays": 30, "maxArticles": 10}'

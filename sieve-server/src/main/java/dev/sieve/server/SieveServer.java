@@ -11,6 +11,7 @@ import dev.sieve.core.index.EntityIndex;
 import dev.sieve.core.index.InMemoryEntityIndex;
 import dev.sieve.core.match.DeduplicatingMatchEngine;
 import dev.sieve.core.match.MatchEngine;
+import dev.sieve.core.media.AdverseMediaSearch;
 import dev.sieve.core.model.ListSource;
 import dev.sieve.core.resolution.FileResolutionDecisionStore;
 import dev.sieve.ingest.AlertWebhook;
@@ -20,6 +21,8 @@ import dev.sieve.ingest.ListProvider;
 import dev.sieve.ingest.ProviderRegistry;
 import dev.sieve.ingest.dataset.DatasetApi;
 import dev.sieve.ingest.dataset.DatasetVersions;
+import dev.sieve.ingest.media.GdeltAdverseMediaSearch;
+import dev.sieve.ingest.media.GdeltGkgFeed;
 import dev.sieve.ingest.pep.PublicFunctionCatalog;
 import dev.sieve.match.CompositeMatchEngine;
 import dev.sieve.match.EvidenceWeights;
@@ -30,9 +33,11 @@ import dev.sieve.match.NormalizedNameCache;
 import dev.sieve.match.PhoneticMatchEngine;
 import dev.sieve.match.TokenMatchEngine;
 import dev.sieve.match.dedup.SimilarityDeduplicator;
+import dev.sieve.match.media.NewsMentionIndex;
 import dev.sieve.match.resolution.EntityResolutionService;
 import dev.sieve.match.resolution.EntityResolver;
 import dev.sieve.server.handler.AddressScreeningHandler;
+import dev.sieve.server.handler.AdverseMediaHandler;
 import dev.sieve.server.handler.DatasetHandler;
 import dev.sieve.server.handler.HealthHandler;
 import dev.sieve.server.handler.ListHandler;
@@ -48,9 +53,15 @@ import io.vertx.ext.web.Router;
 import io.vertx.ext.web.handler.BodyHandler;
 import java.net.URI;
 import java.nio.file.Path;
+import java.time.Clock;
+import java.time.Duration;
 import java.util.EnumMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -148,8 +159,12 @@ public final class SieveServer {
         RiskHandler riskHandler = new RiskHandler(matchEngine, entityIndex, objectMapper, config);
         ResolutionHandler resolutionHandler =
                 new ResolutionHandler(
-                        java.util.Optional.ofNullable(resolutionService),
-                        entityIndex,
+                        Optional.ofNullable(resolutionService), entityIndex, objectMapper);
+        AdverseMediaHandler adverseMediaHandler =
+                new AdverseMediaHandler(
+                        adverseMedia(),
+                        (int) envDouble("SIEVE_ADVERSE_MEDIA_LOOKBACK_DAYS", 90),
+                        (int) envDouble("SIEVE_ADVERSE_MEDIA_MAX_ARTICLES", 25),
                         objectMapper);
         DatasetHandler datasetHandler =
                 new DatasetHandler(new DatasetApi(orchestrator), objectMapper);
@@ -169,6 +184,7 @@ public final class SieveServer {
         router.post("/api/v1/resolution/decisions").handler(resolutionHandler::handleDecide);
         router.delete("/api/v1/resolution/decisions/:id")
                 .handler(resolutionHandler::handleWithdraw);
+        router.post("/api/v1/adverse-media").handler(adverseMediaHandler::handle);
         router.get("/api/v1/datasets").handler(datasetHandler::handleDatasets);
         router.get("/api/v1/datasets/:number").handler(datasetHandler::handleDataset);
         router.get("/api/v1/changes").handler(datasetHandler::handleChanges);
@@ -241,6 +257,62 @@ public final class SieveServer {
         orchestrator.withDatasetVersions(
                 new DatasetVersions(file.isBlank() ? null : Path.of(file.strip())));
         return orchestrator;
+    }
+
+    /**
+     * The adverse media index, as the Spring server builds it: off unless {@code
+     * SIEVE_ADVERSE_MEDIA_ENABLED=true}; {@code SIEVE_ADVERSE_MEDIA_INDEX} is {@code gkg} (local
+     * window of GDELT news files, refreshed every 15 minutes) or {@code doc-api} (GDELT search
+     * API).
+     */
+    static Optional<AdverseMediaSearch> adverseMedia() {
+        if (!envFlag("SIEVE_ADVERSE_MEDIA_ENABLED", false)) {
+            return Optional.empty();
+        }
+        String index = System.getenv("SIEVE_ADVERSE_MEDIA_INDEX");
+        index = index == null || index.isBlank() ? "gkg" : index.strip().toLowerCase(Locale.ROOT);
+        switch (index) {
+            case "doc-api" -> {
+                log.info("Adverse media on, asking the GDELT search API per name");
+                return Optional.of(new GdeltAdverseMediaSearch());
+            }
+            case "gkg" -> {
+                NewsMentionIndex news =
+                        new NewsMentionIndex(
+                                new GdeltGkgFeed(
+                                        envFlag("SIEVE_ADVERSE_MEDIA_INCLUDE_TRANSLATED", true)),
+                                "GDELT GKG",
+                                Duration.ofHours(
+                                        (long) envDouble("SIEVE_ADVERSE_MEDIA_BACKFILL_HOURS", 6)),
+                                Duration.ofHours(
+                                        (long)
+                                                envDouble(
+                                                        "SIEVE_ADVERSE_MEDIA_RETENTION_HOURS", 72)),
+                                envDouble("SIEVE_ADVERSE_MEDIA_NAME_THRESHOLD", 0.92),
+                                Clock.systemUTC());
+                Executors.newSingleThreadScheduledExecutor(
+                                Thread.ofPlatform()
+                                        .name("adverse-media-refresh")
+                                        .daemon()
+                                        .factory())
+                        .scheduleWithFixedDelay(
+                                () -> {
+                                    try {
+                                        news.refresh();
+                                    } catch (RuntimeException e) {
+                                        log.error("Adverse media refresh failed", e);
+                                    }
+                                },
+                                0,
+                                15,
+                                TimeUnit.MINUTES);
+                log.info("Adverse media on, reading GDELT news files");
+                return Optional.of(news);
+            }
+            default ->
+                    throw new IllegalArgumentException(
+                            "SIEVE_ADVERSE_MEDIA_INDEX must be gkg or doc-api, not " + index);
+        }
     }
 
     private static double envDouble(String key, double fallback) {

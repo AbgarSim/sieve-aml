@@ -11,6 +11,7 @@ reconstructed afterwards from the existing code, so its dates are approximate.
 ## [Unreleased]
 
 ### Changed
+- Vert.x server: `POST /api/v1/adverse-media` (experimental, off unless `SIEVE_ADVERSE_MEDIA_ENABLED=true`), with the Spring server's settings as `SIEVE_ADVERSE_MEDIA_*` variables and its response fields.
 - Vert.x server: `/api/v1/resolution/entities/{id}` and the merge and split decision endpoints (`GET`, `POST`, `DELETE /api/v1/resolution/decisions`), with the Spring server's fields.
 - Vert.x server: `POST /api/v1/screen/wallet`, with the same request and response fields as the Spring server (no audit record, since the Vert.x server keeps no audit trail yet).
 - Vert.x server: `GET /api/v1/datasets`, `/datasets/{number}`, `/changes` and `/alerts`, with the same dataset version log, drop guard and alert webhook as the Spring server (`SIEVE_DATASETS_FILE`, `SIEVE_ALERTS_MAX_DROP_SHARE`, `SIEVE_ALERTS_MIN_RECORDS`, `SIEVE_ALERTS_WEBHOOK_URL`). The endpoint logic lives in `DatasetApi` and `AlertWebhook` in `sieve-ingest`, shared by both servers.
