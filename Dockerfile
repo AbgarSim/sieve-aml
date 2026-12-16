@@ -95,9 +95,13 @@ COPY sieve-core/pom.xml sieve-core/
 COPY sieve-address/pom.xml sieve-address/
 COPY sieve-ingest/pom.xml sieve-ingest/
 COPY sieve-match/pom.xml sieve-match/
+COPY sieve-risk/pom.xml sieve-risk/
 COPY sieve-spring-server/pom.xml sieve-spring-server/
 COPY sieve-server/pom.xml sieve-server/
 COPY sieve-cli/pom.xml sieve-cli/
+COPY sieve-mcp/pom.xml sieve-mcp/
+COPY sieve-events/pom.xml sieve-events/
+COPY sieve-beam/pom.xml sieve-beam/
 COPY sieve-benchmark/pom.xml sieve-benchmark/
 RUN mvn dependency:go-offline -B
 

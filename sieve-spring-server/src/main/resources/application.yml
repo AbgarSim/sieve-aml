@@ -1,19 +1,24 @@
 sieve:
+  # Every list Sieve supports is loaded (the same set as the Vert.x server). Set a list's
+  # enabled: false below to leave it out, or load-all-lists: false to load only the lists
+  # enabled below. Lists not named here refresh at 2 AM daily. The Ukraine NSDC list loads only
+  # when SIEVE_NSDC_API_KEY is set.
+  load-all-lists: ${SIEVE_LOAD_ALL_LISTS:true}
   lists:
     ofac-sdn:
       enabled: true
       url: https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/SDN.XML
       refresh-cron: "0 0 2 * * *"    # 2 AM daily
     eu-consolidated:
-      enabled: false
+      enabled: true
       url: https://webgate.ec.europa.eu/fsd/fsf/public/files/xmlFullSanctionsList_1_1/content?token=dG9rZW4tMjAxNw
       refresh-cron: "0 0 3 * * *"
     un-consolidated:
-      enabled: false
+      enabled: true
       url: https://scsanctions.un.org/resources/xml/en/consolidated.xml
       refresh-cron: "0 0 4 * * *"
     uk-hmt:
-      enabled: false
+      enabled: true
       url: https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.xml
       refresh-cron: "0 0 5 * * *"
   screening:
