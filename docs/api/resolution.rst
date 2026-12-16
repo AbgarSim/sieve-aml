@@ -52,7 +52,7 @@ To screen without grouping, turn it off: ``sieve.resolution.enabled: false`` on 
 GET /api/v1/resolution/entities/{id}
 ------------------------------------
 
-The resolved entity a record belongs to (Spring server): ``resolvedId``, every grouped record as
+The resolved entity a record belongs to (both servers): ``resolvedId``, every grouped record as
 ``records[]`` (earliest list first) and the reviewers' ``decisions[]`` that name any of them.
 
 Merge and split decisions
@@ -87,5 +87,5 @@ The response (201) is the stored decision with its ``id``, ``decidedAt`` and ``d
 /api/v1/resolution/decisions/{id}`` withdraws one, so automatic matching decides that pair again.
 
 Decisions are kept in a tab-separated file, ``data/resolution-decisions.tsv`` by default
-(``sieve.resolution.decisions-file``; ``SIEVE_RESOLUTION_DECISIONS`` on Vert.x, which reads the
-file but has no decision endpoints).
+(``sieve.resolution.decisions-file``; ``SIEVE_RESOLUTION_DECISIONS`` on Vert.x). Both servers
+serve the decision endpoints; with resolution off, the Vert.x server answers them with 404.

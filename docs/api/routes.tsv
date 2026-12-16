@@ -33,10 +33,10 @@ POST	/api/v1/onboarding/screen	yes	no
 GET	/api/v1/pep/functions	yes	yes
 GET	/api/v1/pep/functions/{jurisdiction}	yes	yes
 GET	/api/v1/quality	yes	no
-GET	/api/v1/resolution/decisions	yes	no
-POST	/api/v1/resolution/decisions	yes	no
-DELETE	/api/v1/resolution/decisions/{id}	yes	no
-GET	/api/v1/resolution/entities/{id}	yes	no
+GET	/api/v1/resolution/decisions	yes	yes
+POST	/api/v1/resolution/decisions	yes	yes
+DELETE	/api/v1/resolution/decisions/{id}	yes	yes
+GET	/api/v1/resolution/entities/{id}	yes	yes
 POST	/api/v1/risk/assess	yes	yes
 POST	/api/v1/screen	yes	yes
 POST	/api/v1/screen/address	yes	yes
