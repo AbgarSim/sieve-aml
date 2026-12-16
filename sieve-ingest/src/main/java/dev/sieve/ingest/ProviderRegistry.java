@@ -1,5 +1,6 @@
 package dev.sieve.ingest;
 
+import dev.sieve.core.model.ListSource;
 import dev.sieve.ingest.ar.ArRepetProvider;
 import dev.sieve.ingest.au.AuDfatProvider;
 import dev.sieve.ingest.be.BeFodProvider;
@@ -45,7 +46,12 @@ import dev.sieve.ingest.ustrade.UsTradeCslProvider;
 import dev.sieve.ingest.wikidata.WikidataPepProvider;
 import dev.sieve.ingest.worldbank.WorldBankDebarredProvider;
 import dev.sieve.ingest.za.ZaFicProvider;
+import java.net.URI;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 
 /** Creates one provider per {@link dev.sieve.core.model.ListSource} with default settings. */
 public final class ProviderRegistry {
@@ -107,5 +113,98 @@ public final class ProviderRegistry {
                 new LtEntryBanProvider(),
                 new BrSlaveLabourProvider(),
                 new IlCryptoSeizureProvider());
+    }
+
+    /** Environment variable holding the UA NSDC API key. */
+    public static final String NSDC_API_KEY_ENV = "SIEVE_NSDC_API_KEY";
+
+    /**
+     * Picks the providers a server runs, the same way for every server.
+     *
+     * <p>A list named in {@code enabled} follows that flag; every other list follows {@code
+     * enableOthers}. The UA NSDC list is left out unless its API key is set, because without the
+     * key every fetch fails. A URL in {@code urls} replaces the list's default download address
+     * where the provider accepts one; for other lists it is ignored and {@link
+     * #acceptsUrl(ListSource)} is false.
+     *
+     * @param enabled per-list on/off switches
+     * @param urls per-list download addresses
+     * @param enableOthers whether lists absent from {@code enabled} are loaded
+     * @return the providers to run, in {@link ListSource} order
+     */
+    public static List<ListProvider> select(
+            Map<ListSource, Boolean> enabled, Map<ListSource, URI> urls, boolean enableOthers) {
+        Objects.requireNonNull(enabled, "enabled must not be null");
+        Objects.requireNonNull(urls, "urls must not be null");
+        boolean nsdcKey = hasText(System.getenv(NSDC_API_KEY_ENV));
+        List<ListProvider> selected = new ArrayList<>();
+        for (ListProvider provider : defaults()) {
+            ListSource source = provider.source();
+            if (!enabled.getOrDefault(source, enableOthers)) {
+                continue;
+            }
+            if (source == ListSource.UA_NSDC && !nsdcKey) {
+                continue;
+            }
+            URI url = urls.get(source);
+            selected.add(url == null ? provider : withUrl(source, url).orElse(provider));
+        }
+        return List.copyOf(selected);
+    }
+
+    /**
+     * Whether a list's download address can be configured.
+     *
+     * @param source the list
+     * @return true when {@link #withUrl(ListSource, URI)} creates a provider for it
+     */
+    public static boolean acceptsUrl(ListSource source) {
+        return withUrl(source, URI.create("https://localhost/")).isPresent();
+    }
+
+    /**
+     * Creates a list's provider reading from another address, for mirrors and tests.
+     *
+     * @param source the list
+     * @param url the address to download from
+     * @return the provider, or empty when this list's provider takes no address
+     */
+    public static Optional<ListProvider> withUrl(ListSource source, URI url) {
+        Objects.requireNonNull(source, "source must not be null");
+        Objects.requireNonNull(url, "url must not be null");
+        return switch (source) {
+            case OFAC_SDN -> Optional.of(new OfacSdnProvider(url));
+            case OFAC_NONSDN -> Optional.of(new OfacNonSdnProvider(url));
+            case US_TRADE_CSL -> Optional.of(new UsTradeCslProvider(url));
+            case US_BIS_ENTITY -> Optional.of(new BisEntityListProvider(url));
+            case US_BIS_MEU -> Optional.of(new BisMilitaryEndUserProvider(url));
+            case EU_CONSOLIDATED -> Optional.of(new EuConsolidatedProvider(url));
+            case EU_SANCTIONS_MAP -> Optional.of(new EuSanctionsMapProvider(url));
+            case EU_TRAVEL_BANS -> Optional.of(new EuTravelBansProvider(url));
+            case EU_JOURNAL -> Optional.of(new EuJournalProvider(url));
+            case UN_CONSOLIDATED -> Optional.of(new UnConsolidatedProvider(url));
+            case UK_HMT -> Optional.of(new UkHmtProvider(url));
+            case CA_CONSOLIDATED -> Optional.of(new CanadaConsolidatedProvider(url));
+            case CH_SECO -> Optional.of(new ChSecoProvider(url));
+            case AU_DFAT -> Optional.of(new AuDfatProvider(url));
+            case FR_TRESOR -> Optional.of(new FrTresorProvider(url));
+            case BE_FOD -> Optional.of(new BeFodProvider(url));
+            case NZ_RUSSIA -> Optional.of(new NzRussiaProvider(url));
+            case JP_MOF -> Optional.of(new JpMofProvider(url));
+            case PL_MSWIA -> Optional.of(new PlMswiaProvider(url));
+            case MD_TERROR -> Optional.of(new MdTerrorProvider(url));
+            case MC_FUND_FREEZING -> Optional.of(new McFundFreezingProvider(url));
+            case UA_NSDC -> Optional.of(new UaNsdcProvider(url));
+            case QA_NCTC -> Optional.of(new QaNctcProvider(url));
+            case ZA_FIC -> Optional.of(new ZaFicProvider(url));
+            case LV_FIU -> Optional.of(new LvFiuProvider(url));
+            case US_HHS_LEIE -> Optional.of(new HhsOigLeieProvider(url));
+            case TW_SHTC -> Optional.of(new TwShtcProvider(url));
+            default -> Optional.empty();
+        };
+    }
+
+    private static boolean hasText(String value) {
+        return value != null && !value.isBlank();
     }
 }

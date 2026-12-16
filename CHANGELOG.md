@@ -11,6 +11,7 @@ reconstructed afterwards from the existing code, so its dates are approximate.
 ## [Unreleased]
 
 ### Changed
+- Spring server loads every list, like the Vert.x server, instead of four: both servers pick their lists through one shared `ProviderRegistry.select`. `sieve.lists.<list>` entries switch a list off, override its URL where the provider takes one and set its own refresh cron; `sieve.load-all-lists: false` (`SIEVE_LOAD_ALL_LISTS`) loads only the lists enabled there. The Spring Dockerfile copies every module POM before resolving dependencies. Both servers stay supported (roadmap 3.3).
 - Site: a plain HTML page at `/mcp/` for the MCP server (endpoint, how to add it, Glama and MCP Registry links) that works without JavaScript, linked from the no-script text and the sitemap.
 - Downloads page: a card for the public MCP server (address, how to add it, privacy policy, MCP Registry and Glama links); the README and `sieve-mcp/README.md` link to the Glama listings.
 - Spring server on Spring Boot 4: controller tests use the new `WebMvcTest` package and `@MockitoBean`; Spring MVC now writes responses with Jackson 3, while the audit trail, onboarding case store and Postgres JSON columns keep a Jackson 2 `ObjectMapper` (`spring-boot-jackson2`, configured under `spring.jackson2`) so their stored JSON and the audit hash chain are unchanged; `GET /api/v1/onboarding/cases/{id}` returns the stored case JSON as written. The dashboard's two `useRef()` calls take the initial value React 19's types require.

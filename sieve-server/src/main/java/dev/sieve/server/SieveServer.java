@@ -11,55 +11,13 @@ import dev.sieve.core.index.EntityIndex;
 import dev.sieve.core.index.InMemoryEntityIndex;
 import dev.sieve.core.match.DeduplicatingMatchEngine;
 import dev.sieve.core.match.MatchEngine;
+import dev.sieve.core.model.ListSource;
 import dev.sieve.core.resolution.FileResolutionDecisionStore;
 import dev.sieve.ingest.IngestionOrchestrator;
 import dev.sieve.ingest.IngestionReport;
 import dev.sieve.ingest.ListProvider;
-import dev.sieve.ingest.ar.ArRepetProvider;
-import dev.sieve.ingest.au.AuDfatProvider;
-import dev.sieve.ingest.be.BeFodProvider;
-import dev.sieve.ingest.br.BrSlaveLabourProvider;
-import dev.sieve.ingest.ca.CaListedTerroristsProvider;
-import dev.sieve.ingest.ca.CanadaConsolidatedProvider;
-import dev.sieve.ingest.ch.ChSecoProvider;
-import dev.sieve.ingest.eu.EuConsolidatedProvider;
-import dev.sieve.ingest.eu.EuJournalProvider;
-import dev.sieve.ingest.eu.EuSanctionsMapProvider;
-import dev.sieve.ingest.eu.EuTravelBansProvider;
-import dev.sieve.ingest.europol.EuMostWantedProvider;
-import dev.sieve.ingest.fr.FrTresorProvider;
-import dev.sieve.ingest.gleif.GleifSanctionLinkedProvider;
-import dev.sieve.ingest.gleif.GleifStateOwnedProvider;
-import dev.sieve.ingest.il.IlCryptoSeizureProvider;
-import dev.sieve.ingest.il.IlWmdTerrorProvider;
-import dev.sieve.ingest.in.InMhaOrgProvider;
-import dev.sieve.ingest.in.InMhaProvider;
-import dev.sieve.ingest.iq.IqAmlProvider;
-import dev.sieve.ingest.jp.JpMofProvider;
-import dev.sieve.ingest.lt.LtEntryBanProvider;
-import dev.sieve.ingest.lv.LvFiuProvider;
-import dev.sieve.ingest.mc.McFundFreezingProvider;
-import dev.sieve.ingest.md.MdTerrorProvider;
-import dev.sieve.ingest.nl.NlTerrorismProvider;
-import dev.sieve.ingest.nz.NzRussiaProvider;
-import dev.sieve.ingest.ofac.OfacNonSdnProvider;
-import dev.sieve.ingest.ofac.OfacSdnProvider;
+import dev.sieve.ingest.ProviderRegistry;
 import dev.sieve.ingest.pep.PublicFunctionCatalog;
-import dev.sieve.ingest.pl.PlMswiaProvider;
-import dev.sieve.ingest.qa.QaNctcProvider;
-import dev.sieve.ingest.sa.SaPcctProvider;
-import dev.sieve.ingest.tr.TrMasakProvider;
-import dev.sieve.ingest.tw.TwShtcProvider;
-import dev.sieve.ingest.uk.UkHmtProvider;
-import dev.sieve.ingest.un.UnConsolidatedProvider;
-import dev.sieve.ingest.usfbi.FbiWantedProvider;
-import dev.sieve.ingest.ushhs.HhsOigLeieProvider;
-import dev.sieve.ingest.ustrade.BisEntityListProvider;
-import dev.sieve.ingest.ustrade.BisMilitaryEndUserProvider;
-import dev.sieve.ingest.ustrade.UsTradeCslProvider;
-import dev.sieve.ingest.wikidata.WikidataPepProvider;
-import dev.sieve.ingest.worldbank.WorldBankDebarredProvider;
-import dev.sieve.ingest.za.ZaFicProvider;
 import dev.sieve.match.CompositeMatchEngine;
 import dev.sieve.match.EvidenceWeights;
 import dev.sieve.match.ExactMatchEngine;
@@ -83,10 +41,10 @@ import io.vertx.core.http.HttpServer;
 import io.vertx.core.http.HttpServerOptions;
 import io.vertx.ext.web.Router;
 import io.vertx.ext.web.handler.BodyHandler;
-import java.net.URI;
 import java.nio.file.Path;
-import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -255,77 +213,18 @@ public final class SieveServer {
                 weights);
     }
 
+    /**
+     * The same list selection as the Spring server: every list, less the ones switched off by
+     * {@code SIEVE_*_ENABLED} flags. The UA NSDC list loads only when its API key is set.
+     */
     private static List<ListProvider> createProviders(ServerConfig config) {
-        List<ListProvider> providers = new ArrayList<>();
-
-        if (config.ofacEnabled()) {
-            URI uri =
-                    URI.create(
-                            "https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/SDN.XML");
-            providers.add(new OfacSdnProvider(uri));
-            log.info("Registered OFAC SDN provider");
-        }
-        if (config.euEnabled()) {
-            URI uri =
-                    URI.create(
-                            "https://webgate.ec.europa.eu/fsd/fsf/public/files/xmlFullSanctionsList_1_1/content?token=dG9rZW4tMjAxNw");
-            providers.add(new EuConsolidatedProvider(uri));
-            log.info("Registered EU Consolidated provider");
-        }
-        if (config.unEnabled()) {
-            URI uri = URI.create("https://scsanctions.un.org/resources/xml/en/consolidated.xml");
-            providers.add(new UnConsolidatedProvider(uri));
-            log.info("Registered UN Consolidated provider");
-        }
-        if (config.ukEnabled()) {
-            URI uri = URI.create("https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.xml");
-            providers.add(new UkHmtProvider(uri));
-            log.info("Registered UK HMT provider");
-        }
-
-        // Always-on providers (no feature flag needed)
-        providers.add(new OfacNonSdnProvider());
-        providers.add(new UsTradeCslProvider());
-        providers.add(new BisEntityListProvider());
-        providers.add(new BisMilitaryEndUserProvider());
-        providers.add(new EuSanctionsMapProvider());
-        providers.add(new EuTravelBansProvider());
-        providers.add(new EuJournalProvider());
-        providers.add(new CanadaConsolidatedProvider());
-        providers.add(new ChSecoProvider());
-        providers.add(new AuDfatProvider());
-        providers.add(new FrTresorProvider());
-        providers.add(new BeFodProvider());
-        providers.add(new NzRussiaProvider());
-        providers.add(new JpMofProvider());
-        providers.add(new TrMasakProvider());
-        providers.add(new PlMswiaProvider());
-        providers.add(new IlWmdTerrorProvider());
-        providers.add(new MdTerrorProvider());
-        providers.add(new McFundFreezingProvider());
-        providers.add(new QaNctcProvider());
-        providers.add(new ZaFicProvider());
-        providers.add(new LvFiuProvider());
-        providers.add(new ArRepetProvider());
-        providers.add(new InMhaProvider());
-        providers.add(new InMhaOrgProvider());
-        providers.add(new FbiWantedProvider());
-        providers.add(new EuMostWantedProvider());
-        providers.add(new WorldBankDebarredProvider());
-        providers.add(new WikidataPepProvider());
-        providers.add(new GleifStateOwnedProvider());
-        providers.add(new GleifSanctionLinkedProvider());
-        providers.add(new HhsOigLeieProvider());
-        providers.add(new TwShtcProvider());
-        providers.add(new CaListedTerroristsProvider());
-        providers.add(new NlTerrorismProvider());
-        providers.add(new SaPcctProvider());
-        providers.add(new IqAmlProvider());
-        providers.add(new LtEntryBanProvider());
-        providers.add(new BrSlaveLabourProvider());
-        providers.add(new IlCryptoSeizureProvider());
+        Map<ListSource, Boolean> enabled = new EnumMap<>(ListSource.class);
+        enabled.put(ListSource.OFAC_SDN, config.ofacEnabled());
+        enabled.put(ListSource.EU_CONSOLIDATED, config.euEnabled());
+        enabled.put(ListSource.UN_CONSOLIDATED, config.unEnabled());
+        enabled.put(ListSource.UK_HMT, config.ukEnabled());
+        List<ListProvider> providers = ProviderRegistry.select(enabled, Map.of(), true);
         log.info("Registered {} providers total", providers.size());
-
         return providers;
     }
 }
