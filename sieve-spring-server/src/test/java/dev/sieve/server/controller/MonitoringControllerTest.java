@@ -12,14 +12,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import dev.sieve.server.config.SieveProperties;
-import dev.sieve.server.dto.ScreeningRequestDto;
-import dev.sieve.server.monitoring.MonitoredCustomer;
-import dev.sieve.server.monitoring.MonitoringEvent;
-import dev.sieve.server.monitoring.MonitoringHit;
-import dev.sieve.server.monitoring.MonitoringStore;
 import dev.sieve.server.monitoring.PortfolioMonitor;
+import dev.sieve.store.monitoring.MonitoredCustomer;
+import dev.sieve.store.monitoring.MonitoringEvent;
+import dev.sieve.store.monitoring.MonitoringHit;
+import dev.sieve.store.monitoring.MonitoringStore;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -52,7 +52,7 @@ class MonitoringControllerTest {
         Instant at = Instant.parse("2026-12-14T10:00:00Z");
         return new MonitoredCustomer(
                 "CUST-1",
-                new ScreeningRequestDto("Ivan Petrov", null, null, null),
+                Map.<String, Object>of("name", "Ivan Petrov"),
                 at,
                 "analyst",
                 at,

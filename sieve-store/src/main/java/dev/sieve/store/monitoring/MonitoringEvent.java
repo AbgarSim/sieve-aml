@@ -1,4 +1,4 @@
-package dev.sieve.server.monitoring;
+package dev.sieve.store.monitoring;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import io.swagger.v3.oas.annotations.media.Schema;

@@ -1,4 +1,4 @@
-package dev.sieve.server.monitoring;
+package dev.sieve.store.monitoring;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

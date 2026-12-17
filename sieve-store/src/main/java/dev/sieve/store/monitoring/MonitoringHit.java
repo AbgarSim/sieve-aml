@@ -1,4 +1,4 @@
-package dev.sieve.server.monitoring;
+package dev.sieve.store.monitoring;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;

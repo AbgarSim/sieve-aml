@@ -1,4 +1,4 @@
-package dev.sieve.server.monitoring;
+package dev.sieve.store.monitoring;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

@@ -177,7 +177,8 @@ append. Without ``SIEVE_DATABASE_URL`` the server stays in memory and the audit 
 screenings can be re-run like the Spring server's; onboarding scans are on the Spring server
 only. Keep ``SIEVE_DATASETS_FILE`` on persistent storage next to the database, since version
 numbers must not start again from 1 while revisions are kept. Alert decisions work there too
-(see *Handling alerts* below); monitoring and quality reports are not on the Vert.x server yet.
+(see *Handling alerts* below), and so does customer monitoring; quality reports are not on the
+Vert.x server yet.
 
 Ongoing monitoring of customers
 -------------------------------
@@ -253,6 +254,12 @@ several posts with ``part`` and ``parts``.
 Runs happen one at a time on a background thread; versions recorded while a run is waiting share
 it. Each run re-screens the whole portfolio, which takes about as long as screening each customer
 once.
+
+**Vert.x server.** With ``SIEVE_DATABASE_URL`` set, the Vert.x server serves the same
+``/api/v1/monitoring`` endpoints behind ``SIEVE_AUDIT_TOKEN`` and re-screens the portfolio after
+every new dataset version. ``SIEVE_MONITORING_ENABLED`` (default ``true``) and
+``SIEVE_MONITORING_WEBHOOK_URL`` play the roles of the settings above. Customers are monitored
+with a name screening request, as on the Spring server.
 
 Handling alerts: confirm or clear a hit
 ---------------------------------------
