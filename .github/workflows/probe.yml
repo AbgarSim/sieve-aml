@@ -1,0 +1,24 @@
+name: probe
+on:
+  push:
+    branches: [claude/project-thread-6tuyny]
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Sources
+        continue-on-error: true
+        shell: bash {0}
+        run: |
+          A="sieve-aml/1.0"
+          G=https://war-sanctions.gur.gov.ua
+          curl -s -A "$A" $G/en/transport/shadow-fleet -o g.html -w 'GUR %{http_code} %{size_download}\n'
+          grep -oE '(src|href)="[^"]+\.js[^"]*"' g.html | head; grep -oE '"/?api/[^"]{0,100}"|/en/transport/[a-z/-]+\?[^"]{0,80}|data-[a-z-]+="[^"]{0,80}"' g.html | sort -u | head -20
+          grep -oE 'href="/en/transport/(ships|shadow-fleet)/[0-9]+"' g.html | head -5; grep -oiE 'page=[0-9]+|pagination[^>]{0,100}' g.html | sort -u | head
+          for js in $(grep -oE 'src="[^"]+\.js[^"]*"' g.html | sed 's/src="//;s/"//' | grep -v http | head -5); do echo "-- $js"; curl -s -A "$A" "$G$js" | grep -oE '"[^"]{0,40}/api/[^"]{0,80}"|`[^`]{0,40}/api/[^`]{0,80}`' | sort -u | head -15; done
+          curl -s -A "$A" "$G/api" -w '\napi %{http_code}\n' | head -c 600
+          echo "== IDB"; curl -s -L -A "$A" -o i.html https://www.iadb.org/en/who-we-are/transparency/sanctions-system/sanctioned-firms-and-individuals; grep -oE 'https?://[^"'"'"' ]*(data\.iadb|api|\.json|\.csv|\.xlsx)[^"'"'"' ]*' i.html | sort -u | head -15
+          echo "== EBRD"; curl -s -L -A "$A" -o e.html https://www.ebrd.com/ineligible-entities.html; grep -oE '(href|src|data-[a-z]+)="[^"]*(json|csv|xls|api|\.model)[^"]*"' e.html | sort -u | head -15; grep -c '<tr' e.html
