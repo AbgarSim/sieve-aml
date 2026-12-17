@@ -516,6 +516,13 @@ public final class SourceCatalog {
                 "TN",
                 Format.XLSX,
                 "https://www.cnlct.tn/?page_id=2559");
+        put(
+                map,
+                ListSource.TH_AMLO,
+                "Anti-Money Laundering Office (AMLO)",
+                "TH",
+                Format.HTML,
+                "https://aps.amlo.go.th/aps/public/dplth/");
         return Collections.unmodifiableMap(map);
     }
 
@@ -679,6 +686,7 @@ public final class SourceCatalog {
             case NG_NIGSAC -> unclear();
             case ID_DTTOT -> unclear();
             case TN_CNLCT -> unclear();
+            case TH_AMLO -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1016,6 +1024,11 @@ public final class SourceCatalog {
                             + "terrorist crimes whose assets are frozen, kept by the National Counter-"
                             + "Terrorism Commission under Organic Law 2015-26, in Arabic, with dates and "
                             + "places of birth, addresses and the grounds for each listing.";
+            case TH_AMLO ->
+                    "Thailand List: persons designated under section 7 of Thailand's Counter-"
+                            + "Terrorism and Proliferation of Weapon of Mass Destruction Financing Act B.E. "
+                            + "2559, published by the Anti-Money Laundering Office, with names in Thai and "
+                            + "English, dates of birth, national ID and passport numbers.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "

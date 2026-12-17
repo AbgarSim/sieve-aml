@@ -265,7 +265,13 @@ public enum ListSource {
      * Tunisia's national list of persons linked to terrorist crimes (National Counter-Terrorism
      * Commission).
      */
-    TN_CNLCT("TN CNLCT");
+    TN_CNLCT("TN CNLCT"),
+
+    /**
+     * Thailand List of persons designated under the Counter-Terrorism and Proliferation Financing
+     * Act (Anti-Money Laundering Office).
+     */
+    TH_AMLO("TH AMLO");
 
     private final String displayName;
 
