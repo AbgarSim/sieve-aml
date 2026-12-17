@@ -14,6 +14,7 @@ import dev.sieve.ingest.ca.CanadaConsolidatedProvider;
 import dev.sieve.ingest.ch.ChSecoProvider;
 import dev.sieve.ingest.cz.CzTerroristsProvider;
 import dev.sieve.ingest.eu.EsmaSanctionsProvider;
+import dev.sieve.ingest.eu.EsmaSuspensionsProvider;
 import dev.sieve.ingest.eu.EuConsolidatedProvider;
 import dev.sieve.ingest.eu.EuJournalProvider;
 import dev.sieve.ingest.eu.EuSanctionsMapProvider;
@@ -143,7 +144,8 @@ public final class ProviderRegistry {
                 new BrCnepProvider(),
                 BrTcuProvider.inidoneos(),
                 BrTcuProvider.inabilitados(),
-                new EsmaSanctionsProvider());
+                new EsmaSanctionsProvider(),
+                new EsmaSuspensionsProvider());
     }
 
     /** Environment variable holding the UA NSDC API key. */
