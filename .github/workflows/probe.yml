@@ -14,11 +14,16 @@ jobs:
         shell: bash {0}
         run: |
           A="sieve-aml/1.0"
+          curl -s -A "$A" "https://mydata.iadb.org/api/views/vsju-qrtz/rows.csv?accessType=DOWNLOAD" -o idb.csv -w 'IDB %{http_code} %{content_type} %{size_download}\n'; wc -l idb.csv; head -6 idb.csv
+          python3 -c "import csv;r=list(csv.DictReader(open('idb.csv')));print(len(r));import collections;[print(k,collections.Counter(x[k] for x in r).most_common(6)) for k in r[0] if len(set(x[k] for x in r))<60]"
+          curl -s -A "$A" "https://mydata.iadb.org/api/views/vsju-qrtz.json" | python3 -c "import json,sys;d=json.load(sys.stdin);print(d.get('name'),d.get('license'),d.get('rowsUpdatedAt'));[print(c['fieldName'],c['name']) for c in d['columns']]"
           G=https://war-sanctions.gur.gov.ua
-          curl -s -A "$A" $G/en/transport/shadow-fleet -o g.html -w 'GUR %{http_code} %{size_download}\n'
-          grep -oE '(src|href)="[^"]+\.js[^"]*"' g.html | head; grep -oE '"/?api/[^"]{0,100}"|/en/transport/[a-z/-]+\?[^"]{0,80}|data-[a-z-]+="[^"]{0,80}"' g.html | sort -u | head -20
-          grep -oE 'href="/en/transport/(ships|shadow-fleet)/[0-9]+"' g.html | head -5; grep -oiE 'page=[0-9]+|pagination[^>]{0,100}' g.html | sort -u | head
-          for js in $(grep -oE 'src="[^"]+\.js[^"]*"' g.html | sed 's/src="//;s/"//' | grep -v http | head -5); do echo "-- $js"; curl -s -A "$A" "$G$js" | grep -oE '"[^"]{0,40}/api/[^"]{0,80}"|`[^`]{0,40}/api/[^`]{0,80}`' | sort -u | head -15; done
-          curl -s -A "$A" "$G/api" -w '\napi %{http_code}\n' | head -c 600
-          echo "== IDB"; curl -s -L -A "$A" -o i.html https://www.iadb.org/en/who-we-are/transparency/sanctions-system/sanctioned-firms-and-individuals; grep -oE 'https?://[^"'"'"' ]*(data\.iadb|api|\.json|\.csv|\.xlsx)[^"'"'"' ]*' i.html | sort -u | head -15
-          echo "== EBRD"; curl -s -L -A "$A" -o e.html https://www.ebrd.com/ineligible-entities.html; grep -oE '(href|src|data-[a-z]+)="[^"]*(json|csv|xls|api|\.model)[^"]*"' e.html | sort -u | head -15; grep -c '<tr' e.html
+          curl -s -A "$A" "$G/en/transport/shadow-fleet?page=2" -o g.html
+          python3 - <<'PY'
+          import re,html
+          s=open('g.html').read()
+          i=s.find('pagination'); body=s[:i]
+          t=re.sub(r'<script.*?</script>','',body,flags=re.S); t=re.sub(r'<[^>]+>','|',t); t=re.sub(r'\s*\|\s*(\|\s*)+','|',t)
+          print(html.unescape(t)[-3500:])
+          print(sorted(set(re.findall(r'href="(/en/transport/[a-z-]+/\d+)"',s)))[:5])
+          PY
