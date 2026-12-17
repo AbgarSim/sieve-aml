@@ -1,4 +1,5 @@
 sieve:
+  load-all-lists: false
   lists:
     ofac-sdn:
       enabled: false

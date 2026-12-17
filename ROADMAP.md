@@ -138,10 +138,12 @@ database can be searched and exported, not only screened against.
   Done: each list has its own refresh cron; a failed fetch, an empty fetch or a drop of more than
   half a list keeps the previous records and raises an alert (`/api/v1/alerts`, optional webhook).
   The nightly snapshot keeps a failed list's last copy, marked stale (#75, #91).
-- [ ] 3.3 One server: both servers reach the same sources and features, then one is retired so
-  behaviour cannot drift.
-  Not started, and the drift has grown: the Vert.x server reads 44 sources, while the Spring server
-  reads 4 but alone has the audit trail, wallet screening and onboarding.
+- [ ] 3.3 Both servers in step: the Spring Boot and Vert.x servers are both kept, reach the same
+  sources and offer the same features, with shared logic and a check that keeps their APIs from
+  drifting.
+  Progress: both servers now pick their lists through one shared selection and load every source
+  by default. Still open: the audit trail, replay, monitoring, alert decisions, quality reports,
+  wallet screening and onboarding exist only in the Spring server.
 - [ ] 3.4 Data API: `/search` (free text and identifiers), `/entities/{id}` with relations and
   sources, `/match` v2, `/datasets` and `/changes`, in one OpenAPI spec.
 - [x] 3.5 Bulk exports: JSON lines, a flat CSV of targets, an entity-schema JSON file and daily
@@ -168,7 +170,7 @@ ongoing monitoring of customers, and a record of how every alert was handled.
   onboarding) append-only and hash-chained, with the numbered dataset version, export and a chain
   check (#125, #137). Reading the trail needs a bearer token and every read is logged; records
   past a set retention period are removed by a daily purge that keeps the chain verifiable. The
-  Vert.x server only logs screenings; it gets the trail, or is retired, under 3.3.
+  Vert.x server only logs screenings so far; it gets the trail under 3.3.
 - [x] 4.2 Reproducible results: any past screening can be re-run against the dataset version it used.
   Done: the Spring server keeps every record revision per dataset version, and
   `POST /api/v1/audit/{id}/replay` rebuilds the version a screening used, checks it against the

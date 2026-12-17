@@ -11,55 +11,19 @@ import dev.sieve.core.index.EntityIndex;
 import dev.sieve.core.index.InMemoryEntityIndex;
 import dev.sieve.core.match.DeduplicatingMatchEngine;
 import dev.sieve.core.match.MatchEngine;
+import dev.sieve.core.media.AdverseMediaSearch;
+import dev.sieve.core.model.ListSource;
 import dev.sieve.core.resolution.FileResolutionDecisionStore;
+import dev.sieve.ingest.AlertWebhook;
 import dev.sieve.ingest.IngestionOrchestrator;
 import dev.sieve.ingest.IngestionReport;
 import dev.sieve.ingest.ListProvider;
-import dev.sieve.ingest.ar.ArRepetProvider;
-import dev.sieve.ingest.au.AuDfatProvider;
-import dev.sieve.ingest.be.BeFodProvider;
-import dev.sieve.ingest.br.BrSlaveLabourProvider;
-import dev.sieve.ingest.ca.CaListedTerroristsProvider;
-import dev.sieve.ingest.ca.CanadaConsolidatedProvider;
-import dev.sieve.ingest.ch.ChSecoProvider;
-import dev.sieve.ingest.eu.EuConsolidatedProvider;
-import dev.sieve.ingest.eu.EuJournalProvider;
-import dev.sieve.ingest.eu.EuSanctionsMapProvider;
-import dev.sieve.ingest.eu.EuTravelBansProvider;
-import dev.sieve.ingest.europol.EuMostWantedProvider;
-import dev.sieve.ingest.fr.FrTresorProvider;
-import dev.sieve.ingest.gleif.GleifSanctionLinkedProvider;
-import dev.sieve.ingest.gleif.GleifStateOwnedProvider;
-import dev.sieve.ingest.il.IlCryptoSeizureProvider;
-import dev.sieve.ingest.il.IlWmdTerrorProvider;
-import dev.sieve.ingest.in.InMhaOrgProvider;
-import dev.sieve.ingest.in.InMhaProvider;
-import dev.sieve.ingest.iq.IqAmlProvider;
-import dev.sieve.ingest.jp.JpMofProvider;
-import dev.sieve.ingest.lt.LtEntryBanProvider;
-import dev.sieve.ingest.lv.LvFiuProvider;
-import dev.sieve.ingest.mc.McFundFreezingProvider;
-import dev.sieve.ingest.md.MdTerrorProvider;
-import dev.sieve.ingest.nl.NlTerrorismProvider;
-import dev.sieve.ingest.nz.NzRussiaProvider;
-import dev.sieve.ingest.ofac.OfacNonSdnProvider;
-import dev.sieve.ingest.ofac.OfacSdnProvider;
+import dev.sieve.ingest.ProviderRegistry;
+import dev.sieve.ingest.dataset.DatasetApi;
+import dev.sieve.ingest.dataset.DatasetVersions;
+import dev.sieve.ingest.media.GdeltAdverseMediaSearch;
+import dev.sieve.ingest.media.GdeltGkgFeed;
 import dev.sieve.ingest.pep.PublicFunctionCatalog;
-import dev.sieve.ingest.pl.PlMswiaProvider;
-import dev.sieve.ingest.qa.QaNctcProvider;
-import dev.sieve.ingest.sa.SaPcctProvider;
-import dev.sieve.ingest.tr.TrMasakProvider;
-import dev.sieve.ingest.tw.TwShtcProvider;
-import dev.sieve.ingest.uk.UkHmtProvider;
-import dev.sieve.ingest.un.UnConsolidatedProvider;
-import dev.sieve.ingest.usfbi.FbiWantedProvider;
-import dev.sieve.ingest.ushhs.HhsOigLeieProvider;
-import dev.sieve.ingest.ustrade.BisEntityListProvider;
-import dev.sieve.ingest.ustrade.BisMilitaryEndUserProvider;
-import dev.sieve.ingest.ustrade.UsTradeCslProvider;
-import dev.sieve.ingest.wikidata.WikidataPepProvider;
-import dev.sieve.ingest.worldbank.WorldBankDebarredProvider;
-import dev.sieve.ingest.za.ZaFicProvider;
 import dev.sieve.match.CompositeMatchEngine;
 import dev.sieve.match.EvidenceWeights;
 import dev.sieve.match.ExactMatchEngine;
@@ -69,12 +33,16 @@ import dev.sieve.match.NormalizedNameCache;
 import dev.sieve.match.PhoneticMatchEngine;
 import dev.sieve.match.TokenMatchEngine;
 import dev.sieve.match.dedup.SimilarityDeduplicator;
+import dev.sieve.match.media.NewsMentionIndex;
 import dev.sieve.match.resolution.EntityResolutionService;
 import dev.sieve.match.resolution.EntityResolver;
 import dev.sieve.server.handler.AddressScreeningHandler;
+import dev.sieve.server.handler.AdverseMediaHandler;
+import dev.sieve.server.handler.DatasetHandler;
 import dev.sieve.server.handler.HealthHandler;
 import dev.sieve.server.handler.ListHandler;
 import dev.sieve.server.handler.PublicFunctionHandler;
+import dev.sieve.server.handler.ResolutionHandler;
 import dev.sieve.server.handler.RiskHandler;
 import dev.sieve.server.handler.ScreeningHandler;
 import io.vertx.core.Vertx;
@@ -85,8 +53,15 @@ import io.vertx.ext.web.Router;
 import io.vertx.ext.web.handler.BodyHandler;
 import java.net.URI;
 import java.nio.file.Path;
-import java.util.ArrayList;
+import java.time.Clock;
+import java.time.Duration;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -118,10 +93,11 @@ public final class SieveServer {
         EntityIndex entityIndex = new InMemoryEntityIndex();
         DeduplicationIndex entityResolution = new DeduplicationIndex();
         MatchEngine matchEngine = createMatchEngine();
+        EntityResolutionService resolutionService = null;
         if (envFlag("SIEVE_RESOLUTION_ENABLED", true)) {
             matchEngine = new DeduplicatingMatchEngine(matchEngine, entityResolution);
             String file = System.getenv("SIEVE_RESOLUTION_DECISIONS");
-            EntityResolutionService resolutionService =
+            resolutionService =
                     new EntityResolutionService(
                             entityIndex,
                             new EntityResolver(new SimilarityDeduplicator()),
@@ -134,7 +110,7 @@ public final class SieveServer {
             resolutionService.start(30);
         }
         List<ListProvider> providers = createProviders(config);
-        IngestionOrchestrator orchestrator = new IngestionOrchestrator(providers);
+        IngestionOrchestrator orchestrator = operations(new IngestionOrchestrator(providers));
 
         // Initial ingestion on a background thread
         Thread.ofVirtual()
@@ -181,16 +157,38 @@ public final class SieveServer {
         PublicFunctionHandler publicFunctionHandler =
                 new PublicFunctionHandler(PublicFunctionCatalog.bundled(), objectMapper);
         RiskHandler riskHandler = new RiskHandler(matchEngine, entityIndex, objectMapper, config);
+        ResolutionHandler resolutionHandler =
+                new ResolutionHandler(
+                        Optional.ofNullable(resolutionService), entityIndex, objectMapper);
+        AdverseMediaHandler adverseMediaHandler =
+                new AdverseMediaHandler(
+                        adverseMedia(),
+                        (int) envDouble("SIEVE_ADVERSE_MEDIA_LOOKBACK_DAYS", 90),
+                        (int) envDouble("SIEVE_ADVERSE_MEDIA_MAX_ARTICLES", 25),
+                        objectMapper);
+        DatasetHandler datasetHandler =
+                new DatasetHandler(new DatasetApi(orchestrator), objectMapper);
 
         router.post("/api/v1/screen").handler(screeningHandler::handle);
         router.post("/api/v1/screen/batch").handler(screeningHandler::handleBatch);
         router.post("/api/v1/screen/identifier").handler(screeningHandler::handleIdentifier);
+        router.post("/api/v1/screen/wallet").handler(screeningHandler::handleWallet);
         router.post("/api/v1/screen/address").handler(addressScreeningHandler::handle);
         router.post("/api/v1/risk/assess").handler(riskHandler::handle);
         router.get("/api/v1/health").handler(healthHandler::handle);
         router.get("/api/v1/lists").handler(listHandler::handleGetLists);
         router.get("/api/v1/lists/:source/entities").handler(listHandler::handleGetEntities);
         router.post("/api/v1/lists/refresh").handler(ctx -> listHandler.handleRefresh(ctx, vertx));
+        router.get("/api/v1/resolution/entities/:id").handler(resolutionHandler::handleEntity);
+        router.get("/api/v1/resolution/decisions").handler(resolutionHandler::handleDecisions);
+        router.post("/api/v1/resolution/decisions").handler(resolutionHandler::handleDecide);
+        router.delete("/api/v1/resolution/decisions/:id")
+                .handler(resolutionHandler::handleWithdraw);
+        router.post("/api/v1/adverse-media").handler(adverseMediaHandler::handle);
+        router.get("/api/v1/datasets").handler(datasetHandler::handleDatasets);
+        router.get("/api/v1/datasets/:number").handler(datasetHandler::handleDataset);
+        router.get("/api/v1/changes").handler(datasetHandler::handleChanges);
+        router.get("/api/v1/alerts").handler(datasetHandler::handleAlerts);
         router.get("/api/v1/pep/functions").handler(publicFunctionHandler::handleGetSummary);
         router.get("/api/v1/pep/functions/:jurisdiction")
                 .handler(publicFunctionHandler::handleGetJurisdiction);
@@ -218,7 +216,12 @@ public final class SieveServer {
                 .onFailure(err -> log.error("Failed to start server", err));
     }
 
-    static ObjectMapper createObjectMapper() {
+    /**
+     * The JSON settings every Vert.x response uses: ISO dates, null fields left out.
+     *
+     * @return a configured mapper
+     */
+    public static ObjectMapper createObjectMapper() {
         return new ObjectMapper()
                 .registerModule(new JavaTimeModule())
                 .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
@@ -231,6 +234,92 @@ public final class SieveServer {
      * {@code SIEVE_EVIDENCE_WEIGHTS} environment variable, for example {@code name=strict,
      * dob-exact=0.5}.
      */
+    /**
+     * The same list health and dataset version settings as the Spring server, read from the
+     * environment: {@code SIEVE_DATASETS_FILE} (default {@code data/dataset-versions.jsonl}, empty
+     * keeps versions in memory only), {@code SIEVE_ALERTS_MAX_DROP_SHARE} (0.5), {@code
+     * SIEVE_ALERTS_MIN_RECORDS} (20) and {@code SIEVE_ALERTS_WEBHOOK_URL}.
+     */
+    static IngestionOrchestrator operations(IngestionOrchestrator orchestrator) {
+        orchestrator.withDropGuard(
+                envDouble("SIEVE_ALERTS_MAX_DROP_SHARE", 0.5),
+                (int) envDouble("SIEVE_ALERTS_MIN_RECORDS", 20));
+        String webhook = System.getenv("SIEVE_ALERTS_WEBHOOK_URL");
+        if (webhook != null && !webhook.isBlank()) {
+            URI url = URI.create(webhook.strip());
+            orchestrator.onAlert(new AlertWebhook(url));
+            log.info("List alerts go to a webhook [host={}]", url.getHost());
+        }
+        String file = System.getenv("SIEVE_DATASETS_FILE");
+        if (file == null) {
+            file = "data/dataset-versions.jsonl";
+        }
+        orchestrator.withDatasetVersions(
+                new DatasetVersions(file.isBlank() ? null : Path.of(file.strip())));
+        return orchestrator;
+    }
+
+    /**
+     * The adverse media index, as the Spring server builds it: off unless {@code
+     * SIEVE_ADVERSE_MEDIA_ENABLED=true}; {@code SIEVE_ADVERSE_MEDIA_INDEX} is {@code gkg} (local
+     * window of GDELT news files, refreshed every 15 minutes) or {@code doc-api} (GDELT search
+     * API).
+     */
+    static Optional<AdverseMediaSearch> adverseMedia() {
+        if (!envFlag("SIEVE_ADVERSE_MEDIA_ENABLED", false)) {
+            return Optional.empty();
+        }
+        String index = System.getenv("SIEVE_ADVERSE_MEDIA_INDEX");
+        index = index == null || index.isBlank() ? "gkg" : index.strip().toLowerCase(Locale.ROOT);
+        switch (index) {
+            case "doc-api" -> {
+                log.info("Adverse media on, asking the GDELT search API per name");
+                return Optional.of(new GdeltAdverseMediaSearch());
+            }
+            case "gkg" -> {
+                NewsMentionIndex news =
+                        new NewsMentionIndex(
+                                new GdeltGkgFeed(
+                                        envFlag("SIEVE_ADVERSE_MEDIA_INCLUDE_TRANSLATED", true)),
+                                "GDELT GKG",
+                                Duration.ofHours(
+                                        (long) envDouble("SIEVE_ADVERSE_MEDIA_BACKFILL_HOURS", 6)),
+                                Duration.ofHours(
+                                        (long)
+                                                envDouble(
+                                                        "SIEVE_ADVERSE_MEDIA_RETENTION_HOURS", 72)),
+                                envDouble("SIEVE_ADVERSE_MEDIA_NAME_THRESHOLD", 0.92),
+                                Clock.systemUTC());
+                Executors.newSingleThreadScheduledExecutor(
+                                Thread.ofPlatform()
+                                        .name("adverse-media-refresh")
+                                        .daemon()
+                                        .factory())
+                        .scheduleWithFixedDelay(
+                                () -> {
+                                    try {
+                                        news.refresh();
+                                    } catch (RuntimeException e) {
+                                        log.error("Adverse media refresh failed", e);
+                                    }
+                                },
+                                0,
+                                15,
+                                TimeUnit.MINUTES);
+                log.info("Adverse media on, reading GDELT news files");
+                return Optional.of(news);
+            }
+            default ->
+                    throw new IllegalArgumentException(
+                            "SIEVE_ADVERSE_MEDIA_INDEX must be gkg or doc-api, not " + index);
+        }
+    }
+
+    private static double envDouble(String key, double fallback) {
+        String value = System.getenv(key);
+        return value == null || value.isBlank() ? fallback : Double.parseDouble(value.strip());
+    }
+
     private static boolean envFlag(String key, boolean fallback) {
         String value = System.getenv(key);
         return value == null || value.isBlank() ? fallback : Boolean.parseBoolean(value.strip());
@@ -255,77 +344,18 @@ public final class SieveServer {
                 weights);
     }
 
+    /**
+     * The same list selection as the Spring server: every list, less the ones switched off by
+     * {@code SIEVE_*_ENABLED} flags. The UA NSDC list loads only when its API key is set.
+     */
     private static List<ListProvider> createProviders(ServerConfig config) {
-        List<ListProvider> providers = new ArrayList<>();
-
-        if (config.ofacEnabled()) {
-            URI uri =
-                    URI.create(
-                            "https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/SDN.XML");
-            providers.add(new OfacSdnProvider(uri));
-            log.info("Registered OFAC SDN provider");
-        }
-        if (config.euEnabled()) {
-            URI uri =
-                    URI.create(
-                            "https://webgate.ec.europa.eu/fsd/fsf/public/files/xmlFullSanctionsList_1_1/content?token=dG9rZW4tMjAxNw");
-            providers.add(new EuConsolidatedProvider(uri));
-            log.info("Registered EU Consolidated provider");
-        }
-        if (config.unEnabled()) {
-            URI uri = URI.create("https://scsanctions.un.org/resources/xml/en/consolidated.xml");
-            providers.add(new UnConsolidatedProvider(uri));
-            log.info("Registered UN Consolidated provider");
-        }
-        if (config.ukEnabled()) {
-            URI uri = URI.create("https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.xml");
-            providers.add(new UkHmtProvider(uri));
-            log.info("Registered UK HMT provider");
-        }
-
-        // Always-on providers (no feature flag needed)
-        providers.add(new OfacNonSdnProvider());
-        providers.add(new UsTradeCslProvider());
-        providers.add(new BisEntityListProvider());
-        providers.add(new BisMilitaryEndUserProvider());
-        providers.add(new EuSanctionsMapProvider());
-        providers.add(new EuTravelBansProvider());
-        providers.add(new EuJournalProvider());
-        providers.add(new CanadaConsolidatedProvider());
-        providers.add(new ChSecoProvider());
-        providers.add(new AuDfatProvider());
-        providers.add(new FrTresorProvider());
-        providers.add(new BeFodProvider());
-        providers.add(new NzRussiaProvider());
-        providers.add(new JpMofProvider());
-        providers.add(new TrMasakProvider());
-        providers.add(new PlMswiaProvider());
-        providers.add(new IlWmdTerrorProvider());
-        providers.add(new MdTerrorProvider());
-        providers.add(new McFundFreezingProvider());
-        providers.add(new QaNctcProvider());
-        providers.add(new ZaFicProvider());
-        providers.add(new LvFiuProvider());
-        providers.add(new ArRepetProvider());
-        providers.add(new InMhaProvider());
-        providers.add(new InMhaOrgProvider());
-        providers.add(new FbiWantedProvider());
-        providers.add(new EuMostWantedProvider());
-        providers.add(new WorldBankDebarredProvider());
-        providers.add(new WikidataPepProvider());
-        providers.add(new GleifStateOwnedProvider());
-        providers.add(new GleifSanctionLinkedProvider());
-        providers.add(new HhsOigLeieProvider());
-        providers.add(new TwShtcProvider());
-        providers.add(new CaListedTerroristsProvider());
-        providers.add(new NlTerrorismProvider());
-        providers.add(new SaPcctProvider());
-        providers.add(new IqAmlProvider());
-        providers.add(new LtEntryBanProvider());
-        providers.add(new BrSlaveLabourProvider());
-        providers.add(new IlCryptoSeizureProvider());
+        Map<ListSource, Boolean> enabled = new EnumMap<>(ListSource.class);
+        enabled.put(ListSource.OFAC_SDN, config.ofacEnabled());
+        enabled.put(ListSource.EU_CONSOLIDATED, config.euEnabled());
+        enabled.put(ListSource.UN_CONSOLIDATED, config.unEnabled());
+        enabled.put(ListSource.UK_HMT, config.ukEnabled());
+        List<ListProvider> providers = ProviderRegistry.select(enabled, Map.of(), true);
         log.info("Registered {} providers total", providers.size());
-
         return providers;
     }
 }

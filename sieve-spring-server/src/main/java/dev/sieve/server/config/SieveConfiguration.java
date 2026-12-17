@@ -6,16 +6,15 @@ import dev.sieve.core.dedup.DeduplicationIndex;
 import dev.sieve.core.index.EntityIndex;
 import dev.sieve.core.match.DeduplicatingMatchEngine;
 import dev.sieve.core.match.MatchEngine;
+import dev.sieve.core.model.ListSource;
 import dev.sieve.core.resolution.FileResolutionDecisionStore;
 import dev.sieve.core.resolution.ResolutionDecisionStore;
+import dev.sieve.ingest.AlertWebhook;
 import dev.sieve.ingest.IngestionOrchestrator;
 import dev.sieve.ingest.ListProvider;
+import dev.sieve.ingest.ProviderRegistry;
 import dev.sieve.ingest.dataset.DatasetVersions;
-import dev.sieve.ingest.eu.EuConsolidatedProvider;
-import dev.sieve.ingest.ofac.OfacSdnProvider;
 import dev.sieve.ingest.pep.PublicFunctionCatalog;
-import dev.sieve.ingest.uk.UkHmtProvider;
-import dev.sieve.ingest.un.UnConsolidatedProvider;
 import dev.sieve.match.CompositeMatchEngine;
 import dev.sieve.match.EvidenceWeights;
 import dev.sieve.match.ExactMatchEngine;
@@ -28,8 +27,9 @@ import dev.sieve.match.dedup.SimilarityDeduplicator;
 import dev.sieve.match.resolution.EntityResolutionService;
 import dev.sieve.match.resolution.EntityResolver;
 import java.net.URI;
-import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -87,63 +87,57 @@ public class SieveConfiguration {
     }
 
     /**
-     * Creates and registers all enabled list providers.
+     * Creates the providers of every list this server loads.
+     *
+     * <p>Every list Sieve supports is loaded, as in the Vert.x server, unless {@code
+     * sieve.lists.<list>.enabled} is false for it or {@code sieve.load-all-lists} is false (then
+     * only the lists enabled under {@code sieve.lists} load). The UA NSDC list needs {@code
+     * SIEVE_NSDC_API_KEY}.
      *
      * @param properties the Sieve configuration properties
+     * @param loadAllLists whether lists not named under {@code sieve.lists} are loaded
      * @return the list of enabled providers
      */
     @Bean
-    public List<ListProvider> listProviders(SieveProperties properties) {
-        List<ListProvider> providers = new ArrayList<>();
-
-        SieveProperties.ListProperties ofacConfig = properties.lists().get("ofac-sdn");
-        if (ofacConfig != null && ofacConfig.enabled()) {
-            URI uri =
-                    ofacConfig.url() != null
-                            ? URI.create(ofacConfig.url())
-                            : URI.create(
-                                    "https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/SDN.XML");
-            providers.add(new OfacSdnProvider(uri));
-            log.info("Registered OFAC SDN provider [url={}]", uri);
-        }
-
-        SieveProperties.ListProperties ukHmtConfig = properties.lists().get("uk-hmt");
-        if (ukHmtConfig != null && ukHmtConfig.enabled()) {
-            URI ukUri =
-                    ukHmtConfig.url() != null
-                            ? URI.create(ukHmtConfig.url())
-                            : URI.create(
-                                    "https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.xml");
-            providers.add(new UkHmtProvider(ukUri));
-            log.info("Registered UK HMT provider [url={}]", ukUri);
-        }
-
-        SieveProperties.ListProperties euConfig = properties.lists().get("eu-consolidated");
-        if (euConfig != null && euConfig.enabled()) {
-            URI euUri =
-                    euConfig.url() != null
-                            ? URI.create(euConfig.url())
-                            : URI.create(
-                                    "https://webgate.ec.europa.eu/fsd/fsf/public/files/xmlFullSanctionsList_1_1/content?token=dG9rZW4tMjAxNw");
-            providers.add(new EuConsolidatedProvider(euUri));
-            log.info("Registered EU Consolidated provider [url={}]", euUri);
-        }
-
-        SieveProperties.ListProperties unConfig = properties.lists().get("un-consolidated");
-        if (unConfig != null && unConfig.enabled()) {
-            URI unUri =
-                    unConfig.url() != null
-                            ? URI.create(unConfig.url())
-                            : URI.create(
-                                    "https://scsanctions.un.org/resources/xml/en/consolidated.xml");
-            providers.add(new UnConsolidatedProvider(unUri));
-            log.info("Registered UN Consolidated provider [url={}]", unUri);
-        }
-
+    public List<ListProvider> listProviders(
+            SieveProperties properties,
+            @Value("${sieve.load-all-lists:true}") boolean loadAllLists) {
+        Map<ListSource, Boolean> enabled = new EnumMap<>(ListSource.class);
+        Map<ListSource, URI> urls = new EnumMap<>(ListSource.class);
+        Map<String, SieveProperties.ListProperties> lists =
+                properties.lists() == null ? Map.of() : properties.lists();
+        lists.forEach(
+                (key, list) -> {
+                    ListSource source;
+                    try {
+                        source = ListSource.fromString(key);
+                    } catch (IllegalArgumentException e) {
+                        log.warn("Unknown list in sieve.lists [key={}]", key);
+                        return;
+                    }
+                    if (list == null) {
+                        return;
+                    }
+                    enabled.put(source, list.enabled());
+                    if (list.url() != null && !list.url().isBlank()) {
+                        if (ProviderRegistry.acceptsUrl(source)) {
+                            urls.put(source, URI.create(list.url().strip()));
+                        } else {
+                            log.warn(
+                                    "List does not take a custom url, default used [source={}]",
+                                    source);
+                        }
+                    }
+                });
+        List<ListProvider> providers = ProviderRegistry.select(enabled, urls, loadAllLists);
         if (providers.isEmpty()) {
             log.warn("No list providers are enabled — the index will remain empty");
+        } else {
+            log.info(
+                    "Registered list providers [count={}, sources={}]",
+                    providers.size(),
+                    providers.stream().map(ListProvider::source).toList());
         }
-
         return providers;
     }
 

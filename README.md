@@ -365,7 +365,7 @@ curl -X POST http://localhost:8080/api/v1/screen \
   -H "Content-Type: application/json" \
   -d '{"name": "John Doe", "dateOfBirth": "1970", "country": "GB", "identifiers": ["AB123456"]}'
 
-# Screen a crypto wallet address (Spring server): the records carrying it and who the lists name as holder
+# Screen a crypto wallet address (both servers): the records carrying it and who the lists name as holder
 curl -X POST http://localhost:8080/api/v1/screen/wallet \
   -H "Content-Type: application/json" \
   -d '{"address": "0x098B716B8Aaf21512996dC57EB0615e2383E2f96"}'
@@ -435,7 +435,7 @@ Two ways to ask GDELT:
 java -jar sieve-cli/target/sieve-cli-0.1.0-SNAPSHOT.jar media "John Doe" "Acme Holdings"
 java -jar sieve-cli/target/sieve-cli-0.1.0-SNAPSHOT.jar media --index doc-api --days 30 "John Doe"
 
-# Spring Boot server, with sieve.adverse-media.enabled=true (off by default)
+# Either server, off by default: sieve.adverse-media.enabled=true (Spring) or SIEVE_ADVERSE_MEDIA_ENABLED=true (Vert.x)
 curl -X POST http://localhost:8080/api/v1/adverse-media \
   -H "Content-Type: application/json" \
   -d '{"name": "John Doe", "lookbackDays": 30, "maxArticles": 10}'

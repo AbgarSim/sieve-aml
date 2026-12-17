@@ -38,38 +38,24 @@ Lists
      - Type
      - Default
      - Description
-   * - ``sieve.lists.ofac.enabled``
+   * - ``sieve.load-all-lists``
      - ``bool``
      - ``true``
-     - Enable OFAC SDN list ingestion
-   * - ``sieve.lists.ofac.url``
-     - ``URI``
-     - *(US Treasury)*
-     - Override OFAC SDN XML download URL
-   * - ``sieve.lists.eu.enabled``
+     - Load every list Sieve supports (the Vert.x server does the same); when
+       false, only lists enabled under ``sieve.lists`` load
+   * - ``sieve.lists.<list>.enabled``
      - ``bool``
-     - ``false``
-     - Enable EU Consolidated list ingestion
-   * - ``sieve.lists.eu.url``
+     - ``true``
+     - Switch one list on or off; ``<list>`` is the source in lower case with
+       hyphens, e.g. ``ofac-sdn``, ``eu-consolidated``, ``ca-consolidated``
+   * - ``sieve.lists.<list>.url``
      - ``URI``
-     - *(EU Commission)*
-     - Override EU XML download URL
-   * - ``sieve.lists.un.enabled``
-     - ``bool``
-     - ``false``
-     - Enable UN Consolidated list ingestion
-   * - ``sieve.lists.un.url``
-     - ``URI``
-     - *(UN Security Council)*
-     - Override UN XML download URL
-   * - ``sieve.lists.uk.enabled``
-     - ``bool``
-     - ``false``
-     - Enable UK HMT list ingestion
-   * - ``sieve.lists.uk.url``
-     - ``URI``
-     - *(UK Gov)*
-     - Override UK CSV download URL
+     - *(official source)*
+     - Override the download URL, for lists whose provider takes one
+   * - ``sieve.lists.<list>.refresh-cron``
+     - ``cron``
+     - ``0 0 2 * * *``
+     - The list's own refresh schedule
 
 Address
 -------
