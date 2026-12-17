@@ -495,6 +495,13 @@ public final class SourceCatalog {
                 "KE",
                 Format.XLSX,
                 "https://www.frc.go.ke/");
+        put(
+                map,
+                ListSource.NG_NIGSAC,
+                "Nigeria Sanctions Committee (NSC)",
+                "NG",
+                Format.HTML,
+                "https://nigsac.gov.ng/IndSancList");
         return Collections.unmodifiableMap(map);
     }
 
@@ -655,6 +662,7 @@ public final class SourceCatalog {
                                     + " individuals, IDB Open Data, CC BY 4.0,"
                                     + " https://doi.org/10.60966/7pfpgt0f");
             case KE_FRC -> unclear();
+            case NG_NIGSAC -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -977,6 +985,11 @@ public final class SourceCatalog {
                     "Kenya's domestic list of people and entities designated under the Prevention "
                             + "of Terrorism Act, kept by the Financial Reporting Centre, with national ID and"
                             + " passport numbers, dates of birth and a summary of each designation.";
+            case NG_NIGSAC ->
+                    "Nigeria's sanctions list of individuals and entities designated by the Nigeria"
+                            + " Sanctions Committee under section 54 of the Terrorism (Prevention and "
+                            + "Prohibition) Act 2022, mostly financiers of ISWAP and Boko Haram, with dates "
+                            + "of birth, nationality and company registration numbers.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "

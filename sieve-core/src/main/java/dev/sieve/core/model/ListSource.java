@@ -253,7 +253,10 @@ public enum ListSource {
     IDB_SANCTIONS("IDB Sanctions"),
 
     /** Kenya's domestic sanctions list (Financial Reporting Centre). */
-    KE_FRC("KE FRC");
+    KE_FRC("KE FRC"),
+
+    /** Nigeria Sanctions List (Nigeria Sanctions Committee). */
+    NG_NIGSAC("NG NIGSAC");
 
     private final String displayName;
 
