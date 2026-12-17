@@ -87,7 +87,8 @@ Screen a name against all loaded sanctions lists.
      - No
      - Risk topics to keep: a result is returned only when its record carries one of them.
        ``SANCTION``, ``SANCTION_LINKED``, ``EXPORT_CONTROL``, ``DEBARMENT``, ``PEP``, ``RCA``,
-       ``CRIME``, ``WANTED``, ``STATE_OWNED``, or their codes (``sanction``, ``role.pep``).
+       ``CRIME``, ``WANTED``, ``STATE_OWNED``, ``REGULATORY``, or their codes (``sanction``,
+       ``role.pep``).
        ``["SANCTION"]`` screens sanctions only, ``["SANCTION", "PEP", "RCA"]`` sanctions and
        PEPs. Empty or absent for every topic
 
