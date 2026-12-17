@@ -11,14 +11,18 @@ jobs:
     steps:
       - name: Sources
         continue-on-error: true
+        shell: bash {0}
         run: |
           A="sieve-aml/1.0"
-          for d in $(seq 0 4); do day=$(date -u -d "-$d day" +%Y%m%d); c=$(curl -s -o cnep.zip -w '%{http_code} %{content_type}' -A $A https://portaldatransparencia.gov.br/download-de-dados/cnep/$day); echo "CNEP $day $c"; if echo "$c" | grep -q zip; then break; fi; done
-          unzip -o cnep.zip >/dev/null && f=$(ls *.csv | head -1) && wc -l "$f" && head -3 "$f" | iconv -f latin1 -t utf8
-          curl -s -A $A https://certidoes.apps.tcu.gov.br/lista-inidoneos -o tcu.html -w 'TCU %{http_code}\n'; head -c 2500 tcu.html; echo
-          for js in $(grep -oE '(src|href)="[^"]+\.js"' tcu.html | sed -E 's/(src|href)="//;s/"//'); do case $js in http*) url=$js;; /*) url=https://certidoes.apps.tcu.gov.br$js;; *) url=https://certidoes.apps.tcu.gov.br/$js;; esac; echo "-- $url"; curl -s -A $A "$url" | grep -oE '"[^"]{0,80}(api|/rest/|inidone|inabilit|csv)[^"]{0,80}"' | sort -u | head -40; done
-          echo "== BCB"; curl -s -A $A "https://dadosabertos.bcb.gov.br/api/3/action/package_search?q=inabilitados&rows=10" | python3 -c "import json,sys;d=json.load(sys.stdin);[print(p['name'],'|',p['title'],'|',[(r.get('format'),r.get('url')) for r in p['resources']][:4]) for p in d['result']['results']]"
-          echo "== ESMA"; curl -s -A $A "https://registers.esma.europa.eu/solr/esma_registers_sanctions/select?q=*:*&rows=2&wt=json" | head -c 2500; echo
-          curl -s -A $A "https://registers.esma.europa.eu/solr/esma_registers_saris_new/select?q=*:*&rows=2&wt=json" | head -c 2500; echo
+          curl -sI -A $A https://portaldatransparencia.gov.br/download-de-dados/cnep/20261216 | grep -i "^location"
+          curl -sL -A $A -o cnep.zip -w 'CNEP %{http_code} %{content_type} %{url_effective}\n' https://portaldatransparencia.gov.br/download-de-dados/cnep/20261216
+          unzip -o cnep.zip >/dev/null; f=$(ls *.csv | head -1); wc -l "$f"; head -3 "$f" | iconv -f latin1 -t utf8
+          curl -s -A $A https://certidoes.apps.tcu.gov.br/assets/index-DAfCHiJz.js -o tcu.js
+          grep -oE '.{300}lista-responsaveis-inabilitados.csv.{300}' tcu.js
+          grep -oE '.{200}(baseURL|https://[a-z0-9.-]+tcu[a-z0-9./-]*).{100}' tcu.js | head -8
+          grep -oE '"https?://[^"]+"|`https?://[^`]+`' tcu.js | sort -u | head -30
+          echo "== BCB"; curl -s -A $A -w '\n%{http_code}\n' "https://dadosabertos.bcb.gov.br/api/3/action/package_search?q=inabilitados&rows=10" | head -c 3000; echo
+          echo "== ESMA"; curl -s -A $A -w '\n%{http_code}\n' "https://registers.esma.europa.eu/solr/esma_registers_sanctions/select?q=*:*&rows=2&wt=json" | head -c 2500; echo
+          curl -s -A $A -w '\n%{http_code}\n' "https://registers.esma.europa.eu/solr/esma_registers_saris_new/select?q=*:*&rows=2&wt=json" | head -c 2500; echo
           echo "== GUR"; curl -s -A $A -o gur.html -w '%{http_code} %{content_type}\n' https://war-sanctions.gur.gov.ua/en; head -c 1500 gur.html; echo
-          echo "== SFMS"; curl -s -A $A -o sfms.html -w '%{http_code} %{content_type}\n' https://fiu.gov.ua/en/pages/dijalnist/protidija-terorizmu/perelik-teroristiv; grep -oE 'href="[^"]+\.(xml|xlsx|csv|zip|txt)[^"]*"' sfms.html | head
+          echo "== SFMS"; curl -s -A $A -o sfms.html -w '%{http_code} %{content_type}\n' https://fiu.gov.ua/en/pages/dijalnist/protidija-terorizmu/perelik-teroristiv; grep -oE 'href="[^"]+\.(xml|xlsx|csv|zip|txt)[^"]*"' sfms.html | head; head -c 800 sfms.html
