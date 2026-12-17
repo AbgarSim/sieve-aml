@@ -4,10 +4,10 @@
 # method	path	spring	vertx
 POST	/api/v1/adverse-media	yes	yes
 GET	/api/v1/alerts	yes	yes
-GET	/api/v1/audit	yes	no
-GET	/api/v1/audit/export	yes	no
-GET	/api/v1/audit/verify	yes	no
-GET	/api/v1/audit/{id}	yes	no
+GET	/api/v1/audit	yes	yes
+GET	/api/v1/audit/export	yes	yes
+GET	/api/v1/audit/verify	yes	yes
+GET	/api/v1/audit/{id}	yes	yes
 POST	/api/v1/audit/{id}/replay	yes	no
 GET	/api/v1/changes	yes	yes
 GET	/api/v1/datasets	yes	yes

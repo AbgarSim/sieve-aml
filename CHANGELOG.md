@@ -11,6 +11,7 @@ reconstructed afterwards from the existing code, so its dates are approximate.
 ## [Unreleased]
 
 ### Changed
+- Vert.x server: optional PostgreSQL (`SIEVE_DATABASE_URL`, `SIEVE_DATABASE_USER`, `SIEVE_DATABASE_PASSWORD`). With a database it keeps the same hash-chained screening audit trail as the Spring server (name, batch, identifier and wallet screenings answer with `auditId`) and serves `/api/v1/audit`, `/audit/{id}`, `/audit/export` and `/audit/verify` behind `SIEVE_AUDIT_TOKEN`, with `SIEVE_AUDIT_RETENTION_DAYS`. Without one it stays in memory as before.
 - New `sieve-store` module: the PostgreSQL schema (Flyway migrations) and the screening audit trail (`AuditTrail`, `AuditRecorder`, record and page DTOs) move out of the Spring server so the Vert.x server can use them too. No change to the schema, the stored records or the Spring server's behaviour.
 - Vert.x server: `POST /api/v1/adverse-media` (experimental, off unless `SIEVE_ADVERSE_MEDIA_ENABLED=true`), with the Spring server's settings as `SIEVE_ADVERSE_MEDIA_*` variables and its response fields.
 - Vert.x server: `/api/v1/resolution/entities/{id}` and the merge and split decision endpoints (`GET`, `POST`, `DELETE /api/v1/resolution/decisions`), with the Spring server's fields.

@@ -38,6 +38,7 @@ import dev.sieve.match.resolution.EntityResolutionService;
 import dev.sieve.match.resolution.EntityResolver;
 import dev.sieve.server.handler.AddressScreeningHandler;
 import dev.sieve.server.handler.AdverseMediaHandler;
+import dev.sieve.server.handler.AuditHandler;
 import dev.sieve.server.handler.DatasetHandler;
 import dev.sieve.server.handler.HealthHandler;
 import dev.sieve.server.handler.ListHandler;
@@ -45,6 +46,9 @@ import dev.sieve.server.handler.PublicFunctionHandler;
 import dev.sieve.server.handler.ResolutionHandler;
 import dev.sieve.server.handler.RiskHandler;
 import dev.sieve.server.handler.ScreeningHandler;
+import dev.sieve.store.StoreDatabase;
+import dev.sieve.store.audit.AuditRecorder;
+import dev.sieve.store.audit.AuditTrail;
 import io.vertx.core.Vertx;
 import io.vertx.core.VertxOptions;
 import io.vertx.core.http.HttpServer;
@@ -55,6 +59,7 @@ import java.net.URI;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
@@ -147,9 +152,31 @@ public final class SieveServer {
 
         // Register handlers
         ScreeningAuditEmitter auditEmitter = ScreeningAuditEmitter.logging();
+        // Optional PostgreSQL: the audit trail and the other compliance records
+        StoreDatabase database = database();
+        AuditTrail auditTrail = null;
+        AuditRecorder auditRecorder = null;
+        if (database != null) {
+            auditTrail = new AuditTrail(database.jdbc(), database.transactions());
+            auditRecorder =
+                    new AuditRecorder(
+                            auditTrail,
+                            entityIndex,
+                            matchEngine,
+                            objectMapper,
+                            SieveServer.class.getPackage().getImplementationVersion(),
+                            orchestrator.datasetVersions().orElse(null));
+            scheduleAuditRetention(auditTrail);
+        }
         ScreeningHandler screeningHandler =
                 new ScreeningHandler(matchEngine, entityIndex, objectMapper, config, auditEmitter)
-                        .withResolution(entityResolution);
+                        .withResolution(entityResolution)
+                        .withAudit(auditRecorder);
+        AuditHandler auditHandler =
+                new AuditHandler(
+                        Optional.ofNullable(auditTrail),
+                        System.getenv("SIEVE_AUDIT_TOKEN"),
+                        objectMapper);
         AddressScreeningHandler addressScreeningHandler =
                 new AddressScreeningHandler(addressMatchService, entityIndex, objectMapper, config);
         HealthHandler healthHandler = new HealthHandler(entityIndex, objectMapper);
@@ -185,6 +212,10 @@ public final class SieveServer {
         router.delete("/api/v1/resolution/decisions/:id")
                 .handler(resolutionHandler::handleWithdraw);
         router.post("/api/v1/adverse-media").handler(adverseMediaHandler::handle);
+        router.get("/api/v1/audit").handler(auditHandler::handleList);
+        router.get("/api/v1/audit/export").handler(auditHandler::handleExport);
+        router.get("/api/v1/audit/verify").handler(auditHandler::handleVerify);
+        router.get("/api/v1/audit/:id").handler(auditHandler::handleGet);
         router.get("/api/v1/datasets").handler(datasetHandler::handleDatasets);
         router.get("/api/v1/datasets/:number").handler(datasetHandler::handleDataset);
         router.get("/api/v1/changes").handler(datasetHandler::handleChanges);
@@ -313,6 +344,56 @@ public final class SieveServer {
                     throw new IllegalArgumentException(
                             "SIEVE_ADVERSE_MEDIA_INDEX must be gkg or doc-api, not " + index);
         }
+    }
+
+    /**
+     * Connects to PostgreSQL when {@code SIEVE_DATABASE_URL} is set (with {@code
+     * SIEVE_DATABASE_USER} and {@code SIEVE_DATABASE_PASSWORD}) and migrates the schema, the same
+     * schema the Spring server uses. Without it the server stays in memory and keeps no audit
+     * trail.
+     */
+    static StoreDatabase database() {
+        String url = System.getenv("SIEVE_DATABASE_URL");
+        if (url == null || url.isBlank()) {
+            log.info("No database configured (SIEVE_DATABASE_URL); audit trail off");
+            return null;
+        }
+        return StoreDatabase.connect(
+                url.strip(),
+                System.getenv("SIEVE_DATABASE_USER"),
+                System.getenv("SIEVE_DATABASE_PASSWORD"));
+    }
+
+    /**
+     * Removes audit records older than {@code SIEVE_AUDIT_RETENTION_DAYS} once a day; 0 or unset
+     * keeps them for ever, as on the Spring server.
+     */
+    private static void scheduleAuditRetention(AuditTrail trail) {
+        int days = (int) envDouble("SIEVE_AUDIT_RETENTION_DAYS", 0);
+        if (days <= 0) {
+            return;
+        }
+        Executors.newSingleThreadScheduledExecutor(
+                        Thread.ofPlatform().name("audit-retention").daemon().factory())
+                .scheduleWithFixedDelay(
+                        () -> {
+                            try {
+                                Instant cutoff = Instant.now().minus(Duration.ofDays(days));
+                                long removed = trail.purgeRecordedBefore(cutoff);
+                                if (removed > 0) {
+                                    log.info(
+                                            "Audit records past retention removed [count={},"
+                                                    + " before={}]",
+                                            removed,
+                                            cutoff);
+                                }
+                            } catch (RuntimeException e) {
+                                log.error("Audit retention purge failed", e);
+                            }
+                        },
+                        1,
+                        24 * 60,
+                        TimeUnit.MINUTES);
     }
 
     private static double envDouble(String key, double fallback) {
