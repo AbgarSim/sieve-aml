@@ -16,12 +16,16 @@ import java.util.List;
  * @param relatedParties owners, directors, signatories and representatives
  * @param wallets crypto wallet addresses
  * @param threshold minimum match score, the server default when absent
+ * @param ukCompanyNumber the customer's UK company number: when the server has a Companies House
+ *     API key, the owners the UK register names for it are added to the related parties and
+ *     screened too
  */
 public record OnboardingRequestDto(
         @NotNull @Valid PartyDto customer,
         @Valid @Size(max = 50) List<PartyDto> relatedParties,
         @Size(max = 50) List<String> wallets,
-        @DecimalMin("0.0") @DecimalMax("1.0") Double threshold) {
+        @DecimalMin("0.0") @DecimalMax("1.0") Double threshold,
+        @Schema(example = "06527449") @Size(max = 12) String ukCompanyNumber) {
 
     /**
      * A person or company to screen.
