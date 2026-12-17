@@ -7,7 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import dev.sieve.core.model.ListSource;
 import dev.sieve.ingest.dataset.QualityReport;
-import dev.sieve.server.quality.QualityStore;
+import dev.sieve.store.quality.QualityStore;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;

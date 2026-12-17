@@ -54,6 +54,11 @@
             <groupId>org.sieveaml</groupId>
             <artifactId>sieve-store</artifactId>
         </dependency>
+        <!-- Only for CronExpression, so list refresh schedules read like the Spring server's -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-context</artifactId>
+        </dependency>
 
         <!-- Vert.x -->
         <dependency>

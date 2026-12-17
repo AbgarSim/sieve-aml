@@ -12,7 +12,7 @@ POST	/api/v1/audit/{id}/replay	yes	yes
 GET	/api/v1/changes	yes	yes
 GET	/api/v1/datasets	yes	yes
 GET	/api/v1/datasets/{number}	yes	yes
-GET	/api/v1/datasets/{number}/quality	yes	no
+GET	/api/v1/datasets/{number}/quality	yes	yes
 GET	/api/v1/decisions	yes	yes
 POST	/api/v1/decisions	yes	yes
 GET	/api/v1/decisions/{id}	yes	yes
@@ -28,11 +28,11 @@ PUT	/api/v1/monitoring/customers/{reference}	yes	yes
 GET	/api/v1/monitoring/events	yes	yes
 POST	/api/v1/monitoring/run	yes	yes
 GET	/api/v1/monitoring/status	yes	yes
-GET	/api/v1/onboarding/cases/{caseId}	yes	no
-POST	/api/v1/onboarding/screen	yes	no
+GET	/api/v1/onboarding/cases/{caseId}	yes	yes
+POST	/api/v1/onboarding/screen	yes	yes
 GET	/api/v1/pep/functions	yes	yes
 GET	/api/v1/pep/functions/{jurisdiction}	yes	yes
-GET	/api/v1/quality	yes	no
+GET	/api/v1/quality	yes	yes
 GET	/api/v1/resolution/decisions	yes	yes
 POST	/api/v1/resolution/decisions	yes	yes
 DELETE	/api/v1/resolution/decisions/{id}	yes	yes

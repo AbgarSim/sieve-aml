@@ -371,7 +371,7 @@ curl -X POST http://localhost:8080/api/v1/screen/wallet \
   -H "Content-Type: application/json" \
   -d '{"address": "0x098B716B8Aaf21512996dC57EB0615e2383E2f96"}'
 
-# Onboarding scan (Spring server): a customer, its owners and directors, and its wallets in one call.
+# Onboarding scan: a customer, its owners and directors, and its wallets in one call.
 # Returns clear, review or match with the reasons, and appends the scan to data/onboarding-cases.jsonl
 curl -X POST http://localhost:8080/api/v1/onboarding/screen \
   -H "Content-Type: application/json" \

@@ -8,6 +8,7 @@ import dev.sieve.address.AddressMatchService;
 import dev.sieve.address.AddressNormalizer;
 import dev.sieve.core.audit.ScreeningAuditEmitter;
 import dev.sieve.core.dedup.DeduplicationIndex;
+import dev.sieve.core.geo.CountryNormalizer;
 import dev.sieve.core.index.EntityIndex;
 import dev.sieve.core.index.InMemoryEntityIndex;
 import dev.sieve.core.match.DeduplicatingMatchEngine;
@@ -20,6 +21,7 @@ import dev.sieve.ingest.IngestionOrchestrator;
 import dev.sieve.ingest.IngestionReport;
 import dev.sieve.ingest.ListProvider;
 import dev.sieve.ingest.ProviderRegistry;
+import dev.sieve.ingest.dataset.DataQuality;
 import dev.sieve.ingest.dataset.DatasetApi;
 import dev.sieve.ingest.dataset.DatasetVersion;
 import dev.sieve.ingest.dataset.DatasetVersions;
@@ -46,7 +48,9 @@ import dev.sieve.server.handler.DecisionHandler;
 import dev.sieve.server.handler.HealthHandler;
 import dev.sieve.server.handler.ListHandler;
 import dev.sieve.server.handler.MonitoringHandler;
+import dev.sieve.server.handler.OnboardingHandler;
 import dev.sieve.server.handler.PublicFunctionHandler;
+import dev.sieve.server.handler.QualityHandler;
 import dev.sieve.server.handler.ResolutionHandler;
 import dev.sieve.server.handler.RiskHandler;
 import dev.sieve.server.handler.ScreeningHandler;
@@ -59,13 +63,19 @@ import dev.sieve.store.decision.AlertDecisions;
 import dev.sieve.store.monitoring.MonitoringStore;
 import dev.sieve.store.monitoring.MonitoringWebhook;
 import dev.sieve.store.monitoring.PortfolioMonitor;
+import dev.sieve.store.onboarding.OnboardingApi;
+import dev.sieve.store.onboarding.OnboardingCaseStore;
+import dev.sieve.store.quality.QualityChecker;
+import dev.sieve.store.quality.QualityStore;
 import dev.sieve.store.revision.EntityRevisionStore;
 import io.vertx.core.Vertx;
 import io.vertx.core.VertxOptions;
+import io.vertx.core.http.HttpMethod;
 import io.vertx.core.http.HttpServer;
 import io.vertx.core.http.HttpServerOptions;
 import io.vertx.ext.web.Router;
 import io.vertx.ext.web.handler.BodyHandler;
+import io.vertx.ext.web.handler.CorsHandler;
 import java.net.URI;
 import java.nio.file.Path;
 import java.time.Clock;
@@ -76,6 +86,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
@@ -139,6 +150,30 @@ public final class SieveServer {
         if (revisions != null) {
             orchestrator.onDatasetVersion(revisions::recordOrSeed);
         }
+        // Data quality checks on every new dataset version, kept in the database
+        QualityStore qualityStore =
+                database == null ? null : new QualityStore(database.jdbc(), objectMapper);
+        QualityChecker qualityChecker =
+                qualityStore == null
+                        ? null
+                        : new QualityChecker(
+                                new DataQuality(
+                                        new DataQuality.Limits(
+                                                envDouble("SIEVE_QUALITY_UNUSABLE_NAME", 0.01),
+                                                envDouble("SIEVE_QUALITY_BAD_BIRTH_DATE", 0.01),
+                                                envDouble(
+                                                        "SIEVE_QUALITY_UNRESOLVED_COUNTRY", 0.05)),
+                                        CountryNormalizer.standard(),
+                                        Clock.systemUTC()),
+                                qualityStore,
+                                orchestrator);
+        if (qualityChecker != null) {
+            orchestrator.onDatasetVersion(qualityChecker::onDatasetVersion);
+        }
+
+        // Each list's refresh schedule, read up front so a bad expression stops the start
+        var refreshSchedules =
+                ListRefreshSchedule.schedules(orchestrator.sources(), System::getenv);
 
         // Initial ingestion on a background thread
         Thread.ofVirtual()
@@ -152,21 +187,26 @@ public final class SieveServer {
                                         "Ingestion complete [entities={}, duration={}ms]",
                                         report.totalEntitiesLoaded(),
                                         report.totalDuration().toMillis());
+                                // No new version when the lists did not change since the last
+                                // start: history and quality reports still begin somewhere
+                                long version =
+                                        orchestrator
+                                                .datasetVersions()
+                                                .flatMap(DatasetVersions::current)
+                                                .map(DatasetVersion::number)
+                                                .orElse(0L);
                                 if (revisions != null) {
-                                    // No new version when the lists did not change since the
-                                    // last start: history still has to begin somewhere
-                                    revisions.seedIfEmpty(
-                                            entityIndex.all(),
-                                            orchestrator
-                                                    .datasetVersions()
-                                                    .flatMap(DatasetVersions::current)
-                                                    .map(DatasetVersion::number)
-                                                    .orElse(0L));
+                                    revisions.seedIfEmpty(entityIndex.all(), version);
+                                }
+                                if (qualityChecker != null) {
+                                    qualityChecker.checkAllIfEmpty(version, entityIndex);
                                 }
                             } catch (Exception e) {
                                 log.error("Startup ingestion failed", e);
                             }
                         });
+
+        ListRefreshSchedule.start(orchestrator, entityIndex, refreshSchedules);
 
         // Set up Vert.x with optimized options
         VertxOptions vertxOptions =
@@ -221,6 +261,7 @@ public final class SieveServer {
                                     ? null
                                     : Path.of(resolutionFile),
                             config.maxResults(),
+                            onboardingMaxHits(),
                             auditRecorder,
                             objectMapper,
                             addressMatchService);
@@ -275,6 +316,21 @@ public final class SieveServer {
                         Optional.ofNullable(decisionStore),
                         System.getenv("SIEVE_AUDIT_TOKEN"),
                         objectMapper);
+        String caseFile = System.getenv("SIEVE_ONBOARDING_CASE_FILE");
+        OnboardingHandler onboardingHandler =
+                new OnboardingHandler(
+                        new OnboardingApi(
+                                matchEngine,
+                                entityIndex,
+                                config.defaultThreshold(),
+                                onboardingMaxHits(),
+                                new OnboardingCaseStore(
+                                        caseFile == null ? "data/onboarding-cases.jsonl" : caseFile,
+                                        objectMapper),
+                                auditRecorder),
+                        objectMapper);
+        QualityHandler qualityHandler =
+                new QualityHandler(Optional.ofNullable(qualityStore), objectMapper);
         MonitoringHandler monitoringHandler =
                 new MonitoringHandler(
                         Optional.ofNullable(monitor),
@@ -301,6 +357,24 @@ public final class SieveServer {
         DatasetHandler datasetHandler =
                 new DatasetHandler(new DatasetApi(orchestrator), objectMapper);
 
+        // Pages allowed to call the onboarding scan from a browser
+        String origins = System.getenv("SIEVE_ONBOARDING_ALLOWED_ORIGINS");
+        List<String> allowed =
+                java.util.Arrays.stream(
+                                (origins == null ? "https://sieveaml.org" : origins).split(","))
+                        .map(String::strip)
+                        .filter(o -> !o.isEmpty())
+                        .toList();
+        if (!allowed.isEmpty()) {
+            router.route("/api/v1/onboarding/*")
+                    .handler(
+                            CorsHandler.create()
+                                    .addOrigins(allowed)
+                                    .allowedMethods(Set.of(HttpMethod.GET, HttpMethod.POST))
+                                    .allowedHeader("Content-Type"));
+        }
+        router.post("/api/v1/onboarding/screen").handler(onboardingHandler::handleScreen);
+        router.get("/api/v1/onboarding/cases/:caseId").handler(onboardingHandler::handleCase);
         router.post("/api/v1/screen").handler(screeningHandler::handle);
         router.post("/api/v1/screen/batch").handler(screeningHandler::handleBatch);
         router.post("/api/v1/screen/identifier").handler(screeningHandler::handleIdentifier);
@@ -336,6 +410,8 @@ public final class SieveServer {
         router.post("/api/v1/decisions/:id/review").handler(decisionHandler::handleReview);
         router.get("/api/v1/datasets").handler(datasetHandler::handleDatasets);
         router.get("/api/v1/datasets/:number").handler(datasetHandler::handleDataset);
+        router.get("/api/v1/datasets/:number/quality").handler(qualityHandler::handleVersion);
+        router.get("/api/v1/quality").handler(qualityHandler::handleLatest);
         router.get("/api/v1/changes").handler(datasetHandler::handleChanges);
         router.get("/api/v1/alerts").handler(datasetHandler::handleAlerts);
         router.get("/api/v1/pep/functions").handler(publicFunctionHandler::handleGetSummary);
@@ -512,6 +588,11 @@ public final class SieveServer {
                         1,
                         24 * 60,
                         TimeUnit.MINUTES);
+    }
+
+    /** The most hits an onboarding scan shows per party: {@code SIEVE_ONBOARDING_MAX_HITS}. */
+    private static int onboardingMaxHits() {
+        return (int) Math.max(1, Math.min(100, envDouble("SIEVE_ONBOARDING_MAX_HITS", 10)));
     }
 
     private static double envDouble(String key, double fallback) {
