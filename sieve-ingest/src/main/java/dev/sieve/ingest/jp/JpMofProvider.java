@@ -183,7 +183,7 @@ public final class JpMofProvider implements ListProvider {
         }
     }
 
-    private List<SanctionedEntity> parseXlsx(byte[] responseBody)
+    List<SanctionedEntity> parseXlsx(byte[] responseBody)
             throws ListIngestionException {
         List<SanctionedEntity> entities = new ArrayList<>();
 
@@ -247,6 +247,9 @@ public final class JpMofProvider implements ListProvider {
             name = cellToString(first);
         }
         if (name == null || name.isBlank()) return null;
+        // A sheet without a name column falls back to the first cell, which can be a
+        // row number; a name with no letter in it is not a name.
+        if (!hasLetter(name)) return null;
 
         String typeStr = firstNonNull(row, colIndex, "type", "種別", "区分");
         EntityType entityType = EntityType.INDIVIDUAL;
@@ -262,7 +265,7 @@ public final class JpMofProvider implements ListProvider {
         if (aliasStr != null && !aliasStr.isBlank()) {
             for (String a : aliasStr.split("[;,、]")) {
                 String trimmed = a.strip();
-                if (!trimmed.isEmpty() && !trimmed.equals(name)) {
+                if (!trimmed.isEmpty() && !trimmed.equals(name) && hasLetter(trimmed)) {
                     aliases.add(new NameInfo(
                             trimmed, null, null, null, null, NameType.AKA, null, null));
                 }
@@ -287,6 +290,10 @@ public final class JpMofProvider implements ListProvider {
                 primaryName, aliases, List.of(), List.of(),
                 List.of(), List.of(), datesOfBirth, List.of(),
                 null, programs, null, Instant.now());
+    }
+
+    private static boolean hasLetter(String value) {
+        return value.codePoints().anyMatch(Character::isLetter);
     }
 
     private static String firstNonNull(Row row, Map<String, Integer> colIndex, String... keys) {
