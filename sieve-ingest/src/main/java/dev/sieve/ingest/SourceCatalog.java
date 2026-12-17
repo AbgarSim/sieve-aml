@@ -446,6 +446,13 @@ public final class SourceCatalog {
                 "BR",
                 Format.CSV,
                 "https://portaldatransparencia.gov.br/sancoes/cnep");
+        put(
+                map,
+                ListSource.BR_TCU_INIDONEOS,
+                "Federal Court of Accounts (TCU)",
+                "BR",
+                Format.CSV,
+                "https://certidoes.apps.tcu.gov.br/lista-inidoneos");
         return Collections.unmodifiableMap(map);
     }
 
@@ -593,6 +600,7 @@ public final class SourceCatalog {
             case US_STATE_TEL -> usGovernment("U.S. Department of State");
             case JP_METI_EUL -> unclear();
             case BR_CNEP -> unclear();
+            case BR_TCU_INIDONEOS -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -878,6 +886,11 @@ public final class SourceCatalog {
                             + "under the Clean Company Act (Lei 12.846/2013), for example with fines, with "
                             + "the sanctioning body, the legal basis and the sanction dates. Only sanctions "
                             + "still in force are kept.";
+            case BR_TCU_INIDONEOS ->
+                    "Firms and people that Brazil's Federal Court of Accounts (TCU) has declared "
+                            + "unfit to bid in federal tenders (Lei 8.443/1992, art. 46), with CPF or CNPJ, "
+                            + "town, case and ruling numbers and the date the ban ends. Only bans still in "
+                            + "force are kept.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "
