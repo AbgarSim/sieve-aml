@@ -6,6 +6,7 @@ import dev.sieve.store.audit.AuditRecord;
 import dev.sieve.store.audit.AuditRecordDto;
 import dev.sieve.store.audit.AuditTrail;
 import dev.sieve.store.audit.AuditTrail.AuditFilter;
+import dev.sieve.store.audit.ScreeningReplayer;
 import io.vertx.core.MultiMap;
 import io.vertx.core.buffer.Buffer;
 import io.vertx.core.http.HttpServerResponse;
@@ -34,6 +35,7 @@ public final class AuditHandler {
     private final Optional<AuditTrail> trail;
     private final StoreAccess access;
     private final ObjectMapper objectMapper;
+    private ScreeningReplayer replayer;
 
     /**
      * Creates the handler.
@@ -97,6 +99,50 @@ public final class AuditHandler {
                         found ->
                                 found.ifPresentOrElse(
                                         rec -> write(ctx, AuditRecordDto.from(rec)),
+                                        () ->
+                                                writeError(
+                                                        ctx.response(),
+                                                        404,
+                                                        "No audit record " + id)))
+                .onFailure(e -> fail(ctx, e));
+    }
+
+    /**
+     * Re-runs stored screenings on {@code POST /api/v1/audit/:id/replay}.
+     *
+     * @param replayer the replayer, or {@code null} to answer 404
+     * @return this handler
+     */
+    public AuditHandler withReplay(ScreeningReplayer replayer) {
+        this.replayer = replayer;
+        return this;
+    }
+
+    /**
+     * POST /api/v1/audit/:id/replay: re-runs a stored screening against the records of the dataset
+     * version it used and compares the results, or 404.
+     */
+    public void handleReplay(RoutingContext ctx) {
+        if (!allowed(ctx)) {
+            return;
+        }
+        if (replayer == null) {
+            writeError(ctx.response(), 404, "Re-runs need a database: set SIEVE_DATABASE_URL");
+            return;
+        }
+        UUID id;
+        try {
+            id = UUID.fromString(ctx.pathParam("id"));
+        } catch (IllegalArgumentException e) {
+            writeError(ctx.response(), 400, "id must be a UUID");
+            return;
+        }
+        ctx.vertx()
+                .executeBlocking(() -> trail.orElseThrow().find(id).map(replayer::replay), false)
+                .onSuccess(
+                        found ->
+                                found.ifPresentOrElse(
+                                        replay -> write(ctx, replay),
                                         () ->
                                                 writeError(
                                                         ctx.response(),

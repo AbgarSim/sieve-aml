@@ -8,7 +8,7 @@ GET	/api/v1/audit	yes	yes
 GET	/api/v1/audit/export	yes	yes
 GET	/api/v1/audit/verify	yes	yes
 GET	/api/v1/audit/{id}	yes	yes
-POST	/api/v1/audit/{id}/replay	yes	no
+POST	/api/v1/audit/{id}/replay	yes	yes
 GET	/api/v1/changes	yes	yes
 GET	/api/v1/datasets	yes	yes
 GET	/api/v1/datasets/{number}	yes	yes
