@@ -22,12 +22,6 @@ jobs:
               c=collections.Counter(x[k] for x in r)
               print(k,len(c),c.most_common(6))
           PY
-      - name: IDB API
-        continue-on-error: true
-        run: curl -sSL -m 60 'https://data.iadb.org/api/action/datastore_search?resource_id=cd0bd9ac-18c6-44bc-8592-9be468c2efd9&limit=2' | head -c 3000; echo
-      - name: EBRD
-        continue-on-error: true
+      - name: dump
         run: |
-          for u in https://www.ebrd.com/ineligible-entities.html https://www.ebrd.com/home/what-we-do/strategies-and-policies/ineligible-entities.html; do
-            curl -sSL -m 60 -A 'Mozilla/5.0' -o e.html -w "$u %{http_code} %{size_download} %{url_effective}\n" "$u"; grep -oE '(href|src|data-[a-z-]+)="[^"]*(json|csv|xls|xlsx|api|ineligible)[^"]*"' e.html | sort -u | head -40
-          done
+          curl -sSL -m 120 'https://data.iadb.org/datastore/dump/cd0bd9ac-18c6-44bc-8592-9be468c2efd9?bom=True&format=csv' | gzip -9 | base64 -w 200 | sed 's/^/B64:/'
