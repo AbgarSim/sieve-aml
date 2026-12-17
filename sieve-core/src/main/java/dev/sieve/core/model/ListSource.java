@@ -250,7 +250,10 @@ public enum ListSource {
      * Inter-American Development Bank Group sanctioned firms and individuals, with the debarments
      * it enforces for other development banks.
      */
-    IDB_SANCTIONS("IDB Sanctions");
+    IDB_SANCTIONS("IDB Sanctions"),
+
+    /** Kenya's domestic sanctions list (Financial Reporting Centre). */
+    KE_FRC("KE FRC");
 
     private final String displayName;
 
