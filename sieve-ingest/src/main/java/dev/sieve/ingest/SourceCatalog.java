@@ -502,6 +502,13 @@ public final class SourceCatalog {
                 "NG",
                 Format.HTML,
                 "https://nigsac.gov.ng/IndSancList");
+        put(
+                map,
+                ListSource.ID_DTTOT,
+                "Indonesian Financial Transaction Reports and Analysis Centre (PPATK)",
+                "ID",
+                Format.XLSX,
+                "https://www.ppatk.go.id/dalam_negeri/read/1400/daftar-terduga-teroris-dan-organisasi-teroris-dttot.html");
         return Collections.unmodifiableMap(map);
     }
 
@@ -663,6 +670,7 @@ public final class SourceCatalog {
                                     + " https://doi.org/10.60966/7pfpgt0f");
             case KE_FRC -> unclear();
             case NG_NIGSAC -> unclear();
+            case ID_DTTOT -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -990,6 +998,11 @@ public final class SourceCatalog {
                             + " Sanctions Committee under section 54 of the Terrorism (Prevention and "
                             + "Prohibition) Act 2022, mostly financiers of ISWAP and Boko Haram, with dates "
                             + "of birth, nationality and company registration numbers.";
+            case ID_DTTOT ->
+                    "Indonesia's DTTOT list of suspected terrorists and terrorist organisations "
+                            + "whose assets must be frozen, published by PPATK under Law 9/2013: domestic "
+                            + "designations and Indonesia's republication of UN listings, with aliases, dates"
+                            + " and places of birth and Indonesian ID numbers.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "

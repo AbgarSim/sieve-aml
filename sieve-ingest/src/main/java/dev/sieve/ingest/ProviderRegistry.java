@@ -23,6 +23,7 @@ import dev.sieve.ingest.europol.EuMostWantedProvider;
 import dev.sieve.ingest.fr.FrTresorProvider;
 import dev.sieve.ingest.gleif.GleifSanctionLinkedProvider;
 import dev.sieve.ingest.gleif.GleifStateOwnedProvider;
+import dev.sieve.ingest.id.IdDttotProvider;
 import dev.sieve.ingest.idb.IdbSanctionsProvider;
 import dev.sieve.ingest.il.IlCryptoSeizureProvider;
 import dev.sieve.ingest.il.IlWmdTerrorProvider;
@@ -153,7 +154,8 @@ public final class ProviderRegistry {
                 new UaGurProvider(),
                 new IdbSanctionsProvider(),
                 new KeFrcProvider(),
-                new NgNigsacProvider());
+                new NgNigsacProvider(),
+                new IdDttotProvider());
     }
 
     /** Environment variable holding the UA NSDC API key. */

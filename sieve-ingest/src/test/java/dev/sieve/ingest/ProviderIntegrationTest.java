@@ -26,6 +26,7 @@ import dev.sieve.ingest.europol.EuMostWantedProvider;
 import dev.sieve.ingest.fr.FrTresorProvider;
 import dev.sieve.ingest.gleif.GleifSanctionLinkedProvider;
 import dev.sieve.ingest.gleif.GleifStateOwnedProvider;
+import dev.sieve.ingest.id.IdDttotProvider;
 import dev.sieve.ingest.idb.IdbSanctionsProvider;
 import dev.sieve.ingest.il.IlWmdTerrorProvider;
 import dev.sieve.ingest.in.InMhaOrgProvider;
@@ -818,5 +819,15 @@ class ProviderIntegrationTest {
         log.info("NG NIGSAC: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(20);
         assertCommonInvariants(entities, ListSource.NG_NIGSAC);
+    }
+
+    @Test
+    void idDttot_shouldFetchAndParseEntities() throws Exception {
+        var provider = new IdDttotProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("ID DTTOT: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(200);
+        assertCommonInvariants(entities, ListSource.ID_DTTOT);
     }
 }
