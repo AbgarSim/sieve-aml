@@ -9,6 +9,7 @@ import dev.sieve.ingest.au.AuDfatProvider;
 import dev.sieve.ingest.au.AuListedTerroristsProvider;
 import dev.sieve.ingest.be.BeFodProvider;
 import dev.sieve.ingest.br.BrCeisProvider;
+import dev.sieve.ingest.br.BrCnepProvider;
 import dev.sieve.ingest.br.BrSlaveLabourProvider;
 import dev.sieve.ingest.ca.CaListedTerroristsProvider;
 import dev.sieve.ingest.ca.CanadaConsolidatedProvider;
@@ -720,5 +721,15 @@ class ProviderIntegrationTest {
         log.info("JP METI End User List: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(500);
         assertCommonInvariants(entities, ListSource.JP_METI_EUL);
+    }
+
+    @Test
+    void brCnep_shouldFetchAndParseEntities() throws Exception {
+        var provider = new BrCnepProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("BR CNEP: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(100);
+        assertCommonInvariants(entities, ListSource.BR_CNEP);
     }
 }
