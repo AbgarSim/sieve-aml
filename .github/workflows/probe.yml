@@ -12,8 +12,9 @@ jobs:
       - name: pages
         continue-on-error: true
         run: |
-          get() { curl -sSL -m 45 -A 'Mozilla/5.0' -o "$1" -w "$1 %{http_code} %{size_download} %{url_effective}\n" "$2" || echo "FAIL $2"; }
-          get th.html https://www.amlo.go.th/dpl
-          get id.html 'https://www.ppatk.go.id/dalam_negeri/read/1400/daftar-terduga-teroris-dan-organisasi-teroris-dttot.html'
-          get tn.html 'https://www.cnlct.tn/?page_id=2559'
-          for f in th.html id.html tn.html; do echo "== $f"; gzip -9c $f | base64 -w 200 | sed "s/^/B64$f:/"; done
+          get() { curl -sSL -m 60 -A 'Mozilla/5.0' -o "$1" -w "$1 %{http_code} %{size_download} %{content_type}\n" "$2" || echo "FAIL $2"; }
+          get id.xlsx 'https://ppatk.go.id/backend/assets/uploads/20261125081749.xlsx'
+          get tn.xlsx 'https://www.cnlct.tn//wp-content/uploads/2026/11/05__11_2026_ar-1.xlsx'
+          get th4.html 'https://www.amlo.go.th/dpl/content/index/4'
+          get thth.html 'https://aps.amlo.go.th/aps/public/dplth/'
+          for f in id.xlsx tn.xlsx th4.html thth.html; do echo "== $f"; gzip -9c $f | base64 -w 200 | sed "s/^/B64$f:/"; done
