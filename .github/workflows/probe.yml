@@ -9,16 +9,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: reach
+      - name: dumps
         continue-on-error: true
         run: |
-          for u in https://www.state.gov/cuba-sanctions/cuba-restricted-list/ \
-            https://www.state.gov/reports/report-to-congress-on-anti-kleptocracy-and-human-rights-visa-restrictions-public-listing \
-            https://nfs.nacta.gov.pk/ https://mlcu.org.eg/ https://www.ppatk.go.id/ \
-            https://www.vm.ee/en/activity/international-sanctions/sanctions-government-republic-estonia \
-            https://aps.amlo.go.th/ https://www.cnlct.tn/ https://nigsac.gov.ng/IndSancList \
-            https://sanctions.amlu.gov.jo/EN/List/National1_List https://www.frc.go.ke/ ; do
-            curl -sSL -m 45 -A 'Mozilla/5.0' -o p.html -w "%{http_code} %{size_download} %{url_effective} <- $u\n" "$u" || echo "FAIL $u"
-            grep -oiE 'href="[^"]*\.(xlsx?|csv|pdf|json|xml)[^"]*"' p.html | sort -u | head -12
-            grep -oiE '<title>[^<]*' p.html | head -1
-          done
+          curl -sSL -m 60 -A 'Mozilla/5.0' -o ke.xlsx -w 'ke %{http_code} %{size_download} %{content_type}\n' https://www.frc.go.ke/sites/default/files/documents/Domestic-List_Kenya.xlsx
+          curl -sSL -m 60 -A 'Mozilla/5.0' -o ng.html -w 'ng %{http_code} %{size_download}\n' https://nigsac.gov.ng/IndSancList
+          curl -sSL -m 60 -A 'Mozilla/5.0' -o ee.html -w 'ee %{http_code} %{size_download}\n' https://www.vm.ee/en/activity/international-sanctions/sanctions-government-republic-estonia
+          for f in ke.xlsx ng.html ee.html; do echo "== $f"; gzip -9c $f | base64 -w 200 | sed "s/^/B64$f:/"; done
