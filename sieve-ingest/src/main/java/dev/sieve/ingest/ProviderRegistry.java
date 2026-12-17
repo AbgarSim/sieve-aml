@@ -24,6 +24,7 @@ import dev.sieve.ingest.il.IlWmdTerrorProvider;
 import dev.sieve.ingest.in.InMhaOrgProvider;
 import dev.sieve.ingest.in.InMhaProvider;
 import dev.sieve.ingest.iq.IqAmlProvider;
+import dev.sieve.ingest.jp.JpMetiEndUserListProvider;
 import dev.sieve.ingest.jp.JpMofProvider;
 import dev.sieve.ingest.lt.LtEntryBanProvider;
 import dev.sieve.ingest.lv.LvFiuProvider;
@@ -134,7 +135,8 @@ public final class ProviderRegistry {
                 new CzTerroristsProvider(),
                 new SamExclusionsProvider(),
                 new UsStateFtoProvider(),
-                new UsStateTelProvider());
+                new UsStateTelProvider(),
+                new JpMetiEndUserListProvider());
     }
 
     /** Environment variable holding the UA NSDC API key. */

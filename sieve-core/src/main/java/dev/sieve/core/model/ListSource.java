@@ -202,7 +202,13 @@ public enum ListSource {
     US_STATE_FTO("US State FTO"),
 
     /** U.S. Department of State Terrorist Exclusion List (USA PATRIOT Act section 411). */
-    US_STATE_TEL("US State TEL");
+    US_STATE_TEL("US State TEL"),
+
+    /**
+     * Japan's End User List of foreign companies and organisations of WMD or conventional weapons
+     * concern (Ministry of Economy, Trade and Industry).
+     */
+    JP_METI_EUL("JP METI End User List");
 
     private final String displayName;
 
