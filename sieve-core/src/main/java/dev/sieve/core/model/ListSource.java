@@ -190,7 +190,13 @@ public enum ListSource {
      * Czech national list of terrorists, the annex to Government Regulation 210/2008 Coll. on
      * special measures to combat terrorism.
      */
-    CZ_TERRORISTS("CZ Terrorist List");
+    CZ_TERRORISTS("CZ Terrorist List"),
+
+    /**
+     * U.S. System for Award Management (SAM.gov) exclusions: people, companies and vessels excluded
+     * from federal contracts and assistance (General Services Administration).
+     */
+    US_SAM_EXCLUSIONS("US SAM Exclusions");
 
     private final String displayName;
 
