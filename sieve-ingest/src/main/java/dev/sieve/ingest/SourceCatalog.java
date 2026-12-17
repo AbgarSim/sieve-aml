@@ -411,6 +411,13 @@ public final class SourceCatalog {
                 "CZ",
                 Format.JSON,
                 "https://www.e-sbirka.cz/sb/2008/210");
+        put(
+                map,
+                ListSource.US_SAM_EXCLUSIONS,
+                "U.S. General Services Administration (SAM.gov)",
+                "US",
+                Format.CSV,
+                "https://sam.gov/search/?index=ex");
         return Collections.unmodifiableMap(map);
     }
 
@@ -553,6 +560,7 @@ public final class SourceCatalog {
                             "Official work, not protected by copyright (Czech Copyright Act, s. 3)",
                             "https://www.e-sbirka.cz/sb/2000/121",
                             "Source: Government Regulation 210/2008 Coll., e-Sbírka.");
+            case US_SAM_EXCLUSIONS -> usGovernment("U.S. General Services Administration");
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -812,6 +820,12 @@ public final class SourceCatalog {
                             + "Coll., which bans providing goods and services to them as a national "
                             + "application of EU Common Position 2001/931/CFSP, read from the current text in"
                             + " the Collection of Laws.";
+            case US_SAM_EXCLUSIONS ->
+                    "People, companies and vessels that U.S. federal agencies have suspended, "
+                            + "debarred or otherwise excluded from federal contracts, grants and other "
+                            + "assistance, from the daily public SAM.gov extract, with the excluding agency, "
+                            + "exclusion type, unique entity id, CAGE code and dates. Exclusions that have "
+                            + "ended are left out.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "
