@@ -36,7 +36,13 @@ public enum RiskTopic {
     WANTED("wanted", "Wanted"),
 
     /** Owned or controlled by a state. */
-    STATE_OWNED("gov.soe", "State-owned");
+    STATE_OWNED("gov.soe", "State-owned"),
+
+    /**
+     * Subject of an action by a financial regulator: a fine, a public reprimand, a warning or a
+     * suspension from trading.
+     */
+    REGULATORY("reg.action", "Regulatory action");
 
     private final String code;
     private final String displayName;

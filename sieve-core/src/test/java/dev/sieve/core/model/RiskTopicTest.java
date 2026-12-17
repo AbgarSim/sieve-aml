@@ -20,6 +20,7 @@ class RiskTopicTest {
         assertThat(RiskTopic.SANCTION.code()).isEqualTo("sanction");
         assertThat(RiskTopic.SANCTION_LINKED.code()).isEqualTo("sanction.linked");
         assertThat(RiskTopic.STATE_OWNED.code()).isEqualTo("gov.soe");
+        assertThat(RiskTopic.REGULATORY.code()).isEqualTo("reg.action");
     }
 
     @Test

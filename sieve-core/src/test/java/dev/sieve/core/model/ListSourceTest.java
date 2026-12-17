@@ -72,7 +72,8 @@ class ListSourceTest {
         "JP_METI_EUL, JP METI End User List",
         "BR_CNEP, BR CNEP",
         "BR_TCU_INIDONEOS, BR TCU Inidoneos",
-        "BR_TCU_INABILITADOS, BR TCU Inabilitados"
+        "BR_TCU_INABILITADOS, BR TCU Inabilitados",
+        "EU_ESMA_SANCTIONS, EU ESMA Sanctions"
     })
     void shouldReturnCorrectDisplayName(String enumName, String expectedDisplay) {
         ListSource source = ListSource.valueOf(enumName);
@@ -111,6 +112,6 @@ class ListSourceTest {
 
     @Test
     void shouldHaveExpectedValues() {
-        assertThat(ListSource.values()).hasSize(60);
+        assertThat(ListSource.values()).hasSize(61);
     }
 }
