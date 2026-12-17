@@ -244,6 +244,7 @@ sieve/
 ├── sieve-ingest/            # List fetchers and parsers
 ├── sieve-match/             # Matching engines, evidence scoring, onboarding rules
 ├── sieve-risk/              # Behavioural risk scoring of transactions
+├── sieve-store/             # PostgreSQL schema and stores (audit trail) shared by both servers
 ├── sieve-server/            # High-performance Vert.x REST API
 ├── sieve-spring-server/     # Spring Boot REST API (PostgreSQL, audit trail, Swagger, scheduling)
 ├── sieve-cli/               # Command-line interface
@@ -370,7 +371,7 @@ curl -X POST http://localhost:8080/api/v1/screen/wallet \
   -H "Content-Type: application/json" \
   -d '{"address": "0x098B716B8Aaf21512996dC57EB0615e2383E2f96"}'
 
-# Onboarding scan (Spring server): a customer, its owners and directors, and its wallets in one call.
+# Onboarding scan: a customer, its owners and directors, and its wallets in one call.
 # Returns clear, review or match with the reasons, and appends the scan to data/onboarding-cases.jsonl
 curl -X POST http://localhost:8080/api/v1/onboarding/screen \
   -H "Content-Type: application/json" \

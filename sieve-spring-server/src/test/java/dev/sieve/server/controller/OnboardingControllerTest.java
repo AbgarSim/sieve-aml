@@ -31,9 +31,9 @@ import dev.sieve.match.CompositeMatchEngine;
 import dev.sieve.match.ExactMatchEngine;
 import dev.sieve.match.FuzzyMatchEngine;
 import dev.sieve.server.audit.ScreeningAuditRecorder;
+import dev.sieve.server.config.OnboardingConfiguration;
 import dev.sieve.server.config.OnboardingCorsConfiguration;
 import dev.sieve.server.config.SieveProperties;
-import dev.sieve.server.onboarding.OnboardingCaseStore;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
@@ -56,7 +56,7 @@ import org.springframework.test.web.servlet.MvcResult;
 
 @WebMvcTest(OnboardingController.class)
 @Import({
-    OnboardingCaseStore.class,
+    OnboardingConfiguration.class,
     OnboardingCorsConfiguration.class,
     OnboardingControllerTest.Beans.class
 })

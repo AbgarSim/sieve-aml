@@ -19,6 +19,11 @@ import dev.sieve.core.model.RiskTopic;
 import dev.sieve.core.model.SanctionedEntity;
 import dev.sieve.match.IdentifierLookup;
 import dev.sieve.server.ServerConfig;
+import dev.sieve.store.audit.AuditRecorder;
+import dev.sieve.store.audit.AuditRecorder.Caller;
+import dev.sieve.store.audit.AuditRecorder.Screening;
+import dev.sieve.store.decision.AlertDecision;
+import dev.sieve.store.decision.AlertDecisions;
 import io.vertx.core.buffer.Buffer;
 import io.vertx.ext.web.RoutingContext;
 import java.io.IOException;
@@ -45,7 +50,16 @@ public final class ScreeningHandler {
     private final EntityIndex entityIndex;
     private final ObjectMapper objectMapper;
     private final ServerConfig config;
+
+    /** Who asks, stored in the audit trail; the same header as the Spring server. */
+    public static final String ACTOR_HEADER = "X-Sieve-Actor";
+
+    /** The caller's customer or case id, stored in the audit trail. */
+    public static final String REFERENCE_HEADER = "X-Sieve-Reference";
+
     private final ScreeningAuditEmitter auditEmitter;
+    private AuditRecorder recorder;
+    private AlertDecisions decisions;
     private final IdentifierLookup identifierLookup = new IdentifierLookup();
     private volatile DeduplicationIndex resolution;
 
@@ -74,18 +88,94 @@ public final class ScreeningHandler {
     }
 
     /**
+     * Stores every screening in the audit trail, as the Spring server does, and answers with its
+     * {@code auditId}.
+     *
+     * @param recorder the audit recorder, or {@code null} to keep only the log line
+     * @return this handler
+     */
+    public ScreeningHandler withAudit(AuditRecorder recorder) {
+        this.recorder = recorder;
+        return this;
+    }
+
+    /**
+     * Marks hits with the decisions in force for the customer named in {@code X-Sieve-Reference},
+     * and adds {@code openMatches}, as the Spring server does.
+     *
+     * @param decisions the alert decisions, or {@code null} to leave responses unmarked
+     * @return this handler
+     */
+    public ScreeningHandler withDecisions(AlertDecisions decisions) {
+        this.decisions = decisions;
+        return this;
+    }
+
+    /**
+     * Puts the decision in force on each result and counts the results that still alert. Does
+     * nothing without a reference or when decisions are off or cannot be read.
+     */
+    private void markDecisions(
+            Optional<Map<String, AlertDecision>> inForce,
+            List<MatchResult> results,
+            List<Map<String, Object>> resultMaps,
+            Map<String, Object> response) {
+        if (inForce.isEmpty()) {
+            return;
+        }
+        int open = 0;
+        for (int i = 0; i < resultMaps.size(); i++) {
+            AlertDecisions.HitMark m =
+                    i < results.size()
+                            ? AlertDecisions.markOf(inForce.get(), results.get(i).entity())
+                            : null;
+            if (m == null) {
+                open++;
+                continue;
+            }
+            AlertDecision d = m.decision();
+            Map<String, Object> decision = new java.util.LinkedHashMap<>();
+            decision.put("id", d.id());
+            decision.put("decision", d.decision());
+            decision.put("decidedBy", d.decidedBy());
+            decision.put("decidedAt", d.decidedAt());
+            decision.put("note", d.note());
+            decision.put("recordChanged", m.recordChanged());
+            resultMaps.get(i).put("decision", decision);
+            if (m.open()) {
+                open++;
+            }
+        }
+        response.put("openMatches", open);
+    }
+
+    private Optional<Map<String, AlertDecision>> inForce(Caller caller) {
+        return decisions == null ? Optional.empty() : decisions.forMarking(caller.reference());
+    }
+
+    private static Caller caller(RoutingContext ctx) {
+        return new Caller(
+                ctx.request().getHeader(ACTOR_HEADER), ctx.request().getHeader(REFERENCE_HEADER));
+    }
+
+    /**
      * Screens one name. Matching runs on a worker thread, not the event loop, so that requests are
      * screened in parallel and a slow screening does not hold up other requests.
      */
     public void handle(RoutingContext ctx) {
         byte[] requestBody = ctx.body().buffer().getBytes();
-        respond(ctx, () -> screen(requestBody), "Screening request failed");
+        Caller caller = caller(ctx);
+        respond(ctx, () -> screen(requestBody, caller), "Screening request failed");
     }
 
     /** Screens identifier values alone, on a worker thread: an exact match scores 1.0. */
     public void handleIdentifier(RoutingContext ctx) {
         byte[] requestBody = ctx.body().buffer().getBytes();
-        respond(ctx, () -> screenIdentifiers(requestBody), "Identifier screening request failed");
+        Caller caller = caller(ctx);
+        respond(
+                ctx,
+                () -> screenIdentifiers(requestBody, caller),
+                "Identifier screening request failed");
     }
 
     /**
@@ -95,13 +185,15 @@ public final class ScreeningHandler {
      */
     public void handleWallet(RoutingContext ctx) {
         byte[] requestBody = ctx.body().buffer().getBytes();
-        respond(ctx, () -> screenWallet(requestBody), "Wallet screening request failed");
+        Caller caller = caller(ctx);
+        respond(ctx, () -> screenWallet(requestBody, caller), "Wallet screening request failed");
     }
 
     /** Screens a batch of names on a worker thread, as {@link #handle} does for one. */
     public void handleBatch(RoutingContext ctx) {
         byte[] requestBody = ctx.body().buffer().getBytes();
-        respond(ctx, () -> screenBatch(requestBody), "Batch screening request failed");
+        Caller caller = caller(ctx);
+        respond(ctx, () -> screenBatch(requestBody, caller), "Batch screening request failed");
     }
 
     private void respond(RoutingContext ctx, Callable<Reply> work, String failure) {
@@ -134,7 +226,7 @@ public final class ScreeningHandler {
         }
     }
 
-    private Reply screen(byte[] requestBody) throws IOException {
+    private Reply screen(byte[] requestBody, Caller caller) throws IOException {
         Map<String, Object> body = objectMapper.readValue(requestBody, Map.class);
 
         String name = (String) body.get("name");
@@ -147,38 +239,12 @@ public final class ScreeningHandler {
             threshold = ((Number) body.get("threshold")).doubleValue();
         }
 
-        Optional<EntityType> entityType = Optional.empty();
-        if (body.containsKey("entityType") && body.get("entityType") != null) {
-            entityType = Optional.of(EntityType.fromString((String) body.get("entityType")));
-        }
-
-        Optional<Set<ListSource>> sources = Optional.empty();
-        if (body.containsKey("sources") && body.get("sources") != null) {
-            @SuppressWarnings("unchecked")
-            List<String> sourceList = (List<String>) body.get("sources");
-            sources =
-                    Optional.of(
-                            sourceList.stream()
-                                    .map(ListSource::fromString)
-                                    .collect(Collectors.toSet()));
-        }
-
-        ScreeningCriteria criteria;
+        ScreeningRequest request;
         try {
-            criteria = criteria(body);
+            request = nameRequest(body, threshold);
         } catch (IllegalArgumentException | ClassCastException e) {
             return Reply.error(String.valueOf(e.getMessage()).replace("\"", "'"));
         }
-
-        Set<RiskTopic> topics;
-        try {
-            topics = topics(body);
-        } catch (IllegalArgumentException | ClassCastException e) {
-            return Reply.error(String.valueOf(e.getMessage()).replace("\"", "'"));
-        }
-
-        ScreeningRequest request =
-                new ScreeningRequest(name, entityType, sources, threshold, criteria, topics);
         long startNanos = System.nanoTime();
         List<MatchResult> results = matchEngine.screen(request, entityIndex);
         long durationMs = (System.nanoTime() - startNanos) / 1_000_000;
@@ -198,11 +264,52 @@ public final class ScreeningHandler {
         response.put("results", resultMaps);
 
         emitAuditEvent(name, threshold, results, now, durationMs);
+        if (recorder != null) {
+            recorder.record(
+                            "NAME",
+                            caller,
+                            new Screening(
+                                    name, body, threshold, results.subList(0, limit), durationMs))
+                    .ifPresent(id -> response.put("auditId", id));
+        }
+        markDecisions(inForce(caller), results, resultMaps, response);
 
         return new Reply(200, objectMapper.writeValueAsBytes(response));
     }
 
-    private Reply screenBatch(byte[] requestBody) throws IOException {
+    /**
+     * The engine request for a name screening body: {@code name}, {@code entityType}, {@code
+     * sources}, the criteria fields and {@code topics}. Also used to re-run stored screenings.
+     *
+     * @param body the request body
+     * @param threshold the threshold to screen at
+     * @return the request
+     * @throws IllegalArgumentException when a field holds a value that cannot be read
+     * @throws ClassCastException when a field has the wrong JSON type
+     */
+    @SuppressWarnings("unchecked")
+    public static ScreeningRequest nameRequest(Map<String, Object> body, double threshold) {
+        String name = (String) body.get("name");
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("name is required");
+        }
+        Optional<EntityType> entityType =
+                body.get("entityType") == null
+                        ? Optional.empty()
+                        : Optional.of(EntityType.fromString((String) body.get("entityType")));
+        Optional<Set<ListSource>> sources =
+                body.get("sources") == null
+                        ? Optional.empty()
+                        : Optional.of(
+                                ((List<String>) body.get("sources"))
+                                        .stream()
+                                                .map(ListSource::fromString)
+                                                .collect(Collectors.toSet()));
+        return new ScreeningRequest(
+                name, entityType, sources, threshold, criteria(body), topics(body));
+    }
+
+    private Reply screenBatch(byte[] requestBody, Caller caller) throws IOException {
         Map<String, Object> body = objectMapper.readValue(requestBody, Map.class);
 
         @SuppressWarnings("unchecked")
@@ -217,8 +324,33 @@ public final class ScreeningHandler {
         }
 
         List<Map<String, Object>> batchResults = new java.util.ArrayList<>(items.size());
+        List<Screening> screenings = new java.util.ArrayList<>(items.size());
+        List<Map<String, Object>> screened = new java.util.ArrayList<>(items.size());
         for (Map<String, Object> item : items) {
-            batchResults.add(screenSingle(item));
+            Map<String, Object> single = screenSingle(item, screenings);
+            batchResults.add(single);
+            if (!single.containsKey("error")) {
+                screened.add(single);
+            }
+        }
+        if (recorder != null && !screenings.isEmpty()) {
+            List<java.util.UUID> ids =
+                    recorder.recordAll(
+                            "BATCH_NAME", java.util.UUID.randomUUID(), caller, screenings);
+            if (ids.size() == screened.size()) {
+                for (int i = 0; i < ids.size(); i++) {
+                    screened.get(i).put("auditId", ids.get(i));
+                }
+            }
+        }
+        Optional<Map<String, AlertDecision>> inForce = inForce(caller);
+        if (inForce.isPresent() && screened.size() == screenings.size()) {
+            for (int i = 0; i < screened.size(); i++) {
+                @SuppressWarnings("unchecked")
+                List<Map<String, Object>> maps =
+                        (List<Map<String, Object>>) screened.get(i).get("results");
+                markDecisions(inForce, screenings.get(i).results(), maps, screened.get(i));
+            }
         }
 
         Map<String, Object> response = new HashMap<>(3);
@@ -230,7 +362,7 @@ public final class ScreeningHandler {
     }
 
     @SuppressWarnings("unchecked")
-    private Map<String, Object> screenSingle(Map<String, Object> item) {
+    private Map<String, Object> screenSingle(Map<String, Object> item, List<Screening> screenings) {
         String name = (String) item.get("name");
         if (name == null || name.isBlank()) {
             return Map.of("query", "", "error", "name is required");
@@ -271,9 +403,12 @@ public final class ScreeningHandler {
 
         ScreeningRequest request =
                 new ScreeningRequest(name, entityType, sources, threshold, criteria, topics);
+        long startNanos = System.nanoTime();
         List<MatchResult> results = matchEngine.screen(request, entityIndex);
+        long durationMs = (System.nanoTime() - startNanos) / 1_000_000;
 
         int limit = Math.min(results.size(), config.maxResults());
+        screenings.add(new Screening(name, item, threshold, results.subList(0, limit), durationMs));
         List<Map<String, Object>> resultMaps = new java.util.ArrayList<>(limit);
         for (int i = 0; i < limit; i++) {
             resultMaps.add(toMatchMap(results.get(i)));
@@ -346,7 +481,7 @@ public final class ScreeningHandler {
         return map;
     }
 
-    private Reply screenIdentifiers(byte[] requestBody) throws IOException {
+    private Reply screenIdentifiers(byte[] requestBody, Caller caller) throws IOException {
         Map<String, Object> body = objectMapper.readValue(requestBody, Map.class);
         List<String> identifiers = strings(body.get("identifiers"));
         if (identifiers.isEmpty()) {
@@ -373,8 +508,10 @@ public final class ScreeningHandler {
         } catch (IllegalArgumentException | ClassCastException e) {
             return Reply.error(String.valueOf(e.getMessage()).replace("\"", "'"));
         }
+        long startNanos = System.nanoTime();
         List<MatchResult> results =
                 identifierLookup.find(identifiers, type, sources, topics, 1.0, entityIndex);
+        long durationMs = (System.nanoTime() - startNanos) / 1_000_000;
         int limit = Math.min(results.size(), config.maxResults());
         List<Map<String, Object>> resultMaps = new java.util.ArrayList<>(limit);
         for (int i = 0; i < limit; i++) {
@@ -385,10 +522,23 @@ public final class ScreeningHandler {
         response.put("totalMatches", resultMaps.size());
         response.put("screenedAt", Instant.now());
         response.put("results", resultMaps);
+        if (recorder != null) {
+            recorder.record(
+                            "IDENTIFIER",
+                            caller,
+                            new Screening(
+                                    String.join(", ", identifiers),
+                                    body,
+                                    1.0,
+                                    results.subList(0, limit),
+                                    durationMs))
+                    .ifPresent(id -> response.put("auditId", id));
+        }
+        markDecisions(inForce(caller), results, resultMaps, response);
         return new Reply(200, objectMapper.writeValueAsBytes(response));
     }
 
-    private Reply screenWallet(byte[] requestBody) throws IOException {
+    private Reply screenWallet(byte[] requestBody, Caller caller) throws IOException {
         Map<String, Object> body = objectMapper.readValue(requestBody, Map.class);
         String address = text(body, "address");
         if (address == null || address.isBlank()) {
@@ -407,8 +557,10 @@ public final class ScreeningHandler {
         } catch (IllegalArgumentException | ClassCastException e) {
             return Reply.error(String.valueOf(e.getMessage()).replace("\"", "'"));
         }
+        long startNanos = System.nanoTime();
         WalletLookup.Result result =
                 WalletLookup.screen(address, entityIndex.all(), sources, entityIndex::findById);
+        long durationMs = (System.nanoTime() - startNanos) / 1_000_000;
         Map<String, Object> response = new java.util.LinkedHashMap<>(8);
         response.put("address", result.address());
         response.put("normalizedAddress", result.normalizedAddress());
@@ -418,7 +570,29 @@ public final class ScreeningHandler {
         response.put("screenedAt", Instant.now());
         response.put("matches", result.matches().stream().map(this::toEntityMap).toList());
         response.put("linkedTo", result.holders().stream().map(this::toEntityMap).toList());
+        if (recorder != null) {
+            recorder.recordResult(
+                            "WALLET",
+                            caller,
+                            address,
+                            body,
+                            1.0,
+                            result.hit() ? "MATCH" : "NO_MATCH",
+                            result.matches().size(),
+                            result.hit() ? 1.0 : null,
+                            Map.of(
+                                    "normalizedAddress", String.valueOf(result.normalizedAddress()),
+                                    "chain", String.valueOf(result.chain()),
+                                    "matches", ids(result.matches()),
+                                    "linkedTo", ids(result.holders())),
+                            durationMs)
+                    .ifPresent(id -> response.put("auditId", id));
+        }
         return new Reply(200, objectMapper.writeValueAsBytes(response));
+    }
+
+    private static List<String> ids(List<SanctionedEntity> entities) {
+        return entities.stream().map(e -> e.listSource().name() + "/" + e.id()).toList();
     }
 
     /** Reads the optional {@code topics} field: topic names such as SANCTION or codes. */

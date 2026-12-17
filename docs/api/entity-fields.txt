@@ -1,0 +1,22 @@
+# The fields of a list record in API responses, in the Spring server's order.
+# Both servers have a test that fails when their record JSON and this list disagree.
+id
+entityType
+listSource
+primaryName
+aliases
+addresses
+nationalities
+programs
+topics
+gender
+deceased
+remarks
+listingReasons
+vessel
+lastUpdated
+firstSeen
+lastSeen
+provenance
+images
+links

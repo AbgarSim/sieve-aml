@@ -1,13 +1,13 @@
 package dev.sieve.server.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import dev.sieve.server.audit.AuditRecord;
-import dev.sieve.server.audit.AuditTrail;
-import dev.sieve.server.audit.AuditTrail.AuditFilter;
-import dev.sieve.server.audit.ChainVerification;
 import dev.sieve.server.audit.ScreeningReplayer;
-import dev.sieve.server.dto.AuditPageDto;
-import dev.sieve.server.dto.AuditRecordDto;
+import dev.sieve.store.audit.AuditPageDto;
+import dev.sieve.store.audit.AuditRecord;
+import dev.sieve.store.audit.AuditRecordDto;
+import dev.sieve.store.audit.AuditTrail;
+import dev.sieve.store.audit.AuditTrail.AuditFilter;
+import dev.sieve.store.audit.ChainVerification;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;

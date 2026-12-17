@@ -48,6 +48,17 @@
             <groupId>org.sieveaml</groupId>
             <artifactId>sieve-risk</artifactId>
         </dependency>
+        <!-- Optional Postgres: audit trail and the other compliance records, used only when
+             SIEVE_DATABASE_URL is set -->
+        <dependency>
+            <groupId>org.sieveaml</groupId>
+            <artifactId>sieve-store</artifactId>
+        </dependency>
+        <!-- Only for CronExpression, so list refresh schedules read like the Spring server's -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-context</artifactId>
+        </dependency>
 
         <!-- Vert.x -->
         <dependency>

@@ -18,18 +18,21 @@ import dev.sieve.core.model.SanctionedEntity;
 import dev.sieve.core.model.ScriptType;
 import dev.sieve.match.CompositeMatchEngine;
 import dev.sieve.match.EvidenceWeights;
-import dev.sieve.server.audit.AuditTrail;
 import dev.sieve.server.audit.ScreeningAuditRecorder;
-import dev.sieve.server.audit.ScreeningAuditRecorder.Caller;
-import dev.sieve.server.audit.ScreeningAuditRecorder.Screening;
 import dev.sieve.server.config.SieveConfiguration;
 import dev.sieve.server.config.SieveProperties;
 import dev.sieve.server.dto.ScreeningRequestDto;
 import dev.sieve.server.dto.ScreeningResponseDto;
 import dev.sieve.server.mapper.ScreeningMapper;
-import dev.sieve.server.monitoring.MonitoringEvent;
-import dev.sieve.server.monitoring.MonitoringStore;
 import dev.sieve.server.monitoring.PortfolioMonitor;
+import dev.sieve.store.StoreRequestException;
+import dev.sieve.store.audit.AuditRecorder.Caller;
+import dev.sieve.store.audit.AuditRecorder.Screening;
+import dev.sieve.store.audit.AuditTrail;
+import dev.sieve.store.decision.AlertDecision;
+import dev.sieve.store.decision.AlertDecisionStore;
+import dev.sieve.store.monitoring.MonitoringEvent;
+import dev.sieve.store.monitoring.MonitoringStore;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -43,7 +46,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.transaction.support.TransactionTemplate;
-import org.springframework.web.server.ResponseStatusException;
 
 /**
  * Takes, reviews and applies decisions on hits on a real PostgreSQL database. Set {@code
@@ -95,6 +97,7 @@ class AlertDecisionsIT {
 
     private void secondReview(String mode) {
         when(properties.decisions()).thenReturn(new SieveProperties.DecisionProperties(mode));
+        decisions = new AlertDecisions(store, trail, recorder, index, properties, json);
     }
 
     private static SanctionedEntity person(String id, String name, String remarks) {
@@ -148,8 +151,8 @@ class AlertDecisionsIT {
     private static HttpStatus statusOf(Runnable call) {
         try {
             call.run();
-        } catch (ResponseStatusException e) {
-            return HttpStatus.valueOf(e.getStatusCode().value());
+        } catch (StoreRequestException e) {
+            return HttpStatus.valueOf(e.status());
         }
         return HttpStatus.OK;
     }
