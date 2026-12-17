@@ -5,6 +5,7 @@ import dev.sieve.ingest.ar.ArRepetProvider;
 import dev.sieve.ingest.au.AuDfatProvider;
 import dev.sieve.ingest.au.AuListedTerroristsProvider;
 import dev.sieve.ingest.be.BeFodProvider;
+import dev.sieve.ingest.br.BrCeisProvider;
 import dev.sieve.ingest.br.BrSlaveLabourProvider;
 import dev.sieve.ingest.ca.CaListedTerroristsProvider;
 import dev.sieve.ingest.ca.CanadaConsolidatedProvider;
@@ -122,7 +123,8 @@ public final class ProviderRegistry {
                 new PlGiifProvider(),
                 new UkProscribedProvider(),
                 new AuListedTerroristsProvider(),
-                new NzDesignatedTerroristsProvider());
+                new NzDesignatedTerroristsProvider(),
+                new BrCeisProvider());
     }
 
     /** Environment variable holding the UA NSDC API key. */

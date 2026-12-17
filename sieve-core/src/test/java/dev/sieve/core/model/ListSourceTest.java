@@ -62,7 +62,8 @@ class ListSourceTest {
         "PL_GIIF, PL GIIF Restrictive Measures",
         "UK_PROSCRIBED, UK Proscribed Organisations",
         "AU_LISTED_TERRORISTS, AU Listed Terrorist Organisations",
-        "NZ_DESIGNATED_TERRORISTS, NZ Designated Terrorist Entities"
+        "NZ_DESIGNATED_TERRORISTS, NZ Designated Terrorist Entities",
+        "BR_CEIS, BR CEIS"
     })
     void shouldReturnCorrectDisplayName(String enumName, String expectedDisplay) {
         ListSource source = ListSource.valueOf(enumName);
@@ -101,6 +102,6 @@ class ListSourceTest {
 
     @Test
     void shouldHaveExpectedValues() {
-        assertThat(ListSource.values()).hasSize(50);
+        assertThat(ListSource.values()).hasSize(51);
     }
 }
