@@ -5,9 +5,7 @@ import dev.sieve.address.AddressMatchService;
 import dev.sieve.address.AddressMatchService.AddressMatchResult;
 import dev.sieve.core.index.EntityIndex;
 import dev.sieve.core.model.Address;
-import dev.sieve.core.model.NameInfo;
 import dev.sieve.core.model.SanctionedEntity;
-import dev.sieve.core.model.SanctionsProgram;
 import dev.sieve.server.ServerConfig;
 import io.vertx.ext.web.RoutingContext;
 import java.time.Instant;
@@ -96,15 +94,7 @@ public final class AddressScreeningHandler {
 
     private Map<String, Object> toResultMap(AddressMatchResult result) {
         SanctionedEntity entity = result.entity();
-        Map<String, Object> entityMap = new HashMap<>(8);
-        entityMap.put("id", entity.id());
-        entityMap.put("entityType", entity.entityType().name());
-        entityMap.put("listSource", entity.listSource().name());
-        entityMap.put("primaryName", entity.primaryName().fullName());
-        entityMap.put("aliases", entity.aliases().stream().map(NameInfo::fullName).toList());
-        entityMap.put("addresses", entity.addresses().stream().map(this::toAddressMap).toList());
-        entityMap.put("nationalities", entity.nationalities());
-        entityMap.put("programs", entity.programs().stream().map(SanctionsProgram::code).toList());
+        Map<String, Object> entityMap = EntityJson.entity(entity);
 
         Map<String, Object> map = new HashMap<>(4);
         map.put("entity", entityMap);

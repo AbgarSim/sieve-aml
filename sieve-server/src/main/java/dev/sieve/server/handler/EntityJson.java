@@ -5,7 +5,10 @@ import dev.sieve.core.model.NameInfo;
 import dev.sieve.core.model.RiskTopic;
 import dev.sieve.core.model.SanctionedEntity;
 import dev.sieve.core.model.SanctionsProgram;
+import dev.sieve.core.model.SourcedValue;
+import dev.sieve.core.provenance.ProvenanceStamper;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 /** How the Vert.x server writes a list record and an address as JSON. */
@@ -31,10 +34,15 @@ final class EntityJson {
         entityMap.put("programs", entity.programs().stream().map(SanctionsProgram::code).toList());
         entityMap.put("topics", entity.topics().stream().map(RiskTopic::name).toList());
         entityMap.put("remarks", entity.remarks());
-        entityMap.put("gender", entity.gender());
+        entityMap.put("gender", entity.gender() == null ? null : entity.gender().name());
         entityMap.put("deceased", entity.deceased());
         entityMap.put("listingReasons", entity.listingReasons());
         entityMap.put("vessel", entity.vessel());
+        entityMap.put("lastUpdated", entity.lastUpdated());
+        entityMap.put("firstSeen", ProvenanceStamper.firstSeen(entity).orElse(null));
+        entityMap.put("lastSeen", ProvenanceStamper.lastSeen(entity).orElse(null));
+        entityMap.put(
+                "provenance", entity.provenance().stream().map(EntityJson::provenance).toList());
         entityMap.put("images", entity.images());
         entityMap.put("links", entity.links());
         return entityMap;
@@ -46,6 +54,18 @@ final class EntityJson {
      * @param address the address
      * @return its fields
      */
+    /** One value's provenance, with the Spring server's field names. */
+    private static Map<String, Object> provenance(SourcedValue v) {
+        Map<String, Object> map = new LinkedHashMap<>(6);
+        map.put("kind", v.kind().name());
+        map.put("value", v.value());
+        map.put("source", v.provenance().source().name());
+        map.put("sourceUrl", v.provenance().sourceUrl());
+        map.put("firstSeen", v.provenance().firstSeen());
+        map.put("lastSeen", v.provenance().lastSeen());
+        return map;
+    }
+
     static Map<String, Object> address(Address address) {
         Map<String, Object> map = new HashMap<>(6);
         map.put("street", address.street());
