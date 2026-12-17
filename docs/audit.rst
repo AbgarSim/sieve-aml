@@ -177,8 +177,7 @@ append. Without ``SIEVE_DATABASE_URL`` the server stays in memory and the audit 
 screenings can be re-run like the Spring server's; onboarding scans are on the Spring server
 only. Keep ``SIEVE_DATASETS_FILE`` on persistent storage next to the database, since version
 numbers must not start again from 1 while revisions are kept. Alert decisions work there too
-(see *Handling alerts* below), and so does customer monitoring; quality reports are not on the
-Vert.x server yet.
+(see *Handling alerts* below), and so do customer monitoring and data quality reports.
 
 Ongoing monitoring of customers
 -------------------------------
