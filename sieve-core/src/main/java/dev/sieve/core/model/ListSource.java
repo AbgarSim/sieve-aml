@@ -175,7 +175,13 @@ public enum ListSource {
      * New Zealand terrorist entities designated under the Terrorism Suppression Act 2002 (UNSCR
      * 1373), published by New Zealand Police.
      */
-    NZ_DESIGNATED_TERRORISTS("NZ Designated Terrorist Entities");
+    NZ_DESIGNATED_TERRORISTS("NZ Designated Terrorist Entities"),
+
+    /**
+     * Brazil CEIS, the national register of companies and people barred from public contracts
+     * (Comptroller General of the Union).
+     */
+    BR_CEIS("BR CEIS");
 
     private final String displayName;
 
