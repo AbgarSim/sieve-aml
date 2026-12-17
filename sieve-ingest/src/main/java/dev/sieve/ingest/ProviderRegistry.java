@@ -45,6 +45,7 @@ import dev.sieve.ingest.qa.QaNctcProvider;
 import dev.sieve.ingest.sa.SaPcctProvider;
 import dev.sieve.ingest.tr.TrMasakProvider;
 import dev.sieve.ingest.tw.TwShtcProvider;
+import dev.sieve.ingest.ua.UaGurProvider;
 import dev.sieve.ingest.ua.UaNsdcProvider;
 import dev.sieve.ingest.uk.UkHmtProvider;
 import dev.sieve.ingest.uk.UkProscribedProvider;
@@ -145,7 +146,8 @@ public final class ProviderRegistry {
                 BrTcuProvider.inidoneos(),
                 BrTcuProvider.inabilitados(),
                 new EsmaSanctionsProvider(),
-                new EsmaSuspensionsProvider());
+                new EsmaSuspensionsProvider(),
+                new UaGurProvider());
     }
 
     /** Environment variable holding the UA NSDC API key. */
