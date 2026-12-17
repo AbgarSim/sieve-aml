@@ -1,0 +1,33 @@
+name: probe
+on:
+  push:
+    branches: [claude/project-thread-6tuyny]
+permissions:
+  contents: read
+jobs:
+  curl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: IDB
+        continue-on-error: true
+        run: |
+          curl -sSL -m 120 -o idb.csv -w 'idb %{http_code} %{size_download} %{content_type}\n' 'https://data.iadb.org/datastore/dump/cd0bd9ac-18c6-44bc-8592-9be468c2efd9?bom=True&format=csv'
+          wc -l idb.csv; head -c 3000 idb.csv; echo; echo ---TAIL; tail -c 1500 idb.csv; echo
+          python3 - <<'PY'
+          import csv,collections
+          r=list(csv.DictReader(open('idb.csv',encoding='utf-8-sig')))
+          print('rows',len(r)); print('cols',list(r[0].keys()))
+          for k in r[0]:
+              c=collections.Counter(x[k] for x in r)
+              print(k,len(c),c.most_common(6))
+          PY
+      - name: IDB API
+        continue-on-error: true
+        run: curl -sSL -m 60 'https://data.iadb.org/api/action/datastore_search?resource_id=cd0bd9ac-18c6-44bc-8592-9be468c2efd9&limit=2' | head -c 3000; echo
+      - name: EBRD
+        continue-on-error: true
+        run: |
+          for u in https://www.ebrd.com/ineligible-entities.html https://www.ebrd.com/home/what-we-do/strategies-and-policies/ineligible-entities.html; do
+            curl -sSL -m 60 -A 'Mozilla/5.0' -o e.html -w "$u %{http_code} %{size_download} %{url_effective}\n" "$u"; grep -oE '(href|src|data-[a-z-]+)="[^"]*(json|csv|xls|xlsx|api|ineligible)[^"]*"' e.html | sort -u | head -40
+          done
