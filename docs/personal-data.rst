@@ -37,6 +37,12 @@ What is held
   Birth dates, nationalities and addresses are not kept. An owner who is not on a list is never a
   record of their own, so screening and search never return them. About anyone else in the
   register Sieve keeps nothing.
+* **Owner lookup during onboarding.** A server run with a Companies House API key looks up the
+  current owners of a UK company when an onboarding scan gives its company number, and screens
+  them alongside the declared parties. Their name, month and year of birth, nationality or
+  country of registration and share are used for the scan and kept in that server's case file
+  and audit trail, like any other party in the scan. This happens only on the server of whoever
+  runs it, at their request; the public site never does it.
 
 Where it goes
 -------------
