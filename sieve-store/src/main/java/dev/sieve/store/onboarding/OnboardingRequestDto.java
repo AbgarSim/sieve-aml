@@ -1,4 +1,4 @@
-package dev.sieve.server.dto;
+package dev.sieve.store.onboarding;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
