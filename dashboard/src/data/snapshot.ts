@@ -17,10 +17,11 @@ export type Status = 'loaded' | 'empty' | 'failed' | 'stale' | 'needs-key' | 'sk
 const STATUS: Record<RawStatus, Status> = { LOADED: 'loaded', EMPTY: 'empty', FAILED: 'failed', STALE: 'stale', NEEDS_KEY: 'needs-key', SKIPPED: 'skipped' };
 
 /** Risk topics in the order badges show them, most severe first. */
-export const TOPICS = ['SANCTION', 'SANCTION_LINKED', 'WANTED', 'CRIME', 'EXPORT_CONTROL', 'DEBARMENT', 'PEP', 'RCA', 'STATE_OWNED'];
+export const TOPICS = ['SANCTION', 'SANCTION_LINKED', 'WANTED', 'CRIME', 'EXPORT_CONTROL', 'DEBARMENT', 'PEP', 'RCA', 'STATE_OWNED', 'REGULATORY'];
 export const TOPIC_LABEL: Record<string, string> = {
   SANCTION: 'Sanctioned', SANCTION_LINKED: 'Sanction-linked', EXPORT_CONTROL: 'Export controlled', DEBARMENT: 'Debarred',
   PEP: 'Politically exposed', RCA: 'Relative or associate', CRIME: 'Crime', WANTED: 'Wanted', STATE_OWNED: 'State-owned',
+  REGULATORY: 'Regulatory action',
 };
 /** What each topic means, for badge tooltips. */
 export const TOPIC_HINT: Record<string, string> = {
@@ -33,6 +34,7 @@ export const TOPIC_HINT: Record<string, string> = {
   CRIME: 'Convicted of, or charged with, a crime',
   WANTED: 'Sought by law enforcement',
   STATE_OWNED: 'Owned or controlled by a state',
+  REGULATORY: 'Fined, reprimanded, warned against or suspended from trading by a financial regulator',
 };
 export const byTopicOrder = (a: string, b: string) => (TOPICS.indexOf(a) + 1 || 99) - (TOPICS.indexOf(b) + 1 || 99);
 export const topicLabel = (k: string) => TOPIC_LABEL[k] ?? k.charAt(0) + k.slice(1).toLowerCase().replace(/_/g, ' ');
