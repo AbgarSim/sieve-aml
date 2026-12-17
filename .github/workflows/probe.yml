@@ -1,0 +1,22 @@
+name: probe
+on:
+  push:
+    branches: [claude/project-thread-6tuyny]
+permissions:
+  contents: read
+jobs:
+  curl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: pages
+        continue-on-error: true
+        run: |
+          get() { curl -sSL -m 45 -A 'Mozilla/5.0' -o "$1" -w "$1 %{http_code} %{size_download} %{url_effective}\n" "$2" || echo "FAIL $2"; }
+          get pk.html https://nfs.nacta.gov.pk/
+          get id.html 'https://www.ppatk.go.id/link/read/1276/daftar-terduga-teroris-dan-organisasi-teroris-dttot.html'
+          get id2.html 'https://www.ppatk.go.id/'
+          get th.html https://aps.amlo.go.th/aps/public/
+          get tn.html 'https://www.cnlct.tn/'
+          for f in pk.html id.html id2.html th.html tn.html; do echo "== $f"; gzip -9c $f | base64 -w 200 | sed "s/^/B64$f:/"; done
+          for js in $(grep -oE 'src="[^"]*\.js"' pk.html | sed 's/src="//;s/"$//'); do curl -sSL -m 30 "https://nfs.nacta.gov.pk/${js#/}" -o p.js; echo "== js $js $(wc -c <p.js)"; grep -oE '"(/api|https?://)[^"]{0,120}"' p.js | sort -u | head -20; done
