@@ -509,6 +509,13 @@ public final class SourceCatalog {
                 "ID",
                 Format.XLSX,
                 "https://www.ppatk.go.id/dalam_negeri/read/1400/daftar-terduga-teroris-dan-organisasi-teroris-dttot.html");
+        put(
+                map,
+                ListSource.TN_CNLCT,
+                "National Counter-Terrorism Commission (CNLCT)",
+                "TN",
+                Format.XLSX,
+                "https://www.cnlct.tn/?page_id=2559");
         return Collections.unmodifiableMap(map);
     }
 
@@ -671,6 +678,7 @@ public final class SourceCatalog {
             case KE_FRC -> unclear();
             case NG_NIGSAC -> unclear();
             case ID_DTTOT -> unclear();
+            case TN_CNLCT -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1003,6 +1011,11 @@ public final class SourceCatalog {
                             + "whose assets must be frozen, published by PPATK under Law 9/2013: domestic "
                             + "designations and Indonesia's republication of UN listings, with aliases, dates"
                             + " and places of birth and Indonesian ID numbers.";
+            case TN_CNLCT ->
+                    "Tunisia's national list of persons, organisations and entities linked to "
+                            + "terrorist crimes whose assets are frozen, kept by the National Counter-"
+                            + "Terrorism Commission under Organic Law 2015-26, in Arabic, with dates and "
+                            + "places of birth, addresses and the grounds for each listing.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "
