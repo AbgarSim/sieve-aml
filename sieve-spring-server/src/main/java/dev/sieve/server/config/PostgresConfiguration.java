@@ -1,10 +1,10 @@
 package dev.sieve.server.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import dev.sieve.server.audit.AuditTrail;
-import dev.sieve.server.persistence.EntityRevisionStore;
 import dev.sieve.server.persistence.PersistentEntityIndex;
 import dev.sieve.server.persistence.PostgresEntityStore;
+import dev.sieve.store.audit.AuditTrail;
+import dev.sieve.store.revision.EntityRevisionStore;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Bean;

@@ -14,12 +14,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import dev.sieve.server.audit.AuditEntry;
-import dev.sieve.server.audit.AuditRecord;
-import dev.sieve.server.audit.AuditTrail;
-import dev.sieve.server.audit.ChainVerification;
 import dev.sieve.server.audit.ScreeningReplayer;
 import dev.sieve.server.config.SieveProperties;
+import dev.sieve.store.audit.AuditEntry;
+import dev.sieve.store.audit.AuditRecord;
+import dev.sieve.store.audit.AuditTrail;
+import dev.sieve.store.audit.ChainVerification;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;

@@ -138,12 +138,17 @@ database can be searched and exported, not only screened against.
   Done: each list has its own refresh cron; a failed fetch, an empty fetch or a drop of more than
   half a list keeps the previous records and raises an alert (`/api/v1/alerts`, optional webhook).
   The nightly snapshot keeps a failed list's last copy, marked stale (#75, #91).
-- [ ] 3.3 Both servers in step: the Spring Boot and Vert.x servers are both kept, reach the same
+- [x] 3.3 Both servers in step: the Spring Boot and Vert.x servers are both kept, reach the same
   sources and offer the same features, with shared logic and a check that keeps their APIs from
   drifting.
-  Progress: both servers now pick their lists through one shared selection and load every source
-  by default. Still open: the audit trail, replay, monitoring, alert decisions, quality reports,
-  wallet screening and onboarding exist only in the Spring server.
+  Done: both servers pick their lists through one shared selection and load every source by
+  default; risk, datasets, alerts, wallet, resolution and adverse media are on both; the Postgres
+  schema, audit trail, record revisions, screening re-runs, alert decisions, customer monitoring,
+  data quality reports and the onboarding scan live in a shared `sieve-store` module, and the
+  Vert.x server offers them (the Postgres-backed ones when given a database). Every route in
+  `docs/api/routes.tsv` is on both servers, both write the record fields in
+  `docs/api/entity-fields.txt`, and each list refreshes on its own schedule on both. A test in each
+  server fails when its routes or record fields drift from those files.
 - [ ] 3.4 Data API: `/search` (free text and identifiers), `/entities/{id}` with relations and
   sources, `/match` v2, `/datasets` and `/changes`, in one OpenAPI spec.
 - [x] 3.5 Bulk exports: JSON lines, a flat CSV of targets, an entity-schema JSON file and daily
@@ -170,7 +175,7 @@ ongoing monitoring of customers, and a record of how every alert was handled.
   onboarding) append-only and hash-chained, with the numbered dataset version, export and a chain
   check (#125, #137). Reading the trail needs a bearer token and every read is logged; records
   past a set retention period are removed by a daily purge that keeps the chain verifiable. The
-  Vert.x server only logs screenings so far; it gets the trail under 3.3.
+  Vert.x server keeps the same trail when it is given a database (`SIEVE_DATABASE_URL`).
 - [x] 4.2 Reproducible results: any past screening can be re-run against the dataset version it used.
   Done: the Spring server keeps every record revision per dataset version, and
   `POST /api/v1/audit/{id}/replay` rebuilds the version a screening used, checks it against the

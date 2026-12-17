@@ -1,6 +1,7 @@
 package dev.sieve.server.audit;
 
 import dev.sieve.server.config.SieveProperties;
+import dev.sieve.store.audit.AuditTrail;
 import java.time.Duration;
 import java.time.Instant;
 import org.slf4j.Logger;

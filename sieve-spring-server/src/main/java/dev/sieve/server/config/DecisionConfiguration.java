@@ -2,10 +2,10 @@ package dev.sieve.server.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.sieve.core.index.EntityIndex;
-import dev.sieve.server.audit.AuditTrail;
 import dev.sieve.server.audit.ScreeningAuditRecorder;
-import dev.sieve.server.decision.AlertDecisionStore;
 import dev.sieve.server.decision.AlertDecisions;
+import dev.sieve.store.audit.AuditTrail;
+import dev.sieve.store.decision.AlertDecisionStore;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.JdbcTemplate;

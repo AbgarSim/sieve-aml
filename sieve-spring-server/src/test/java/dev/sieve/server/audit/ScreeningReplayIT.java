@@ -28,11 +28,13 @@ import dev.sieve.match.onboarding.OnboardingScreener;
 import dev.sieve.server.config.SieveConfiguration;
 import dev.sieve.server.config.SieveProperties;
 import dev.sieve.server.dto.AddressScreeningRequestDto;
-import dev.sieve.server.dto.OnboardingRequestDto;
 import dev.sieve.server.dto.ScreeningRequestDto;
 import dev.sieve.server.dto.WalletScreeningRequestDto;
 import dev.sieve.server.mapper.ScreeningMapper;
-import dev.sieve.server.persistence.EntityRevisionStore;
+import dev.sieve.store.audit.AuditEntry;
+import dev.sieve.store.audit.AuditRecord;
+import dev.sieve.store.onboarding.OnboardingRequestDto;
+import dev.sieve.store.revision.EntityRevisionStore;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -353,8 +355,7 @@ class ScreeningReplayIT {
                 new OnboardingScreener(
                                 SieveConfiguration.compositeEngine(EvidenceWeights.standard()))
                         .screen(
-                                dev.sieve.server.controller.OnboardingController.profile(
-                                        onboarding),
+                                dev.sieve.store.onboarding.OnboardingApi.profile(onboarding),
                                 index,
                                 0.8,
                                 10);

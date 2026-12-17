@@ -51,6 +51,7 @@
         <module>sieve-ingest</module>
         <module>sieve-match</module>
         <module>sieve-risk</module>
+        <module>sieve-store</module>
         <module>sieve-spring-server</module>
         <module>sieve-server</module>
         <module>sieve-cli</module>
@@ -70,7 +71,7 @@
         <slf4j.version>2.0.20</slf4j.version>
         <logback.version>1.6.8</logback.version>
         <picocli.version>4.7.7</picocli.version>
-        <jakarta-validation.version>3.1.0</jakarta-validation.version>
+        <jakarta-validation.version>3.1.1</jakarta-validation.version>
         <swagger-annotations.version>2.2.56</swagger-annotations.version>
         <vertx.version>4.5.11</vertx.version>
         <jackson.version>2.23.0</jackson.version>
@@ -165,6 +166,11 @@
             <dependency>
                 <groupId>org.sieveaml</groupId>
                 <artifactId>sieve-risk</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.sieveaml</groupId>
+                <artifactId>sieve-store</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
@@ -505,6 +511,7 @@
                             <waitUntil>validated</waitUntil>
                             <deploymentName>Sieve ${project.version}</deploymentName>
                             <excludeArtifacts>
+                                <artifact>sieve-store</artifact>
                                 <artifact>sieve-spring-server</artifact>
                                 <artifact>sieve-server</artifact>
                                 <artifact>sieve-cli</artifact>
