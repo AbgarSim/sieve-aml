@@ -432,6 +432,13 @@ public final class SourceCatalog {
                 "US",
                 Format.HTML,
                 "https://www.state.gov/terrorist-exclusion-list/");
+        put(
+                map,
+                ListSource.JP_METI_EUL,
+                "Ministry of Economy, Trade and Industry (METI)",
+                "JP",
+                Format.PDF,
+                "https://www.meti.go.jp/policy/anpo/law09-2.html");
         return Collections.unmodifiableMap(map);
     }
 
@@ -577,6 +584,7 @@ public final class SourceCatalog {
             case US_SAM_EXCLUSIONS -> usGovernment("U.S. General Services Administration");
             case US_STATE_FTO -> usGovernment("U.S. Department of State");
             case US_STATE_TEL -> usGovernment("U.S. Department of State");
+            case JP_METI_EUL -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -851,6 +859,12 @@ public final class SourceCatalog {
                     "The U.S. Terrorist Exclusion List: organisations the Secretary of State "
                             + "designated under section 411 of the USA PATRIOT Act, whose members and "
                             + "supporters cannot enter the United States.";
+            case JP_METI_EUL ->
+                    "Foreign companies and organisations that Japan's Ministry of Economy, Trade "
+                            + "and Industry lists as of concern for the development of weapons of mass "
+                            + "destruction or conventional weapons: Japanese exporters must apply for a "
+                            + "licence before shipping to them under catch-all controls. With country, other "
+                            + "names and the type of concern.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "
