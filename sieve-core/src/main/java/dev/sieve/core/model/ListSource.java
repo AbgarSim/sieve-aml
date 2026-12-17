@@ -220,7 +220,13 @@ public enum ListSource {
      * Brazil Federal Court of Accounts (TCU) list of firms and people declared unfit to bid in
      * federal tenders.
      */
-    BR_TCU_INIDONEOS("BR TCU Inidoneos");
+    BR_TCU_INIDONEOS("BR TCU Inidoneos"),
+
+    /**
+     * Brazil Federal Court of Accounts (TCU) list of people barred from positions of trust in the
+     * federal administration.
+     */
+    BR_TCU_INABILITADOS("BR TCU Inabilitados");
 
     private final String displayName;
 

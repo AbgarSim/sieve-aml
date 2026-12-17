@@ -105,6 +105,29 @@ class BrTcuProviderTest {
     }
 
     @Test
+    void shouldReadTheDisqualifiedFromOfficeList() throws Exception {
+        String csv =
+                "sep=|\r\n"
+                        + "Nome|CPF|UF|Município|Processo|Link do processo|Acórdão|Data do acórdão"
+                        + "|Link dos acórdãos|Trânsito em julgado|Data final da sanção|\r\n"
+                        + "ADAIR SAAR|689.233.927-15|SP|DIADEMA|000.288/2025-0"
+                        + "|https://conecta-tcu.apps.tcu.gov.br/tvp/77427919|1792/2026-PL|08/07/2026"
+                        + "|https://contas.tcu.gov.br/x|27/08/2026|27/08/2031\r\n";
+
+        List<SanctionedEntity> people =
+                BrTcuProvider.parseCsv(csv, BrTcuProvider.INABILITADOS, TODAY);
+
+        assertThat(people).singleElement();
+        SanctionedEntity person = people.get(0);
+        assertThat(person.id()).isEqualTo("br-tcu-inabilitado-68923392715");
+        assertThat(person.listSource()).isEqualTo(ListSource.BR_TCU_INABILITADOS);
+        assertThat(person.entityType()).isEqualTo(EntityType.INDIVIDUAL);
+        assertThat(person.programs())
+                .singleElement()
+                .satisfies(p -> assertThat(p.code()).isEqualTo("TCU-INABILITADO"));
+    }
+
+    @Test
     void shouldRejectAnUnexpectedHeader() {
         assertThatThrownBy(
                         () ->
