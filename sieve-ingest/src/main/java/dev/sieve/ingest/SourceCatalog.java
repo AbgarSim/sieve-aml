@@ -425,6 +425,13 @@ public final class SourceCatalog {
                 "US",
                 Format.HTML,
                 "https://www.state.gov/foreign-terrorist-organizations/");
+        put(
+                map,
+                ListSource.US_STATE_TEL,
+                "U.S. Department of State, Bureau of Counterterrorism",
+                "US",
+                Format.HTML,
+                "https://www.state.gov/terrorist-exclusion-list/");
         return Collections.unmodifiableMap(map);
     }
 
@@ -569,6 +576,7 @@ public final class SourceCatalog {
                             "Source: Government Regulation 210/2008 Coll., e-Sbírka.");
             case US_SAM_EXCLUSIONS -> usGovernment("U.S. General Services Administration");
             case US_STATE_FTO -> usGovernment("U.S. Department of State");
+            case US_STATE_TEL -> usGovernment("U.S. Department of State");
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -839,6 +847,10 @@ public final class SourceCatalog {
                             + "section 219 of the Immigration and Nationality Act, with the date each "
                             + "designation took effect: giving them material support is a federal crime and "
                             + "U.S. banks must block their funds.";
+            case US_STATE_TEL ->
+                    "The U.S. Terrorist Exclusion List: organisations the Secretary of State "
+                            + "designated under section 411 of the USA PATRIOT Act, whose members and "
+                            + "supporters cannot enter the United States.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "
