@@ -467,6 +467,13 @@ public final class SourceCatalog {
                 "EU",
                 Format.JSON,
                 "https://registers.esma.europa.eu/publication/searchRegister?core=esma_registers_sanctions");
+        put(
+                map,
+                ListSource.EU_ESMA_SUSPENSIONS,
+                "European Securities and Markets Authority (ESMA)",
+                "EU",
+                Format.JSON,
+                "https://registers.esma.europa.eu/publication/searchRegister?core=esma_registers_saris_new");
         return Collections.unmodifiableMap(map);
     }
 
@@ -617,6 +624,7 @@ public final class SourceCatalog {
             case BR_TCU_INIDONEOS -> unclear();
             case BR_TCU_INABILITADOS -> unclear();
             case EU_ESMA_SANCTIONS -> unclear();
+            case EU_ESMA_SUSPENSIONS -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -918,6 +926,12 @@ public final class SourceCatalog {
                             + " ESMA: fines, public statements and licence withdrawals, with the authority, "
                             + "the date and the decision text. Sanctions of one firm are joined into one "
                             + "record.";
+            case EU_ESMA_SUSPENSIONS ->
+                    "Issuers whose financial instruments EU and EEA market authorities have "
+                            + "suspended or removed from trading and notified to ESMA. Only entries that "
+                            + "matter for screening are kept: suspensions still in force, and suspensions or "
+                            + "removals ordered because of EU sanctions or market abuse. Each issuer carries "
+                            + "its LEI and the ISINs of the instruments.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "
