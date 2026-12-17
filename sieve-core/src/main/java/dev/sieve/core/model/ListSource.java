@@ -160,7 +160,10 @@ public enum ListSource {
      * Poland Ministry of Finance (GIIF) national list of special restrictive measures under art.
      * 118(1)(2) of the AML/CFT Act.
      */
-    PL_GIIF("PL GIIF Restrictive Measures");
+    PL_GIIF("PL GIIF Restrictive Measures"),
+
+    /** UK organisations proscribed under Schedule 2 of the Terrorism Act 2000 (Home Office). */
+    UK_PROSCRIBED("UK Proscribed Organisations");
 
     private final String displayName;
 

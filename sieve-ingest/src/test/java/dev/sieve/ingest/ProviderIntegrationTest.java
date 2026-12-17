@@ -36,6 +36,7 @@ import dev.sieve.ingest.pl.PlGiifProvider;
 import dev.sieve.ingest.pl.PlMswiaProvider;
 import dev.sieve.ingest.qa.QaNctcProvider;
 import dev.sieve.ingest.sa.SaPcctProvider;
+import dev.sieve.ingest.uk.UkProscribedProvider;
 import dev.sieve.ingest.tr.TrMasakProvider;
 import dev.sieve.ingest.tw.TwShtcProvider;
 import dev.sieve.ingest.uk.UkHmtProvider;
@@ -610,5 +611,15 @@ class ProviderIntegrationTest {
         log.info("PL GIIF Restrictive Measures: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(1);
         assertCommonInvariants(entities, ListSource.PL_GIIF);
+    }
+
+    @Test
+    void ukProscribed_shouldFetchAndParseEntities() throws Exception {
+        var provider = new UkProscribedProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("UK Proscribed Organisations: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(60);
+        assertCommonInvariants(entities, ListSource.UK_PROSCRIBED);
     }
 }
