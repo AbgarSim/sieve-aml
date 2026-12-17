@@ -43,6 +43,7 @@ import dev.sieve.ingest.tr.TrMasakProvider;
 import dev.sieve.ingest.tw.TwShtcProvider;
 import dev.sieve.ingest.uk.UkHmtProvider;
 import dev.sieve.ingest.uk.UkProscribedProvider;
+import dev.sieve.ingest.ukdq.UkDisqualifiedDirectorsProvider;
 import dev.sieve.ingest.un.UnConsolidatedProvider;
 import dev.sieve.ingest.usfbi.FbiWantedProvider;
 import dev.sieve.ingest.ushhs.HhsOigLeieProvider;
@@ -654,5 +655,15 @@ class ProviderIntegrationTest {
         log.info("BR CEIS: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(1000);
         assertCommonInvariants(entities, ListSource.BR_CEIS);
+    }
+
+    @Test
+    void ukDisqualifiedDirectors_shouldFetchAndParseEntities() throws Exception {
+        var provider = new UkDisqualifiedDirectorsProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("UK Disqualified Directors: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(5000);
+        assertCommonInvariants(entities, ListSource.UK_DISQUALIFIED_DIRECTORS);
     }
 }

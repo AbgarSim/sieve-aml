@@ -397,6 +397,13 @@ public final class SourceCatalog {
                 "BR",
                 Format.CSV,
                 "https://portaldatransparencia.gov.br/sancoes/ceis");
+        put(
+                map,
+                ListSource.UK_DISQUALIFIED_DIRECTORS,
+                "Companies House",
+                "GB",
+                Format.HTML,
+                "https://find-and-update.company-information.service.gov.uk/register-of-disqualifications/A");
         return Collections.unmodifiableMap(map);
     }
 
@@ -529,6 +536,11 @@ public final class SourceCatalog {
             case AU_LISTED_TERRORISTS -> unclear();
             case NZ_DESIGNATED_TERRORISTS -> unclear();
             case BR_CEIS -> unclear();
+            case UK_DISQUALIFIED_DIRECTORS ->
+                    open(
+                            "Public register, no reuse conditions",
+                            "https://www.gov.uk/guidance/companies-house-data-products",
+                            "Contains information from the Companies House register.");
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -778,6 +790,11 @@ public final class SourceCatalog {
                             + "municipal bodies have barred from tendering or contracting with the public "
                             + "administration (CEIS), with the sanctioning body, the legal basis and the "
                             + "sanction dates. Only sanctions still in force are kept.";
+            case UK_DISQUALIFIED_DIRECTORS ->
+                    "People and companies disqualified from acting as a director of, or taking part"
+                            + " in running, a UK company under the Company Directors Disqualification Act "
+                            + "1986, as shown on the Companies House register of disqualifications with date "
+                            + "of birth and post town.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "
