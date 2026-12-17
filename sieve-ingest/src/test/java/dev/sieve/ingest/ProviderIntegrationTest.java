@@ -30,6 +30,7 @@ import dev.sieve.ingest.lv.LvFiuProvider;
 import dev.sieve.ingest.mc.McFundFreezingProvider;
 import dev.sieve.ingest.md.MdTerrorProvider;
 import dev.sieve.ingest.nl.NlTerrorismProvider;
+import dev.sieve.ingest.nz.NzDesignatedTerroristsProvider;
 import dev.sieve.ingest.nz.NzRussiaProvider;
 import dev.sieve.ingest.ofac.OfacNonSdnProvider;
 import dev.sieve.ingest.ofac.OfacSdnProvider;
@@ -632,5 +633,15 @@ class ProviderIntegrationTest {
         log.info("AU Listed Terrorist Organisations: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(20);
         assertCommonInvariants(entities, ListSource.AU_LISTED_TERRORISTS);
+    }
+
+    @Test
+    void nzDesignatedTerrorists_shouldFetchAndParseEntities() throws Exception {
+        var provider = new NzDesignatedTerroristsProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("NZ Designated Terrorist Entities: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(10);
+        assertCommonInvariants(entities, ListSource.NZ_DESIGNATED_TERRORISTS);
     }
 }
