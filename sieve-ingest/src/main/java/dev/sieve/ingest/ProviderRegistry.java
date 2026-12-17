@@ -140,7 +140,8 @@ public final class ProviderRegistry {
                 new UsStateTelProvider(),
                 new JpMetiEndUserListProvider(),
                 new BrCnepProvider(),
-                BrTcuProvider.inidoneos());
+                BrTcuProvider.inidoneos(),
+                BrTcuProvider.inabilitados());
     }
 
     /** Environment variable holding the UA NSDC API key. */

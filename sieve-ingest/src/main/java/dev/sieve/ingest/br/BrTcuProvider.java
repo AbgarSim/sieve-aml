@@ -45,6 +45,9 @@ import java.util.Set;
  * company in one TCU case, so rows for the same CPF or CNPJ are joined into one entity. Rows whose
  * sanction has ended are left out. Ids are the list's prefix followed by the CPF or CNPJ digits.
  *
+ * <p>Two lists are read this way: firms and people declared unfit to bid ({@link #inidoneos()}) and
+ * people barred from positions of trust in the federal administration ({@link #inabilitados()}).
+ *
  * @see <a href="https://certidoes.apps.tcu.gov.br/lista-inidoneos">TCU lists</a>
  */
 public final class BrTcuProvider extends AbstractListProvider {
@@ -68,6 +71,19 @@ public final class BrTcuProvider extends AbstractListProvider {
                     "br-tcu-inidoneo-",
                     "TCU-INIDONEO",
                     "Declared unfit to bid in federal tenders (TCU, Lei 8.443/1992, art. 46)");
+
+    /**
+     * People barred from positions of trust in the federal administration (Lei 8.443/1992, art.
+     * 60).
+     */
+    static final Kind INABILITADOS =
+            new Kind(
+                    ListSource.BR_TCU_INABILITADOS,
+                    "responsaveis-inabilitados",
+                    "br-tcu-inabilitado-",
+                    "TCU-INABILITADO",
+                    "Barred from positions of trust in the federal administration (TCU, Lei"
+                            + " 8.443/1992, art. 60)");
 
     private final Kind kind;
     private final Clock clock;
@@ -102,6 +118,27 @@ public final class BrTcuProvider extends AbstractListProvider {
      */
     static BrTcuProvider inidoneos(URI base, HttpClient httpClient, Clock clock) {
         return new BrTcuProvider(INIDONEOS, base, httpClient, clock);
+    }
+
+    /**
+     * Creates the provider for the TCU list of people barred from positions of trust.
+     *
+     * @return the provider
+     */
+    public static BrTcuProvider inabilitados() {
+        return inabilitados(URI.create(BASE_URL), HttpClient.newHttpClient(), Clock.systemUTC());
+    }
+
+    /**
+     * Creates the provider for the list of people barred from positions of trust (for testing).
+     *
+     * @param base the platform's base URI
+     * @param httpClient the HTTP client to use
+     * @param clock the clock that gives today's date
+     * @return the provider
+     */
+    static BrTcuProvider inabilitados(URI base, HttpClient httpClient, Clock clock) {
+        return new BrTcuProvider(INABILITADOS, base, httpClient, clock);
     }
 
     @Override
