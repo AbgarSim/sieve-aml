@@ -1,7 +1,7 @@
 package dev.sieve.server.controller;
 
 import dev.sieve.ingest.dataset.QualityReport;
-import dev.sieve.server.quality.QualityStore;
+import dev.sieve.store.quality.QualityStore;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;

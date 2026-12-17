@@ -8,6 +8,7 @@ import dev.sieve.address.AddressMatchService;
 import dev.sieve.address.AddressNormalizer;
 import dev.sieve.core.audit.ScreeningAuditEmitter;
 import dev.sieve.core.dedup.DeduplicationIndex;
+import dev.sieve.core.geo.CountryNormalizer;
 import dev.sieve.core.index.EntityIndex;
 import dev.sieve.core.index.InMemoryEntityIndex;
 import dev.sieve.core.match.DeduplicatingMatchEngine;
@@ -20,6 +21,7 @@ import dev.sieve.ingest.IngestionOrchestrator;
 import dev.sieve.ingest.IngestionReport;
 import dev.sieve.ingest.ListProvider;
 import dev.sieve.ingest.ProviderRegistry;
+import dev.sieve.ingest.dataset.DataQuality;
 import dev.sieve.ingest.dataset.DatasetApi;
 import dev.sieve.ingest.dataset.DatasetVersion;
 import dev.sieve.ingest.dataset.DatasetVersions;
@@ -47,6 +49,7 @@ import dev.sieve.server.handler.HealthHandler;
 import dev.sieve.server.handler.ListHandler;
 import dev.sieve.server.handler.MonitoringHandler;
 import dev.sieve.server.handler.PublicFunctionHandler;
+import dev.sieve.server.handler.QualityHandler;
 import dev.sieve.server.handler.ResolutionHandler;
 import dev.sieve.server.handler.RiskHandler;
 import dev.sieve.server.handler.ScreeningHandler;
@@ -59,6 +62,8 @@ import dev.sieve.store.decision.AlertDecisions;
 import dev.sieve.store.monitoring.MonitoringStore;
 import dev.sieve.store.monitoring.MonitoringWebhook;
 import dev.sieve.store.monitoring.PortfolioMonitor;
+import dev.sieve.store.quality.QualityChecker;
+import dev.sieve.store.quality.QualityStore;
 import dev.sieve.store.revision.EntityRevisionStore;
 import io.vertx.core.Vertx;
 import io.vertx.core.VertxOptions;
@@ -139,6 +144,26 @@ public final class SieveServer {
         if (revisions != null) {
             orchestrator.onDatasetVersion(revisions::recordOrSeed);
         }
+        // Data quality checks on every new dataset version, kept in the database
+        QualityStore qualityStore =
+                database == null ? null : new QualityStore(database.jdbc(), objectMapper);
+        QualityChecker qualityChecker =
+                qualityStore == null
+                        ? null
+                        : new QualityChecker(
+                                new DataQuality(
+                                        new DataQuality.Limits(
+                                                envDouble("SIEVE_QUALITY_UNUSABLE_NAME", 0.01),
+                                                envDouble("SIEVE_QUALITY_BAD_BIRTH_DATE", 0.01),
+                                                envDouble(
+                                                        "SIEVE_QUALITY_UNRESOLVED_COUNTRY", 0.05)),
+                                        CountryNormalizer.standard(),
+                                        Clock.systemUTC()),
+                                qualityStore,
+                                orchestrator);
+        if (qualityChecker != null) {
+            orchestrator.onDatasetVersion(qualityChecker::onDatasetVersion);
+        }
 
         // Initial ingestion on a background thread
         Thread.ofVirtual()
@@ -152,16 +177,19 @@ public final class SieveServer {
                                         "Ingestion complete [entities={}, duration={}ms]",
                                         report.totalEntitiesLoaded(),
                                         report.totalDuration().toMillis());
+                                // No new version when the lists did not change since the last
+                                // start: history and quality reports still begin somewhere
+                                long version =
+                                        orchestrator
+                                                .datasetVersions()
+                                                .flatMap(DatasetVersions::current)
+                                                .map(DatasetVersion::number)
+                                                .orElse(0L);
                                 if (revisions != null) {
-                                    // No new version when the lists did not change since the
-                                    // last start: history still has to begin somewhere
-                                    revisions.seedIfEmpty(
-                                            entityIndex.all(),
-                                            orchestrator
-                                                    .datasetVersions()
-                                                    .flatMap(DatasetVersions::current)
-                                                    .map(DatasetVersion::number)
-                                                    .orElse(0L));
+                                    revisions.seedIfEmpty(entityIndex.all(), version);
+                                }
+                                if (qualityChecker != null) {
+                                    qualityChecker.checkAllIfEmpty(version, entityIndex);
                                 }
                             } catch (Exception e) {
                                 log.error("Startup ingestion failed", e);
@@ -275,6 +303,8 @@ public final class SieveServer {
                         Optional.ofNullable(decisionStore),
                         System.getenv("SIEVE_AUDIT_TOKEN"),
                         objectMapper);
+        QualityHandler qualityHandler =
+                new QualityHandler(Optional.ofNullable(qualityStore), objectMapper);
         MonitoringHandler monitoringHandler =
                 new MonitoringHandler(
                         Optional.ofNullable(monitor),
@@ -336,6 +366,8 @@ public final class SieveServer {
         router.post("/api/v1/decisions/:id/review").handler(decisionHandler::handleReview);
         router.get("/api/v1/datasets").handler(datasetHandler::handleDatasets);
         router.get("/api/v1/datasets/:number").handler(datasetHandler::handleDataset);
+        router.get("/api/v1/datasets/:number/quality").handler(qualityHandler::handleVersion);
+        router.get("/api/v1/quality").handler(qualityHandler::handleLatest);
         router.get("/api/v1/changes").handler(datasetHandler::handleChanges);
         router.get("/api/v1/alerts").handler(datasetHandler::handleAlerts);
         router.get("/api/v1/pep/functions").handler(publicFunctionHandler::handleGetSummary);
