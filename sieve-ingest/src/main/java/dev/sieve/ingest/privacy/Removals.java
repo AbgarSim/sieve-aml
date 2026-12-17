@@ -174,6 +174,19 @@ public final class Removals {
     }
 
     /**
+     * Whether a removal names this record, for sources that keep entries other than records, such
+     * as the owners the UK company register names.
+     *
+     * @param source the list
+     * @param id the entry's id
+     * @return {@code true} when a removal names it
+     */
+    public boolean removed(ListSource source, String id) {
+        Map<String, Entry> entries = bySource.get(source);
+        return entries != null && entries.containsKey(id);
+    }
+
+    /**
      * Applies the removals to one fetch of a list.
      *
      * @param source the list

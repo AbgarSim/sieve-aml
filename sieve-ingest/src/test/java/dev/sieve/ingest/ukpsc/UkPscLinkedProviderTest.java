@@ -88,6 +88,15 @@ class UkPscLinkedProviderTest {
                 .containsExactly("UK HMT 50% rule");
         assertThat(retail.remarks()).contains("itself controlled by a listed party");
 
+        assertThat(provider.owners())
+                .singleElement()
+                .satisfies(
+                        c -> {
+                            assertThat(c.companyNumber()).isEqualTo("00123456");
+                            assertThat(c.listedRecords()).containsExactly("UK_HMT/uk-RUS9003");
+                            assertThat(c.owners()).hasSize(3);
+                        });
+
         assertThat(byId(result, "ukpsc-88888888").programs())
                 .extracting(SanctionsProgram::code)
                 .containsExactly("OFAC SDN 50% rule");

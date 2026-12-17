@@ -98,6 +98,7 @@ final class PscLinkFinder {
     private final Map<String, SanctionedEntity> companyNumbers = new LinkedHashMap<>();
     private final Map<String, List<Link>> direct = new LinkedHashMap<>();
     private final Map<String, List<Link>> byOwnerCompany = new HashMap<>();
+    private final Map<String, List<PscOwner>> owners = new LinkedHashMap<>();
     private long lines;
     private long controlling;
 
@@ -167,6 +168,12 @@ final class PscLinkFinder {
      */
     void accept(String line) throws IOException {
         lines++;
+        String lineCompany = companyNumberOf(line);
+        if (lineCompany != null
+                && companyNumbers.containsKey(lineCompany)
+                && !line.contains("\"ceased_on\"")) {
+            owner(lineCompany, MAPPER.readTree(line).path("data"));
+        }
         if (line.isBlank()
                 || line.contains("\"ceased_on\"")
                 || !(line.contains("-to-75-")
@@ -199,20 +206,7 @@ final class PscLinkFinder {
         } else if (kind.startsWith("corporate-entity-") || kind.startsWith("legal-person-")) {
             JsonNode id = data.path("identification");
             String number = ukRegistration(id);
-            Party party = null;
-            if (number != null && companyNumbers.containsKey(number)) {
-                party = new Party(companyNumbers.get(number), "UK company number " + number);
-            } else if (name != null) {
-                SanctionedEntity byName = companyNames.get(companyKey(name));
-                Set<String> registered = countries(id.path("country_registered").asText(null));
-                if (registered.isEmpty()) {
-                    registered = countries(id.path("legal_authority").asText(null));
-                }
-                // a name alone is shared by unrelated companies in other countries
-                if (byName != null && sameCountry(registered, listedCountries(byName, true))) {
-                    party = new Party(byName, "name");
-                }
-            }
+            Party party = matchCompany(name, id);
             Link link = new Link(company, party, number, name, control, notified);
             if (party != null) {
                 add(direct, company, link);
@@ -221,6 +215,103 @@ final class PscLinkFinder {
                 add(byOwnerCompany, number, link);
             }
         }
+    }
+
+    /**
+     * The current owners the register names for each listed UK company, by company number. Every
+     * entry counts, whatever share it states; statements without an owner and ceased entries do
+     * not.
+     *
+     * @return the owners by company number, in the order read
+     */
+    Map<String, List<PscOwner>> owners() {
+        return owners;
+    }
+
+    private void owner(String company, JsonNode data) {
+        if (data.path("ceased").asBoolean(false)) {
+            return;
+        }
+        String kind = data.path("kind").asText("");
+        String type;
+        if (kind.startsWith("individual-")) {
+            type = "person";
+        } else if (kind.startsWith("corporate-entity-")) {
+            type = "company";
+        } else if (kind.startsWith("legal-person-")) {
+            type = "legal-person";
+        } else if (kind.startsWith("super-secure-")) {
+            type = "protected";
+        } else {
+            return; // a statement that no owner is known, or an exemption
+        }
+        String self = text(data.path("links").get("self"));
+        String id =
+                "psc-"
+                        + (self == null
+                                ? company
+                                        + "-"
+                                        + (owners.getOrDefault(company, List.of()).size() + 1)
+                                : self.substring(self.lastIndexOf('/') + 1));
+        List<String> natures = new ArrayList<>();
+        data.path("natures_of_control").forEach(n -> natures.add(n.asText()));
+        PscControl control = new PscControl(natures);
+        String name = null;
+        String country = null;
+        String listed = null;
+        if (type.equals("person")) {
+            JsonNode elements = data.path("name_elements");
+            List<String> parts = new ArrayList<>();
+            for (String field : List.of("forename", "middle_name", "surname")) {
+                String part = text(elements.get(field));
+                if (part != null) {
+                    parts.add(part);
+                }
+            }
+            name = parts.isEmpty() ? text(data.get("name")) : String.join(" ", parts);
+            country = text(data.get("country_of_residence"));
+            Party party = matchPerson(data);
+            listed = party == null ? null : key(party.entity());
+        } else if (!type.equals("protected")) {
+            name = text(data.get("name"));
+            JsonNode identification = data.path("identification");
+            country = text(identification.get("country_registered"));
+            if (country == null) {
+                country = text(identification.get("legal_authority"));
+            }
+            Party party = matchCompany(name, identification);
+            listed = party == null ? null : key(party.entity());
+        }
+        add(
+                owners,
+                company,
+                new PscOwner(
+                        id,
+                        type,
+                        name,
+                        country,
+                        type.equals("protected")
+                                ? "details withheld by Companies House"
+                                : control.describe(),
+                        control.share(),
+                        date(text(data.get("notified_on"))),
+                        listed));
+    }
+
+    private static String key(SanctionedEntity entity) {
+        return entity.listSource().name() + "/" + entity.id();
+    }
+
+    /** The company number at the start of a register line, without parsing the JSON. */
+    static String companyNumberOf(String line) {
+        String marker = "\"company_number\":\"";
+        int start = line.indexOf(marker);
+        if (start < 0 || start > 4) {
+            return null;
+        }
+        start += marker.length();
+        int end = line.indexOf('"', start);
+        return end < 0 ? null : line.substring(start, end).toUpperCase(Locale.ROOT);
     }
 
     /** How many lines were read. */
@@ -303,6 +394,26 @@ final class PscLinkFinder {
         return a.party() == null
                 && b.party() == null
                 && Objects.equals(a.ownerCompany(), b.ownerCompany());
+    }
+
+    private Party matchCompany(String name, JsonNode identification) {
+        String number = ukRegistration(identification);
+        if (number != null && companyNumbers.containsKey(number)) {
+            return new Party(companyNumbers.get(number), "UK company number " + number);
+        }
+        if (name == null) {
+            return null;
+        }
+        SanctionedEntity byName = companyNames.get(companyKey(name));
+        Set<String> registered = countries(identification.path("country_registered").asText(null));
+        if (registered.isEmpty()) {
+            registered = countries(identification.path("legal_authority").asText(null));
+        }
+        // a name alone is shared by unrelated companies in other countries
+        if (byName != null && sameCountry(registered, listedCountries(byName, true))) {
+            return new Party(byName, "name");
+        }
+        return null;
     }
 
     private Party matchPerson(JsonNode data) {
@@ -573,8 +684,8 @@ final class PscLinkFinder {
                 : prefix + "0".repeat(width - digits.length()) + digits;
     }
 
-    private static void add(Map<String, List<Link>> map, String key, Link link) {
-        map.computeIfAbsent(key, k -> new ArrayList<>(1)).add(link);
+    private static <T> void add(Map<String, List<T>> map, String key, T value) {
+        map.computeIfAbsent(key, k -> new ArrayList<>(1)).add(value);
     }
 
     private static String text(JsonNode node) {
