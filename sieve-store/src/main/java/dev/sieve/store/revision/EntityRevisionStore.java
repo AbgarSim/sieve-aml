@@ -1,4 +1,4 @@
-package dev.sieve.server.persistence;
+package dev.sieve.store.revision;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -133,6 +133,20 @@ public class EntityRevisionStore {
                 n,
                 fresh.size(),
                 ended.size());
+    }
+
+    /**
+     * Stores a new dataset version: its changes when history is already kept, otherwise every
+     * record of it as the start of history. For a server that loads all lists at every start (the
+     * Vert.x server), so the first version it records is complete.
+     *
+     * @param version the new version
+     * @param index the index holding the version's records
+     */
+    public void recordOrSeed(DatasetVersion version, EntityIndex index) {
+        if (seedIfEmpty(index.all(), version.number()) == 0) {
+            record(version, index);
+        }
     }
 
     /**

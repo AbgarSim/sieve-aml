@@ -138,14 +138,17 @@ database can be searched and exported, not only screened against.
   Done: each list has its own refresh cron; a failed fetch, an empty fetch or a drop of more than
   half a list keeps the previous records and raises an alert (`/api/v1/alerts`, optional webhook).
   The nightly snapshot keeps a failed list's last copy, marked stale (#75, #91).
-- [ ] 3.3 Both servers in step: the Spring Boot and Vert.x servers are both kept, reach the same
+- [x] 3.3 Both servers in step: the Spring Boot and Vert.x servers are both kept, reach the same
   sources and offer the same features, with shared logic and a check that keeps their APIs from
   drifting.
-  Progress: both servers pick their lists through one shared selection and load every source by
+  Done: both servers pick their lists through one shared selection and load every source by
   default; risk, datasets, alerts, wallet, resolution and adverse media are on both; the Postgres
-  schema and audit trail live in a shared `sieve-store` module, and the Vert.x server keeps the
-  audit trail when given a database. `docs/api/routes.tsv` lists what is still on one server only:
-  replay, monitoring, alert decisions, quality reports and onboarding.
+  schema, audit trail, record revisions, screening re-runs, alert decisions, customer monitoring,
+  data quality reports and the onboarding scan live in a shared `sieve-store` module, and the
+  Vert.x server offers them (the Postgres-backed ones when given a database). Every route in
+  `docs/api/routes.tsv` is on both servers, both write the record fields in
+  `docs/api/entity-fields.txt`, and each list refreshes on its own schedule on both. A test in each
+  server fails when its routes or record fields drift from those files.
 - [ ] 3.4 Data API: `/search` (free text and identifiers), `/entities/{id}` with relations and
   sources, `/match` v2, `/datasets` and `/changes`, in one OpenAPI spec.
 - [x] 3.5 Bulk exports: JSON lines, a flat CSV of targets, an entity-schema JSON file and daily

@@ -2,15 +2,14 @@ package dev.sieve.server.controller;
 
 import dev.sieve.server.config.SieveProperties;
 import dev.sieve.server.dto.ScreeningRequestDto;
-import dev.sieve.server.monitoring.MonitoredCustomer;
-import dev.sieve.server.monitoring.MonitoringEvent;
-import dev.sieve.server.monitoring.MonitoringHit;
-import dev.sieve.server.monitoring.MonitoringStore;
 import dev.sieve.server.monitoring.PortfolioMonitor;
+import dev.sieve.store.monitoring.MonitoredCustomer;
+import dev.sieve.store.monitoring.MonitoringEvent;
+import dev.sieve.store.monitoring.MonitoringHit;
+import dev.sieve.store.monitoring.MonitoringStore;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
@@ -195,25 +194,7 @@ public class MonitoringController {
     @GetMapping("/status")
     @Operation(summary = "Show the monitoring status and the last run")
     public Map<String, Object> status() {
-        Map<String, Object> status = new LinkedHashMap<>();
-        status.put("enabled", properties.monitoring().enabled());
-        status.put("webhook", !properties.monitoring().webhookUrl().isBlank());
-        status.put("customers", store.count());
-        monitor.lastRun()
-                .ifPresent(
-                        r -> {
-                            Map<String, Object> last = new LinkedHashMap<>();
-                            last.put("runId", r.runId());
-                            last.put("cause", r.cause());
-                            last.put("datasetVersion", r.datasetVersion());
-                            last.put("startedAt", r.startedAt());
-                            last.put("durationMs", r.durationMs());
-                            last.put("screened", r.screened());
-                            last.put("failed", r.failed());
-                            last.put("changes", r.changes().size());
-                            status.put("lastRun", last);
-                        });
-        return status;
+        return monitor.status(!properties.monitoring().webhookUrl().isBlank());
     }
 
     private static String checked(String reference) {
