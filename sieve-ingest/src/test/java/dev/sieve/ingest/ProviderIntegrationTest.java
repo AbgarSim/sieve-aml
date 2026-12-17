@@ -32,6 +32,7 @@ import dev.sieve.ingest.nl.NlTerrorismProvider;
 import dev.sieve.ingest.nz.NzRussiaProvider;
 import dev.sieve.ingest.ofac.OfacNonSdnProvider;
 import dev.sieve.ingest.ofac.OfacSdnProvider;
+import dev.sieve.ingest.pl.PlGiifProvider;
 import dev.sieve.ingest.pl.PlMswiaProvider;
 import dev.sieve.ingest.qa.QaNctcProvider;
 import dev.sieve.ingest.sa.SaPcctProvider;
@@ -599,5 +600,15 @@ class ProviderIntegrationTest {
         log.info("GLEIF sanction-linked: fetched {} entities", entities.size());
         assertThat(entities).isNotEmpty();
         assertCommonInvariants(entities, ListSource.GLEIF_SANCTION_LINKED);
+    }
+
+    @Test
+    void plGiif_shouldFetchAndParseEntities() throws Exception {
+        var provider = new PlGiifProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("PL GIIF Restrictive Measures: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(1);
+        assertCommonInvariants(entities, ListSource.PL_GIIF);
     }
 }

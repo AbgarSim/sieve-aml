@@ -154,7 +154,13 @@ public enum ListSource {
      * UK companies controlled by sanctioned parties, derived from the Companies House register of
      * people with significant control.
      */
-    UK_PSC_LINKED("UK PSC Sanction-Linked");
+    UK_PSC_LINKED("UK PSC Sanction-Linked"),
+
+    /**
+     * Poland Ministry of Finance (GIIF) national list of special restrictive measures under art.
+     * 118(1)(2) of the AML/CFT Act.
+     */
+    PL_GIIF("PL GIIF Restrictive Measures");
 
     private final String displayName;
 
