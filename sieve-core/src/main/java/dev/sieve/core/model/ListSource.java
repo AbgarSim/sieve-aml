@@ -181,7 +181,10 @@ public enum ListSource {
      * Brazil CEIS, the national register of companies and people barred from public contracts
      * (Comptroller General of the Union).
      */
-    BR_CEIS("BR CEIS");
+    BR_CEIS("BR CEIS"),
+
+    /** UK register of disqualified company directors (Companies House). */
+    UK_DISQUALIFIED_DIRECTORS("UK Disqualified Directors");
 
     private final String displayName;
 
