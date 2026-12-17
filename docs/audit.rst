@@ -172,7 +172,8 @@ The Vert.x server keeps the same trail in the same schema when ``SIEVE_DATABASE_
 ``SIEVE_AUDIT_TOKEN`` (closed with 403 while it is empty). ``SIEVE_AUDIT_RETENTION_DAYS`` removes
 older records once a day. Both servers may write to one database: the chain head is locked per
 append. Without ``SIEVE_DATABASE_URL`` the server stays in memory and the audit endpoints answer
-404. Replay, monitoring, alert decisions and quality reports are not on the Vert.x server yet.
+404. Alert decisions work there too (see *Handling alerts* below); replay, monitoring and quality
+reports are not on the Vert.x server yet.
 
 Ongoing monitoring of customers
 -------------------------------
@@ -301,6 +302,12 @@ Flyway V8) and each is also stored in the audit trail as kind ``DECISION`` (outc
 decision) or ``DECISION_REVIEW`` (outcome ``APPROVED`` or ``REJECTED``), with the customer's
 reference. Together with the screening it was taken on and that screening's dataset version, a
 decision can be explained end to end.
+
+**Vert.x server.** With ``SIEVE_DATABASE_URL`` set, the Vert.x server serves the same four
+endpoints behind ``SIEVE_AUDIT_TOKEN``, reads ``SIEVE_SECOND_REVIEW`` the same way, and marks
+the hits of name, batch and identifier screenings sent with ``X-Sieve-Reference``. Errors come
+back as ``{"error": "..."}`` with the same status codes. Both servers can share one database, so
+a decision taken on one applies to screenings on the other.
 
 Audit events in the library and Vert.x server
 ---------------------------------------------

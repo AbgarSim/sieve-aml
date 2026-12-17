@@ -1,4 +1,4 @@
-package dev.sieve.server.decision;
+package dev.sieve.store.decision;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;

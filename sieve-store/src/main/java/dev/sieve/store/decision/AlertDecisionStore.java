@@ -1,4 +1,4 @@
-package dev.sieve.server.decision;
+package dev.sieve.store.decision;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;

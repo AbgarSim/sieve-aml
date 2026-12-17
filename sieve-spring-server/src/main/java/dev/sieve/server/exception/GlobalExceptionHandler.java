@@ -4,6 +4,7 @@ import dev.sieve.core.ConfigurationException;
 import dev.sieve.core.ListIngestionException;
 import dev.sieve.core.ScreeningException;
 import dev.sieve.core.SieveException;
+import dev.sieve.store.StoreRequestException;
 import java.net.URI;
 import java.util.Locale;
 import org.slf4j.Logger;
@@ -68,8 +69,23 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(ResponseStatusException.class)
     public ProblemDetail handleResponseStatus(ResponseStatusException ex) {
-        HttpStatus status = HttpStatus.resolve(ex.getStatusCode().value());
-        ProblemDetail problem = ProblemDetail.forStatus(ex.getStatusCode());
+        return problem(ex.getStatusCode().value(), ex.getReason());
+    }
+
+    /**
+     * Handles requests the shared stores refuse, such as a decision on an unknown screening.
+     *
+     * @param ex the refusal, carrying its HTTP status
+     * @return a problem detail with that status
+     */
+    @ExceptionHandler(StoreRequestException.class)
+    public ProblemDetail handleStoreRequest(StoreRequestException ex) {
+        return problem(ex.status(), ex.getMessage());
+    }
+
+    private static ProblemDetail problem(int code, String detail) {
+        HttpStatus status = HttpStatus.resolve(code);
+        ProblemDetail problem = ProblemDetail.forStatus(code);
         problem.setType(
                 URI.create(
                         SIEVE_ERROR_TYPE
@@ -80,7 +96,7 @@ public class GlobalExceptionHandler {
                                                 .toLowerCase(Locale.ROOT)
                                                 .replace('_', '-'))));
         problem.setTitle(status == null ? "Error" : status.getReasonPhrase());
-        problem.setDetail(ex.getReason());
+        problem.setDetail(detail);
         return problem;
     }
 

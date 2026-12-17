@@ -40,6 +40,7 @@ import dev.sieve.server.handler.AddressScreeningHandler;
 import dev.sieve.server.handler.AdverseMediaHandler;
 import dev.sieve.server.handler.AuditHandler;
 import dev.sieve.server.handler.DatasetHandler;
+import dev.sieve.server.handler.DecisionHandler;
 import dev.sieve.server.handler.HealthHandler;
 import dev.sieve.server.handler.ListHandler;
 import dev.sieve.server.handler.PublicFunctionHandler;
@@ -49,6 +50,8 @@ import dev.sieve.server.handler.ScreeningHandler;
 import dev.sieve.store.StoreDatabase;
 import dev.sieve.store.audit.AuditRecorder;
 import dev.sieve.store.audit.AuditTrail;
+import dev.sieve.store.decision.AlertDecisionStore;
+import dev.sieve.store.decision.AlertDecisions;
 import io.vertx.core.Vertx;
 import io.vertx.core.VertxOptions;
 import io.vertx.core.http.HttpServer;
@@ -156,6 +159,8 @@ public final class SieveServer {
         StoreDatabase database = database();
         AuditTrail auditTrail = null;
         AuditRecorder auditRecorder = null;
+        AlertDecisionStore decisionStore = null;
+        AlertDecisions alertDecisions = null;
         if (database != null) {
             auditTrail = new AuditTrail(database.jdbc(), database.transactions());
             auditRecorder =
@@ -167,14 +172,30 @@ public final class SieveServer {
                             SieveServer.class.getPackage().getImplementationVersion(),
                             orchestrator.datasetVersions().orElse(null));
             scheduleAuditRetention(auditTrail);
+            decisionStore = new AlertDecisionStore(database.jdbc());
+            alertDecisions =
+                    new AlertDecisions(
+                            decisionStore,
+                            auditTrail,
+                            auditRecorder,
+                            entityIndex,
+                            System.getenv("SIEVE_SECOND_REVIEW"),
+                            objectMapper);
         }
         ScreeningHandler screeningHandler =
                 new ScreeningHandler(matchEngine, entityIndex, objectMapper, config, auditEmitter)
                         .withResolution(entityResolution)
-                        .withAudit(auditRecorder);
+                        .withAudit(auditRecorder)
+                        .withDecisions(alertDecisions);
         AuditHandler auditHandler =
                 new AuditHandler(
                         Optional.ofNullable(auditTrail),
+                        System.getenv("SIEVE_AUDIT_TOKEN"),
+                        objectMapper);
+        DecisionHandler decisionHandler =
+                new DecisionHandler(
+                        Optional.ofNullable(alertDecisions),
+                        Optional.ofNullable(decisionStore),
                         System.getenv("SIEVE_AUDIT_TOKEN"),
                         objectMapper);
         AddressScreeningHandler addressScreeningHandler =
@@ -216,6 +237,10 @@ public final class SieveServer {
         router.get("/api/v1/audit/export").handler(auditHandler::handleExport);
         router.get("/api/v1/audit/verify").handler(auditHandler::handleVerify);
         router.get("/api/v1/audit/:id").handler(auditHandler::handleGet);
+        router.post("/api/v1/decisions").handler(decisionHandler::handleDecide);
+        router.get("/api/v1/decisions").handler(decisionHandler::handleList);
+        router.get("/api/v1/decisions/:id").handler(decisionHandler::handleGet);
+        router.post("/api/v1/decisions/:id/review").handler(decisionHandler::handleReview);
         router.get("/api/v1/datasets").handler(datasetHandler::handleDatasets);
         router.get("/api/v1/datasets/:number").handler(datasetHandler::handleDataset);
         router.get("/api/v1/changes").handler(datasetHandler::handleChanges);

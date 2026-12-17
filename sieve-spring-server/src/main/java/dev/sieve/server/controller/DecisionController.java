@@ -1,8 +1,8 @@
 package dev.sieve.server.controller;
 
-import dev.sieve.server.decision.AlertDecision;
-import dev.sieve.server.decision.AlertDecisionStore;
 import dev.sieve.server.decision.AlertDecisions;
+import dev.sieve.store.decision.AlertDecision;
+import dev.sieve.store.decision.AlertDecisionStore;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
