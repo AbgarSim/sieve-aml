@@ -45,6 +45,7 @@ import dev.sieve.server.handler.DatasetHandler;
 import dev.sieve.server.handler.DecisionHandler;
 import dev.sieve.server.handler.HealthHandler;
 import dev.sieve.server.handler.ListHandler;
+import dev.sieve.server.handler.MonitoringHandler;
 import dev.sieve.server.handler.PublicFunctionHandler;
 import dev.sieve.server.handler.ResolutionHandler;
 import dev.sieve.server.handler.RiskHandler;
@@ -55,6 +56,9 @@ import dev.sieve.store.audit.AuditTrail;
 import dev.sieve.store.audit.ScreeningReplayer;
 import dev.sieve.store.decision.AlertDecisionStore;
 import dev.sieve.store.decision.AlertDecisions;
+import dev.sieve.store.monitoring.MonitoringStore;
+import dev.sieve.store.monitoring.MonitoringWebhook;
+import dev.sieve.store.monitoring.PortfolioMonitor;
 import dev.sieve.store.revision.EntityRevisionStore;
 import io.vertx.core.Vertx;
 import io.vertx.core.VertxOptions;
@@ -187,6 +191,9 @@ public final class SieveServer {
         AlertDecisionStore decisionStore = null;
         AlertDecisions alertDecisions = null;
         ScreeningReplayer replayer = null;
+        MonitoringStore monitoringStore = null;
+        PortfolioMonitor monitor = null;
+        String monitoringWebhook = System.getenv("SIEVE_MONITORING_WEBHOOK_URL");
         if (database != null) {
             auditTrail = new AuditTrail(database.jdbc(), database.transactions());
             auditRecorder =
@@ -226,6 +233,30 @@ public final class SieveServer {
                             entityIndex,
                             System.getenv("SIEVE_SECOND_REVIEW"),
                             objectMapper);
+            monitoringStore =
+                    new MonitoringStore(database.jdbc(), database.transactions(), objectMapper);
+            double defaultThreshold = config.defaultThreshold();
+            monitor =
+                    new PortfolioMonitor(
+                            monitoringStore,
+                            matchEngine,
+                            entityIndex,
+                            request ->
+                                    ScreeningHandler.nameRequest(
+                                            request,
+                                            request.get("threshold") instanceof Number n
+                                                    ? n.doubleValue()
+                                                    : defaultThreshold),
+                            config.maxResults(),
+                            envFlag("SIEVE_MONITORING_ENABLED", true),
+                            auditRecorder,
+                            orchestrator,
+                            monitoringWebhook == null || monitoringWebhook.isBlank()
+                                    ? null
+                                    : new MonitoringWebhook(
+                                            URI.create(monitoringWebhook.strip()), objectMapper),
+                            alertDecisions);
+            orchestrator.onDatasetVersion(monitor::onDatasetVersion);
         }
         ScreeningHandler screeningHandler =
                 new ScreeningHandler(matchEngine, entityIndex, objectMapper, config, auditEmitter)
@@ -242,6 +273,13 @@ public final class SieveServer {
                 new DecisionHandler(
                         Optional.ofNullable(alertDecisions),
                         Optional.ofNullable(decisionStore),
+                        System.getenv("SIEVE_AUDIT_TOKEN"),
+                        objectMapper);
+        MonitoringHandler monitoringHandler =
+                new MonitoringHandler(
+                        Optional.ofNullable(monitor),
+                        Optional.ofNullable(monitoringStore),
+                        monitoringWebhook != null && !monitoringWebhook.isBlank(),
                         System.getenv("SIEVE_AUDIT_TOKEN"),
                         objectMapper);
         AddressScreeningHandler addressScreeningHandler =
@@ -284,6 +322,14 @@ public final class SieveServer {
         router.get("/api/v1/audit/verify").handler(auditHandler::handleVerify);
         router.get("/api/v1/audit/:id").handler(auditHandler::handleGet);
         router.post("/api/v1/audit/:id/replay").handler(auditHandler::handleReplay);
+        router.get("/api/v1/monitoring/customers").handler(monitoringHandler::handleList);
+        router.put("/api/v1/monitoring/customers/:reference").handler(monitoringHandler::handlePut);
+        router.get("/api/v1/monitoring/customers/:reference").handler(monitoringHandler::handleGet);
+        router.delete("/api/v1/monitoring/customers/:reference")
+                .handler(monitoringHandler::handleDelete);
+        router.get("/api/v1/monitoring/events").handler(monitoringHandler::handleEvents);
+        router.post("/api/v1/monitoring/run").handler(monitoringHandler::handleRun);
+        router.get("/api/v1/monitoring/status").handler(monitoringHandler::handleStatus);
         router.post("/api/v1/decisions").handler(decisionHandler::handleDecide);
         router.get("/api/v1/decisions").handler(decisionHandler::handleList);
         router.get("/api/v1/decisions/:id").handler(decisionHandler::handleGet);

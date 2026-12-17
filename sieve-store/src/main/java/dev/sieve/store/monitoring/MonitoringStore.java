@@ -1,8 +1,8 @@
-package dev.sieve.server.monitoring;
+package dev.sieve.store.monitoring;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import dev.sieve.server.dto.ScreeningRequestDto;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
@@ -10,6 +10,7 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -28,6 +29,8 @@ public class MonitoringStore {
     private static final String EVENT_COLUMNS =
             "id, at, run_id, cause, reference, change, list_source, entity_id, name, score,"
                     + " previous_score, dataset_version, audit_id, cleared";
+
+    private static final TypeReference<Map<String, Object>> REQUEST = new TypeReference<>() {};
 
     private final JdbcTemplate jdbc;
     private final TransactionTemplate transactions;
@@ -64,7 +67,7 @@ public class MonitoringStore {
      */
     record Screened(
             String reference,
-            ScreeningRequestDto request,
+            Map<String, Object> request,
             String actor,
             List<HitChanges.Found> found,
             Instant at,
@@ -182,7 +185,7 @@ public class MonitoringStore {
                                                 + " name = EXCLUDED.name,"
                                                 + " request = EXCLUDED.request",
                                         s.reference(),
-                                        s.request().name(),
+                                        String.valueOf(s.request().get("name")),
                                         json(s.request()),
                                         at,
                                         s.actor(),
@@ -318,9 +321,9 @@ public class MonitoringStore {
     }
 
     private MonitoredCustomer customer(ResultSet rs) throws SQLException {
-        ScreeningRequestDto request;
+        Map<String, Object> request;
         try {
-            request = objectMapper.readValue(rs.getString("request"), ScreeningRequestDto.class);
+            request = objectMapper.readValue(rs.getString("request"), REQUEST);
         } catch (JsonProcessingException e) {
             throw new IllegalStateException(
                     "Stored monitoring request cannot be read: " + rs.getString("reference"), e);
@@ -358,7 +361,7 @@ public class MonitoringStore {
         return t == null ? null : t.toInstant();
     }
 
-    private String json(ScreeningRequestDto request) {
+    private String json(Map<String, Object> request) {
         try {
             return objectMapper.writeValueAsString(request);
         } catch (JsonProcessingException e) {
