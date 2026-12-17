@@ -74,8 +74,9 @@ public record ScreeningRequestDto(
         @Schema(
                         description =
                                 "Risk topics to keep: SANCTION, SANCTION_LINKED, EXPORT_CONTROL,"
-                                        + " DEBARMENT, PEP, RCA, CRIME, WANTED, STATE_OWNED (or"
-                                        + " their codes such as role.pep). Empty for every topic",
+                                        + " DEBARMENT, PEP, RCA, CRIME, WANTED, STATE_OWNED,"
+                                        + " REGULATORY (or their codes such as role.pep). Empty"
+                                        + " for every topic",
                         example = "[\"SANCTION\"]",
                         nullable = true)
                 Set<String> topics) {

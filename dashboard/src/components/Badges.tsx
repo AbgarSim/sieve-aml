@@ -15,7 +15,7 @@ export const Badge = ({ children, variant, cc }: { children: ReactNode; variant?
   <span className={'badge' + (variant ? ' ' + variant : '')}>{cc && <Flag cc={cc} />}{children}</span>
 );
 const TOPIC_TONE: Record<string, string> = {
-  SANCTION: 'red', SANCTION_LINKED: 'red', CRIME: 'red', WANTED: 'violet', EXPORT_CONTROL: 'amber', DEBARMENT: 'amber', PEP: 'blue', RCA: 'blue', STATE_OWNED: 'blue',
+  SANCTION: 'red', SANCTION_LINKED: 'red', CRIME: 'red', WANTED: 'violet', EXPORT_CONTROL: 'amber', DEBARMENT: 'amber', PEP: 'blue', RCA: 'blue', STATE_OWNED: 'blue', REGULATORY: 'amber',
 };
 /** A risk topic, coloured by kind: red for sanctions and crime, violet for wanted, amber for trade and procurement bans, blue for public roles and state ownership. */
 export const TopicBadge = ({ topic }: { topic: string }) => <span className={'badge tp ' + (TOPIC_TONE[topic] ?? '')} title={TOPIC_HINT[topic]}>{topicLabel(topic)}</span>;

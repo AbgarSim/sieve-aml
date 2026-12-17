@@ -226,7 +226,13 @@ public enum ListSource {
      * Brazil Federal Court of Accounts (TCU) list of people barred from positions of trust in the
      * federal administration.
      */
-    BR_TCU_INABILITADOS("BR TCU Inabilitados");
+    BR_TCU_INABILITADOS("BR TCU Inabilitados"),
+
+    /**
+     * European Securities and Markets Authority (ESMA) register of sanctions imposed by national
+     * financial regulators.
+     */
+    EU_ESMA_SANCTIONS("EU ESMA Sanctions");
 
     private final String displayName;
 

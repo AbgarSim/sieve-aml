@@ -460,6 +460,13 @@ public final class SourceCatalog {
                 "BR",
                 Format.CSV,
                 "https://certidoes.apps.tcu.gov.br/lista-inabilitados");
+        put(
+                map,
+                ListSource.EU_ESMA_SANCTIONS,
+                "European Securities and Markets Authority (ESMA)",
+                "EU",
+                Format.JSON,
+                "https://registers.esma.europa.eu/publication/searchRegister?core=esma_registers_sanctions");
         return Collections.unmodifiableMap(map);
     }
 
@@ -609,6 +616,7 @@ public final class SourceCatalog {
             case BR_CNEP -> unclear();
             case BR_TCU_INIDONEOS -> unclear();
             case BR_TCU_INABILITADOS -> unclear();
+            case EU_ESMA_SANCTIONS -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -904,6 +912,12 @@ public final class SourceCatalog {
                             + " position of trust (cargo em comissão or função de confiança) in the federal "
                             + "administration (Lei 8.443/1992, art. 60), with CPF, town, case and ruling "
                             + "numbers and the date the bar ends. Only bars still in force are kept.";
+            case EU_ESMA_SANCTIONS ->
+                    "Administrative and criminal sanctions that EU and EEA financial regulators "
+                            + "have imposed under MiFID II, UCITS, EMIR, MAR and related laws and reported to"
+                            + " ESMA: fines, public statements and licence withdrawals, with the authority, "
+                            + "the date and the decision text. Sanctions of one firm are joined into one "
+                            + "record.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "
