@@ -33,6 +33,8 @@ import dev.sieve.server.dto.ScreeningRequestDto;
 import dev.sieve.server.dto.WalletScreeningRequestDto;
 import dev.sieve.server.mapper.ScreeningMapper;
 import dev.sieve.server.persistence.EntityRevisionStore;
+import dev.sieve.store.audit.AuditEntry;
+import dev.sieve.store.audit.AuditRecord;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;

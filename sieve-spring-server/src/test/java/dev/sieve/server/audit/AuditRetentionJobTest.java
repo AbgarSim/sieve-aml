@@ -8,6 +8,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import dev.sieve.server.config.SieveProperties;
+import dev.sieve.store.audit.AuditTrail;
 import java.time.Instant;
 import org.junit.jupiter.api.Test;
 

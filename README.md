@@ -244,6 +244,7 @@ sieve/
 ├── sieve-ingest/            # List fetchers and parsers
 ├── sieve-match/             # Matching engines, evidence scoring, onboarding rules
 ├── sieve-risk/              # Behavioural risk scoring of transactions
+├── sieve-store/             # PostgreSQL schema and stores (audit trail) shared by both servers
 ├── sieve-server/            # High-performance Vert.x REST API
 ├── sieve-spring-server/     # Spring Boot REST API (PostgreSQL, audit trail, Swagger, scheduling)
 ├── sieve-cli/               # Command-line interface

@@ -1,10 +1,10 @@
-package dev.sieve.server.audit;
+package dev.sieve.store.audit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
-import dev.sieve.server.audit.AuditTrail.AuditFilter;
+import dev.sieve.store.audit.AuditTrail.AuditFilter;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;

@@ -4,7 +4,7 @@ import dev.sieve.address.AddressMatchService;
 import dev.sieve.address.AddressMatchService.AddressMatchResult;
 import dev.sieve.core.index.EntityIndex;
 import dev.sieve.server.audit.ScreeningAuditRecorder;
-import dev.sieve.server.audit.ScreeningAuditRecorder.Caller;
+import dev.sieve.store.audit.AuditRecorder.Caller;
 import dev.sieve.server.config.SieveProperties;
 import dev.sieve.server.dto.AddressDto;
 import dev.sieve.server.dto.AddressMatchResultDto;
