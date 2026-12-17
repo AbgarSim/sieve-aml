@@ -15,6 +15,7 @@ import { normalize } from '../lib/jw';
 import { useToast } from '../lib/useToast';
 import { entityPath } from './Search';
 import { AssociationGraph } from '../components/AssociationGraph';
+import { companyPage, loadOwners, type RawOwners } from '../data/owners';
 import { NewsThumb } from '../components/NewsThumb';
 import { loadNews, type NewsArticle } from '../data/news';
 import { walletFormat } from '../data/wallet';
@@ -142,6 +143,12 @@ function Profile({ ix, entry, recs, toast }: { ix: Index; entry: Entry; recs: Re
     loadNews().then(n => live && setNews({ days: n.days, records: n.records ?? {} }), () => {});
     return () => { live = false; };
   }, []);
+  const [ownerFile, setOwnerFile] = useState<RawOwners['records']>({});
+  useEffect(() => {
+    let live = true;
+    loadOwners().then(o => live && setOwnerFile(o.records ?? {}), () => {});
+    return () => { live = false; };
+  }, []);
   // Which lists' records are expanded: a lone record is open, several start collapsed to one line each
   const [open, setOpen] = useState<Set<number>>(() => new Set(recs.length === 1 ? [1] : []));
   const toggle = (n: number) => setOpen(s => { const t = new Set(s); t.has(n) ? t.delete(n) : t.add(n); return t; });
@@ -182,6 +189,8 @@ function Profile({ ix, entry, recs, toast }: { ix: Index; entry: Entry; recs: Re
   const rels = [...relMap.values()];
   // The photo of the record that was opened comes first, then the other lists' photos
   const images = collect<RawImage>([here, ...recs.filter(x => x !== here)], r => r.images, i => i.url);
+  // The UK company register's owners, from the first of the entity's records that has them
+  const owned = recs.map(x => ownerFile?.[`${x.r.listSource}/${x.r.id}`]).find(Boolean);
   const mentions = collect<NewsArticle>(recs, r => news.records[`${r.listSource}/${r.id}`], a => a.url).sort((a, b) => b.v.seenAt.localeCompare(a.v.seenAt));
   const pages = collect<RawLink>(recs, r => r.links, l => l.url).sort((a, b) => (a.v.date ?? '').localeCompare(b.v.date ?? ''));
   const pageGroups = LINK_KINDS.map(([k, label]) => [label, pages.filter(p => p.v.kind === k)] as const).filter(g => g[1].length);
@@ -328,6 +337,28 @@ function Profile({ ix, entry, recs, toast }: { ix: Index; entry: Entry; recs: Re
             </div>
           )}
 
+          {owned && owned.owners.length > 0 && (
+            <div className="card" id="e-owners">
+              <div className="card-h"><h3>Owners in the UK company register</h3><span className="xs muted">company <a href={companyPage(owned.company)} target="_blank" rel="noopener noreferrer" className="num">{owned.company}</a> · people with significant control</span></div>
+              <div style={{ overflowX: 'auto' }}>
+                <table className="tbl lst">
+                  <thead><tr><th>Owner</th><th>Control</th><th>Country</th><th>Since</th></tr></thead>
+                  <tbody>{owned.owners.map(o => {
+                    const listed = o.l ? ix.byKey.get(o.l) : undefined;
+                    return (
+                      <tr key={o.id}>
+                        <td>{listed ? entityLink(listed, o.l!) : o.k === 'protected' ? <span className="muted">Details withheld by Companies House</span> : <>{o.n}<div className="xs muted">{o.k === 'person' ? 'Person' : o.k === 'company' ? 'Company' : 'Government or other body'} · not on any list</div></>}</td>
+                        <td className="small">{o.k === 'protected' ? <span className="muted">—</span> : o.ctl}</td>
+                        <td className="small">{o.c ?? <span className="muted">—</span>}</td>
+                        <td className="small num" style={{ whiteSpace: 'nowrap' }}>{o.since ?? <span className="muted">—</span>}</td>
+                      </tr>);
+                  })}</tbody>
+                </table>
+              </div>
+              <p className="xs muted" style={{ margin: '8px 16px 12px' }}>Contains information from the Companies House register. An owner who is not on a list is shown here only and is never a screening match. Birth dates, nationalities and addresses are not published.</p>
+            </div>
+          )}
+
           <div id="e-graph"><AssociationGraph entry={entry} ix={ix} /></div>
 
           <section id="e-sources">
@@ -347,6 +378,7 @@ function Profile({ ix, entry, recs, toast }: { ix: Index; entry: Entry; recs: Re
                 [pageGroups.length > 0, 'e-pages', 'Sources and articles'],
                 [mentions.length > 0, 'e-news', `News mentions · ${mentions.length}`],
                 [rels.length > 0, 'e-relations', `Relations · ${rels.length}`],
+                [!!owned?.owners.length, 'e-owners', `Owners · ${owned?.owners.length ?? 0}`],
                 [true, 'e-graph', 'Associations'],
                 [true, 'e-sources', `Data sources · ${recs.length}`],
               ] as [boolean, string, string][]).filter(x => x[0]).map(([, id, l]) => <button key={id} onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })}>{l}</button>)}

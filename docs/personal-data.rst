@@ -30,9 +30,13 @@ What is held
 * **UK company owners.** The UK PSC Sanction-Linked source reads the Companies House register
   of people with significant control, which names the living people who own or control UK
   companies, with their month and year of birth, nationality and address. Sieve uses those
-  details only to recognise the parties that are already on a sanctions list, and keeps nothing
-  about anyone else: what it stores is the controlled company and a link to the listed party's
-  own record.
+  details only to recognise the parties that are already on a sanctions list. For a UK company
+  that is itself on a list, it also keeps the owners the register names, so that the company's
+  page shows who stands behind it: the name, whether the owner is a person or a company, the
+  country of residence or registration, how the owner controls the company and since when.
+  Birth dates, nationalities and addresses are not kept. An owner who is not on a list is never a
+  record of their own, so screening and search never return them. About anyone else in the
+  register Sieve keeps nothing.
 
 Where it goes
 -------------
@@ -80,6 +84,9 @@ Anyone may ask whether Sieve holds data about them, ask for it to be corrected, 
 ask for it to be erased. Write to **privacy@sieveaml.org** and say which record you mean (a
 Wikidata item or the name and office is enough). We answer within one month.
 
+* An owner shown on a listed UK company's page is removed the same way, under the list
+  ``UK_PSC_LINKED`` and the id the page gives for the entry (``psc-`` followed by the register's
+  own id). Correct the register itself through Companies House.
 * A PEP or RCA record that is not also an official listing is removed when the request is
   upheld. It is added to ``removals.tsv`` in ``sieve-ingest``
   (``dev/sieve/ingest/privacy/removals.tsv``) with the list, the record id, the date and a
