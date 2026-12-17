@@ -1,5 +1,6 @@
 package dev.sieve.server;
 
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
@@ -20,6 +21,7 @@ import dev.sieve.ingest.IngestionReport;
 import dev.sieve.ingest.ListProvider;
 import dev.sieve.ingest.ProviderRegistry;
 import dev.sieve.ingest.dataset.DatasetApi;
+import dev.sieve.ingest.dataset.DatasetVersion;
 import dev.sieve.ingest.dataset.DatasetVersions;
 import dev.sieve.ingest.media.GdeltAdverseMediaSearch;
 import dev.sieve.ingest.media.GdeltGkgFeed;
@@ -50,8 +52,10 @@ import dev.sieve.server.handler.ScreeningHandler;
 import dev.sieve.store.StoreDatabase;
 import dev.sieve.store.audit.AuditRecorder;
 import dev.sieve.store.audit.AuditTrail;
+import dev.sieve.store.audit.ScreeningReplayer;
 import dev.sieve.store.decision.AlertDecisionStore;
 import dev.sieve.store.decision.AlertDecisions;
+import dev.sieve.store.revision.EntityRevisionStore;
 import io.vertx.core.Vertx;
 import io.vertx.core.VertxOptions;
 import io.vertx.core.http.HttpServer;
@@ -120,6 +124,18 @@ public final class SieveServer {
         List<ListProvider> providers = createProviders(config);
         IngestionOrchestrator orchestrator = operations(new IngestionOrchestrator(providers));
 
+        // Optional PostgreSQL: the audit trail and the other compliance records
+        StoreDatabase database = database();
+        // Keep the records of every dataset version so past screenings can be re-run
+        EntityRevisionStore revisions =
+                database == null
+                        ? null
+                        : new EntityRevisionStore(
+                                database.jdbc(), database.transactions(), objectMapper);
+        if (revisions != null) {
+            orchestrator.onDatasetVersion(revisions::recordOrSeed);
+        }
+
         // Initial ingestion on a background thread
         Thread.ofVirtual()
                 .name("startup-ingest")
@@ -132,6 +148,17 @@ public final class SieveServer {
                                         "Ingestion complete [entities={}, duration={}ms]",
                                         report.totalEntitiesLoaded(),
                                         report.totalDuration().toMillis());
+                                if (revisions != null) {
+                                    // No new version when the lists did not change since the
+                                    // last start: history still has to begin somewhere
+                                    revisions.seedIfEmpty(
+                                            entityIndex.all(),
+                                            orchestrator
+                                                    .datasetVersions()
+                                                    .flatMap(DatasetVersions::current)
+                                                    .map(DatasetVersion::number)
+                                                    .orElse(0L));
+                                }
                             } catch (Exception e) {
                                 log.error("Startup ingestion failed", e);
                             }
@@ -155,12 +182,11 @@ public final class SieveServer {
 
         // Register handlers
         ScreeningAuditEmitter auditEmitter = ScreeningAuditEmitter.logging();
-        // Optional PostgreSQL: the audit trail and the other compliance records
-        StoreDatabase database = database();
         AuditTrail auditTrail = null;
         AuditRecorder auditRecorder = null;
         AlertDecisionStore decisionStore = null;
         AlertDecisions alertDecisions = null;
+        ScreeningReplayer replayer = null;
         if (database != null) {
             auditTrail = new AuditTrail(database.jdbc(), database.transactions());
             auditRecorder =
@@ -172,6 +198,25 @@ public final class SieveServer {
                             SieveServer.class.getPackage().getImplementationVersion(),
                             orchestrator.datasetVersions().orElse(null));
             scheduleAuditRetention(auditTrail);
+            String resolutionFile = System.getenv("SIEVE_RESOLUTION_DECISIONS");
+            ObjectMapper requests = objectMapper;
+            replayer =
+                    new ScreeningReplayer(
+                            revisions,
+                            (request, threshold) ->
+                                    ScreeningHandler.nameRequest(
+                                            requests.readValue(
+                                                    request,
+                                                    new TypeReference<Map<String, Object>>() {}),
+                                            threshold),
+                            SieveServer::createMatchEngine,
+                            resolutionFile == null || resolutionFile.isBlank()
+                                    ? null
+                                    : Path.of(resolutionFile),
+                            config.maxResults(),
+                            auditRecorder,
+                            objectMapper,
+                            addressMatchService);
             decisionStore = new AlertDecisionStore(database.jdbc());
             alertDecisions =
                     new AlertDecisions(
@@ -189,9 +234,10 @@ public final class SieveServer {
                         .withDecisions(alertDecisions);
         AuditHandler auditHandler =
                 new AuditHandler(
-                        Optional.ofNullable(auditTrail),
-                        System.getenv("SIEVE_AUDIT_TOKEN"),
-                        objectMapper);
+                                Optional.ofNullable(auditTrail),
+                                System.getenv("SIEVE_AUDIT_TOKEN"),
+                                objectMapper)
+                        .withReplay(replayer);
         DecisionHandler decisionHandler =
                 new DecisionHandler(
                         Optional.ofNullable(alertDecisions),
@@ -237,6 +283,7 @@ public final class SieveServer {
         router.get("/api/v1/audit/export").handler(auditHandler::handleExport);
         router.get("/api/v1/audit/verify").handler(auditHandler::handleVerify);
         router.get("/api/v1/audit/:id").handler(auditHandler::handleGet);
+        router.post("/api/v1/audit/:id/replay").handler(auditHandler::handleReplay);
         router.post("/api/v1/decisions").handler(decisionHandler::handleDecide);
         router.get("/api/v1/decisions").handler(decisionHandler::handleList);
         router.get("/api/v1/decisions/:id").handler(decisionHandler::handleGet);
