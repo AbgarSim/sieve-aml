@@ -38,6 +38,7 @@ import dev.sieve.ingest.lt.LtEntryBanProvider;
 import dev.sieve.ingest.lv.LvFiuProvider;
 import dev.sieve.ingest.mc.McFundFreezingProvider;
 import dev.sieve.ingest.md.MdTerrorProvider;
+import dev.sieve.ingest.ng.NgNigsacProvider;
 import dev.sieve.ingest.nl.NlTerrorismProvider;
 import dev.sieve.ingest.nz.NzDesignatedTerroristsProvider;
 import dev.sieve.ingest.nz.NzRussiaProvider;
@@ -807,5 +808,15 @@ class ProviderIntegrationTest {
         log.info("KE FRC: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(5);
         assertCommonInvariants(entities, ListSource.KE_FRC);
+    }
+
+    @Test
+    void ngNigsac_shouldFetchAndParseEntities() throws Exception {
+        var provider = new NgNigsacProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("NG NIGSAC: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(20);
+        assertCommonInvariants(entities, ListSource.NG_NIGSAC);
     }
 }
