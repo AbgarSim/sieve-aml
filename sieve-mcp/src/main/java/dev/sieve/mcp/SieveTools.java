@@ -52,6 +52,13 @@ final class SieveTools {
                     + " candidate is the same party; compare the evidence and cite the list and the"
                     + " snapshot date.";
 
+    private static final String QUICK_NOTE =
+            "Sieve has just started and is still building its full matching indexes, so this"
+                    + " answer comes from a quick scan of every record's names (written order and"
+                    + " word order ignored). It does not yet transliterate other scripts, match"
+                    + " phonetic spellings or weigh date of birth, country and identifiers. Screen"
+                    + " again in a minute for the full result.";
+
     private final SieveData data;
     private final ObjectMapper mapper;
 
@@ -69,11 +76,13 @@ final class SieveTools {
         double threshold = args.number("threshold", DEFAULT_THRESHOLD, 0.5, 1.0);
         int limit = args.integer("limit", 10, 1, 50);
         ScreeningRequest request = request(name, args, threshold, sources(args.list("lists")));
-        List<MatchResult> results = snapshot.screen(request);
+        Snapshot.Screening screening = snapshot.screening(request);
+        List<MatchResult> results = screening.results();
 
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("data", dataInfo(snapshot));
         out.put("query", query(name, args));
+        out.put("matching", screening.quick() ? "quick" : "full");
         out.put("threshold", threshold);
         out.put("nameOnly", request.criteria().isEmpty());
         out.put("candidatesFound", results.size());
@@ -91,6 +100,9 @@ final class SieveTools {
                                         + " covers only the lists in Sieve's published data on"
                                         + " the snapshot date."
                                 : CANDIDATE_NOTE);
+        if (screening.quick()) {
+            out.put("note", QUICK_NOTE + " " + out.get("note"));
+        }
         return out;
     }
 
@@ -115,6 +127,7 @@ final class SieveTools {
 
         List<Map<String, Object>> rows = new ArrayList<>();
         int withCandidates = 0;
+        boolean quick = false;
         for (int i = 0; i < items.size(); i++) {
             Args item = new Args(items.get(i));
             Map<String, Object> row = new LinkedHashMap<>();
@@ -122,7 +135,9 @@ final class SieveTools {
             try {
                 String name = item.required("name");
                 ScreeningRequest request = request(name, item, threshold, sources);
-                List<MatchResult> results = snapshot.screen(request);
+                Snapshot.Screening screening = snapshot.screening(request);
+                List<MatchResult> results = screening.results();
+                quick |= screening.quick();
                 row.put("name", name);
                 row.put("nameOnly", request.criteria().isEmpty());
                 row.put("candidatesFound", results.size());
@@ -145,8 +160,9 @@ final class SieveTools {
         out.put("threshold", threshold);
         out.put("screened", items.size());
         out.put("withCandidates", withCandidates);
+        out.put("matching", quick ? "quick" : "full");
         out.put("results", rows);
-        out.put("note", CANDIDATE_NOTE);
+        out.put("note", quick ? QUICK_NOTE + " " + CANDIDATE_NOTE : CANDIDATE_NOTE);
         return out;
     }
 
