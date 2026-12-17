@@ -54,7 +54,7 @@ Check that it starts (it prints its options to standard error):
 java -jar sieve-mcp/target/sieve-mcp.jar --help
 ```
 
-The first start downloads the search index. Lookups (sources, records, changes, enforcement) answer as soon as it is read; screening needs the matching indexes, which take a few more seconds to build, and a screening that arrives before then waits up to 5 seconds and otherwise answers that Sieve is still indexing, so the client can ask again. After that the copy in `~/.cache/sieve-mcp` is used and checked for a newer version every 6 hours. If the site can't be reached, the server keeps working with its last copy.
+The first start downloads the search index. Lookups (sources, records, changes, enforcement) answer as soon as it is read; screening uses the full matching indexes, which take a few more seconds to build (longer on a small machine). A screening that arrives before then waits up to 2 seconds and otherwise answers at once from a quick scan of every record's names, marked `"matching": "quick"` with a note; the quick scan ignores word order and accents but does not transliterate other scripts, match phonetic spellings or weigh date of birth, country and identifiers, so screen again once the indexes are built for the full result. After that the copy in `~/.cache/sieve-mcp` is used and checked for a newer version every 6 hours. If the site can't be reached, the server keeps working with its last copy.
 
 Replace `/path/to/sieve-mcp.jar` below with the jar's full path. On Windows, write it as `C:\\tools\\sieve-mcp.jar` in JSON.
 

@@ -73,10 +73,10 @@ final class Snapshot {
     private static final int SHARD_CACHE = 64;
 
     /**
-     * How long a screening waits for the indexes right after start-up before answering that they
-     * are still being built. Clients and directories time a call out after 10 to 60 seconds.
+     * How long a screening waits for the indexes right after start-up before it answers with the
+     * {@link QuickScan} instead. Clients and directories time a call out after 10 to 60 seconds.
      */
-    static final long SCREEN_WAIT_MILLIS = 5_000;
+    static final long SCREEN_WAIT_MILLIS = 2_000;
 
     private final DataSource data;
     private final ObjectMapper mapper;
@@ -203,7 +203,9 @@ final class Snapshot {
                     entries.size(),
                     (System.nanoTime() - start) / 1_000_000);
             ready.complete(null);
-        } catch (RuntimeException e) {
+        } catch (RuntimeException | Error e) {
+            // An OutOfMemoryError on a small machine must not leave screening waiting forever:
+            // once the build has failed, screening keeps answering with the quick scan.
             log.error("Matching indexes could not be built [error={}]", e.toString());
             ready.completeExceptionally(e);
         }
@@ -274,8 +276,46 @@ final class Snapshot {
      * @return matches, best first
      */
     List<MatchResult> screen(ScreeningRequest request) {
-        awaitReady(SCREEN_WAIT_MILLIS);
-        return engine.screen(request, index);
+        return screening(request).results();
+    }
+
+    /**
+     * Screens a name with the full engines, or with the {@link QuickScan} while their indexes are
+     * still being built (or could not be built), so a call right after start-up still answers.
+     *
+     * @param request the screening request
+     * @return the matches, best first, and whether the quick scan produced them
+     */
+    Screening screening(ScreeningRequest request) {
+        if (indexesReady(SCREEN_WAIT_MILLIS)) {
+            return new Screening(engine.screen(request, index), false);
+        }
+        return new Screening(QuickScan.screen(request, index.all()), true);
+    }
+
+    /**
+     * The result of a screening.
+     *
+     * @param results matches, best first
+     * @param quick whether the quick scan produced them because the full indexes were not ready
+     */
+    record Screening(List<MatchResult> results, boolean quick) {}
+
+    /** Screens with the {@link QuickScan} alone, whatever the state of the full indexes. */
+    List<MatchResult> quickScreen(ScreeningRequest request) {
+        return QuickScan.screen(request, index.all());
+    }
+
+    private boolean indexesReady(long timeoutMillis) {
+        try {
+            ready.get(timeoutMillis, TimeUnit.MILLISECONDS);
+            return true;
+        } catch (TimeoutException | ExecutionException e) {
+            return false;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return false;
+        }
     }
 
     /**
