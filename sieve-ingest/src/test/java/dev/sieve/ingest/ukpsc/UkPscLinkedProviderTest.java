@@ -103,6 +103,27 @@ class UkPscLinkedProviderTest {
     }
 
     @Test
+    void shouldGoOnWithoutAListThatFails() throws Exception {
+        UkPscLinkedProvider provider =
+                provider(
+                        PscTestData.register(),
+                        List.of(new Fixed(ListSource.UK_HMT), new Failing(ListSource.OFAC_SDN)));
+
+        // the company only the OFAC-listed company controls is missing; the rest are found
+        assertThat(provider.fetch())
+                .extracting(SanctionedEntity::id)
+                .containsExactlyInAnyOrder("ukpsc-11111111", "ukpsc-66666666", "ukpsc-77777777");
+    }
+
+    @Test
+    void shouldFailWhenEveryListFails() throws Exception {
+        UkPscLinkedProvider provider =
+                provider(PscTestData.register(), List.of(new Failing(ListSource.UK_HMT)));
+
+        assertThatThrownBy(provider::fetch).isInstanceOf(ListIngestionException.class);
+    }
+
+    @Test
     void shouldFailWhenNoCompanyIsFound() throws Exception {
         UkPscLinkedProvider provider =
                 provider(List.of(PscTestData.register().get(1), PscTestData.register().get(2)));
@@ -114,8 +135,14 @@ class UkPscLinkedProviderTest {
         return entities.stream().filter(e -> e.id().equals(id)).findFirst().orElseThrow();
     }
 
-    @SuppressWarnings("unchecked")
     private static UkPscLinkedProvider provider(List<String> register) throws Exception {
+        return provider(
+                register, List.of(new Fixed(ListSource.UK_HMT), new Fixed(ListSource.OFAC_SDN)));
+    }
+
+    @SuppressWarnings("unchecked")
+    private static UkPscLinkedProvider provider(List<String> register, List<ListProvider> lists)
+            throws Exception {
         byte[] pscZip =
                 zip("snapshot.txt", String.join("\n", register).getBytes(StandardCharsets.UTF_8));
         byte[] companyZip =
@@ -143,11 +170,25 @@ class UkPscLinkedProviderTest {
                             }
                             throw new AssertionError("unexpected request " + url);
                         });
-        return new UkPscLinkedProvider(
-                PSC_PAGE,
-                COMPANY_PAGE,
-                List.of(new Fixed(ListSource.UK_HMT), new Fixed(ListSource.OFAC_SDN)),
-                client);
+        return new UkPscLinkedProvider(PSC_PAGE, COMPANY_PAGE, lists, client);
+    }
+
+    /** A list whose fetch fails. */
+    private record Failing(ListSource source) implements ListProvider {
+        @Override
+        public ListMetadata metadata() {
+            return null;
+        }
+
+        @Override
+        public List<SanctionedEntity> fetch() throws ListIngestionException {
+            throw new ListIngestionException("down", source);
+        }
+
+        @Override
+        public boolean hasUpdates(ListMetadata previousMetadata) {
+            return false;
+        }
     }
 
     /** A list that returns the test parties of its own source. */
