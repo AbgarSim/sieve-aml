@@ -8,6 +8,7 @@ import dev.sieve.ingest.be.BeFodProvider;
 import dev.sieve.ingest.br.BrCeisProvider;
 import dev.sieve.ingest.br.BrCnepProvider;
 import dev.sieve.ingest.br.BrSlaveLabourProvider;
+import dev.sieve.ingest.br.BrTcuProvider;
 import dev.sieve.ingest.ca.CaListedTerroristsProvider;
 import dev.sieve.ingest.ca.CanadaConsolidatedProvider;
 import dev.sieve.ingest.ch.ChSecoProvider;
@@ -138,7 +139,8 @@ public final class ProviderRegistry {
                 new UsStateFtoProvider(),
                 new UsStateTelProvider(),
                 new JpMetiEndUserListProvider(),
-                new BrCnepProvider());
+                new BrCnepProvider(),
+                BrTcuProvider.inidoneos());
     }
 
     /** Environment variable holding the UA NSDC API key. */
