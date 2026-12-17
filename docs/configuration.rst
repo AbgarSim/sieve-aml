@@ -212,6 +212,10 @@ Further Vert.x settings, from the environment only; each matches a Spring server
    * - ``SIEVE_ONBOARDING_ALLOWED_ORIGINS``
      - ``https://sieveaml.org``
      - Comma-separated pages allowed to call the onboarding scan from a browser
+   * - ``SIEVE_COMPANIES_HOUSE_API_KEY``
+     - none
+     - Free Companies House API key. With it, an onboarding scan that gives ``ukCompanyNumber``
+       also screens the company's current owners from the UK register
 
 Spring Boot Auto-Configuration
 ------------------------------

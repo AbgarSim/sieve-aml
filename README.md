@@ -382,6 +382,12 @@ curl -X POST http://localhost:8080/api/v1/onboarding/screen \
        "wallets": ["0x098B716B8Aaf21512996dC57EB0615e2383E2f96"]}'
 curl http://localhost:8080/api/v1/onboarding/cases/<caseId>
 
+# With SIEVE_COMPANIES_HOUSE_API_KEY set, "ukCompanyNumber" adds the owners the UK register names
+# for the company and that the request does not declare, and screens them too
+curl -X POST http://localhost:8080/api/v1/onboarding/screen \
+  -H "Content-Type: application/json" \
+  -d '{"customer": {"type": "company", "name": "Acme Trading Ltd", "country": "GB"}, "ukCompanyNumber": "01234567"}'
+
 # Screening audit trail (Spring server): every screening stored, hash-chained; export it or check the chain
 curl "http://localhost:8080/api/v1/audit"
 curl http://localhost:8080/api/v1/audit/verify
