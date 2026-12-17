@@ -439,6 +439,13 @@ public final class SourceCatalog {
                 "JP",
                 Format.PDF,
                 "https://www.meti.go.jp/policy/anpo/law09-2.html");
+        put(
+                map,
+                ListSource.BR_CNEP,
+                "Comptroller General of the Union (CGU)",
+                "BR",
+                Format.CSV,
+                "https://portaldatransparencia.gov.br/sancoes/cnep");
         return Collections.unmodifiableMap(map);
     }
 
@@ -585,6 +592,7 @@ public final class SourceCatalog {
             case US_STATE_FTO -> usGovernment("U.S. Department of State");
             case US_STATE_TEL -> usGovernment("U.S. Department of State");
             case JP_METI_EUL -> unclear();
+            case BR_CNEP -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -865,6 +873,11 @@ public final class SourceCatalog {
                             + "destruction or conventional weapons: Japanese exporters must apply for a "
                             + "licence before shipping to them under catch-all controls. With country, other "
                             + "names and the type of concern.";
+            case BR_CNEP ->
+                    "Brazil's national register of companies, and the people behind them, punished "
+                            + "under the Clean Company Act (Lei 12.846/2013), for example with fines, with "
+                            + "the sanctioning body, the legal basis and the sanction dates. Only sanctions "
+                            + "still in force are kept.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "

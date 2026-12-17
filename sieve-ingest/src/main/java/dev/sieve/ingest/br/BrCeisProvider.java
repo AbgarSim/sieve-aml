@@ -51,9 +51,12 @@ import java.util.zip.ZipInputStream;
  * has passed are left out. Ids are {@code br-ceis-} followed by the CPF or CNPJ digits, or by the
  * sanction code when a row has neither.
  *
+ * <p>{@link BrCnepProvider} reads CNEP, the register of companies punished under the Clean Company
+ * Act, which the portal serves in the same layout.
+ *
  * @see <a href="https://portaldatransparencia.gov.br/download-de-dados/ceis">CEIS downloads</a>
  */
-public final class BrCeisProvider extends AbstractListProvider {
+public class BrCeisProvider extends AbstractListProvider {
 
     /** The portal path that serves a day's file when a date is appended. */
     public static final String DEFAULT_URL =
@@ -65,11 +68,41 @@ public final class BrCeisProvider extends AbstractListProvider {
     private static final ZoneId BRASILIA = ZoneId.of("America/Sao_Paulo");
 
     private final Clock clock;
+    private final String register;
 
     /** Creates a provider that reads the portal. */
     public BrCeisProvider() {
-        super(ListSource.BR_CEIS, URI.create(DEFAULT_URL), "*/*");
+        this(ListSource.BR_CEIS, URI.create(DEFAULT_URL));
+    }
+
+    /**
+     * Creates a provider for another register the portal serves in the CEIS layout.
+     *
+     * @param source the list the register is loaded as
+     * @param baseUri the path a date is appended to
+     */
+    protected BrCeisProvider(ListSource source, URI baseUri) {
+        super(source, baseUri, "*/*");
         this.clock = Clock.systemUTC();
+        this.register = registerName(source);
+    }
+
+    /**
+     * Creates a provider for another register with a custom HTTP client and clock (for testing).
+     *
+     * @param source the list the register is loaded as
+     * @param baseUri the path a date is appended to
+     * @param httpClient the HTTP client to use for requests
+     * @param clock the clock that gives today's date
+     */
+    protected BrCeisProvider(ListSource source, URI baseUri, HttpClient httpClient, Clock clock) {
+        super(source, baseUri, "*/*", httpClient, Duration.ofSeconds(120));
+        this.clock = clock;
+        this.register = registerName(source);
+    }
+
+    private static String registerName(ListSource source) {
+        return source == ListSource.BR_CNEP ? "CNEP" : "CEIS";
     }
 
     /**
@@ -80,8 +113,7 @@ public final class BrCeisProvider extends AbstractListProvider {
      * @param clock the clock that gives today's date
      */
     public BrCeisProvider(URI baseUri, HttpClient httpClient, Clock clock) {
-        super(ListSource.BR_CEIS, baseUri, "*/*", httpClient, Duration.ofSeconds(120));
-        this.clock = clock;
+        this(ListSource.BR_CEIS, baseUri, httpClient, clock);
     }
 
     @Override
@@ -102,11 +134,11 @@ public final class BrCeisProvider extends AbstractListProvider {
                             .firstValue("content-type")
                             .map(t -> t.contains("zip"))
                             .orElse(false)) {
-                log.info("BR CEIS file found [uri={}]", day);
+                log.info("BR {} file found [uri={}]", register, day);
                 return builder.uri(day).GET().build();
             }
         }
-        throw new IOException("No CEIS file in the last " + DAYS_BACK + " days");
+        throw new IOException("No " + register + " file in the last " + DAYS_BACK + " days");
     }
 
     @Override
@@ -117,9 +149,9 @@ public final class BrCeisProvider extends AbstractListProvider {
             csv = unzip(responseBody);
         } catch (IOException e) {
             throw new ListIngestionException(
-                    "Failed to unzip the CEIS file: " + e.getMessage(), ListSource.BR_CEIS, e);
+                    "Failed to unzip the " + register + " file: " + e.getMessage(), source(), e);
         }
-        return parseCsv(csv, LocalDate.now(clock.withZone(BRASILIA)));
+        return parseCsv(csv, LocalDate.now(clock.withZone(BRASILIA)), source());
     }
 
     /**
@@ -132,9 +164,24 @@ public final class BrCeisProvider extends AbstractListProvider {
      */
     static List<SanctionedEntity> parseCsv(String csv, LocalDate today)
             throws ListIngestionException {
+        return parseCsv(csv, today, ListSource.BR_CEIS);
+    }
+
+    /**
+     * Reads a CSV in the CEIS layout as the given list.
+     *
+     * @param csv the CSV text
+     * @param today the day against which sanction end dates are checked
+     * @param source {@link ListSource#BR_CEIS} or {@link ListSource#BR_CNEP}
+     * @return one entity per sanctioned CPF or CNPJ with a sanction in force
+     * @throws ListIngestionException if the header is not the expected one
+     */
+    static List<SanctionedEntity> parseCsv(String csv, LocalDate today, ListSource source)
+            throws ListIngestionException {
+        String register = registerName(source);
         List<List<String>> rows = CsvRows.parse(csv, ';');
         if (rows.isEmpty()) {
-            throw new ListIngestionException("The CEIS file is empty", ListSource.BR_CEIS);
+            throw new ListIngestionException("The " + register + " file is empty", source);
         }
         Map<String, Integer> columns = new HashMap<>();
         List<String> header = rows.get(0);
@@ -144,7 +191,7 @@ public final class BrCeisProvider extends AbstractListProvider {
         for (String required : List.of("NOME DO SANCIONADO", "CPF OU CNPJ DO SANCIONADO")) {
             if (!columns.containsKey(required)) {
                 throw new ListIngestionException(
-                        "Unexpected CEIS header, no column " + required, ListSource.BR_CEIS);
+                        "Unexpected " + register + " header, no column " + required, source);
             }
         }
         Map<String, Builder> byKey = new LinkedHashMap<>();
@@ -167,7 +214,8 @@ public final class BrCeisProvider extends AbstractListProvider {
                             ? digits
                             : (digits.isEmpty() ? "s" : digits + "-")
                                     + Integer.toHexString(name.toUpperCase(Locale.ROOT).hashCode());
-            byKey.computeIfAbsent(key, k -> new Builder(k, name, r.get("TIPO DE PESSOA"))).add(r);
+            byKey.computeIfAbsent(key, k -> new Builder(k, name, r.get("TIPO DE PESSOA"), source))
+                    .add(r);
         }
         Instant now = Instant.now();
         List<SanctionedEntity> entities = new ArrayList<>();
@@ -223,12 +271,16 @@ public final class BrCeisProvider extends AbstractListProvider {
         private final List<SanctionsProgram> programs = new ArrayList<>();
         private final Set<String> programCodes = new LinkedHashSet<>();
         private final List<String> remarks = new ArrayList<>();
+        private final ListSource source;
+        private final String register;
         private LocalDate earliest;
 
-        Builder(String key, String name, String kind) {
+        Builder(String key, String name, String kind, ListSource source) {
             this.key = key;
             this.name = name;
             this.person = "F".equalsIgnoreCase(kind);
+            this.source = source;
+            this.register = registerName(source);
         }
 
         void add(Row r) {
@@ -246,10 +298,10 @@ public final class BrCeisProvider extends AbstractListProvider {
             String authority = r.get("ÓRGÃO SANCIONADOR");
             String code = r.get("CÓDIGO DA SANÇÃO");
             String description =
-                    (category == null ? "CEIS sanction" : category)
+                    (category == null ? register + " sanction" : category)
                             + (authority == null ? "" : " (" + authority + ")");
             if (programCodes.add(description)) {
-                programs.add(new SanctionsProgram("CEIS", description, ListSource.BR_CEIS));
+                programs.add(new SanctionsProgram(register, description, source));
             }
             LocalDate start = date(r.get("DATA INÍCIO SANÇÃO"));
             if (start != null && (earliest == null || start.isBefore(earliest))) {
@@ -257,6 +309,7 @@ public final class BrCeisProvider extends AbstractListProvider {
             }
             String end = r.get("DATA FINAL SANÇÃO");
             String basis = r.get("FUNDAMENTAÇÃO LEGAL");
+            String fine = r.get("VALOR DA MULTA");
             String line =
                     "Sanction "
                             + (code == null ? "" : code + " ")
@@ -264,6 +317,7 @@ public final class BrCeisProvider extends AbstractListProvider {
                                     ? ""
                                     : "from " + r.get("DATA INÍCIO SANÇÃO"))
                             + (end == null ? "" : " to " + end)
+                            + (fine == null || fine.matches("[0,.]*") ? "" : ", fine R$ " + fine)
                             + (basis == null
                                     ? ""
                                     : ": "
@@ -285,9 +339,9 @@ public final class BrCeisProvider extends AbstractListProvider {
                         new Identifier(IdentifierType.TAX_ID, key, "BR", person ? "CPF" : "CNPJ"));
             }
             return new SanctionedEntity(
-                    "br-ceis-" + key,
+                    "br-" + register.toLowerCase(Locale.ROOT) + "-" + key,
                     person ? EntityType.INDIVIDUAL : EntityType.ORGANIZATION,
-                    ListSource.BR_CEIS,
+                    source,
                     new NameInfo(
                             name,
                             null,
