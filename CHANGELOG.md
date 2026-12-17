@@ -11,6 +11,7 @@ reconstructed afterwards from the existing code, so its dates are approximate.
 ## [Unreleased]
 
 ### Added
+- US SAM Exclusions (`US_SAM_EXCLUSIONS`, ids `sam-` plus the SAM number): the people, companies and vessels U.S. federal agencies have excluded from federal contracts and assistance, read from the daily public SAM.gov extract (no API key needed). The unique entity id, CAGE code and NPI become identifiers; exclusions that have ended are left out. Topic: debarment.
 - CZ Terrorist List (`CZ_TERRORISTS`, ids `cz-terror-` plus a hash of the name): the people and groups in the annex to Czech Government Regulation 210/2008 Coll. on special measures to combat terrorism, read from the current consolidated text on e-Sbírka, the Czech Collection of Laws.
 - UK Disqualified Directors (`UK_DISQUALIFIED_DIRECTORS`, ids `uk-dq-` plus the Companies House officer id): the people and companies disqualified from running a UK company, read page by page from the public Companies House register of disqualifications (no API key needed), with date of birth and post town. Topic: debarment.
 - BR CEIS (`BR_CEIS`, ids `br-ceis-` plus the CNPJ or CPF): Brazil's national register of companies and people barred from public contracts, read from the daily file of the Portal da Transparência (CGU). Sanctions that have ended are left out, and the sanctions of one company or person are joined into one record. Topic: debarment.
