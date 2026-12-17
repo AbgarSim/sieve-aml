@@ -9,9 +9,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: EBRD js
+      - name: EBRD csv
         continue-on-error: true
         run: |
-          curl -sSL -m 60 -A 'Mozilla/5.0' -o s.js 'https://www.ebrd.com/etc.clientlibs/ebrd_dxp/clientlibs/clientlib-site.lc-d15a2e046f823fc9b43f1faaba3bc6c6-lc.min.js'
-          grep -oE '/bin/[A-Za-z0-9_/.-]+' s.js | sort -u
-          grep -oiE '.{0,300}(iecard|filterPath|iepublish|ineligible).{0,500}' s.js | head -12
+          curl -sSL -m 120 -A 'Mozilla/5.0' -o ie.csv -w 'csv %{http_code} %{size_download} %{content_type}\n' -X POST 'https://www.ebrd.com/bin/ebrd_dxp/csvdownloader' \
+            --data-urlencode 'parentPath=/content/dam/ebrd_dxp/content-fragments/occo/ineligible-entities' --data-urlencode 'cardType=iecard' \
+            --data-urlencode 'eventSort=' --data-urlencode 'searchKey=' --data-urlencode 'sortBy=newest-first' --data-urlencode 'filters=' \
+            --data-urlencode 'startDate=' --data-urlencode 'endDate=' --data-urlencode 'responseType=csv'
+          wc -l ie.csv; head -c 2500 ie.csv; echo
+          gzip -9c ie.csv | base64 -w 200 | sed 's/^/B64:/'
