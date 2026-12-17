@@ -14,7 +14,7 @@ import dev.sieve.match.onboarding.OnboardingResult;
 import dev.sieve.match.onboarding.OnboardingScreener;
 import dev.sieve.match.onboarding.PartyResult;
 import dev.sieve.server.audit.ScreeningAuditRecorder;
-import dev.sieve.server.audit.ScreeningAuditRecorder.Caller;
+import dev.sieve.store.audit.AuditRecorder.Caller;
 import dev.sieve.server.config.SieveProperties;
 import dev.sieve.server.dto.OnboardingRequestDto;
 import dev.sieve.server.dto.OnboardingRequestDto.PartyDto;

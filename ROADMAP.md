@@ -141,9 +141,11 @@ database can be searched and exported, not only screened against.
 - [ ] 3.3 Both servers in step: the Spring Boot and Vert.x servers are both kept, reach the same
   sources and offer the same features, with shared logic and a check that keeps their APIs from
   drifting.
-  Progress: both servers now pick their lists through one shared selection and load every source
-  by default. Still open: the audit trail, replay, monitoring, alert decisions, quality reports,
-  wallet screening and onboarding exist only in the Spring server.
+  Progress: both servers pick their lists through one shared selection and load every source by
+  default; risk, datasets, alerts, wallet, resolution and adverse media are on both; the Postgres
+  schema and audit trail live in a shared `sieve-store` module, and the Vert.x server keeps the
+  audit trail when given a database. `docs/api/routes.tsv` lists what is still on one server only:
+  replay, monitoring, alert decisions, quality reports and onboarding.
 - [ ] 3.4 Data API: `/search` (free text and identifiers), `/entities/{id}` with relations and
   sources, `/match` v2, `/datasets` and `/changes`, in one OpenAPI spec.
 - [x] 3.5 Bulk exports: JSON lines, a flat CSV of targets, an entity-schema JSON file and daily
@@ -170,7 +172,7 @@ ongoing monitoring of customers, and a record of how every alert was handled.
   onboarding) append-only and hash-chained, with the numbered dataset version, export and a chain
   check (#125, #137). Reading the trail needs a bearer token and every read is logged; records
   past a set retention period are removed by a daily purge that keeps the chain verifiable. The
-  Vert.x server only logs screenings so far; it gets the trail under 3.3.
+  Vert.x server keeps the same trail when it is given a database (`SIEVE_DATABASE_URL`).
 - [x] 4.2 Reproducible results: any past screening can be re-run against the dataset version it used.
   Done: the Spring server keeps every record revision per dataset version, and
   `POST /api/v1/audit/{id}/replay` rebuilds the version a screening used, checks it against the
