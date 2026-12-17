@@ -89,6 +89,18 @@ class NgNigsacProviderTest {
     }
 
     @Test
+    void shouldKeepBothRecordsWhenReferenceIsReused() throws Exception {
+        String twice = resource("list.html").replace("NLISWi.24", "NLISWi.10");
+        List<SanctionedEntity> entities =
+                NgNigsacProvider.parse(
+                        twice,
+                        Map.of(
+                                "IndSancDetails?id=1040", resource("ind_1040.html"),
+                                "IndSancDetails?id=11", resource("ind_11.html")));
+        assertThat(entities).extracting(SanctionedEntity::id).contains("ng-nliswi.10", "ng-ind-11");
+    }
+
+    @Test
     void shouldReadSiteDates() {
         assertThat(NgNigsacProvider.date("18/ 06 Jun/ 2026")).isEqualTo(LocalDate.of(2026, 6, 18));
         assertThat(NgNigsacProvider.date("")).isNull();
