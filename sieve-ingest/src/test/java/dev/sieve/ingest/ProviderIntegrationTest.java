@@ -48,6 +48,7 @@ import dev.sieve.ingest.ukdq.UkDisqualifiedDirectorsProvider;
 import dev.sieve.ingest.un.UnConsolidatedProvider;
 import dev.sieve.ingest.usfbi.FbiWantedProvider;
 import dev.sieve.ingest.ushhs.HhsOigLeieProvider;
+import dev.sieve.ingest.ussam.SamExclusionsProvider;
 import dev.sieve.ingest.ustrade.BisEntityListProvider;
 import dev.sieve.ingest.ustrade.BisMilitaryEndUserProvider;
 import dev.sieve.ingest.ustrade.UsTradeCslProvider;
@@ -676,5 +677,15 @@ class ProviderIntegrationTest {
         log.info("CZ Terrorist List: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(40);
         assertCommonInvariants(entities, ListSource.CZ_TERRORISTS);
+    }
+
+    @Test
+    void usSamExclusions_shouldFetchAndParseEntities() throws Exception {
+        var provider = new SamExclusionsProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("US SAM Exclusions: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(10000);
+        assertCommonInvariants(entities, ListSource.US_SAM_EXCLUSIONS);
     }
 }
