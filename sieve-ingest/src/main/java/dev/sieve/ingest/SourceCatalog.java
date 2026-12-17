@@ -390,6 +390,13 @@ public final class SourceCatalog {
                 "NZ",
                 Format.HTML,
                 "https://www.police.govt.nz/advice/personal-community/counterterrorism/designated-entities");
+        put(
+                map,
+                ListSource.BR_CEIS,
+                "Comptroller General of the Union (CGU)",
+                "BR",
+                Format.CSV,
+                "https://portaldatransparencia.gov.br/sancoes/ceis");
         return Collections.unmodifiableMap(map);
     }
 
@@ -521,6 +528,7 @@ public final class SourceCatalog {
                                     + " Licence v3.0. Source: Terrorism Act 2000, Schedule 2, legislation.gov.uk.");
             case AU_LISTED_TERRORISTS -> unclear();
             case NZ_DESIGNATED_TERRORISTS -> unclear();
+            case BR_CEIS -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -765,6 +773,11 @@ public final class SourceCatalog {
                             + "designates under the Terrorism Suppression Act 2002 to implement UN Security "
                             + "Council resolution 1373, with the date of designation; dealing with their "
                             + "property is an offence in New Zealand.";
+            case BR_CEIS ->
+                    "Brazil's national register of companies and people that federal, state and "
+                            + "municipal bodies have barred from tendering or contracting with the public "
+                            + "administration (CEIS), with the sanctioning body, the legal basis and the "
+                            + "sanction dates. Only sanctions still in force are kept.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "

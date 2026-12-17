@@ -8,6 +8,7 @@ import dev.sieve.ingest.ar.ArRepetProvider;
 import dev.sieve.ingest.au.AuDfatProvider;
 import dev.sieve.ingest.au.AuListedTerroristsProvider;
 import dev.sieve.ingest.be.BeFodProvider;
+import dev.sieve.ingest.br.BrCeisProvider;
 import dev.sieve.ingest.br.BrSlaveLabourProvider;
 import dev.sieve.ingest.ca.CaListedTerroristsProvider;
 import dev.sieve.ingest.ca.CanadaConsolidatedProvider;
@@ -643,5 +644,15 @@ class ProviderIntegrationTest {
         log.info("NZ Designated Terrorist Entities: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(10);
         assertCommonInvariants(entities, ListSource.NZ_DESIGNATED_TERRORISTS);
+    }
+
+    @Test
+    void brCeis_shouldFetchAndParseEntities() throws Exception {
+        var provider = new BrCeisProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("BR CEIS: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(1000);
+        assertCommonInvariants(entities, ListSource.BR_CEIS);
     }
 }
