@@ -1,0 +1,24 @@
+name: probe
+on:
+  push:
+    branches: [claude/project-thread-6tuyny]
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Live
+        continue-on-error: true
+        run: >
+          mvn -B -q install -DskipTests -pl sieve-core -am &&
+          mvn -B test -pl sieve-ingest -Dgroups=integration -Dtest.excludedGroups=none
+          -Dtest='ProviderIntegrationTest#euEsma*'
+          -Dsurefire.failIfNoSpecifiedTests=false 2>&1 | grep -E "fetched|Tests run|FAIL|ERROR\]  |Expect" | head -30
