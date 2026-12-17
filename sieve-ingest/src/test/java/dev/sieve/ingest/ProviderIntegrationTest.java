@@ -17,6 +17,7 @@ import dev.sieve.ingest.ca.CanadaConsolidatedProvider;
 import dev.sieve.ingest.ch.ChSecoProvider;
 import dev.sieve.ingest.cz.CzTerroristsProvider;
 import dev.sieve.ingest.eu.EsmaSanctionsProvider;
+import dev.sieve.ingest.eu.EsmaSuspensionsProvider;
 import dev.sieve.ingest.eu.EuConsolidatedProvider;
 import dev.sieve.ingest.eu.EuJournalProvider;
 import dev.sieve.ingest.eu.EuSanctionsMapProvider;
@@ -763,5 +764,15 @@ class ProviderIntegrationTest {
         log.info("EU ESMA Sanctions: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(500);
         assertCommonInvariants(entities, ListSource.EU_ESMA_SANCTIONS);
+    }
+
+    @Test
+    void euEsmaSuspensions_shouldFetchAndParseEntities() throws Exception {
+        var provider = new EsmaSuspensionsProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("EU ESMA Suspensions: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(100);
+        assertCommonInvariants(entities, ListSource.EU_ESMA_SUSPENSIONS);
     }
 }

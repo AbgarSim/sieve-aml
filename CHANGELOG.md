@@ -11,6 +11,7 @@ reconstructed afterwards from the existing code, so its dates are approximate.
 ## [Unreleased]
 
 ### Added
+- EU ESMA Suspensions (`EU_ESMA_SUSPENSIONS`, ids `esma-saris-` plus the LEI or a name hash): issuers whose instruments EU and EEA market authorities suspended or removed from trading, read from ESMA's suspensions and removals register. Only suspensions still in force and actions ordered because of EU sanctions or market abuse are kept. Topic: regulatory action; issuers banned from trading because of EU sanctions are also sanction-linked.
 - EU ESMA Sanctions (`EU_ESMA_SANCTIONS`, ids `esma-sn-` plus the LEI or a name hash): sanctions that EU and EEA financial regulators have imposed under MiFID II, UCITS, EMIR, MAR and related laws, read from the public search of ESMA's sanctions register. A new risk topic, `REGULATORY` (code `reg.action`, "Regulatory action"), marks these records, and the dashboard shows it as a badge.
 - BR TCU Inabilitados (`BR_TCU_INABILITADOS`, ids `br-tcu-inabilitado-` plus the CPF): people Brazil's Federal Court of Accounts has barred from positions of trust in the federal administration, read from the same export as the TCU list of firms unfit to bid. Bars that have ended are left out. Topic: debarment.
 - BR TCU Inidoneos (`BR_TCU_INIDONEOS`, ids `br-tcu-inidoneo-` plus the CNPJ or CPF): firms and people Brazil's Federal Court of Accounts has declared unfit to bid in federal tenders, read from the export of its certificates platform. Bans that have ended are left out. Topic: debarment.

@@ -232,7 +232,13 @@ public enum ListSource {
      * European Securities and Markets Authority (ESMA) register of sanctions imposed by national
      * financial regulators.
      */
-    EU_ESMA_SANCTIONS("EU ESMA Sanctions");
+    EU_ESMA_SANCTIONS("EU ESMA Sanctions"),
+
+    /**
+     * European Securities and Markets Authority (ESMA) register of suspensions and removals of
+     * financial instruments from trading.
+     */
+    EU_ESMA_SUSPENSIONS("EU ESMA Suspensions");
 
     private final String displayName;
 
