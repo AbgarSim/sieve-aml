@@ -17,6 +17,7 @@ import dev.sieve.ingest.AbstractListProvider;
 import dev.sieve.ingest.ListProvider;
 import dev.sieve.ingest.eu.EuConsolidatedProvider;
 import dev.sieve.ingest.ofac.OfacSdnProvider;
+import dev.sieve.ingest.privacy.Removals;
 import dev.sieve.ingest.uk.UkHmtProvider;
 import dev.sieve.ingest.ukpsc.BasicCompanyData.Company;
 import dev.sieve.ingest.ukpsc.PscLinkFinder.Link;
@@ -37,6 +38,7 @@ import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -99,6 +101,7 @@ public final class UkPscLinkedProvider extends AbstractListProvider {
     private volatile Map<String, List<Link>> controlled = Map.of();
     private volatile Map<String, Company> companies = Map.of();
     private volatile Set<String> listedNames = Set.of();
+    private volatile List<PscCompanyOwners> owners = List.of();
 
     /** Creates a provider that reads the public lists and the Companies House downloads. */
     public UkPscLinkedProvider() {
@@ -167,6 +170,7 @@ public final class UkPscLinkedProvider extends AbstractListProvider {
             finder.readAll(reader);
         }
         Map<String, List<Link>> found = finder.controlled();
+        List<PscCompanyOwners> ownersFound = owners(listed, finder.owners());
         log.info(
                 "UK PSC: read register [file={}, lines={}, controlling={}, companies={}, seconds={}]",
                 pscFile,
@@ -202,6 +206,7 @@ public final class UkPscLinkedProvider extends AbstractListProvider {
         names.remove("");
         controlled = found;
         companies = described;
+        owners = ownersFound;
         listedNames = names;
         return builder.GET().build();
     }
@@ -380,6 +385,60 @@ public final class UkPscLinkedProvider extends AbstractListProvider {
                 Instant.now(),
                 Set.of(RiskTopic.SANCTION_LINKED),
                 relations);
+    }
+
+    /**
+     * The owners the register names for listed UK companies, from the last successful fetch: one
+     * entry per company number a list states, with the list records that state it. Owners named in
+     * a removal request (see {@link Removals}) are left out.
+     *
+     * @return the owners, empty before the first fetch
+     */
+    public List<PscCompanyOwners> owners() {
+        return owners;
+    }
+
+    private List<PscCompanyOwners> owners(
+            List<SanctionedEntity> listed, Map<String, List<PscOwner>> byNumber) {
+        Map<String, List<String>> records = new LinkedHashMap<>();
+        for (SanctionedEntity entity : listed) {
+            if (!PscLinkFinder.legalEntity(entity.entityType())) {
+                continue;
+            }
+            for (Identifier identifier : entity.identifiers()) {
+                String number = PscLinkFinder.ukCompanyNumber(identifier);
+                if (number != null) {
+                    List<String> keys = records.computeIfAbsent(number, k -> new ArrayList<>());
+                    String key = entity.listSource().name() + "/" + entity.id();
+                    if (!keys.contains(key)) {
+                        keys.add(key);
+                    }
+                }
+            }
+        }
+        Removals removals = Removals.standard();
+        List<PscCompanyOwners> result = new ArrayList<>();
+        int removed = 0;
+        for (Map.Entry<String, List<PscOwner>> entry : byNumber.entrySet()) {
+            List<PscOwner> kept = new ArrayList<>();
+            for (PscOwner owner : entry.getValue()) {
+                if (removals.removed(ListSource.UK_PSC_LINKED, owner.id())) {
+                    removed++;
+                } else {
+                    kept.add(owner);
+                }
+            }
+            List<String> keys = records.get(entry.getKey());
+            if (!kept.isEmpty() && keys != null) {
+                result.add(new PscCompanyOwners(entry.getKey(), keys, kept));
+            }
+        }
+        log.info(
+                "UK PSC: owners of listed companies [companies={}, owners={}, removed={}]",
+                result.size(),
+                result.stream().mapToInt(c -> c.owners().size()).sum(),
+                removed);
+        return result;
     }
 
     /** The lists whose parties sit above a company, through any chain of kept companies. */

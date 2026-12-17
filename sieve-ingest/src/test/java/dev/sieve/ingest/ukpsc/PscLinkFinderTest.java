@@ -1,6 +1,7 @@
 package dev.sieve.ingest.ukpsc;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 import dev.sieve.core.model.Identifier;
 import dev.sieve.core.model.IdentifierType;
@@ -13,11 +14,40 @@ import org.junit.jupiter.api.Test;
 
 class PscLinkFinderTest {
 
-    private static Map<String, List<Link>> found() throws Exception {
+    private static PscLinkFinder finder() throws Exception {
         PscLinkFinder finder = new PscLinkFinder(PscTestData.listed());
         finder.readAll(
                 new BufferedReader(new StringReader(String.join("\n", PscTestData.register()))));
-        return finder.controlled();
+        return finder;
+    }
+
+    private static Map<String, List<Link>> found() throws Exception {
+        return finder().controlled();
+    }
+
+    @Test
+    void shouldCollectEveryCurrentOwnerOfAListedCompanyWithoutPersonalDetails() throws Exception {
+        Map<String, List<PscOwner>> owners = finder().owners();
+
+        assertThat(owners).containsOnlyKeys("00123456");
+        assertThat(owners.get("00123456"))
+                .extracting(PscOwner::kind, PscOwner::name, PscOwner::country, PscOwner::control)
+                .containsExactly(
+                        tuple(
+                                "company",
+                                "Petrovsky Capital Limited",
+                                "United Kingdom",
+                                "75% or more of shares"),
+                        tuple("person", "Maria LINDQVIST", "Cyprus", "more than 25% of shares"),
+                        tuple("protected", null, null, "details withheld by Companies House"));
+        assertThat(owners.get("00123456").get(2).id()).isEqualTo("psc-ss1");
+    }
+
+    @Test
+    void shouldReadTheCompanyNumberWithoutParsing() {
+        assertThat(PscLinkFinder.companyNumberOf("{\"company_number\":\"sc123456\",\"data\":{}}"))
+                .isEqualTo("SC123456");
+        assertThat(PscLinkFinder.companyNumberOf("{\"data\":{\"company_number\":\"1\"}}")).isNull();
     }
 
     @Test

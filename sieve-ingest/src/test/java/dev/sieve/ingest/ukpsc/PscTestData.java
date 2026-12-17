@@ -248,6 +248,35 @@ final class PscTestData {
                         1970,
                         "ownership-of-shares-75-to-100-percent",
                         null),
+                // owners of the listed company 00123456: a minority holder (kept as an owner),
+                // a ceased one (not), a protected one and a no-owner statement (not)
+                person(
+                        "00123456",
+                        "Maria",
+                        null,
+                        "Lindqvist",
+                        7,
+                        1981,
+                        "ownership-of-shares-25-to-50-percent",
+                        null,
+                        "Swedish"),
+                person(
+                        "00123456",
+                        "Olaf",
+                        null,
+                        "Berg",
+                        2,
+                        1960,
+                        "ownership-of-shares-25-to-50-percent",
+                        "2021-06-01",
+                        "Norwegian"),
+                "{\"company_number\":\"00123456\",\"data\":{\"kind\":"
+                        + "\"super-secure-person-with-significant-control\",\"ceased\":false,"
+                        + "\"links\":{\"self\":\"/company/00123456/persons-with-significant-"
+                        + "control/super-secure/ss1\"}}}",
+                "{\"company_number\":\"00123456\",\"data\":{\"kind\":"
+                        + "\"persons-with-significant-control-statement\",\"statement\":"
+                        + "\"psc-exists-but-not-identified\"}}",
                 "{\"company_number\":\"12121212\",\"data\":{\"kind\":"
                         + "\"persons-with-significant-control-statement\",\"statement\":"
                         + "\"no-individual-or-entity-with-signficant-control\"}}",
