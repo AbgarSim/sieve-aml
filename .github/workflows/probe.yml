@@ -5,14 +5,20 @@ on:
 permissions:
   contents: read
 jobs:
-  curl:
+  live:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
-      - name: dumps
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Live
         continue-on-error: true
-        run: |
-          curl -sSL -m 60 -A 'Mozilla/5.0' -o ke.xlsx -w 'ke %{http_code} %{size_download} %{content_type}\n' https://www.frc.go.ke/sites/default/files/documents/Domestic-List_Kenya.xlsx
-          curl -sSL -m 60 -A 'Mozilla/5.0' -o ng.html -w 'ng %{http_code} %{size_download}\n' https://nigsac.gov.ng/IndSancList
-          curl -sSL -m 60 -A 'Mozilla/5.0' -o ee.html -w 'ee %{http_code} %{size_download}\n' https://www.vm.ee/en/activity/international-sanctions/sanctions-government-republic-estonia
-          for f in ke.xlsx ng.html ee.html; do echo "== $f"; gzip -9c $f | base64 -w 200 | sed "s/^/B64$f:/"; done
+        run: >
+          mvn -B -q install -DskipTests -pl sieve-core -am &&
+          mvn -B test -pl sieve-ingest -Dgroups=integration -Dtest.excludedGroups=none
+          -Dtest='ProviderIntegrationTest#keFrc*'
+          -Dsurefire.failIfNoSpecifiedTests=false 2>&1 | grep -E "fetched|Tests run|FAIL|ERROR\]  |Expect|KE FRC|Exception" | head -30
