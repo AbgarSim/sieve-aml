@@ -50,6 +50,7 @@ import dev.sieve.ingest.usfbi.FbiWantedProvider;
 import dev.sieve.ingest.ushhs.HhsOigLeieProvider;
 import dev.sieve.ingest.ussam.SamExclusionsProvider;
 import dev.sieve.ingest.usstate.UsStateFtoProvider;
+import dev.sieve.ingest.usstate.UsStateTelProvider;
 import dev.sieve.ingest.ustrade.BisEntityListProvider;
 import dev.sieve.ingest.ustrade.BisMilitaryEndUserProvider;
 import dev.sieve.ingest.ustrade.UsTradeCslProvider;
@@ -698,5 +699,15 @@ class ProviderIntegrationTest {
         log.info("US State FTO: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(60);
         assertCommonInvariants(entities, ListSource.US_STATE_FTO);
+    }
+
+    @Test
+    void usStateTel_shouldFetchAndParseEntities() throws Exception {
+        var provider = new UsStateTelProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("US State TEL: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(40);
+        assertCommonInvariants(entities, ListSource.US_STATE_TEL);
     }
 }
