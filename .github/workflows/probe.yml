@@ -7,18 +7,18 @@ permissions:
 jobs:
   live:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
-      - name: Sources
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Live
         continue-on-error: true
-        shell: bash {0}
-        run: |
-          A="sieve-aml/1.0"
-          curl -s -L -A "$A" "https://mydata.iadb.org/api/views/vsju-qrtz/rows.csv?accessType=DOWNLOAD" -o idb.csv -w 'IDB %{http_code} %{content_type} %{size_download} %{url_effective}\n'; wc -l idb.csv; head -4 idb.csv
-          echo "IDBDUMP $(gzip -c idb.csv | base64 -w0)"
-          curl -s -L -A "$A" "https://mydata.iadb.org/api/views/vsju-qrtz.json" | head -c 1500; echo
-          G=https://war-sanctions.gur.gov.ua
-          for p in transport/shadow-fleet transport/ships transport/captains components/companies uav/companies executives scientists/persons finances/companies kidnappers/persons propaganda/persons sport/persons rostec tools sanctions/persons sanctions/companies; do
-            curl -s -A "$A" "$G/en/$p" -o p.html -w "SEC $p %{http_code} %{size_download} "; grep -oE 'page=[0-9]+' p.html | sort -t= -k2 -n | tail -1
-            n=$(echo $p | tr '/' '_'); echo "GURDUMP_$n $(gzip -c p.html | base64 -w0)"
-          done
+        run: >
+          mvn -B -q install -DskipTests -pl sieve-core -am &&
+          mvn -B test -pl sieve-ingest -Dgroups=integration -Dtest.excludedGroups=none
+          -Dtest='ProviderIntegrationTest#uaGur*'
+          -Dsurefire.failIfNoSpecifiedTests=false 2>&1 | grep -E "fetched|Tests run|FAIL|ERROR\]  |Expect|UA GUR|Exception" | head -30
