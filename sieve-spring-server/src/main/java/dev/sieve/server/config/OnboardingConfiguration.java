@@ -3,6 +3,7 @@ package dev.sieve.server.config;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.sieve.core.index.EntityIndex;
 import dev.sieve.core.match.MatchEngine;
+import dev.sieve.ingest.ukpsc.CompaniesHouseOwnerLookup;
 import dev.sieve.server.audit.ScreeningAuditRecorder;
 import dev.sieve.store.onboarding.OnboardingApi;
 import dev.sieve.store.onboarding.OnboardingCaseStore;
@@ -35,7 +36,8 @@ public class OnboardingConfiguration {
      * @param entityIndex the loaded records
      * @param properties the default threshold and the most hits per party
      * @param cases the case file
-     * @param auditRecorder stores each scan in the audit trail
+     * @param auditRecorder stores each scan in the audit trail; registered owners of a UK company
+     *     are looked up when SIEVE_COMPANIES_HOUSE_API_KEY is set
      * @return the scan
      */
     @Bean
@@ -51,6 +53,9 @@ public class OnboardingConfiguration {
                 properties.screening().defaultThreshold(),
                 properties.onboarding() == null ? 10 : properties.onboarding().maxHits(),
                 cases,
-                auditRecorder);
+                auditRecorder,
+                CompaniesHouseOwnerLookup.fromEnvironment()
+                        .<OnboardingApi.OwnerSource>map(lookup -> lookup::owners)
+                        .orElse(null));
     }
 }
