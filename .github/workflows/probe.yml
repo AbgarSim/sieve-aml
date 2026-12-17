@@ -9,15 +9,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: EBRD
+      - name: EBRD js
         continue-on-error: true
         run: |
-          U=https://www.ebrd.com/home/who-we-are/strategies-governance-compliance/ebrd-sanctions-system/ineligible-entities.html
-          curl -sSL -m 60 -A 'Mozilla/5.0' -o e.html "$U"
-          grep -oE '(src|href)="[^"]*\.js[^"]*"' e.html | sort -u | head -40
-          grep -oiE '[^"'"'"' ]*(ineligib|sanction|debar|\.json|/bin/|/api/|graphql|servlet)[^"'"'"' <]*' e.html | sort -u | head -60
-          grep -oiE 'data-[a-z-]+="[^"]{0,200}"' e.html | grep -viE 'data-(cmp|sly|analytics|placeholder)' | sort -u | head -60
-          for js in $(grep -oE 'src="(/etc[^"]*\.js|/content[^"]*\.js)"' e.html | sed 's/src="//;s/"$//' | sort -u); do
-            curl -sSL -m 60 -A 'Mozilla/5.0' "https://www.ebrd.com$js" -o x.js
-            echo "== $js $(wc -c < x.js)"; grep -oiE '.{0,80}(ineligib|debar|/bin/|\.json|fetch\(|xlsx).{0,120}' x.js | head -15
-          done
+          curl -sSL -m 60 -A 'Mozilla/5.0' -o s.js 'https://www.ebrd.com/etc.clientlibs/ebrd_dxp/clientlibs/clientlib-site.lc-d15a2e046f823fc9b43f1faaba3bc6c6-lc.min.js'
+          grep -oE '/bin/[A-Za-z0-9_/.-]+' s.js | sort -u
+          grep -oiE '.{0,300}(iecard|filterPath|iepublish|ineligible).{0,500}' s.js | head -12
