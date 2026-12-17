@@ -159,10 +159,16 @@ public final class NgNigsacProvider extends AbstractListProvider {
         List<SanctionedEntity> entities = new ArrayList<>();
         Set<String> ids = new LinkedHashSet<>();
         for (ListRow row : rows) {
-            SanctionedEntity entity = entity(row, fields(detailPages.getOrDefault(row.path(), "")));
-            if (ids.add(entity.id())) {
-                entities.add(entity);
+            Map<String, List<String>> fields = fields(detailPages.getOrDefault(row.path(), ""));
+            SanctionedEntity entity = entity(row, fields, false);
+            if (!ids.add(entity.id())) {
+                // The committee has reused a reference; the page id keeps both records.
+                entity = entity(row, fields, true);
+                if (!ids.add(entity.id())) {
+                    continue;
+                }
             }
+            entities.add(entity);
         }
         return entities;
     }
