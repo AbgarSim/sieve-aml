@@ -171,6 +171,10 @@ public final class SieveServer {
             orchestrator.onDatasetVersion(qualityChecker::onDatasetVersion);
         }
 
+        // Each list's refresh schedule, read up front so a bad expression stops the start
+        var refreshSchedules =
+                ListRefreshSchedule.schedules(orchestrator.sources(), System::getenv);
+
         // Initial ingestion on a background thread
         Thread.ofVirtual()
                 .name("startup-ingest")
@@ -201,6 +205,8 @@ public final class SieveServer {
                                 log.error("Startup ingestion failed", e);
                             }
                         });
+
+        ListRefreshSchedule.start(orchestrator, entityIndex, refreshSchedules);
 
         // Set up Vert.x with optimized options
         VertxOptions vertxOptions =
