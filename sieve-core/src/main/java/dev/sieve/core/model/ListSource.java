@@ -214,7 +214,13 @@ public enum ListSource {
      * Brazil CNEP, the national register of companies punished under the Clean Company Act
      * (Comptroller General of the Union).
      */
-    BR_CNEP("BR CNEP");
+    BR_CNEP("BR CNEP"),
+
+    /**
+     * Brazil Federal Court of Accounts (TCU) list of firms and people declared unfit to bid in
+     * federal tenders.
+     */
+    BR_TCU_INIDONEOS("BR TCU Inidoneos");
 
     private final String displayName;
 
