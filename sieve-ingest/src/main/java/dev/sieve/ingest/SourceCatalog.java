@@ -474,6 +474,13 @@ public final class SourceCatalog {
                 "EU",
                 Format.JSON,
                 "https://registers.esma.europa.eu/publication/searchRegister?core=esma_registers_saris_new");
+        put(
+                map,
+                ListSource.UA_GUR,
+                "Defence Intelligence of Ukraine (GUR)",
+                "UA",
+                Format.HTML,
+                "https://war-sanctions.gur.gov.ua/en");
         return Collections.unmodifiableMap(map);
     }
 
@@ -625,6 +632,7 @@ public final class SourceCatalog {
             case BR_TCU_INABILITADOS -> unclear();
             case EU_ESMA_SANCTIONS -> unclear();
             case EU_ESMA_SUSPENSIONS -> unclear();
+            case UA_GUR -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -932,6 +940,11 @@ public final class SourceCatalog {
                             + "matter for screening are kept: suspensions still in force, and suspensions or "
                             + "removals ordered because of EU sanctions or market abuse. Each issuer carries "
                             + "its LEI and the ISINs of the instruments.";
+            case UA_GUR ->
+                    "Vessels, ship masters, companies and people that Ukraine's Defence"
+                            + " Intelligence names as supporting russia's war: the shadow fleet, makers"
+                            + " of weapons parts and drones, Rostec companies, war financiers,"
+                            + " propagandists and kidnappers of children.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "

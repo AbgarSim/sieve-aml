@@ -47,6 +47,7 @@ import dev.sieve.ingest.qa.QaNctcProvider;
 import dev.sieve.ingest.sa.SaPcctProvider;
 import dev.sieve.ingest.tr.TrMasakProvider;
 import dev.sieve.ingest.tw.TwShtcProvider;
+import dev.sieve.ingest.ua.UaGurProvider;
 import dev.sieve.ingest.uk.UkHmtProvider;
 import dev.sieve.ingest.uk.UkProscribedProvider;
 import dev.sieve.ingest.ukdq.UkDisqualifiedDirectorsProvider;
@@ -774,5 +775,15 @@ class ProviderIntegrationTest {
         log.info("EU ESMA Suspensions: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(100);
         assertCommonInvariants(entities, ListSource.EU_ESMA_SUSPENSIONS);
+    }
+
+    @Test
+    void uaGur_shouldFetchAndParseEntities() throws Exception {
+        var provider = new UaGurProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("UA GUR War and Sanctions: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(3000);
+        assertCommonInvariants(entities, ListSource.UA_GUR);
     }
 }

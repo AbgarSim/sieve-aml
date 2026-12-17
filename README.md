@@ -33,7 +33,7 @@
   <br><sub>The <a href="https://sieveaml.org/">Sanctions watch</a>, pictured every night from the live data.</sub>
 </p>
 
-Sieve fetches sanctions, export-control, debarment, wanted-person and politically exposed person (PEP) lists from 62 official sources, turns them into one entity model with relations and provenance, and screens names, crypto wallets, customers and payment messages against them. It runs as a CLI, two REST servers, an MCP server for AI assistants and a public site, **[sieveaml.org](https://sieveaml.org/)**, rebuilt from the lists every night. MIT licensed.
+Sieve fetches sanctions, export-control, debarment, wanted-person and politically exposed person (PEP) lists from 63 official sources, turns them into one entity model with relations and provenance, and screens names, crypto wallets, customers and payment messages against them. It runs as a CLI, two REST servers, an MCP server for AI assistants and a public site, **[sieveaml.org](https://sieveaml.org/)**, rebuilt from the lists every night. MIT licensed.
 
 ## Why Sieve
 
@@ -102,13 +102,13 @@ cd dashboard && npm install && npm run dev
 
 ## Data sources
 
-**62 list sources**: 28 national governments and registers, the United Nations, the European Union (7 lists, including Europol's most wanted and two ESMA registers), the World Bank, two open registries (Wikidata for PEPs, GLEIF for state-owned and sanction-linked companies) and the UK company register for companies that listed parties control. 61 are fetched every night; Ukraine's list waits on an API key. Each source's licence is checked before its records go into the [nightly downloads](https://sieveaml.org/#/downloads).
+**63 list sources**: 29 national governments and registers, the United Nations, the European Union (7 lists, including Europol's most wanted and two ESMA registers), the World Bank, two open registries (Wikidata for PEPs, GLEIF for state-owned and sanction-linked companies) and the UK company register for companies that listed parties control. 62 are fetched every night; Ukraine's NSDC list waits on an API key. Each source's licence is checked before its records go into the [nightly downloads](https://sieveaml.org/#/downloads).
 
 | Region | Lists | Includes |
 |--------|------:|----------|
 | International | 1 | UN Security Council consolidated list |
 | North America | 12 | OFAC SDN and Non-SDN, US Consolidated Screening List, BIS Entity and Military End-User lists, HHS-OIG and SAM.gov exclusions, State Department terrorist lists, FBI wanted, Canada |
-| Europe and global registries | 25 | EU consolidated, Official Journal, Sanctions Map and travel bans, ESMA sanctions and trading suspensions registers, UK, Switzerland, France, Belgium, Czech Republic, Poland, Latvia, Monaco, Moldova, Netherlands, Lithuania, Europol most wanted, World Bank debarment, Wikidata PEPs, GLEIF |
+| Europe and global registries | 26 | EU consolidated, Official Journal, Sanctions Map and travel bans, ESMA sanctions and trading suspensions registers, UK, Switzerland, France, Belgium, Czech Republic, Poland, Latvia, Ukraine (GUR War and Sanctions), Monaco, Moldova, Netherlands, Lithuania, Europol most wanted, World Bank debarment, Wikidata PEPs, GLEIF |
 | Asia-Pacific | 9 | Australia, New Zealand, Japan, Taiwan, India |
 | Middle East & Africa | 7 | Israel (including crypto seizures), Turkey, Qatar, South Africa, Saudi Arabia, Iraq |
 | Latin America | 6 | Argentina terrorism registry, Brazil slave labour register, debarment register (CEIS), Clean Company Act register (CNEP) and TCU lists of firms unfit to bid and of people barred from office |
@@ -159,6 +159,7 @@ cd dashboard && npm install && npm run dev
 | PL MSWiA | Poland — Ministry of Interior and Administration | HTML | ~560 |
 | PL GIIF Restrictive Measures | Poland — Ministry of Finance (GIIF) national list under art. 118(1)(2) of the AML/CFT Act; the UN lists the same page republishes are loaded from the UN | XLSX | ~2 |
 | LV FIU | Latvia — Financial Intelligence Unit | XML | ~160 |
+| UA GUR War and Sanctions | Ukraine — Defence Intelligence (GUR) War and Sanctions portal: shadow-fleet and other vessels (IMO), ship masters, weapons-component and drone makers, Rostec companies, war financiers, managers, engineers, kidnappers of children, propagandists | HTML | ~6,000 |
 | EU Most Wanted | Europol / ENFAST — Europe's most wanted fugitives | HTML | ~50 |
 | World Bank Debarred | World Bank Group — firms and individuals debarred from Bank-financed contracts | JSON | ~1,500 |
 | Wikidata PEPs | Wikidata — living holders of national offices (heads of state and government, ministers, central bank governors, military chiefs, members of parliament, judges, deputy ministers, ambassadors, attorneys general, party leaders) and the heads of first-level regions (state governors, regional premiers), current or within 5 years, plus their living relatives and close associates (spouses, partners, children, parents, siblings, relatives, business partners), each linked to their PEP; each PEP's listing reasons cite the directive category of the office and the state's own entry in the EU list of prominent public functions (OJ C/2023/724), which Sieve ships as a reference table | JSON (SPARQL) | ~81,000 PEPs, ~7,500 RCAs |
@@ -224,7 +225,7 @@ How data moves through Sieve:
 
 ```mermaid
 flowchart LR
-    SRC["62 publishers<br/>XML · JSON · CSV · XLSX · ODS · HTML · PDF · SPARQL"] -->|"providers fetch in parallel<br/>(virtual threads)"| ING["sieve-ingest<br/>parse · stable ids · relations<br/>country and name normalisation"]
+    SRC["63 publishers<br/>XML · JSON · CSV · XLSX · ODS · HTML · PDF · SPARQL"] -->|"providers fetch in parallel<br/>(virtual threads)"| ING["sieve-ingest<br/>parse · stable ids · relations<br/>country and name normalisation"]
     ING -->|"replace a list on refresh<br/>stamp first/last seen"| IDX[("Entity index<br/>in memory")]
     ING -->|Spring Boot server| PG[("PostgreSQL<br/>system of record<br/>removed-entity history")]
     PG -->|load at startup| IDX
@@ -488,7 +489,7 @@ docker compose up sieve-server
 
 | Area | State |
 |------|-------|
-| Data coverage | 62 list sources, 61 fetched nightly (Ukraine waits on an API key); roadmap Phase 1 complete |
+| Data coverage | 63 list sources, 62 fetched nightly (Ukraine's NSDC list waits on an API key); roadmap Phase 1 complete |
 | Matching | Exact, Jaro-Winkler, Double Metaphone and token engines on one transliterating name key; date of birth, country, identifiers, address and gender weighed into the score; wallet addresses matched exactly; cross-list entity resolution in the published snapshot |
 | Screening | Names, crypto wallets, customers with their owners and directors (onboarding), ISO 20022 and SWIFT MT103 payment messages, and a daily rescreen of a customer file |
 | Storage | In memory (Vert.x server, CLI); PostgreSQL system of record with first-seen and last-seen per value and a hash-chained screening audit trail (Spring Boot server) |
