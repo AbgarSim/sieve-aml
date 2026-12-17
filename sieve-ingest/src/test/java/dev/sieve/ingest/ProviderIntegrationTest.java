@@ -6,6 +6,7 @@ import dev.sieve.core.model.ListSource;
 import dev.sieve.core.model.SanctionedEntity;
 import dev.sieve.ingest.ar.ArRepetProvider;
 import dev.sieve.ingest.au.AuDfatProvider;
+import dev.sieve.ingest.au.AuListedTerroristsProvider;
 import dev.sieve.ingest.be.BeFodProvider;
 import dev.sieve.ingest.br.BrSlaveLabourProvider;
 import dev.sieve.ingest.ca.CaListedTerroristsProvider;
@@ -36,10 +37,10 @@ import dev.sieve.ingest.pl.PlGiifProvider;
 import dev.sieve.ingest.pl.PlMswiaProvider;
 import dev.sieve.ingest.qa.QaNctcProvider;
 import dev.sieve.ingest.sa.SaPcctProvider;
-import dev.sieve.ingest.uk.UkProscribedProvider;
 import dev.sieve.ingest.tr.TrMasakProvider;
 import dev.sieve.ingest.tw.TwShtcProvider;
 import dev.sieve.ingest.uk.UkHmtProvider;
+import dev.sieve.ingest.uk.UkProscribedProvider;
 import dev.sieve.ingest.un.UnConsolidatedProvider;
 import dev.sieve.ingest.usfbi.FbiWantedProvider;
 import dev.sieve.ingest.ushhs.HhsOigLeieProvider;
@@ -621,5 +622,15 @@ class ProviderIntegrationTest {
         log.info("UK Proscribed Organisations: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(60);
         assertCommonInvariants(entities, ListSource.UK_PROSCRIBED);
+    }
+
+    @Test
+    void auListedTerrorists_shouldFetchAndParseEntities() throws Exception {
+        var provider = new AuListedTerroristsProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("AU Listed Terrorist Organisations: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(20);
+        assertCommonInvariants(entities, ListSource.AU_LISTED_TERRORISTS);
     }
 }
