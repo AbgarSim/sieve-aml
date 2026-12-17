@@ -1,4 +1,4 @@
-package dev.sieve.server.audit;
+package dev.sieve.store.audit;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;

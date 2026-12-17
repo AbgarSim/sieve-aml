@@ -1,4 +1,4 @@
-package dev.sieve.server.audit;
+package dev.sieve.store.audit;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -94,7 +94,13 @@ public record AuditRecord(long seq, AuditEntry entry, String prevHash, String ha
         return sha256(sb.toString());
     }
 
-    static String sha256(String text) {
+    /**
+     * SHA-256 of a text as lower-case hex.
+     *
+     * @param text the text, read as UTF-8
+     * @return 64 hex characters
+     */
+    public static String sha256(String text) {
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
             return HexFormat.of().formatHex(digest.digest(text.getBytes(StandardCharsets.UTF_8)));
