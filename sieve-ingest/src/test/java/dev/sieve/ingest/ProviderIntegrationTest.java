@@ -33,6 +33,7 @@ import dev.sieve.ingest.in.InMhaProvider;
 import dev.sieve.ingest.iq.IqAmlProvider;
 import dev.sieve.ingest.jp.JpMetiEndUserListProvider;
 import dev.sieve.ingest.jp.JpMofProvider;
+import dev.sieve.ingest.ke.KeFrcProvider;
 import dev.sieve.ingest.lt.LtEntryBanProvider;
 import dev.sieve.ingest.lv.LvFiuProvider;
 import dev.sieve.ingest.mc.McFundFreezingProvider;
@@ -796,5 +797,15 @@ class ProviderIntegrationTest {
         log.info("IDB Sanctions: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(500);
         assertCommonInvariants(entities, ListSource.IDB_SANCTIONS);
+    }
+
+    @Test
+    void keFrc_shouldFetchAndParseEntities() throws Exception {
+        var provider = new KeFrcProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("KE FRC: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(5);
+        assertCommonInvariants(entities, ListSource.KE_FRC);
     }
 }

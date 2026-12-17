@@ -488,6 +488,13 @@ public final class SourceCatalog {
                 "IA",
                 Format.CSV,
                 "https://data.iadb.org/dataset/dataset-of-sanctioned-firms-and-individuals");
+        put(
+                map,
+                ListSource.KE_FRC,
+                "Financial Reporting Centre (FRC)",
+                "KE",
+                Format.XLSX,
+                "https://www.frc.go.ke/");
         return Collections.unmodifiableMap(map);
     }
 
@@ -647,6 +654,7 @@ public final class SourceCatalog {
                             "Inter-American Development Bank, Dataset of Sanctioned firms and"
                                     + " individuals, IDB Open Data, CC BY 4.0,"
                                     + " https://doi.org/10.60966/7pfpgt0f");
+            case KE_FRC -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -965,6 +973,10 @@ public final class SourceCatalog {
                             + "Development Bank, African Development Bank and EBRD debarments the IDB "
                             + "enforces under the cross-debarment agreement. Only sanctions still in force "
                             + "are kept.";
+            case KE_FRC ->
+                    "Kenya's domestic list of people and entities designated under the Prevention "
+                            + "of Terrorism Act, kept by the Financial Reporting Centre, with national ID and"
+                            + " passport numbers, dates of birth and a summary of each designation.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "
