@@ -13,6 +13,7 @@ import dev.sieve.ingest.br.BrSlaveLabourProvider;
 import dev.sieve.ingest.ca.CaListedTerroristsProvider;
 import dev.sieve.ingest.ca.CanadaConsolidatedProvider;
 import dev.sieve.ingest.ch.ChSecoProvider;
+import dev.sieve.ingest.cz.CzTerroristsProvider;
 import dev.sieve.ingest.eu.EuConsolidatedProvider;
 import dev.sieve.ingest.eu.EuJournalProvider;
 import dev.sieve.ingest.eu.EuSanctionsMapProvider;
@@ -665,5 +666,15 @@ class ProviderIntegrationTest {
         log.info("UK Disqualified Directors: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(5000);
         assertCommonInvariants(entities, ListSource.UK_DISQUALIFIED_DIRECTORS);
+    }
+
+    @Test
+    void czTerrorists_shouldFetchAndParseEntities() throws Exception {
+        var provider = new CzTerroristsProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("CZ Terrorist List: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(40);
+        assertCommonInvariants(entities, ListSource.CZ_TERRORISTS);
     }
 }

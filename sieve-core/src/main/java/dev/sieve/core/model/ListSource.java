@@ -184,7 +184,13 @@ public enum ListSource {
     BR_CEIS("BR CEIS"),
 
     /** UK register of disqualified company directors (Companies House). */
-    UK_DISQUALIFIED_DIRECTORS("UK Disqualified Directors");
+    UK_DISQUALIFIED_DIRECTORS("UK Disqualified Directors"),
+
+    /**
+     * Czech national list of terrorists, the annex to Government Regulation 210/2008 Coll. on
+     * special measures to combat terrorism.
+     */
+    CZ_TERRORISTS("CZ Terrorist List");
 
     private final String displayName;
 
