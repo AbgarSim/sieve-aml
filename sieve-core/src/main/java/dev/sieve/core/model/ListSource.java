@@ -208,7 +208,13 @@ public enum ListSource {
      * Japan's End User List of foreign companies and organisations of WMD or conventional weapons
      * concern (Ministry of Economy, Trade and Industry).
      */
-    JP_METI_EUL("JP METI End User List");
+    JP_METI_EUL("JP METI End User List"),
+
+    /**
+     * Brazil CNEP, the national register of companies punished under the Clean Company Act
+     * (Comptroller General of the Union).
+     */
+    BR_CNEP("BR CNEP");
 
     private final String displayName;
 
