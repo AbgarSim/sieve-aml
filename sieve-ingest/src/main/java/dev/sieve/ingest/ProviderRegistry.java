@@ -31,6 +31,7 @@ import dev.sieve.ingest.in.InMhaProvider;
 import dev.sieve.ingest.iq.IqAmlProvider;
 import dev.sieve.ingest.jp.JpMetiEndUserListProvider;
 import dev.sieve.ingest.jp.JpMofProvider;
+import dev.sieve.ingest.ke.KeFrcProvider;
 import dev.sieve.ingest.lt.LtEntryBanProvider;
 import dev.sieve.ingest.lv.LvFiuProvider;
 import dev.sieve.ingest.mc.McFundFreezingProvider;
@@ -149,7 +150,8 @@ public final class ProviderRegistry {
                 new EsmaSanctionsProvider(),
                 new EsmaSuspensionsProvider(),
                 new UaGurProvider(),
-                new IdbSanctionsProvider());
+                new IdbSanctionsProvider(),
+                new KeFrcProvider());
     }
 
     /** Environment variable holding the UA NSDC API key. */
