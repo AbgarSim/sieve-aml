@@ -362,6 +362,13 @@ public final class SourceCatalog {
                 "GB",
                 Format.JSON,
                 "https://download.companieshouse.gov.uk/en_pscdata.html");
+        put(
+                map,
+                ListSource.PL_GIIF,
+                "General Inspector of Financial Information (GIIF), Ministry of Finance",
+                "PL",
+                Format.XLSX,
+                "https://www.gov.pl/web/finanse/lista-osob-i-podmiotow-wobec-ktorych-stosuje-sie-szczegolne-srodki-ograniczajace-na-podstawie-art-118-ustawy-z-dnia-1-marca-2018-r-o-przeciwdzialaniu-praniu-pieniedzy-i-finansowaniu-terroryzmu");
         return Collections.unmodifiableMap(map);
     }
 
@@ -480,6 +487,11 @@ public final class SourceCatalog {
                             "CC BY 4.0",
                             "https://www.argentina.gob.ar/terminos-y-condiciones",
                             "Source: Ministerio de Justicia, RePET, CC BY 4.0.");
+            case PL_GIIF ->
+                    open(
+                            "CC BY-SA 4.0",
+                            "https://www.gov.pl/web/gov/wykorzystaj-informacje-sektora-publicznego2",
+                            "Source: Ministry of Finance (GIIF), gov.pl, CC BY-SA 4.0.");
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -705,6 +717,11 @@ public final class SourceCatalog {
                             + "terror funds, published by the National Bureau for Counter Terror "
                             + "Financing, with the designated people and organisations each order "
                             + "names as holder.";
+            case PL_GIIF ->
+                    "Poland's national list of people and entities whose funds are frozen under "
+                            + "art. 118(1)(2) of the anti-money laundering and terrorist financing act, kept "
+                            + "by the General Inspector of Financial Information at the Ministry of Finance, "
+                            + "with the decision behind each listing.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "

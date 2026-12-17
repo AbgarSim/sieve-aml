@@ -30,6 +30,7 @@ import dev.sieve.ingest.nl.NlTerrorismProvider;
 import dev.sieve.ingest.nz.NzRussiaProvider;
 import dev.sieve.ingest.ofac.OfacNonSdnProvider;
 import dev.sieve.ingest.ofac.OfacSdnProvider;
+import dev.sieve.ingest.pl.PlGiifProvider;
 import dev.sieve.ingest.pl.PlMswiaProvider;
 import dev.sieve.ingest.qa.QaNctcProvider;
 import dev.sieve.ingest.sa.SaPcctProvider;
@@ -114,7 +115,8 @@ public final class ProviderRegistry {
                 new LtEntryBanProvider(),
                 new BrSlaveLabourProvider(),
                 new IlCryptoSeizureProvider(),
-                new UkPscLinkedProvider());
+                new UkPscLinkedProvider(),
+                new PlGiifProvider());
     }
 
     /** Environment variable holding the UA NSDC API key. */
