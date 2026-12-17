@@ -743,4 +743,14 @@ class ProviderIntegrationTest {
         assertThat(entities).hasSizeGreaterThanOrEqualTo(50);
         assertCommonInvariants(entities, ListSource.BR_TCU_INIDONEOS);
     }
+
+    @Test
+    void brTcuInabilitados_shouldFetchAndParseEntities() throws Exception {
+        var provider = BrTcuProvider.inabilitados();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("BR TCU Inabilitados: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(100);
+        assertCommonInvariants(entities, ListSource.BR_TCU_INABILITADOS);
+    }
 }

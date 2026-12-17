@@ -11,6 +11,7 @@ reconstructed afterwards from the existing code, so its dates are approximate.
 ## [Unreleased]
 
 ### Added
+- BR TCU Inabilitados (`BR_TCU_INABILITADOS`, ids `br-tcu-inabilitado-` plus the CPF): people Brazil's Federal Court of Accounts has barred from positions of trust in the federal administration, read from the same export as the TCU list of firms unfit to bid. Bars that have ended are left out. Topic: debarment.
 - BR TCU Inidoneos (`BR_TCU_INIDONEOS`, ids `br-tcu-inidoneo-` plus the CNPJ or CPF): firms and people Brazil's Federal Court of Accounts has declared unfit to bid in federal tenders, read from the export of its certificates platform. Bans that have ended are left out. Topic: debarment.
 - BR CNEP (`BR_CNEP`, ids `br-cnep-` plus the CNPJ or CPF): Brazil's national register of companies punished under the Clean Company Act (Lei 12.846/2013), read from the daily file of the Portal da Transparência (CGU) in the same layout as CEIS. Sanctions that have ended are left out. Topic: debarment.
 - JP METI End User List (`JP_METI_EUL`, ids `jp-meti-eul-` plus a hash of the name): the foreign companies and organisations Japan's Ministry of Economy, Trade and Industry lists as of WMD or conventional weapons concern, read from the table in the published PDF (cell borders cut each page into rows and columns). Topic: export control.
