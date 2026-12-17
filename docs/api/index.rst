@@ -23,10 +23,18 @@ Two servers, one API
 --------------------
 
 Sieve ships two servers, Spring Boot (``sieve-spring-server``) and Vert.x
-(``sieve-server``), and both are supported. They load the same lists and are
-meant to offer the same API. `routes.tsv <routes.tsv>`_ lists every route and
-which server offers it today; a ``no`` there is a gap still to close. Each
-server has a test that fails when its routes and that table disagree.
+(``sieve-server``), and both are supported. They load the same lists and offer
+the same routes, listed in `routes.tsv <routes.tsv>`_; each server has a test
+that fails when its routes and that table disagree. The endpoint logic and the
+PostgreSQL stores live in shared modules (``sieve-store`` above all), so both
+answer with the same fields.
+
+The Spring server always uses PostgreSQL. The Vert.x server keeps everything in
+memory unless ``SIEVE_DATABASE_URL`` is set; the audit trail, re-runs, alert
+decisions, customer monitoring and data quality reports need it and answer 404
+without it. The other differences: the Vert.x server answers errors with
+``{"error": "..."}`` rather than a problem detail, takes its settings from
+environment variables, and refreshes every list on one schedule.
 
 Error Handling
 --------------

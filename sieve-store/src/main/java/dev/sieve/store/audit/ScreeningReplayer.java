@@ -20,7 +20,13 @@ import dev.sieve.core.resolution.FileResolutionDecisionStore;
 import dev.sieve.ingest.dataset.DatasetVersions;
 import dev.sieve.match.IdentifierLookup;
 import dev.sieve.match.dedup.SimilarityDeduplicator;
+import dev.sieve.match.onboarding.OnboardingHit;
+import dev.sieve.match.onboarding.OnboardingResult;
+import dev.sieve.match.onboarding.OnboardingScreener;
+import dev.sieve.match.onboarding.PartyResult;
 import dev.sieve.match.resolution.EntityResolver;
+import dev.sieve.store.onboarding.OnboardingApi;
+import dev.sieve.store.onboarding.OnboardingRequestDto;
 import dev.sieve.store.revision.EntityRevisionStore;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -47,7 +53,7 @@ import org.slf4j.LoggerFactory;
  * algorithm version differs, a difference in results may come from the code rather than the data.
  *
  * <p>Framework-free so both servers use it. Each server says how its stored name requests become a
- * {@link ScreeningRequest}; a server with more kinds (onboarding) adds them by overriding {@link
+ * {@link ScreeningRequest}; a server with more kinds adds them by overriding {@link
  * #supports(String)} and {@link #compareOther(AuditEntry, Snapshot)}.
  */
 public class ScreeningReplayer {
@@ -68,7 +74,14 @@ public class ScreeningReplayer {
     }
 
     private static final Set<String> KINDS =
-            Set.of("NAME", "BATCH_NAME", "IDENTIFIER", "ADDRESS", "WALLET", "MONITORING");
+            Set.of(
+                    "NAME",
+                    "BATCH_NAME",
+                    "IDENTIFIER",
+                    "ADDRESS",
+                    "WALLET",
+                    "ONBOARDING",
+                    "MONITORING");
 
     private static final Logger log = LoggerFactory.getLogger(ScreeningReplayer.class);
     private static final Pattern VERSION = Pattern.compile("v(\\d+):([0-9a-f]{16})");
@@ -80,6 +93,7 @@ public class ScreeningReplayer {
     private final Supplier<MatchEngine> engines;
     private final Path resolutionDecisions;
     private final int maxResults;
+    private final int onboardingMaxHits;
     private final AuditRecorder recorder;
 
     /** Reads the stored requests and results. */
@@ -98,6 +112,7 @@ public class ScreeningReplayer {
      * @param engines makes a fresh match engine for a rebuilt dataset version
      * @param resolutionDecisions the entity resolution decisions file, {@code null} for none
      * @param maxResults the most results a screening keeps
+     * @param onboardingMaxHits the most hits an onboarding scan shows per party
      * @param recorder knows the algorithm version this server records
      * @param objectMapper reads the stored request and results
      * @param addresses re-runs address screenings
@@ -108,6 +123,7 @@ public class ScreeningReplayer {
             Supplier<MatchEngine> engines,
             Path resolutionDecisions,
             int maxResults,
+            int onboardingMaxHits,
             AuditRecorder recorder,
             ObjectMapper objectMapper,
             AddressMatchService addresses) {
@@ -116,6 +132,7 @@ public class ScreeningReplayer {
         this.engines = Objects.requireNonNull(engines, "engines must not be null");
         this.resolutionDecisions = resolutionDecisions;
         this.maxResults = maxResults;
+        this.onboardingMaxHits = onboardingMaxHits;
         this.recorder = Objects.requireNonNull(recorder, "recorder must not be null");
         this.objectMapper = Objects.requireNonNull(objectMapper, "objectMapper must not be null");
         this.addresses = Objects.requireNonNull(addresses, "addresses must not be null");
@@ -323,10 +340,50 @@ public class ScreeningReplayer {
                         AuditRecorder.hits(run(e, snapshot)),
                         List.of());
             }
+            case "ONBOARDING" -> {
+                return onboarding(e, snapshot);
+            }
             default -> {
                 return compareOther(e, snapshot);
             }
         }
+    }
+
+    private Compared onboarding(AuditEntry e, Snapshot snapshot) throws IOException {
+        OnboardingRequestDto dto = objectMapper.readValue(e.request(), OnboardingRequestDto.class);
+        OnboardingResult r =
+                new OnboardingScreener(snapshot.engine(e))
+                        .screen(
+                                OnboardingApi.profile(dto),
+                                snapshot.index(),
+                                e.threshold(),
+                                onboardingMaxHits);
+        Map<String, Object> stored = objectMapper.readValue(e.result(), new TypeReference<>() {});
+        List<Map<String, Object>> then = new ArrayList<>();
+        for (Object party : (List<?>) stored.getOrDefault("parties", List.of())) {
+            for (Object h : ((Map<?, ?>) party).get("hits") instanceof List<?> l ? l : List.of()) {
+                Map<?, ?> hit = (Map<?, ?>) h;
+                Object score = hit.get("score");
+                then.add(
+                        hit(
+                                String.valueOf(hit.get("key")),
+                                score instanceof Number n ? n.doubleValue() : null));
+            }
+        }
+        List<Map<String, Object>> now = new ArrayList<>();
+        for (PartyResult p : r.parties()) {
+            for (OnboardingHit h : p.hits()) {
+                now.add(hit(h.entity(), Math.round(h.score() * 100) / 100.0));
+            }
+        }
+        String verdictThen = String.valueOf(stored.get("verdict"));
+        String verdictNow = r.verdict().name().toLowerCase(java.util.Locale.ROOT);
+        return new Compared(
+                then,
+                now,
+                verdictThen.equals(verdictNow)
+                        ? List.of()
+                        : List.of(field("verdict", verdictThen, verdictNow)));
     }
 
     private Map<String, Object> request(AuditEntry e) throws IOException {

@@ -1,4 +1,4 @@
-package dev.sieve.server.dto;
+package dev.sieve.store.onboarding;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import io.swagger.v3.oas.annotations.media.Schema;

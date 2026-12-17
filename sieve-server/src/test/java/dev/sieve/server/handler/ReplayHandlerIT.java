@@ -112,6 +112,7 @@ class ReplayHandlerIT {
                         ReplayHandlerIT::engine,
                         null,
                         50,
+                        10,
                         recorder,
                         json,
                         new AddressMatchService(normalizer));

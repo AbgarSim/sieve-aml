@@ -173,9 +173,8 @@ The Vert.x server keeps the same trail in the same schema when ``SIEVE_DATABASE_
 ``SIEVE_AUDIT_TOKEN`` (closed with 403 while it is empty). ``SIEVE_AUDIT_RETENTION_DAYS`` removes
 older records once a day. Both servers may write to one database: the chain head is locked per
 append. Without ``SIEVE_DATABASE_URL`` the server stays in memory and the audit endpoints answer
-404. It keeps record revisions as lists load, so its name, batch, identifier, address and wallet
-screenings can be re-run like the Spring server's; onboarding scans are on the Spring server
-only. Keep ``SIEVE_DATASETS_FILE`` on persistent storage next to the database, since version
+404. It keeps record revisions as lists load, so its screenings, onboarding scans included, can
+be re-run like the Spring server's. Keep ``SIEVE_DATASETS_FILE`` on persistent storage next to the database, since version
 numbers must not start again from 1 while revisions are kept. Alert decisions work there too
 (see *Handling alerts* below), and so do customer monitoring and data quality reports.
 
