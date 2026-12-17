@@ -51,7 +51,8 @@ import java.util.regex.Pattern;
  * nationality, other names and address; entities carry the incorporation (RC) number and date. The
  * reason for designation goes into remarks. Each record becomes one entity tagged {@link
  * RiskTopic#SANCTION}, with id {@code ng-} plus the committee's reference (such as {@code
- * NLISWi.24}), or {@code ng-ind-}/{@code ng-ent-} plus the page id when the reference is missing.
+ * NLISWi.24}), or {@code ng-ind-}/{@code ng-ent-} plus the page id when the reference is missing or
+ * already taken by another record.
  *
  * @see <a href="https://nigsac.gov.ng/IndSancList">Nigeria Sanctions Committee: sanctions list</a>
  */
@@ -204,14 +205,15 @@ public final class NgNigsacProvider extends AbstractListProvider {
         return fields;
     }
 
-    private static SanctionedEntity entity(ListRow row, Map<String, List<String>> f) {
+    private static SanctionedEntity entity(
+            ListRow row, Map<String, List<String>> f, boolean byPageId) {
         EntityType type = row.individual() ? EntityType.INDIVIDUAL : EntityType.ENTITY;
         String reference = first(f, "referancenumber", "referencenumber");
         if (reference == null) {
             reference = row.reference();
         }
         String id =
-                reference != null
+                reference != null && !byPageId
                         ? "ng-" + reference.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9.]", "")
                         : "ng-" + (row.individual() ? "ind-" : "ent-") + row.pageId();
 
