@@ -404,6 +404,13 @@ public final class SourceCatalog {
                 "GB",
                 Format.HTML,
                 "https://find-and-update.company-information.service.gov.uk/register-of-disqualifications/A");
+        put(
+                map,
+                ListSource.CZ_TERRORISTS,
+                "Government of the Czech Republic (e-Sbírka)",
+                "CZ",
+                Format.JSON,
+                "https://www.e-sbirka.cz/sb/2008/210");
         return Collections.unmodifiableMap(map);
     }
 
@@ -541,6 +548,11 @@ public final class SourceCatalog {
                             "Public register, no reuse conditions",
                             "https://www.gov.uk/guidance/companies-house-data-products",
                             "Contains information from the Companies House register.");
+            case CZ_TERRORISTS ->
+                    open(
+                            "Official work, not protected by copyright (Czech Copyright Act, s. 3)",
+                            "https://www.e-sbirka.cz/sb/2000/121",
+                            "Source: Government Regulation 210/2008 Coll., e-Sbírka.");
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -795,6 +807,11 @@ public final class SourceCatalog {
                             + " in running, a UK company under the Company Directors Disqualification Act "
                             + "1986, as shown on the Companies House register of disqualifications with date "
                             + "of birth and post town.";
+            case CZ_TERRORISTS ->
+                    "The people and groups in the annex to Czech Government Regulation 210/2008 "
+                            + "Coll., which bans providing goods and services to them as a national "
+                            + "application of EU Common Position 2001/931/CFSP, read from the current text in"
+                            + " the Collection of Laws.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "
