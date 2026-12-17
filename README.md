@@ -148,7 +148,7 @@ cd dashboard && npm install && npm run dev
 | EU Sanctions Map | EU Sanctions Map API | JSON | ~1,000 |
 | EU Travel Bans | EU Travel Bans list | XML | ~5,900 |
 | EU ESMA Sanctions | European Securities and Markets Authority — sanctions imposed by EU and EEA financial regulators (MiFID II, UCITS, EMIR, MAR), with LEI, authority, date and decision text | JSON | ~670 |
-| EU ESMA Suspensions | European Securities and Markets Authority — issuers with instruments suspended from trading (still in force) or suspended or removed because of EU sanctions or market abuse, with LEI and ISINs | JSON | ~400 |
+| EU ESMA Suspensions | European Securities and Markets Authority — issuers with instruments suspended from trading (still in force) or suspended or removed because of EU sanctions or market abuse, with LEI and ISINs | JSON | ~370 |
 | UK HMT | FCDO — UK Sanctions List | XML | ~6,400 |
 | UK Proscribed Organisations | Home Office — organisations proscribed under Schedule 2 of the Terrorism Act 2000, from the current text on legislation.gov.uk; bracketed names become aliases | XML | ~90 |
 | UK Disqualified Directors | Companies House — register of people and companies disqualified from running a UK company (Company Directors Disqualification Act 1986), with date of birth and post town | HTML | ~10,000 |
