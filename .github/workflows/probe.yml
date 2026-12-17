@@ -1,0 +1,33 @@
+name: probe
+on:
+  push:
+    branches: [claude/project-thread-6tuyny]
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Sources
+        continue-on-error: true
+        shell: bash {0}
+        run: |
+          A="sieve-aml/1.0"; S=https://registers.esma.europa.eu/solr
+          echo "== SANC"; curl -s -A $A "$S/esma_registers_sanctions/select?q=*:*&rows=3&wt=json&fl=*,-sn_text" | head -c 5000; echo
+          curl -s -A $A "$S/esma_registers_sanctions/select?q=*:*&rows=0&wt=json&facet=true&facet.field=type_s&facet.field=entity_type" | tail -c 800; echo
+          echo "== SARIS"; curl -s -A $A "$S/esma_registers_saris_new/select?q=type_s:parent&rows=3&wt=json" | head -c 5000; echo
+          curl -s -A $A "$S/esma_registers_saris_new/select?q=type_s:parent&rows=0&wt=json&facet=true&facet.field=actionType&facet.field=onGoing&facet.field=status" | tail -c 1200; echo
+      - name: Live
+        continue-on-error: true
+        run: >
+          mvn -B -q install -DskipTests -pl sieve-core -am &&
+          mvn -B test -pl sieve-ingest -Dgroups=integration -Dtest.excludedGroups=none
+          -Dtest='ProviderIntegrationTest#brTcu*'
+          -Dsurefire.failIfNoSpecifiedTests=false 2>&1 | grep -E "fetched|Tests run|FAIL|ERROR\]  |Expect" | head -30
