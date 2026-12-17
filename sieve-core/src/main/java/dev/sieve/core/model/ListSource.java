@@ -196,7 +196,10 @@ public enum ListSource {
      * U.S. System for Award Management (SAM.gov) exclusions: people, companies and vessels excluded
      * from federal contracts and assistance (General Services Administration).
      */
-    US_SAM_EXCLUSIONS("US SAM Exclusions");
+    US_SAM_EXCLUSIONS("US SAM Exclusions"),
+
+    /** U.S. Department of State Foreign Terrorist Organizations (INA section 219). */
+    US_STATE_FTO("US State FTO");
 
     private final String displayName;
 
