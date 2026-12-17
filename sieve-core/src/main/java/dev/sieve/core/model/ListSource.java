@@ -256,7 +256,10 @@ public enum ListSource {
     KE_FRC("KE FRC"),
 
     /** Nigeria Sanctions List (Nigeria Sanctions Committee). */
-    NG_NIGSAC("NG NIGSAC");
+    NG_NIGSAC("NG NIGSAC"),
+
+    /** Indonesia's DTTOT list of suspected terrorists and terrorist organisations (PPATK). */
+    ID_DTTOT("ID DTTOT");
 
     private final String displayName;
 
