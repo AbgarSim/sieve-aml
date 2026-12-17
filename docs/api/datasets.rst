@@ -95,7 +95,8 @@ List alerts
 On the Vert.x server the same settings come from the environment: ``SIEVE_DATASETS_FILE``
 (default ``data/dataset-versions.jsonl``; empty keeps versions in memory only),
 ``SIEVE_ALERTS_MAX_DROP_SHARE``, ``SIEVE_ALERTS_MIN_RECORDS`` and ``SIEVE_ALERTS_WEBHOOK_URL``.
-The Vert.x server refreshes every list on one schedule. It runs the data quality checks below
+Each list refreshes on its own schedule on the Vert.x server too: ``SIEVE_REFRESH_CRON_<LIST>``,
+else ``SIEVE_REFRESH_CRON``, else 2 AM daily. It runs the data quality checks below
 only when it has a database (``SIEVE_DATABASE_URL``), since the reports are stored there; without
 one it raises no ``QUALITY_FAILED`` alerts.
 

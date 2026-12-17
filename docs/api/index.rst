@@ -33,8 +33,10 @@ The Spring server always uses PostgreSQL. The Vert.x server keeps everything in
 memory unless ``SIEVE_DATABASE_URL`` is set; the audit trail, re-runs, alert
 decisions, customer monitoring and data quality reports need it and answer 404
 without it. The other differences: the Vert.x server answers errors with
-``{"error": "..."}`` rather than a problem detail, takes its settings from
-environment variables, and refreshes every list on one schedule.
+``{"error": "..."}`` rather than a problem detail, and takes its settings from
+environment variables (see :doc:`../configuration`). Both servers write list
+records with the same fields, listed in ``entity-fields.txt`` and checked by a
+test in each server.
 
 Error Handling
 --------------
