@@ -238,7 +238,13 @@ public enum ListSource {
      * European Securities and Markets Authority (ESMA) register of suspensions and removals of
      * financial instruments from trading.
      */
-    EU_ESMA_SUSPENSIONS("EU ESMA Suspensions");
+    EU_ESMA_SUSPENSIONS("EU ESMA Suspensions"),
+
+    /**
+     * Ukraine Defence Intelligence (GUR) War and Sanctions portal: vessels, ship masters, companies
+     * and people supporting russia's war.
+     */
+    UA_GUR("UA GUR War and Sanctions");
 
     private final String displayName;
 
