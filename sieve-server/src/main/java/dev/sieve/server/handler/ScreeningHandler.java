@@ -22,6 +22,8 @@ import dev.sieve.server.ServerConfig;
 import dev.sieve.store.audit.AuditRecorder;
 import dev.sieve.store.audit.AuditRecorder.Caller;
 import dev.sieve.store.audit.AuditRecorder.Screening;
+import dev.sieve.store.decision.AlertDecision;
+import dev.sieve.store.decision.AlertDecisions;
 import io.vertx.core.buffer.Buffer;
 import io.vertx.ext.web.RoutingContext;
 import java.io.IOException;
@@ -57,6 +59,7 @@ public final class ScreeningHandler {
 
     private final ScreeningAuditEmitter auditEmitter;
     private AuditRecorder recorder;
+    private AlertDecisions decisions;
     private final IdentifierLookup identifierLookup = new IdentifierLookup();
     private volatile DeduplicationIndex resolution;
 
@@ -94,6 +97,60 @@ public final class ScreeningHandler {
     public ScreeningHandler withAudit(AuditRecorder recorder) {
         this.recorder = recorder;
         return this;
+    }
+
+    /**
+     * Marks hits with the decisions in force for the customer named in {@code X-Sieve-Reference},
+     * and adds {@code openMatches}, as the Spring server does.
+     *
+     * @param decisions the alert decisions, or {@code null} to leave responses unmarked
+     * @return this handler
+     */
+    public ScreeningHandler withDecisions(AlertDecisions decisions) {
+        this.decisions = decisions;
+        return this;
+    }
+
+    /**
+     * Puts the decision in force on each result and counts the results that still alert. Does
+     * nothing without a reference or when decisions are off or cannot be read.
+     */
+    private void markDecisions(
+            Optional<Map<String, AlertDecision>> inForce,
+            List<MatchResult> results,
+            List<Map<String, Object>> resultMaps,
+            Map<String, Object> response) {
+        if (inForce.isEmpty()) {
+            return;
+        }
+        int open = 0;
+        for (int i = 0; i < resultMaps.size(); i++) {
+            AlertDecisions.HitMark m =
+                    i < results.size()
+                            ? AlertDecisions.markOf(inForce.get(), results.get(i).entity())
+                            : null;
+            if (m == null) {
+                open++;
+                continue;
+            }
+            AlertDecision d = m.decision();
+            Map<String, Object> decision = new java.util.LinkedHashMap<>();
+            decision.put("id", d.id());
+            decision.put("decision", d.decision());
+            decision.put("decidedBy", d.decidedBy());
+            decision.put("decidedAt", d.decidedAt());
+            decision.put("note", d.note());
+            decision.put("recordChanged", m.recordChanged());
+            resultMaps.get(i).put("decision", decision);
+            if (m.open()) {
+                open++;
+            }
+        }
+        response.put("openMatches", open);
+    }
+
+    private Optional<Map<String, AlertDecision>> inForce(Caller caller) {
+        return decisions == null ? Optional.empty() : decisions.forMarking(caller.reference());
     }
 
     private static Caller caller(RoutingContext ctx) {
@@ -241,6 +298,7 @@ public final class ScreeningHandler {
                                     name, body, threshold, results.subList(0, limit), durationMs))
                     .ifPresent(id -> response.put("auditId", id));
         }
+        markDecisions(inForce(caller), results, resultMaps, response);
 
         return new Reply(200, objectMapper.writeValueAsBytes(response));
     }
@@ -277,6 +335,15 @@ public final class ScreeningHandler {
                 for (int i = 0; i < ids.size(); i++) {
                     screened.get(i).put("auditId", ids.get(i));
                 }
+            }
+        }
+        Optional<Map<String, AlertDecision>> inForce = inForce(caller);
+        if (inForce.isPresent() && screened.size() == screenings.size()) {
+            for (int i = 0; i < screened.size(); i++) {
+                @SuppressWarnings("unchecked")
+                List<Map<String, Object>> maps =
+                        (List<Map<String, Object>>) screened.get(i).get("results");
+                markDecisions(inForce, screenings.get(i).results(), maps, screened.get(i));
             }
         }
 
@@ -461,6 +528,7 @@ public final class ScreeningHandler {
                                     durationMs))
                     .ifPresent(id -> response.put("auditId", id));
         }
+        markDecisions(inForce(caller), results, resultMaps, response);
         return new Reply(200, objectMapper.writeValueAsBytes(response));
     }
 

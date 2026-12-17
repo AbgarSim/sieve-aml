@@ -11,7 +11,6 @@ import io.vertx.core.buffer.Buffer;
 import io.vertx.core.http.HttpServerResponse;
 import io.vertx.ext.web.RoutingContext;
 import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
 import java.time.Instant;
 import java.time.format.DateTimeParseException;
 import java.util.List;
@@ -29,13 +28,11 @@ import org.slf4j.LoggerFactory;
 public final class AuditHandler {
 
     private static final Logger log = LoggerFactory.getLogger(AuditHandler.class);
-    private static final Logger access = LoggerFactory.getLogger("dev.sieve.audit.access");
     private static final String CONTENT_TYPE_JSON = "application/json";
-    private static final String BEARER = "Bearer ";
     private static final int MAX_PAGE = 500;
 
     private final Optional<AuditTrail> trail;
-    private final String token;
+    private final StoreAccess access;
     private final ObjectMapper objectMapper;
 
     /**
@@ -47,7 +44,11 @@ public final class AuditHandler {
      */
     public AuditHandler(Optional<AuditTrail> trail, String token, ObjectMapper objectMapper) {
         this.trail = trail;
-        this.token = token == null ? "" : token.strip();
+        this.access =
+                new StoreAccess(
+                        trail.isPresent(),
+                        token,
+                        "The audit trail needs a database: set SIEVE_DATABASE_URL");
         this.objectMapper = objectMapper;
     }
 
@@ -148,41 +149,7 @@ public final class AuditHandler {
     }
 
     private boolean allowed(RoutingContext ctx) {
-        if (trail.isEmpty()) {
-            writeError(
-                    ctx.response(),
-                    404,
-                    "The audit trail needs a database: set SIEVE_DATABASE_URL");
-            return false;
-        }
-        if (token.isEmpty()) {
-            writeError(
-                    ctx.response(),
-                    403,
-                    "These endpoints stay closed until SIEVE_AUDIT_TOKEN is set");
-            return false;
-        }
-        String header = ctx.request().getHeader("Authorization");
-        String given =
-                header != null && header.regionMatches(true, 0, BEARER, 0, BEARER.length())
-                        ? header.substring(BEARER.length()).strip()
-                        : "";
-        String remote =
-                ctx.request().remoteAddress() == null ? null : ctx.request().remoteAddress().host();
-        if (!MessageDigest.isEqual(
-                given.getBytes(StandardCharsets.UTF_8), token.getBytes(StandardCharsets.UTF_8))) {
-            access.warn("Audit read refused [path={}, remote={}]", ctx.request().path(), remote);
-            ctx.response().putHeader("WWW-Authenticate", "Bearer");
-            writeError(ctx.response(), 401, "A valid bearer token is required");
-            return false;
-        }
-        access.info(
-                "Audit read [path={}, query={}, actor={}, remote={}]",
-                ctx.request().path(),
-                ctx.request().query(),
-                ctx.request().getHeader(ScreeningHandler.ACTOR_HEADER),
-                remote);
-        return true;
+        return access.allowed(ctx);
     }
 
     static AuditFilter filter(MultiMap params) {
@@ -259,8 +226,6 @@ public final class AuditHandler {
     }
 
     private static void writeError(HttpServerResponse response, int status, String message) {
-        response.setStatusCode(status)
-                .putHeader("content-type", CONTENT_TYPE_JSON)
-                .end("{\"error\":\"" + message.replace("\"", "'") + "\"}");
+        StoreAccess.error(response, status, message);
     }
 }

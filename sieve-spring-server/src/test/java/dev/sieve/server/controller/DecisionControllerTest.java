@@ -11,10 +11,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import dev.sieve.server.config.SieveProperties;
-import dev.sieve.server.decision.AlertDecision;
-import dev.sieve.server.decision.AlertDecisionStore;
 import dev.sieve.server.decision.AlertDecisions;
-import dev.sieve.server.decision.DecisionReview;
+import dev.sieve.store.decision.AlertDecision;
+import dev.sieve.store.decision.AlertDecisionStore;
+import dev.sieve.store.decision.DecisionReview;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;

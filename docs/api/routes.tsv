@@ -13,10 +13,10 @@ GET	/api/v1/changes	yes	yes
 GET	/api/v1/datasets	yes	yes
 GET	/api/v1/datasets/{number}	yes	yes
 GET	/api/v1/datasets/{number}/quality	yes	no
-GET	/api/v1/decisions	yes	no
-POST	/api/v1/decisions	yes	no
-GET	/api/v1/decisions/{id}	yes	no
-POST	/api/v1/decisions/{id}/review	yes	no
+GET	/api/v1/decisions	yes	yes
+POST	/api/v1/decisions	yes	yes
+GET	/api/v1/decisions/{id}	yes	yes
+POST	/api/v1/decisions/{id}/review	yes	yes
 GET	/api/v1/health	yes	yes
 GET	/api/v1/lists	yes	yes
 POST	/api/v1/lists/refresh	yes	yes
