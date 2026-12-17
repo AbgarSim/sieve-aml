@@ -1,0 +1,20 @@
+name: probe
+on:
+  push:
+    branches: [claude/project-thread-6tuyny]
+permissions:
+  contents: read
+jobs:
+  curl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: ng
+        continue-on-error: true
+        run: |
+          curl -sSL -m 60 -A 'Mozilla/5.0' -o i1.html 'https://nigsac.gov.ng/IndSancDetails?id=1040'
+          curl -sSL -m 60 -A 'Mozilla/5.0' -o i2.html 'https://nigsac.gov.ng/IndSancDetails?id=11'
+          E=$(grep -oE 'href="/[A-Za-z]*Details\?id=[0-9]+"' i1.html | head -0; curl -sSL -m 60 -A 'Mozilla/5.0' https://nigsac.gov.ng/IndSancList | grep -oE '/EntSancDetails\?id=[0-9]+|/[A-Za-z]*Ent[A-Za-z]*\?id=[0-9]+' | head -2 | tail -1)
+          echo "entity link: $E"
+          curl -sSL -m 60 -A 'Mozilla/5.0' -o e1.html "https://nigsac.gov.ng$E"
+          for f in i1.html i2.html e1.html; do echo "== $f $(wc -c < $f)"; gzip -9c $f | base64 -w 200 | sed "s/^/B64$f:/"; done
