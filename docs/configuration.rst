@@ -164,6 +164,55 @@ The Vert.x server reads configuration from CLI flags and environment variables
      - ``false``
      - Enable UK HMT
 
+Further Vert.x settings, from the environment only; each matches a Spring server setting:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 20 50
+
+   * - Env Var
+     - Default
+     - Description
+   * - ``SIEVE_REFRESH_CRON``
+     - ``0 0 2 * * *``
+     - Refresh schedule for every list without its own (Spring six-field cron, server time zone)
+   * - ``SIEVE_REFRESH_CRON_<LIST>``
+     - 
+     - One list's own schedule, for example ``SIEVE_REFRESH_CRON_OFAC_SDN``; the Spring server's ``sieve.lists.<list>.refresh-cron``
+   * - ``SIEVE_DATASETS_FILE``
+     - ``data/dataset-versions.jsonl``
+     - Dataset version log; empty keeps it in memory. Keep it on persistent storage when a database is set
+   * - ``SIEVE_ALERTS_MAX_DROP_SHARE / _MIN_RECORDS / _WEBHOOK_URL``
+     - ``0.5 / 20 / none``
+     - List drop guard and the alert webhook
+   * - ``SIEVE_DATABASE_URL / _USER / _PASSWORD``
+     - none
+     - PostgreSQL; turns on the audit trail, re-runs, alert decisions, monitoring and quality reports
+   * - ``SIEVE_AUDIT_TOKEN``
+     - none
+     - Bearer token for the audit, decision and monitoring endpoints; they answer 403 while it is empty
+   * - ``SIEVE_AUDIT_RETENTION_DAYS``
+     - ``0``
+     - Remove audit records older than this once a day; 0 keeps them
+   * - ``SIEVE_SECOND_REVIEW``
+     - none
+     - Which decisions need a second reviewer: ``none``, ``cleared`` or ``all``
+   * - ``SIEVE_MONITORING_ENABLED / _WEBHOOK_URL``
+     - ``true / none``
+     - Re-screen monitored customers after each new dataset version, and where changes are posted
+   * - ``SIEVE_QUALITY_UNUSABLE_NAME / _BAD_BIRTH_DATE / _UNRESOLVED_COUNTRY``
+     - ``0.01 / 0.01 / 0.05``
+     - Data quality limits
+   * - ``SIEVE_ONBOARDING_CASE_FILE``
+     - ``data/onboarding-cases.jsonl``
+     - Where onboarding scans are appended; empty keeps none
+   * - ``SIEVE_ONBOARDING_MAX_HITS``
+     - ``10``
+     - Most hits shown per party in an onboarding scan
+   * - ``SIEVE_ONBOARDING_ALLOWED_ORIGINS``
+     - ``https://sieveaml.org``
+     - Comma-separated pages allowed to call the onboarding scan from a browser
+
 Spring Boot Auto-Configuration
 ------------------------------
 

@@ -1,4 +1,4 @@
-package dev.sieve.server.monitoring;
+package dev.sieve.store.monitoring;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.net.URI;

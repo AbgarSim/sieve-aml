@@ -1,4 +1,4 @@
-package dev.sieve.server.quality;
+package dev.sieve.store.quality;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;

@@ -1,4 +1,4 @@
-package dev.sieve.server.decision;
+package dev.sieve.store.decision;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;

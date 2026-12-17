@@ -1,4 +1,4 @@
-package dev.sieve.server.quality;
+package dev.sieve.store.quality;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
