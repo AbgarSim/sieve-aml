@@ -1,0 +1,41 @@
+name: probe
+on:
+  push:
+    branches: [claude/project-thread-6tuyny]
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Sources
+        continue-on-error: true
+        shell: bash {0}
+        run: |
+          A="sieve-aml/1.0"; S=https://registers.esma.europa.eu/solr
+          curl -s -A $A "$S/esma_registers_sanctions/select?q=entity_type:sn&rows=2000&wt=json" -o sn.json; ls -la sn.json
+          python3 - <<'PY'
+          import json,collections
+          d=json.load(open('sn.json'))['response']['docs']
+          print(len(d))
+          keys=collections.Counter(k for x in d for k in x); print(keys.most_common())
+          for k in ['sn_sanctionLegalFrameworkName','sn_natureFullName','sn_countryName','sn_entityLegalFrameworkStr']:
+              print(k, collections.Counter(x.get(k) for x in d).most_common(12))
+          import random; random.seed(1)
+          for x in random.sample(d,6):
+              x=dict(x); x['sn_text']=(x.get('sn_text') or '')[:300]; print(json.dumps(x,ensure_ascii=False))
+          print('noLEI',sum(1 for x in d if not x.get('sn_entityLEI')))
+          print('names', [x.get('sn_entityName') for x in d if not x.get('sn_entityLEI')][:40])
+          PY
+          curl -s -A $A "$S/esma_registers_saris_new/select?q=type_s:parent&rows=6000&wt=json" -o sa.json
+          python3 - <<'PY'
+          import json,collections
+          d=json.load(open('sa.json'))['response']['docs']; print(len(d))
+          print(collections.Counter(k for x in d for k in x).most_common())
+          print(collections.Counter((x.get('actionType'),x.get('onGoing')) for x in d).most_common())
+          print(collections.Counter(x.get('reasonsForTheAction') for x in d).most_common(15))
+          live=[x for x in d if x.get('onGoing')=='Yes' or x.get('actionType')=='Removal']
+          print('live',len(live),'issuers',len({x.get('issuer') or x.get('issuerName') for x in live}))
+          for x in live[:4]: print(json.dumps(x,ensure_ascii=False)[:900])
+          PY
