@@ -49,6 +49,7 @@ import dev.sieve.ingest.pl.PlGiifProvider;
 import dev.sieve.ingest.pl.PlMswiaProvider;
 import dev.sieve.ingest.qa.QaNctcProvider;
 import dev.sieve.ingest.sa.SaPcctProvider;
+import dev.sieve.ingest.th.ThAmloProvider;
 import dev.sieve.ingest.tn.TnCnlctProvider;
 import dev.sieve.ingest.tr.TrMasakProvider;
 import dev.sieve.ingest.tw.TwShtcProvider;
@@ -840,5 +841,15 @@ class ProviderIntegrationTest {
         log.info("TN CNLCT: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(50);
         assertCommonInvariants(entities, ListSource.TN_CNLCT);
+    }
+
+    @Test
+    void thAmlo_shouldFetchAndParseEntities() throws Exception {
+        var provider = new ThAmloProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("TH AMLO: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(200);
+        assertCommonInvariants(entities, ListSource.TH_AMLO);
     }
 }
