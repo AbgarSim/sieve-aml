@@ -1,7 +1,6 @@
-package dev.sieve.server.dto;
+package dev.sieve.store.audit;
 
 import com.fasterxml.jackson.annotation.JsonRawValue;
-import dev.sieve.server.audit.AuditRecord;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 import java.util.UUID;

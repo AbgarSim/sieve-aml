@@ -1,4 +1,4 @@
-package dev.sieve.server.audit;
+package dev.sieve.store.audit;
 
 /**
  * The result of checking the audit trail's hash chain.

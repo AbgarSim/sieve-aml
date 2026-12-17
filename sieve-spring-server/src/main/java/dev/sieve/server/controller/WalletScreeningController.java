@@ -5,7 +5,7 @@ import dev.sieve.core.index.EntityIndex;
 import dev.sieve.core.model.ListSource;
 import dev.sieve.core.model.SanctionedEntity;
 import dev.sieve.server.audit.ScreeningAuditRecorder;
-import dev.sieve.server.audit.ScreeningAuditRecorder.Caller;
+import dev.sieve.store.audit.AuditRecorder.Caller;
 import dev.sieve.server.dto.WalletScreeningRequestDto;
 import dev.sieve.server.dto.WalletScreeningResponseDto;
 import dev.sieve.server.mapper.ScreeningMapper;

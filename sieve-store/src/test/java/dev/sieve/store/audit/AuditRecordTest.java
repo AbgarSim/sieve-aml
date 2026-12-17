@@ -1,4 +1,4 @@
-package dev.sieve.server.audit;
+package dev.sieve.store.audit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

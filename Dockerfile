@@ -96,6 +96,7 @@ COPY sieve-address/pom.xml sieve-address/
 COPY sieve-ingest/pom.xml sieve-ingest/
 COPY sieve-match/pom.xml sieve-match/
 COPY sieve-risk/pom.xml sieve-risk/
+COPY sieve-store/pom.xml sieve-store/
 COPY sieve-spring-server/pom.xml sieve-spring-server/
 COPY sieve-server/pom.xml sieve-server/
 COPY sieve-cli/pom.xml sieve-cli/

@@ -11,7 +11,8 @@ Sieve's library modules are published to Maven Central under the group id `org.s
 | `org.sieveaml:sieve-risk` | Behavioural risk scoring |
 | `org.sieveaml:sieve-address` | Address normalisation (libpostal is optional) |
 
-The servers, the CLI, the Beam pipeline and the benchmarks are applications. They are built and
+The servers and their shared store (`sieve-store`), the CLI, the Beam pipeline and the benchmarks are
+applications or parts of them. They are built and
 tested with every release but not published to Maven Central.
 
 `sieve-ingest` declares Playwright as an optional dependency. The Israel (NBCTF) and Turkey (MASAK)

@@ -3,10 +3,12 @@ Audit & Compliance
 
 Every screening decision produces an immutable audit record — including no-match outcomes.
 
-Stored audit trail (Spring server)
-----------------------------------
+Stored audit trail
+------------------
 
-The Spring server stores every screening in the PostgreSQL table ``screening_audit``. The
+The Spring server stores every screening in the PostgreSQL table ``screening_audit``. The Vert.x
+server does the same when it is given a database (see *Vert.x server* below); without one it only
+logs each screening. The
 ``kind`` of a record says which call made it:
 
 .. list-table::
@@ -158,6 +160,19 @@ after the business relationship ends under the EU AML rules.
    Someone with full rights on the database can still disable the triggers. The hash chain is
    what shows that happened: keep the ``headHash`` that ``verify`` returns somewhere outside the
    database from time to time.
+
+Stored audit trail on the Vert.x server
+---------------------------------------
+
+The Vert.x server keeps the same trail in the same schema when ``SIEVE_DATABASE_URL`` is set
+(with ``SIEVE_DATABASE_USER`` and ``SIEVE_DATABASE_PASSWORD``), for example
+``jdbc:postgresql://localhost:5432/sieve``. It migrates the schema at startup, records ``NAME``,
+``BATCH_NAME``, ``IDENTIFIER`` and ``WALLET`` screenings with their ``auditId``, and serves
+``/api/v1/audit``, ``/audit/{id}``, ``/audit/export`` and ``/audit/verify`` behind
+``SIEVE_AUDIT_TOKEN`` (closed with 403 while it is empty). ``SIEVE_AUDIT_RETENTION_DAYS`` removes
+older records once a day. Both servers may write to one database: the chain head is locked per
+append. Without ``SIEVE_DATABASE_URL`` the server stays in memory and the audit endpoints answer
+404. Replay, monitoring, alert decisions and quality reports are not on the Vert.x server yet.
 
 Ongoing monitoring of customers
 -------------------------------

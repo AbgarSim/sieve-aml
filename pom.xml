@@ -51,6 +51,7 @@
         <module>sieve-ingest</module>
         <module>sieve-match</module>
         <module>sieve-risk</module>
+        <module>sieve-store</module>
         <module>sieve-spring-server</module>
         <module>sieve-server</module>
         <module>sieve-cli</module>
@@ -165,6 +166,11 @@
             <dependency>
                 <groupId>org.sieveaml</groupId>
                 <artifactId>sieve-risk</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.sieveaml</groupId>
+                <artifactId>sieve-store</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
@@ -505,6 +511,7 @@
                             <waitUntil>validated</waitUntil>
                             <deploymentName>Sieve ${project.version}</deploymentName>
                             <excludeArtifacts>
+                                <artifact>sieve-store</artifact>
                                 <artifact>sieve-spring-server</artifact>
                                 <artifact>sieve-server</artifact>
                                 <artifact>sieve-cli</artifact>

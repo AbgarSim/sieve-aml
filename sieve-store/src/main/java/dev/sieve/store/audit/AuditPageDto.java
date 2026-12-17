@@ -1,4 +1,4 @@
-package dev.sieve.server.dto;
+package dev.sieve.store.audit;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
