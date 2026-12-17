@@ -49,6 +49,7 @@ import dev.sieve.ingest.un.UnConsolidatedProvider;
 import dev.sieve.ingest.usfbi.FbiWantedProvider;
 import dev.sieve.ingest.ushhs.HhsOigLeieProvider;
 import dev.sieve.ingest.ussam.SamExclusionsProvider;
+import dev.sieve.ingest.usstate.UsStateFtoProvider;
 import dev.sieve.ingest.ustrade.BisEntityListProvider;
 import dev.sieve.ingest.ustrade.BisMilitaryEndUserProvider;
 import dev.sieve.ingest.ustrade.UsTradeCslProvider;
@@ -130,7 +131,8 @@ public final class ProviderRegistry {
                 new BrCeisProvider(),
                 new UkDisqualifiedDirectorsProvider(),
                 new CzTerroristsProvider(),
-                new SamExclusionsProvider());
+                new SamExclusionsProvider(),
+                new UsStateFtoProvider());
     }
 
     /** Environment variable holding the UA NSDC API key. */
