@@ -20,6 +20,9 @@ reconstructed afterwards from the existing code, so its dates are approximate.
 - The public MCP server has a privacy policy (`sieve-mcp/PRIVACY.md`): tool arguments are never stored or logged, IP addresses are held in memory only for the rate limit.
 - MCP server start-up: lookups answer as soon as the search index is read instead of after the matching indexes are built, the phonetic and trigram indexes are built side by side (about 8 s to under 6 s for 238k records on 4 cores), and a screening that arrives before they are ready waits up to 5 seconds and then answers that Sieve is still indexing instead of hanging until the client times out.
 
+### Fixed
+- Japan MoF list: a row whose name has no letter in it (a row number picked up by the first-cell fallback when a sheet has no name column) is skipped instead of loading as a record named after the number; the same check applies to aliases.
+
 ### Added
 - Personal data rules for PEP and relative data (roadmap 4.6): a stated legal basis, retention and removal process (`docs/personal-data.rst`, requests to privacy@sieveaml.org); a shipped removal list (`removals.tsv` in sieve-ingest) applied to every fetch, which drops a PEP or relative record and what other records say about them but never an official listing, with `sieve.privacy.removals-file` for a deployment's own; the Spring server logs every response holding a PEP or relative record on `dev.sieve.personal-data.access`
 - Data quality report per list and dataset version (roadmap 4.5): every list a version changes is checked for unusable names, duplicate ids, impossible dates of birth and unresolved countries against configurable limits (`sieve.quality.*`), with completeness figures; reports are stored (Flyway V9) and served at `GET /api/v1/quality` and `GET /api/v1/datasets/{number}/quality`, and a failing list raises a `QUALITY_FAILED` list alert
