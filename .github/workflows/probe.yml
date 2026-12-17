@@ -9,12 +9,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: EBRD csv
+      - name: reach
         continue-on-error: true
         run: |
-          curl -sSL -m 120 -A 'Mozilla/5.0' -o ie.csv -w 'csv %{http_code} %{size_download} %{content_type}\n' -X POST 'https://www.ebrd.com/bin/ebrd_dxp/csvdownloader' \
-            --data-urlencode 'parentPath=/content/dam/ebrd_dxp/content-fragments/occo/ineligible-entities' --data-urlencode 'cardType=iecard' \
-            --data-urlencode 'eventSort=' --data-urlencode 'searchKey=' --data-urlencode 'sortBy=newest-first' --data-urlencode 'filters=' \
-            --data-urlencode 'startDate=' --data-urlencode 'endDate=' --data-urlencode 'responseType=csv'
-          wc -l ie.csv; head -c 2500 ie.csv; echo
-          gzip -9c ie.csv | base64 -w 200 | sed 's/^/B64:/'
+          for u in https://www.state.gov/cuba-sanctions/cuba-restricted-list/ \
+            https://www.state.gov/reports/report-to-congress-on-anti-kleptocracy-and-human-rights-visa-restrictions-public-listing \
+            https://nfs.nacta.gov.pk/ https://mlcu.org.eg/ https://www.ppatk.go.id/ \
+            https://www.vm.ee/en/activity/international-sanctions/sanctions-government-republic-estonia \
+            https://aps.amlo.go.th/ https://www.cnlct.tn/ https://nigsac.gov.ng/IndSancList \
+            https://sanctions.amlu.gov.jo/EN/List/National1_List https://www.frc.go.ke/ ; do
+            curl -sSL -m 45 -A 'Mozilla/5.0' -o p.html -w "%{http_code} %{size_download} %{url_effective} <- $u\n" "$u" || echo "FAIL $u"
+            grep -oiE 'href="[^"]*\.(xlsx?|csv|pdf|json|xml)[^"]*"' p.html | sort -u | head -12
+            grep -oiE '<title>[^<]*' p.html | head -1
+          done
