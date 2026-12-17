@@ -376,6 +376,13 @@ public final class SourceCatalog {
                 "GB",
                 Format.XML,
                 "https://www.gov.uk/government/publications/proscribed-terror-groups-or-organisations--2");
+        put(
+                map,
+                ListSource.AU_LISTED_TERRORISTS,
+                "Department of Home Affairs",
+                "AU",
+                Format.HTML,
+                "https://www.nationalsecurity.gov.au/what-australia-is-doing/terrorist-organisations/listed-terrorist-organisations");
         return Collections.unmodifiableMap(map);
     }
 
@@ -499,11 +506,13 @@ public final class SourceCatalog {
                             "CC BY-SA 4.0",
                             "https://www.gov.pl/web/gov/wykorzystaj-informacje-sektora-publicznego2",
                             "Source: Ministry of Finance (GIIF), gov.pl, CC BY-SA 4.0.");
-            case UK_PROSCRIBED -> open(
+            case UK_PROSCRIBED ->
+                    open(
                             "Open Government Licence v3.0",
                             "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
                             "Contains public sector information licensed under the Open Government"
                                     + " Licence v3.0. Source: Terrorism Act 2000, Schedule 2, legislation.gov.uk.");
+            case AU_LISTED_TERRORISTS -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -739,6 +748,10 @@ public final class SourceCatalog {
                             + " from the current text of Schedule 2 on legislation.gov.uk: belonging to one, "
                             + "inviting support for it or arranging its meetings is a criminal offence in the"
                             + " UK.";
+            case AU_LISTED_TERRORISTS ->
+                    "Terrorist organisations Australia lists under Division 102 of the Criminal "
+                            + "Code Act 1995, with the date each listing took effect: membership, training "
+                            + "with, funding or supporting a listed organisation is an offence in Australia.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "

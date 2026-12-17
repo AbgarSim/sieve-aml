@@ -3,6 +3,7 @@ package dev.sieve.ingest;
 import dev.sieve.core.model.ListSource;
 import dev.sieve.ingest.ar.ArRepetProvider;
 import dev.sieve.ingest.au.AuDfatProvider;
+import dev.sieve.ingest.au.AuListedTerroristsProvider;
 import dev.sieve.ingest.be.BeFodProvider;
 import dev.sieve.ingest.br.BrSlaveLabourProvider;
 import dev.sieve.ingest.ca.CaListedTerroristsProvider;
@@ -38,8 +39,8 @@ import dev.sieve.ingest.tr.TrMasakProvider;
 import dev.sieve.ingest.tw.TwShtcProvider;
 import dev.sieve.ingest.ua.UaNsdcProvider;
 import dev.sieve.ingest.uk.UkHmtProvider;
-import dev.sieve.ingest.ukpsc.UkPscLinkedProvider;
 import dev.sieve.ingest.uk.UkProscribedProvider;
+import dev.sieve.ingest.ukpsc.UkPscLinkedProvider;
 import dev.sieve.ingest.un.UnConsolidatedProvider;
 import dev.sieve.ingest.usfbi.FbiWantedProvider;
 import dev.sieve.ingest.ushhs.HhsOigLeieProvider;
@@ -118,7 +119,8 @@ public final class ProviderRegistry {
                 new IlCryptoSeizureProvider(),
                 new UkPscLinkedProvider(),
                 new PlGiifProvider(),
-                new UkProscribedProvider());
+                new UkProscribedProvider(),
+                new AuListedTerroristsProvider());
     }
 
     /** Environment variable holding the UA NSDC API key. */
