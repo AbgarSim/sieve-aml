@@ -383,6 +383,13 @@ public final class SourceCatalog {
                 "AU",
                 Format.HTML,
                 "https://www.nationalsecurity.gov.au/what-australia-is-doing/terrorist-organisations/listed-terrorist-organisations");
+        put(
+                map,
+                ListSource.NZ_DESIGNATED_TERRORISTS,
+                "New Zealand Police",
+                "NZ",
+                Format.HTML,
+                "https://www.police.govt.nz/advice/personal-community/counterterrorism/designated-entities");
         return Collections.unmodifiableMap(map);
     }
 
@@ -513,6 +520,7 @@ public final class SourceCatalog {
                             "Contains public sector information licensed under the Open Government"
                                     + " Licence v3.0. Source: Terrorism Act 2000, Schedule 2, legislation.gov.uk.");
             case AU_LISTED_TERRORISTS -> unclear();
+            case NZ_DESIGNATED_TERRORISTS -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -752,6 +760,11 @@ public final class SourceCatalog {
                     "Terrorist organisations Australia lists under Division 102 of the Criminal "
                             + "Code Act 1995, with the date each listing took effect: membership, training "
                             + "with, funding or supporting a listed organisation is an offence in Australia.";
+            case NZ_DESIGNATED_TERRORISTS ->
+                    "Terrorist entities, and one person, that New Zealand's Prime Minister "
+                            + "designates under the Terrorism Suppression Act 2002 to implement UN Security "
+                            + "Council resolution 1373, with the date of designation; dealing with their "
+                            + "property is an offence in New Zealand.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "
