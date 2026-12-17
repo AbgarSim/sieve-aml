@@ -369,6 +369,13 @@ public final class SourceCatalog {
                 "PL",
                 Format.XLSX,
                 "https://www.gov.pl/web/finanse/lista-osob-i-podmiotow-wobec-ktorych-stosuje-sie-szczegolne-srodki-ograniczajace-na-podstawie-art-118-ustawy-z-dnia-1-marca-2018-r-o-przeciwdzialaniu-praniu-pieniedzy-i-finansowaniu-terroryzmu");
+        put(
+                map,
+                ListSource.UK_PROSCRIBED,
+                "Home Office",
+                "GB",
+                Format.XML,
+                "https://www.gov.uk/government/publications/proscribed-terror-groups-or-organisations--2");
         return Collections.unmodifiableMap(map);
     }
 
@@ -492,6 +499,11 @@ public final class SourceCatalog {
                             "CC BY-SA 4.0",
                             "https://www.gov.pl/web/gov/wykorzystaj-informacje-sektora-publicznego2",
                             "Source: Ministry of Finance (GIIF), gov.pl, CC BY-SA 4.0.");
+            case UK_PROSCRIBED -> open(
+                            "Open Government Licence v3.0",
+                            "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+                            "Contains public sector information licensed under the Open Government"
+                                    + " Licence v3.0. Source: Terrorism Act 2000, Schedule 2, legislation.gov.uk.");
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -722,6 +734,11 @@ public final class SourceCatalog {
                             + "art. 118(1)(2) of the anti-money laundering and terrorist financing act, kept "
                             + "by the General Inspector of Financial Information at the Ministry of Finance, "
                             + "with the decision behind each listing.";
+            case UK_PROSCRIBED ->
+                    "Organisations the UK Home Office proscribes under the Terrorism Act 2000, read"
+                            + " from the current text of Schedule 2 on legislation.gov.uk: belonging to one, "
+                            + "inviting support for it or arranging its meetings is a criminal offence in the"
+                            + " UK.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "
