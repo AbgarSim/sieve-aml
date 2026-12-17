@@ -4,6 +4,7 @@ import dev.sieve.cli.snapshot.CarryOver;
 import dev.sieve.cli.snapshot.EnforcementStep;
 import dev.sieve.cli.snapshot.FetchedSource;
 import dev.sieve.cli.snapshot.NewsStep;
+import dev.sieve.cli.snapshot.OwnersStep;
 import dev.sieve.cli.snapshot.SnapshotFetcher;
 import dev.sieve.cli.snapshot.SnapshotWriter;
 import dev.sieve.cli.snapshot.VesselTypes;
@@ -11,11 +12,13 @@ import dev.sieve.cli.snapshot.WikidataStep;
 import dev.sieve.core.geo.CountryNormalizer;
 import dev.sieve.core.model.ListSource;
 import dev.sieve.core.stats.DatasetStats;
+import dev.sieve.ingest.ListProvider;
 import dev.sieve.ingest.ProviderRegistry;
 import dev.sieve.ingest.enforcement.EnforcementFeed;
 import dev.sieve.ingest.enforcement.RegulatorNotices;
 import dev.sieve.ingest.media.GdeltBreachNews;
 import dev.sieve.ingest.media.GdeltGkgFeed;
+import dev.sieve.ingest.ukpsc.UkPscLinkedProvider;
 import dev.sieve.ingest.wikidata.WikidataLinks;
 import dev.sieve.match.dedup.SimilarityDeduplicator;
 import dev.sieve.match.media.NewsMentionIndex;
@@ -99,10 +102,10 @@ public class SnapshotCommand implements Callable<Integer> {
 
         String nsdcKey = System.getenv(NSDC_KEY_ENV);
         boolean nsdcKeyMissing = nsdcKey == null || nsdcKey.isBlank();
+        List<ListProvider> providers = ProviderRegistry.defaults();
         SnapshotFetcher fetcher =
                 new SnapshotFetcher(
-                        ProviderRegistry.defaults(),
-                        source -> source == ListSource.UA_NSDC && nsdcKeyMissing);
+                        providers, source -> source == ListSource.UA_NSDC && nsdcKeyMissing);
         List<FetchedSource> fetched = fetcher.fetch(only);
         if (!noWikidata) {
             fetched = WikidataStep.addTo(fetched, new WikidataLinks());
@@ -120,6 +123,7 @@ public class SnapshotCommand implements Callable<Integer> {
                         Clock.systemUTC());
         DatasetStats stats =
                 writer.write(fetched, out, Optional.ofNullable(System.getenv("GITHUB_SHA")));
+        writeOwners(providers, fetched);
         if (!noNews) {
             writeNews(fetched);
         }
@@ -145,6 +149,31 @@ public class SnapshotCommand implements Callable<Integer> {
                                                 .orElse(""),
                                         f.error().map(e -> ": " + e).orElse("")));
         return loaded > 0 ? 0 : 2;
+    }
+
+    /** Writes owners.json when tonight's UK company register was read. */
+    private void writeOwners(List<ListProvider> providers, List<FetchedSource> fetched) {
+        boolean loaded =
+                fetched.stream()
+                        .anyMatch(
+                                f ->
+                                        f.source() == ListSource.UK_PSC_LINKED
+                                                && f.status() == FetchedSource.Status.LOADED);
+        if (!loaded) {
+            return;
+        }
+        try {
+            for (ListProvider provider : providers) {
+                if (provider instanceof UkPscLinkedProvider psc) {
+                    int records =
+                            new OwnersStep(Clock.systemUTC()).write(psc.owners(), fetched, out);
+                    System.out.printf(
+                            "UK company owners written for %,d listed records%n", records);
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("UK company owners skipped: " + e.getMessage());
+        }
     }
 
     private void writeEnforcement() {
