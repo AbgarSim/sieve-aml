@@ -143,9 +143,9 @@ database can be searched and exported, not only screened against.
   drifting.
   Progress: both servers pick their lists through one shared selection and load every source by
   default; risk, datasets, alerts, wallet, resolution and adverse media are on both; the Postgres
-  schema and audit trail live in a shared `sieve-store` module, and the Vert.x server keeps the
-  audit trail when given a database. `docs/api/routes.tsv` lists what is still on one server only:
-  replay, monitoring, alert decisions, quality reports and onboarding.
+  schema, audit trail and alert decisions live in a shared `sieve-store` module, and the Vert.x
+  server keeps the audit trail and takes decisions when given a database. `docs/api/routes.tsv`
+  lists what is still on one server only: replay, monitoring, quality reports and onboarding.
 - [ ] 3.4 Data API: `/search` (free text and identifiers), `/entities/{id}` with relations and
   sources, `/match` v2, `/datasets` and `/changes`, in one OpenAPI spec.
 - [x] 3.5 Bulk exports: JSON lines, a flat CSV of targets, an entity-schema JSON file and daily
