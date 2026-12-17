@@ -168,12 +168,16 @@ The Vert.x server keeps the same trail in the same schema when ``SIEVE_DATABASE_
 (with ``SIEVE_DATABASE_USER`` and ``SIEVE_DATABASE_PASSWORD``), for example
 ``jdbc:postgresql://localhost:5432/sieve``. It migrates the schema at startup, records ``NAME``,
 ``BATCH_NAME``, ``IDENTIFIER`` and ``WALLET`` screenings with their ``auditId``, and serves
-``/api/v1/audit``, ``/audit/{id}``, ``/audit/export`` and ``/audit/verify`` behind
+``/api/v1/audit``, ``/audit/{id}``, ``/audit/export``, ``/audit/verify`` and
+``/audit/{id}/replay`` behind
 ``SIEVE_AUDIT_TOKEN`` (closed with 403 while it is empty). ``SIEVE_AUDIT_RETENTION_DAYS`` removes
 older records once a day. Both servers may write to one database: the chain head is locked per
 append. Without ``SIEVE_DATABASE_URL`` the server stays in memory and the audit endpoints answer
-404. Alert decisions work there too (see *Handling alerts* below); replay, monitoring and quality
-reports are not on the Vert.x server yet.
+404. It keeps record revisions as lists load, so its name, batch, identifier, address and wallet
+screenings can be re-run like the Spring server's; onboarding scans are on the Spring server
+only. Keep ``SIEVE_DATASETS_FILE`` on persistent storage next to the database, since version
+numbers must not start again from 1 while revisions are kept. Alert decisions work there too
+(see *Handling alerts* below); monitoring and quality reports are not on the Vert.x server yet.
 
 Ongoing monitoring of customers
 -------------------------------

@@ -239,38 +239,12 @@ public final class ScreeningHandler {
             threshold = ((Number) body.get("threshold")).doubleValue();
         }
 
-        Optional<EntityType> entityType = Optional.empty();
-        if (body.containsKey("entityType") && body.get("entityType") != null) {
-            entityType = Optional.of(EntityType.fromString((String) body.get("entityType")));
-        }
-
-        Optional<Set<ListSource>> sources = Optional.empty();
-        if (body.containsKey("sources") && body.get("sources") != null) {
-            @SuppressWarnings("unchecked")
-            List<String> sourceList = (List<String>) body.get("sources");
-            sources =
-                    Optional.of(
-                            sourceList.stream()
-                                    .map(ListSource::fromString)
-                                    .collect(Collectors.toSet()));
-        }
-
-        ScreeningCriteria criteria;
+        ScreeningRequest request;
         try {
-            criteria = criteria(body);
+            request = nameRequest(body, threshold);
         } catch (IllegalArgumentException | ClassCastException e) {
             return Reply.error(String.valueOf(e.getMessage()).replace("\"", "'"));
         }
-
-        Set<RiskTopic> topics;
-        try {
-            topics = topics(body);
-        } catch (IllegalArgumentException | ClassCastException e) {
-            return Reply.error(String.valueOf(e.getMessage()).replace("\"", "'"));
-        }
-
-        ScreeningRequest request =
-                new ScreeningRequest(name, entityType, sources, threshold, criteria, topics);
         long startNanos = System.nanoTime();
         List<MatchResult> results = matchEngine.screen(request, entityIndex);
         long durationMs = (System.nanoTime() - startNanos) / 1_000_000;
@@ -301,6 +275,38 @@ public final class ScreeningHandler {
         markDecisions(inForce(caller), results, resultMaps, response);
 
         return new Reply(200, objectMapper.writeValueAsBytes(response));
+    }
+
+    /**
+     * The engine request for a name screening body: {@code name}, {@code entityType}, {@code
+     * sources}, the criteria fields and {@code topics}. Also used to re-run stored screenings.
+     *
+     * @param body the request body
+     * @param threshold the threshold to screen at
+     * @return the request
+     * @throws IllegalArgumentException when a field holds a value that cannot be read
+     * @throws ClassCastException when a field has the wrong JSON type
+     */
+    @SuppressWarnings("unchecked")
+    public static ScreeningRequest nameRequest(Map<String, Object> body, double threshold) {
+        String name = (String) body.get("name");
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("name is required");
+        }
+        Optional<EntityType> entityType =
+                body.get("entityType") == null
+                        ? Optional.empty()
+                        : Optional.of(EntityType.fromString((String) body.get("entityType")));
+        Optional<Set<ListSource>> sources =
+                body.get("sources") == null
+                        ? Optional.empty()
+                        : Optional.of(
+                                ((List<String>) body.get("sources"))
+                                        .stream()
+                                                .map(ListSource::fromString)
+                                                .collect(Collectors.toSet()));
+        return new ScreeningRequest(
+                name, entityType, sources, threshold, criteria(body), topics(body));
     }
 
     private Reply screenBatch(byte[] requestBody, Caller caller) throws IOException {
