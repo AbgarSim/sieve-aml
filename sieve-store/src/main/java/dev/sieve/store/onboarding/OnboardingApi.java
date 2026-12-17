@@ -7,6 +7,8 @@ import dev.sieve.core.match.FieldMatch;
 import dev.sieve.core.match.MatchEngine;
 import dev.sieve.core.model.EntityType;
 import dev.sieve.core.model.RiskTopic;
+import dev.sieve.ingest.ukpsc.CompaniesHouseOwnerLookup;
+import dev.sieve.ingest.ukpsc.RegisteredOwner;
 import dev.sieve.match.onboarding.OnboardingHit;
 import dev.sieve.match.onboarding.OnboardingParty;
 import dev.sieve.match.onboarding.OnboardingProfile;
@@ -22,11 +24,14 @@ import dev.sieve.store.onboarding.OnboardingResponseDto.HitDto;
 import dev.sieve.store.onboarding.OnboardingResponseDto.PartyResultDto;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -41,6 +46,24 @@ public class OnboardingApi {
     private final int maxHits;
     private final OnboardingCaseStore cases;
     private final AuditRecorder auditRecorder;
+    private final OwnerSource owners;
+
+    /**
+     * Where a UK company's registered owners come from.
+     *
+     * @see CompaniesHouseOwnerLookup
+     */
+    @FunctionalInterface
+    public interface OwnerSource {
+        /**
+         * The company's current owners.
+         *
+         * @param companyNumber the company number, normalized
+         * @return the owners
+         * @throws Exception if the lookup fails
+         */
+        List<RegisteredOwner> owners(String companyNumber) throws Exception;
+    }
 
     /**
      * Creates the scan.
@@ -59,6 +82,29 @@ public class OnboardingApi {
             int maxHits,
             OnboardingCaseStore cases,
             AuditRecorder auditRecorder) {
+        this(matchEngine, entityIndex, defaultThreshold, maxHits, cases, auditRecorder, null);
+    }
+
+    /**
+     * Creates the scan, with a source of UK companies' registered owners.
+     *
+     * @param matchEngine scores names
+     * @param entityIndex the loaded records
+     * @param defaultThreshold the threshold when a request names none
+     * @param maxHits the most hits shown per party
+     * @param cases the case file
+     * @param auditRecorder stores each scan in the audit trail, or {@code null} for none
+     * @param owners looks up a UK company's owners, or {@code null} when none is configured
+     */
+    public OnboardingApi(
+            MatchEngine matchEngine,
+            EntityIndex entityIndex,
+            double defaultThreshold,
+            int maxHits,
+            OnboardingCaseStore cases,
+            AuditRecorder auditRecorder,
+            OwnerSource owners) {
+        this.owners = owners;
         this.screener = new OnboardingScreener(matchEngine);
         this.entityIndex = Objects.requireNonNull(entityIndex, "entityIndex must not be null");
         this.defaultThreshold = defaultThreshold;
@@ -79,10 +125,13 @@ public class OnboardingApi {
     public OnboardingResponseDto screen(
             OnboardingRequestDto request, String actor, String reference) {
         long started = System.nanoTime();
+        List<String> lookupNotes = new ArrayList<>();
+        Set<String> found = new HashSet<>();
+        request = withRegisteredOwners(request, lookupNotes, found);
         double threshold = request.threshold() != null ? request.threshold() : defaultThreshold;
         OnboardingResult result =
                 screener.screen(profile(request), entityIndex, threshold, maxHits);
-        OnboardingResponseDto response = toDto(result, request);
+        OnboardingResponseDto response = noted(toDto(result, request), lookupNotes, found);
         if (auditRecorder != null) {
             List<HitDto> hits =
                     response.parties().stream().flatMap(p -> p.hits().stream()).toList();
@@ -108,6 +157,128 @@ public class OnboardingApi {
         }
         cases.save(request, response);
         return response;
+    }
+
+    /**
+     * The request with the owners the UK register names for the customer's company added as related
+     * parties, unless the request already names them. A failed lookup leaves the request as it is
+     * and says why in {@code notes}.
+     */
+    private OnboardingRequestDto withRegisteredOwners(
+            OnboardingRequestDto request, List<String> notes, Set<String> found) {
+        if (request.ukCompanyNumber() == null || request.ukCompanyNumber().isBlank()) {
+            return request;
+        }
+        Optional<String> number = CompaniesHouseOwnerLookup.normalize(request.ukCompanyNumber());
+        if (number.isEmpty()) {
+            notes.add(
+                    "Owners not looked up: \""
+                            + request.ukCompanyNumber()
+                            + "\" is not a UK company number");
+            return request;
+        }
+        if (owners == null) {
+            notes.add("Owners not looked up: this server has no Companies House API key");
+            return request;
+        }
+        List<RegisteredOwner> registered;
+        try {
+            registered = owners.owners(number.get());
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            notes.add("Owners not looked up: interrupted");
+            return request;
+        } catch (Exception e) {
+            notes.add("Owners not looked up in the UK register: " + e.getMessage());
+            return request;
+        }
+        List<PartyDto> parties =
+                new ArrayList<>(
+                        request.relatedParties() == null ? List.of() : request.relatedParties());
+        Set<String> named = new HashSet<>();
+        parties.forEach(p -> named.add(key(p.name())));
+        int added = 0;
+        int withheld = 0;
+        for (RegisteredOwner owner : registered) {
+            if (owner.name() == null) {
+                withheld++;
+                continue;
+            }
+            if (named.contains(key(owner.name())) || parties.size() >= 50) {
+                continue;
+            }
+            boolean company = !owner.kind().equals("person");
+            parties.add(
+                    new PartyDto(
+                            "owner",
+                            company ? "company" : "person",
+                            owner.name(),
+                            null,
+                            owner.birthMonth(),
+                            company ? owner.country() : owner.nationality(),
+                            owner.registrationNumber() == null
+                                    ? null
+                                    : List.of(owner.registrationNumber()),
+                            null,
+                            null,
+                            owner.share()));
+            named.add(key(owner.name()));
+            found.add(owner.name());
+            added++;
+        }
+        notes.add(
+                "UK company register: "
+                        + registered.size()
+                        + " current owner"
+                        + (registered.size() == 1 ? "" : "s")
+                        + " for company "
+                        + number.get()
+                        + ", "
+                        + added
+                        + " not declared and added"
+                        + (withheld > 0 ? ", " + withheld + " withheld by Companies House" : ""));
+        return new OnboardingRequestDto(
+                request.customer(),
+                parties,
+                request.wallets(),
+                request.threshold(),
+                request.ukCompanyNumber());
+    }
+
+    private static String key(String name) {
+        return name == null ? "" : name.strip().toLowerCase(Locale.ROOT).replaceAll("\\s+", " ");
+    }
+
+    /** The response with the lookup's notes in its reasons and on each owner it added. */
+    private static OnboardingResponseDto noted(
+            OnboardingResponseDto response, List<String> notes, Set<String> found) {
+        if (notes.isEmpty()) {
+            return response;
+        }
+        List<String> reasons = new ArrayList<>(response.reasons());
+        reasons.addAll(notes);
+        List<PartyResultDto> parties = new ArrayList<>();
+        for (PartyResultDto party : response.parties()) {
+            if (party.party() instanceof PartyDto p && found.contains(p.name())) {
+                List<String> partyNotes = new ArrayList<>(party.notes());
+                partyNotes.add("Found in the UK company register, not declared by the customer");
+                parties.add(
+                        new PartyResultDto(
+                                party.party(), party.hits(), party.verdict(), partyNotes));
+            } else {
+                parties.add(party);
+            }
+        }
+        return new OnboardingResponseDto(
+                response.caseId(),
+                response.createdAt(),
+                response.verdict(),
+                reasons,
+                parties,
+                response.faceHints(),
+                response.dataset(),
+                response.threshold(),
+                response.auditId());
     }
 
     /**
@@ -150,6 +321,9 @@ public class OnboardingApi {
         if (request.threshold() != null
                 && (request.threshold() < 0.0 || request.threshold() > 1.0)) {
             return Optional.of("threshold must be between 0.0 and 1.0");
+        }
+        if (request.ukCompanyNumber() != null && request.ukCompanyNumber().length() > 12) {
+            return Optional.of("ukCompanyNumber holds at most 12 characters");
         }
         return Optional.empty();
     }

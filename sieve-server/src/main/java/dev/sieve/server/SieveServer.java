@@ -28,6 +28,7 @@ import dev.sieve.ingest.dataset.DatasetVersions;
 import dev.sieve.ingest.media.GdeltAdverseMediaSearch;
 import dev.sieve.ingest.media.GdeltGkgFeed;
 import dev.sieve.ingest.pep.PublicFunctionCatalog;
+import dev.sieve.ingest.ukpsc.CompaniesHouseOwnerLookup;
 import dev.sieve.match.CompositeMatchEngine;
 import dev.sieve.match.EvidenceWeights;
 import dev.sieve.match.ExactMatchEngine;
@@ -327,7 +328,10 @@ public final class SieveServer {
                                 new OnboardingCaseStore(
                                         caseFile == null ? "data/onboarding-cases.jsonl" : caseFile,
                                         objectMapper),
-                                auditRecorder),
+                                auditRecorder,
+                                CompaniesHouseOwnerLookup.fromEnvironment()
+                                        .<OnboardingApi.OwnerSource>map(lookup -> lookup::owners)
+                                        .orElse(null)),
                         objectMapper);
         QualityHandler qualityHandler =
                 new QualityHandler(Optional.ofNullable(qualityStore), objectMapper);
