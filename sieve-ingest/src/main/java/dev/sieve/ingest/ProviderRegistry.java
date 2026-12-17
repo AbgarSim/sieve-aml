@@ -23,6 +23,7 @@ import dev.sieve.ingest.europol.EuMostWantedProvider;
 import dev.sieve.ingest.fr.FrTresorProvider;
 import dev.sieve.ingest.gleif.GleifSanctionLinkedProvider;
 import dev.sieve.ingest.gleif.GleifStateOwnedProvider;
+import dev.sieve.ingest.idb.IdbSanctionsProvider;
 import dev.sieve.ingest.il.IlCryptoSeizureProvider;
 import dev.sieve.ingest.il.IlWmdTerrorProvider;
 import dev.sieve.ingest.in.InMhaOrgProvider;
@@ -147,7 +148,8 @@ public final class ProviderRegistry {
                 BrTcuProvider.inabilitados(),
                 new EsmaSanctionsProvider(),
                 new EsmaSuspensionsProvider(),
-                new UaGurProvider());
+                new UaGurProvider(),
+                new IdbSanctionsProvider());
     }
 
     /** Environment variable holding the UA NSDC API key. */

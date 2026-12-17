@@ -26,6 +26,7 @@ import dev.sieve.ingest.europol.EuMostWantedProvider;
 import dev.sieve.ingest.fr.FrTresorProvider;
 import dev.sieve.ingest.gleif.GleifSanctionLinkedProvider;
 import dev.sieve.ingest.gleif.GleifStateOwnedProvider;
+import dev.sieve.ingest.idb.IdbSanctionsProvider;
 import dev.sieve.ingest.il.IlWmdTerrorProvider;
 import dev.sieve.ingest.in.InMhaOrgProvider;
 import dev.sieve.ingest.in.InMhaProvider;
@@ -785,5 +786,15 @@ class ProviderIntegrationTest {
         log.info("UA GUR War and Sanctions: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(3000);
         assertCommonInvariants(entities, ListSource.UA_GUR);
+    }
+
+    @Test
+    void idbSanctions_shouldFetchAndParseEntities() throws Exception {
+        var provider = new IdbSanctionsProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("IDB Sanctions: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(500);
+        assertCommonInvariants(entities, ListSource.IDB_SANCTIONS);
     }
 }

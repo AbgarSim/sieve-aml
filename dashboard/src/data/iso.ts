@@ -32,6 +32,7 @@ export function countryName(code: string): string {
   if (c === 'EU') return 'European Union';
   if (c === 'UN') return 'United Nations';
   if (c === 'WB') return 'World Bank Group';
+  if (c === 'IA') return 'Inter-American Development Bank';
   if (c === 'WD') return 'Wikidata';
   if (c === 'LE') return 'Global Legal Entity Identifier Foundation';
   if (c === 'XK') return 'Kosovo';
