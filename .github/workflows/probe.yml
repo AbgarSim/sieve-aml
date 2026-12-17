@@ -5,16 +5,20 @@ on:
 permissions:
   contents: read
 jobs:
-  curl:
+  live:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
-      - name: pages
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Live
         continue-on-error: true
-        run: |
-          get() { curl -sSL -m 60 -A 'Mozilla/5.0' -o "$1" -w "$1 %{http_code} %{size_download} %{content_type}\n" "$2" || echo "FAIL $2"; }
-          get id.xlsx 'https://ppatk.go.id/backend/assets/uploads/20261125081749.xlsx'
-          get tn.xlsx 'https://www.cnlct.tn//wp-content/uploads/2026/11/05__11_2026_ar-1.xlsx'
-          get th4.html 'https://www.amlo.go.th/dpl/content/index/4'
-          get thth.html 'https://aps.amlo.go.th/aps/public/dplth/'
-          for f in id.xlsx tn.xlsx th4.html thth.html; do echo "== $f"; gzip -9c $f | base64 -w 200 | sed "s/^/B64$f:/"; done
+        run: >
+          mvn -B -q install -DskipTests -pl sieve-core -am &&
+          mvn -B test -pl sieve-ingest -Dgroups=integration -Dtest.excludedGroups=none
+          -Dtest='ProviderIntegrationTest#idDttot*'
+          -Dsurefire.failIfNoSpecifiedTests=false 2>&1 | grep -E "fetched|Tests run|FAIL|ERROR\]  |Expect|ID DTTOT|Exception" | head -30
