@@ -11,6 +11,7 @@ reconstructed afterwards from the existing code, so its dates are approximate.
 ## [Unreleased]
 
 ### Added
+- ID DTTOT (`ID_DTTOT`, ids `id-dttot-` plus the Densus code): Indonesia's list of suspected terrorists and terrorist organisations, read from the Excel file PPATK links on its DTTOT page. Names are split at `alias`; NIK and NPWP numbers in the description become identifiers; the description (in Indonesian) goes into remarks. Topic: sanction.
 - NG NIGSAC (`NG_NIGSAC`, ids `ng-` plus the committee's reference): the Nigeria Sanctions List of individuals and entities designated by the Nigeria Sanctions Committee, read from the committee's list page and each record's details page (names, date and place of birth, nationality, aliases, address, RC number, reason for designation). Topic: sanction.
 - KE FRC (`KE_FRC`, ids `ke-frc-` plus the FRC reference): Kenya's domestic sanctions list, read from the Financial Reporting Centre's Excel file, with other names, national ID and passport numbers, dates and places of birth, nationalities, designation date and narrative summary. Topic: sanction.
 - IDB Sanctions (`IDB_SANCTIONS`, ids `idb-` plus a hash of name, source and start date): firms and individuals sanctioned by the Inter-American Development Bank Group, read from the IDB Open Data CSV (CC BY 4.0). The file also carries the World Bank, Asian Development Bank, African Development Bank and EBRD debarments the IDB enforces; each row's source is its program. Sanctions that have ended are left out. Topic: debarment.

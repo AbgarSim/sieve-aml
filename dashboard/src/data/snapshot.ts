@@ -131,7 +131,7 @@ export async function loadSnapshot(): Promise<Snapshot> {
 
 const REGION: Record<string, string> = {
   US: 'North America', CA: 'North America', UN: 'International', WB: 'International', IA: 'International', WD: 'International', LE: 'International',
-  AU: 'Asia-Pacific', NZ: 'Asia-Pacific', JP: 'Asia-Pacific', TW: 'Asia-Pacific',
+  AU: 'Asia-Pacific', NZ: 'Asia-Pacific', JP: 'Asia-Pacific', TW: 'Asia-Pacific', ID: 'Asia-Pacific',
   TR: 'Middle East & Africa', IL: 'Middle East & Africa', QA: 'Middle East & Africa', ZA: 'Middle East & Africa',
   SA: 'Middle East & Africa', IQ: 'Middle East & Africa', KE: 'Middle East & Africa', NG: 'Middle East & Africa', IN: 'Asia-Pacific', AR: 'Latin America', BR: 'Latin America',
 };
