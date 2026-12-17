@@ -9,20 +9,34 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
       - name: Sources
         continue-on-error: true
         shell: bash {0}
         run: |
           A="sieve-aml/1.0"
-          curl -sI -A $A https://portaldatransparencia.gov.br/download-de-dados/cnep/20261216 | grep -i "^location"
-          curl -sL -A $A -o cnep.zip -w 'CNEP %{http_code} %{content_type} %{url_effective}\n' https://portaldatransparencia.gov.br/download-de-dados/cnep/20261216
-          unzip -o cnep.zip >/dev/null; f=$(ls *.csv | head -1); wc -l "$f"; head -3 "$f" | iconv -f latin1 -t utf8
           curl -s -A $A https://certidoes.apps.tcu.gov.br/assets/index-DAfCHiJz.js -o tcu.js
-          grep -oE '.{300}lista-responsaveis-inabilitados.csv.{300}' tcu.js
-          grep -oE '.{200}(baseURL|https://[a-z0-9.-]+tcu[a-z0-9./-]*).{100}' tcu.js | head -8
-          grep -oE '"https?://[^"]+"|`https?://[^`]+`' tcu.js | sort -u | head -30
-          echo "== BCB"; curl -s -A $A -w '\n%{http_code}\n' "https://dadosabertos.bcb.gov.br/api/3/action/package_search?q=inabilitados&rows=10" | head -c 3000; echo
-          echo "== ESMA"; curl -s -A $A -w '\n%{http_code}\n' "https://registers.esma.europa.eu/solr/esma_registers_sanctions/select?q=*:*&rows=2&wt=json" | head -c 2500; echo
-          curl -s -A $A -w '\n%{http_code}\n' "https://registers.esma.europa.eu/solr/esma_registers_saris_new/select?q=*:*&rows=2&wt=json" | head -c 2500; echo
-          echo "== GUR"; curl -s -A $A -o gur.html -w '%{http_code} %{content_type}\n' https://war-sanctions.gur.gov.ua/en; head -c 1500 gur.html; echo
-          echo "== SFMS"; curl -s -A $A -o sfms.html -w '%{http_code} %{content_type}\n' https://fiu.gov.ua/en/pages/dijalnist/protidija-terorizmu/perelik-teroristiv; grep -oE 'href="[^"]+\.(xml|xlsx|csv|zip|txt)[^"]*"' sfms.html | head; head -c 800 sfms.html
+          echo "== tj"; grep -oE '.{10}tj=[^;]{0,300}' tcu.js | head -3
+          echo "== publico"; grep -oE '.{250}/api/publico/[^`]{0,120}.{150}' tcu.js | head -12
+          echo "== altcha"; grep -oE '.{200}altcha.{200}' tcu.js | head -4
+          B=https://certidoes.apps.tcu.gov.br
+          for t in responsaveis-inidoneos responsaveis-inabilitados; do
+            echo "== POST $t"; curl -s -A $A -X POST -H 'Content-Type: application/json' -d '{}' -w '\n%{http_code} %{content_type}\n' "$B/api/publico/$t/exportar-para-csv?" | head -c 1500; echo
+            echo "== GET $t"; curl -s -A $A -w '\n%{http_code} %{content_type}\n' "$B/api/publico/$t?pagina=0&tamanhoPagina=2" | head -c 1500; echo
+          done
+          echo "== ESMA"; curl -s -A $A -w '\n%{http_code}\n' "https://registers.esma.europa.eu/solr/esma_registers_sanctions/select?q=*:*&rows=2&wt=json" | head -c 2000; echo
+          curl -s -A $A -w '\n%{http_code}\n' "https://registers.esma.europa.eu/solr/esma_registers_saris_new/select?q=*:*&rows=2&wt=json" | head -c 2000; echo
+          echo "== GUR"; curl -s -A $A -o gur.html -w '%{http_code} %{content_type}\n' https://war-sanctions.gur.gov.ua/en; head -c 1000 gur.html; echo
+          echo "== SFMS"; curl -s -A $A -o sfms.html -w '%{http_code} %{content_type}\n' https://fiu.gov.ua/en/pages/dijalnist/protidija-terorizmu/perelik-teroristiv; grep -oE 'href="[^"]+\.(xml|xlsx|csv|zip|txt)[^"]*"' sfms.html | head; head -c 600 sfms.html; echo
+      - name: CNEP live
+        continue-on-error: true
+        run: >
+          mvn -B -q install -DskipTests -pl sieve-core -am &&
+          mvn -B test -pl sieve-ingest -Dgroups=integration -Dtest.excludedGroups=none
+          -Dtest='ProviderIntegrationTest#brCnep*+brCeis*'
+          -Dsurefire.failIfNoSpecifiedTests=false 2>&1 | grep -E "fetched|Tests run|FAIL|ERROR\]  |found|Expect" | head -30
