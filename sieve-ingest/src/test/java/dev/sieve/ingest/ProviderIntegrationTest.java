@@ -11,6 +11,7 @@ import dev.sieve.ingest.be.BeFodProvider;
 import dev.sieve.ingest.br.BrCeisProvider;
 import dev.sieve.ingest.br.BrCnepProvider;
 import dev.sieve.ingest.br.BrSlaveLabourProvider;
+import dev.sieve.ingest.br.BrTcuProvider;
 import dev.sieve.ingest.ca.CaListedTerroristsProvider;
 import dev.sieve.ingest.ca.CanadaConsolidatedProvider;
 import dev.sieve.ingest.ch.ChSecoProvider;
@@ -731,5 +732,15 @@ class ProviderIntegrationTest {
         log.info("BR CNEP: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(100);
         assertCommonInvariants(entities, ListSource.BR_CNEP);
+    }
+
+    @Test
+    void brTcuInidoneos_shouldFetchAndParseEntities() throws Exception {
+        var provider = BrTcuProvider.inidoneos();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("BR TCU Inidoneos: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(50);
+        assertCommonInvariants(entities, ListSource.BR_TCU_INIDONEOS);
     }
 }

@@ -33,7 +33,7 @@
   <br><sub>The <a href="https://sieveaml.org/">Sanctions watch</a>, pictured every night from the live data.</sub>
 </p>
 
-Sieve fetches sanctions, export-control, debarment, wanted-person and politically exposed person (PEP) lists from 58 official sources, turns them into one entity model with relations and provenance, and screens names, crypto wallets, customers and payment messages against them. It runs as a CLI, two REST servers, an MCP server for AI assistants and a public site, **[sieveaml.org](https://sieveaml.org/)**, rebuilt from the lists every night. MIT licensed.
+Sieve fetches sanctions, export-control, debarment, wanted-person and politically exposed person (PEP) lists from 59 official sources, turns them into one entity model with relations and provenance, and screens names, crypto wallets, customers and payment messages against them. It runs as a CLI, two REST servers, an MCP server for AI assistants and a public site, **[sieveaml.org](https://sieveaml.org/)**, rebuilt from the lists every night. MIT licensed.
 
 ## Why Sieve
 
@@ -102,7 +102,7 @@ cd dashboard && npm install && npm run dev
 
 ## Data sources
 
-**58 list sources**: 28 national governments and registers, the United Nations, the European Union (5 lists, including Europol's most wanted), the World Bank, two open registries (Wikidata for PEPs, GLEIF for state-owned and sanction-linked companies) and the UK company register for companies that listed parties control. 57 are fetched every night; Ukraine's list waits on an API key. Each source's licence is checked before its records go into the [nightly downloads](https://sieveaml.org/#/downloads).
+**59 list sources**: 28 national governments and registers, the United Nations, the European Union (5 lists, including Europol's most wanted), the World Bank, two open registries (Wikidata for PEPs, GLEIF for state-owned and sanction-linked companies) and the UK company register for companies that listed parties control. 58 are fetched every night; Ukraine's list waits on an API key. Each source's licence is checked before its records go into the [nightly downloads](https://sieveaml.org/#/downloads).
 
 | Region | Lists | Includes |
 |--------|------:|----------|
@@ -111,7 +111,7 @@ cd dashboard && npm install && npm run dev
 | Europe and global registries | 23 | EU consolidated, Official Journal, Sanctions Map and travel bans, UK, Switzerland, France, Belgium, Czech Republic, Poland, Latvia, Monaco, Moldova, Netherlands, Lithuania, Europol most wanted, World Bank debarment, Wikidata PEPs, GLEIF |
 | Asia-Pacific | 9 | Australia, New Zealand, Japan, Taiwan, India |
 | Middle East & Africa | 7 | Israel (including crypto seizures), Turkey, Qatar, South Africa, Saudi Arabia, Iraq |
-| Latin America | 4 | Argentina terrorism registry, Brazil slave labour register, debarment register (CEIS) and Clean Company Act register (CNEP) |
+| Latin America | 5 | Argentina terrorism registry, Brazil slave labour register, debarment register (CEIS), Clean Company Act register (CNEP) and TCU list of firms unfit to bid |
 
 <details>
 <summary><b>Every list, with its publisher, format and size</b></summary>
@@ -201,6 +201,7 @@ cd dashboard && npm install && npm run dev
 | BR Slave Labour Register | Brazil — Ministry of Labour and Employment register of employers found keeping workers in conditions analogous to slavery, with CPF or CNPJ, establishment, workers rescued and inclusion date | CSV | ~500 |
 | BR CEIS | Brazil — Comptroller General of the Union (CGU) register of companies and people barred from public contracts, with CPF or CNPJ, sanctioning body, legal basis and dates; sanctions in force only | CSV | ~20,000 |
 | BR CNEP | Brazil — Comptroller General of the Union (CGU) register of companies punished under the Clean Company Act, with CNPJ, sanctioning body, fine, legal basis and dates; sanctions in force only | CSV | ~1,500 |
+| BR TCU Inidoneos | Brazil — Federal Court of Accounts (TCU) firms and people declared unfit to bid in federal tenders, with CPF or CNPJ, town, case, ruling and end date | CSV | ~120 |
 | AR RePET | Argentina — Ministry of Justice terrorism registry (RePET) | JSON | ~700 |
 
 ### Not Yet Available
@@ -220,7 +221,7 @@ How data moves through Sieve:
 
 ```mermaid
 flowchart LR
-    SRC["58 publishers<br/>XML · JSON · CSV · XLSX · ODS · HTML · PDF · SPARQL"] -->|"providers fetch in parallel<br/>(virtual threads)"| ING["sieve-ingest<br/>parse · stable ids · relations<br/>country and name normalisation"]
+    SRC["59 publishers<br/>XML · JSON · CSV · XLSX · ODS · HTML · PDF · SPARQL"] -->|"providers fetch in parallel<br/>(virtual threads)"| ING["sieve-ingest<br/>parse · stable ids · relations<br/>country and name normalisation"]
     ING -->|"replace a list on refresh<br/>stamp first/last seen"| IDX[("Entity index<br/>in memory")]
     ING -->|Spring Boot server| PG[("PostgreSQL<br/>system of record<br/>removed-entity history")]
     PG -->|load at startup| IDX
@@ -484,7 +485,7 @@ docker compose up sieve-server
 
 | Area | State |
 |------|-------|
-| Data coverage | 58 list sources, 57 fetched nightly (Ukraine waits on an API key); roadmap Phase 1 complete |
+| Data coverage | 59 list sources, 58 fetched nightly (Ukraine waits on an API key); roadmap Phase 1 complete |
 | Matching | Exact, Jaro-Winkler, Double Metaphone and token engines on one transliterating name key; date of birth, country, identifiers, address and gender weighed into the score; wallet addresses matched exactly; cross-list entity resolution in the published snapshot |
 | Screening | Names, crypto wallets, customers with their owners and directors (onboarding), ISO 20022 and SWIFT MT103 payment messages, and a daily rescreen of a customer file |
 | Storage | In memory (Vert.x server, CLI); PostgreSQL system of record with first-seen and last-seen per value and a hash-chained screening audit trail (Spring Boot server) |
