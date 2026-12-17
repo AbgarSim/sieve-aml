@@ -5,7 +5,7 @@ import dev.sieve.ingest.IngestionReport;
 import dev.sieve.ingest.dataset.DatasetVersion;
 import dev.sieve.ingest.dataset.DatasetVersions;
 import dev.sieve.server.persistence.PersistentEntityIndex;
-import dev.sieve.server.quality.QualityChecker;
+import dev.sieve.store.quality.QualityChecker;
 import dev.sieve.store.revision.EntityRevisionStore;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

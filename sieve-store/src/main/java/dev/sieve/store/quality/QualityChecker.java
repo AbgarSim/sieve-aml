@@ -1,4 +1,4 @@
-package dev.sieve.server.quality;
+package dev.sieve.store.quality;
 
 import dev.sieve.core.index.EntityIndex;
 import dev.sieve.core.model.ListSource;

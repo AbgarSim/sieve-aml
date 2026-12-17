@@ -1,10 +1,7 @@
-package dev.sieve.server.onboarding;
+package dev.sieve.store.onboarding;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import dev.sieve.server.config.SieveProperties;
-import dev.sieve.server.dto.OnboardingRequestDto;
-import dev.sieve.server.dto.OnboardingResponseDto;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -17,14 +14,12 @@ import java.util.Map;
 import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.stereotype.Component;
 
 /**
  * Keeps every onboarding scan as a case record: one JSON line holding the request, the result, the
  * threshold and the data it ran against, appended and never rewritten. Holds personal data; keep
  * the file under the retention rules that apply to customer due diligence records.
  */
-@Component
 public class OnboardingCaseStore {
 
     private static final Logger log = LoggerFactory.getLogger(OnboardingCaseStore.class);
@@ -35,11 +30,10 @@ public class OnboardingCaseStore {
     /**
      * Creates the store.
      *
-     * @param properties where cases are kept; an empty case file keeps none
+     * @param path the case file; {@code null} or blank keeps none
      * @param mapper the JSON mapper
      */
-    public OnboardingCaseStore(SieveProperties properties, ObjectMapper mapper) {
-        String path = properties.onboarding() == null ? "" : properties.onboarding().caseFile();
+    public OnboardingCaseStore(String path, ObjectMapper mapper) {
         this.file = path == null || path.isBlank() ? Optional.empty() : Optional.of(Path.of(path));
         this.mapper = mapper;
     }
