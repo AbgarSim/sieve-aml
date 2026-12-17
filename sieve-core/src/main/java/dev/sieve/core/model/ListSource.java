@@ -163,7 +163,13 @@ public enum ListSource {
     PL_GIIF("PL GIIF Restrictive Measures"),
 
     /** UK organisations proscribed under Schedule 2 of the Terrorism Act 2000 (Home Office). */
-    UK_PROSCRIBED("UK Proscribed Organisations");
+    UK_PROSCRIBED("UK Proscribed Organisations"),
+
+    /**
+     * Australia terrorist organisations listed under Division 102 of the Criminal Code Act 1995
+     * (Department of Home Affairs).
+     */
+    AU_LISTED_TERRORISTS("AU Listed Terrorist Organisations");
 
     private final String displayName;
 
