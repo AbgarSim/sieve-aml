@@ -64,6 +64,9 @@ import java.util.zip.ZipInputStream;
  * snapshot is read as a stream and only controlling entries of UK-registered owners are kept, so
  * the whole file is never held in memory.
  *
+ * <p>A list that cannot be read tonight is left out and named in the log, so that one list's
+ * outage does not take the whole register with it; the fetch fails only when no list can be read.
+ *
  * <p>The register gives only the company's number, so its name, registered office and status come
  * from Companies House's free company data file. A company missing from it has been dissolved and
  * is left out, as is a company that is listed itself, by number or by name.
@@ -145,17 +148,21 @@ public final class UkPscLinkedProvider extends AbstractListProvider {
             throws IOException, InterruptedException {
         Instant started = Instant.now();
         List<SanctionedEntity> listed = new ArrayList<>();
+        List<String> failed = new ArrayList<>();
         for (ListProvider listing : listings) {
             try {
                 listed.addAll(listing.fetch());
             } catch (ListIngestionException e) {
-                throw new IOException(
-                        "UK PSC: could not read "
-                                + listing.source().displayName()
-                                + ": "
-                                + e.getMessage(),
-                        e);
+                // one list down for a night should not take the whole register with it
+                failed.add(listing.source().displayName());
+                log.warn(
+                        "UK PSC: going on without a list [source={}, error={}]",
+                        listing.source(),
+                        e.getMessage());
             }
+        }
+        if (failed.size() == listings.size()) {
+            throw new IOException("UK PSC: could not read any list: " + String.join(", ", failed));
         }
         PscLinkFinder finder = new PscLinkFinder(listed);
         log.info(
