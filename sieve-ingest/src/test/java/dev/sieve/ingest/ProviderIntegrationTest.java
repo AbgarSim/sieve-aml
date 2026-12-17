@@ -26,6 +26,7 @@ import dev.sieve.ingest.il.IlWmdTerrorProvider;
 import dev.sieve.ingest.in.InMhaOrgProvider;
 import dev.sieve.ingest.in.InMhaProvider;
 import dev.sieve.ingest.iq.IqAmlProvider;
+import dev.sieve.ingest.jp.JpMetiEndUserListProvider;
 import dev.sieve.ingest.jp.JpMofProvider;
 import dev.sieve.ingest.lt.LtEntryBanProvider;
 import dev.sieve.ingest.lv.LvFiuProvider;
@@ -709,5 +710,15 @@ class ProviderIntegrationTest {
         log.info("US State TEL: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(40);
         assertCommonInvariants(entities, ListSource.US_STATE_TEL);
+    }
+
+    @Test
+    void jpMetiEndUserList_shouldFetchAndParseEntities() throws Exception {
+        var provider = new JpMetiEndUserListProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("JP METI End User List: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(500);
+        assertCommonInvariants(entities, ListSource.JP_METI_EUL);
     }
 }
