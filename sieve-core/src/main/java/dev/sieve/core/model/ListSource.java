@@ -244,7 +244,13 @@ public enum ListSource {
      * Ukraine Defence Intelligence (GUR) War and Sanctions portal: vessels, ship masters, companies
      * and people supporting russia's war.
      */
-    UA_GUR("UA GUR War and Sanctions");
+    UA_GUR("UA GUR War and Sanctions"),
+
+    /**
+     * Inter-American Development Bank Group sanctioned firms and individuals, with the debarments
+     * it enforces for other development banks.
+     */
+    IDB_SANCTIONS("IDB Sanctions");
 
     private final String displayName;
 

@@ -5,23 +5,20 @@ on:
 permissions:
   contents: read
 jobs:
-  curl:
+  live:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
-      - name: IDB
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Live
         continue-on-error: true
-        run: |
-          curl -sSL -m 120 -o idb.csv -w 'idb %{http_code} %{size_download} %{content_type}\n' 'https://data.iadb.org/datastore/dump/cd0bd9ac-18c6-44bc-8592-9be468c2efd9?bom=True&format=csv'
-          wc -l idb.csv; head -c 3000 idb.csv; echo; echo ---TAIL; tail -c 1500 idb.csv; echo
-          python3 - <<'PY'
-          import csv,collections
-          r=list(csv.DictReader(open('idb.csv',encoding='utf-8-sig')))
-          print('rows',len(r)); print('cols',list(r[0].keys()))
-          for k in r[0]:
-              c=collections.Counter(x[k] for x in r)
-              print(k,len(c),c.most_common(6))
-          PY
-      - name: dump
-        run: |
-          curl -sSL -m 120 'https://data.iadb.org/datastore/dump/cd0bd9ac-18c6-44bc-8592-9be468c2efd9?bom=True&format=csv' | gzip -9 | base64 -w 200 | sed 's/^/B64:/'
+        run: >
+          mvn -B -q install -DskipTests -pl sieve-core -am &&
+          mvn -B test -pl sieve-ingest -Dgroups=integration -Dtest.excludedGroups=none
+          -Dtest='ProviderIntegrationTest#idbSanctions*'
+          -Dsurefire.failIfNoSpecifiedTests=false 2>&1 | grep -E "fetched|Tests run|FAIL|ERROR\]  |Expect|IDB|Exception" | head -30

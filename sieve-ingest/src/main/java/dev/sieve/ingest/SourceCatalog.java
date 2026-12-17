@@ -481,6 +481,13 @@ public final class SourceCatalog {
                 "UA",
                 Format.HTML,
                 "https://war-sanctions.gur.gov.ua/en");
+        put(
+                map,
+                ListSource.IDB_SANCTIONS,
+                "Inter-American Development Bank (IDB) Sanctions Office",
+                "IA",
+                Format.CSV,
+                "https://data.iadb.org/dataset/dataset-of-sanctioned-firms-and-individuals");
         return Collections.unmodifiableMap(map);
     }
 
@@ -633,6 +640,13 @@ public final class SourceCatalog {
             case EU_ESMA_SANCTIONS -> unclear();
             case EU_ESMA_SUSPENSIONS -> unclear();
             case UA_GUR -> unclear();
+            case IDB_SANCTIONS ->
+                    open(
+                            "CC BY 4.0",
+                            "https://data.iadb.org/dataset/dataset-of-sanctioned-firms-and-individuals",
+                            "Inter-American Development Bank, Dataset of Sanctioned firms and"
+                                    + " individuals, IDB Open Data, CC BY 4.0,"
+                                    + " https://doi.org/10.60966/7pfpgt0f");
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -945,6 +959,12 @@ public final class SourceCatalog {
                             + " Intelligence names as supporting russia's war: the shadow fleet, makers"
                             + " of weapons parts and drones, Rostec companies, war financiers,"
                             + " propagandists and kidnappers of children.";
+            case IDB_SANCTIONS ->
+                    "Firms and individuals sanctioned by the IDB Group for fraud, corruption, "
+                            + "collusion and other prohibited practices, together with the World Bank, Asian "
+                            + "Development Bank, African Development Bank and EBRD debarments the IDB "
+                            + "enforces under the cross-debarment agreement. Only sanctions still in force "
+                            + "are kept.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "
