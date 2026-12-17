@@ -14,16 +14,11 @@ jobs:
         shell: bash {0}
         run: |
           A="sieve-aml/1.0"
-          curl -s -A "$A" "https://mydata.iadb.org/api/views/vsju-qrtz/rows.csv?accessType=DOWNLOAD" -o idb.csv -w 'IDB %{http_code} %{content_type} %{size_download}\n'; wc -l idb.csv; head -6 idb.csv
-          python3 -c "import csv;r=list(csv.DictReader(open('idb.csv')));print(len(r));import collections;[print(k,collections.Counter(x[k] for x in r).most_common(6)) for k in r[0] if len(set(x[k] for x in r))<60]"
-          curl -s -A "$A" "https://mydata.iadb.org/api/views/vsju-qrtz.json" | python3 -c "import json,sys;d=json.load(sys.stdin);print(d.get('name'),d.get('license'),d.get('rowsUpdatedAt'));[print(c['fieldName'],c['name']) for c in d['columns']]"
+          curl -s -L -A "$A" "https://mydata.iadb.org/api/views/vsju-qrtz/rows.csv?accessType=DOWNLOAD" -o idb.csv -w 'IDB %{http_code} %{content_type} %{size_download} %{url_effective}\n'; wc -l idb.csv; head -4 idb.csv
+          echo "IDBDUMP $(gzip -c idb.csv | base64 -w0)"
+          curl -s -L -A "$A" "https://mydata.iadb.org/api/views/vsju-qrtz.json" | head -c 1500; echo
           G=https://war-sanctions.gur.gov.ua
-          curl -s -A "$A" "$G/en/transport/shadow-fleet?page=2" -o g.html
-          python3 - <<'PY'
-          import re,html
-          s=open('g.html').read()
-          i=s.find('pagination'); body=s[:i]
-          t=re.sub(r'<script.*?</script>','',body,flags=re.S); t=re.sub(r'<[^>]+>','|',t); t=re.sub(r'\s*\|\s*(\|\s*)+','|',t)
-          print(html.unescape(t)[-3500:])
-          print(sorted(set(re.findall(r'href="(/en/transport/[a-z-]+/\d+)"',s)))[:5])
-          PY
+          for p in transport/shadow-fleet transport/ships transport/captains components/companies uav/companies executives scientists/persons finances/companies kidnappers/persons propaganda/persons sport/persons rostec tools sanctions/persons sanctions/companies; do
+            curl -s -A "$A" "$G/en/$p" -o p.html -w "SEC $p %{http_code} %{size_download} "; grep -oE 'page=[0-9]+' p.html | sort -t= -k2 -n | tail -1
+            n=$(echo $p | tr '/' '_'); echo "GURDUMP_$n $(gzip -c p.html | base64 -w0)"
+          done
