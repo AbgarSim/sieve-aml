@@ -199,7 +199,10 @@ public enum ListSource {
     US_SAM_EXCLUSIONS("US SAM Exclusions"),
 
     /** U.S. Department of State Foreign Terrorist Organizations (INA section 219). */
-    US_STATE_FTO("US State FTO");
+    US_STATE_FTO("US State FTO"),
+
+    /** U.S. Department of State Terrorist Exclusion List (USA PATRIOT Act section 411). */
+    US_STATE_TEL("US State TEL");
 
     private final String displayName;
 
