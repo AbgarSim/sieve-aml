@@ -57,6 +57,7 @@ reconstructed afterwards from the existing code, so its dates are approximate.
 - MCP server start-up: lookups answer as soon as the search index is read instead of after the matching indexes are built, the phonetic and trigram indexes are built side by side (about 8 s to under 6 s for 238k records on 4 cores), and a screening that arrives before they are ready waits up to 5 seconds and then answers that Sieve is still indexing instead of hanging until the client times out.
 
 ### Fixed
+- MCP server: a screening that arrives while the matching indexes are still being built no longer answers "still indexing". After 2 seconds it answers from a quick scan of every record's names (Jaro-Winkler, word order and accents ignored, about 1 s for 235k records), marked `"matching": "quick"` with a note to screen again for the full result. An index build that fails, such as on an out-of-memory error on a small machine, now leaves screening on the quick scan instead of waiting forever.
 - Japan MoF list: a row whose name has no letter in it (a row number picked up by the first-cell fallback when a sheet has no name column) is skipped instead of loading as a record named after the number; the same check applies to aliases.
 
 ### Added
