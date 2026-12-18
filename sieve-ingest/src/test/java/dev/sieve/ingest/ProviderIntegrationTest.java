@@ -39,6 +39,7 @@ import dev.sieve.ingest.gleif.GleifSanctionLinkedProvider;
 import dev.sieve.ingest.gleif.GleifStateOwnedProvider;
 import dev.sieve.ingest.id.IdDttotProvider;
 import dev.sieve.ingest.idb.IdbSanctionsProvider;
+import dev.sieve.ingest.ieoir.IeOireachtasProvider;
 import dev.sieve.ingest.il.IlWmdTerrorProvider;
 import dev.sieve.ingest.in.InMhaOrgProvider;
 import dev.sieve.ingest.in.InMhaProvider;
@@ -1119,5 +1120,15 @@ class ProviderIntegrationTest {
         log.info("Sweden Riksdag Members: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(320);
         assertCommonInvariants(entities, ListSource.SE_RIKSDAG);
+    }
+
+    @Test
+    void ieOireachtas_shouldFetchAndParseEntities() throws Exception {
+        var provider = new IeOireachtasProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("Ireland Oireachtas Members: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(200);
+        assertCommonInvariants(entities, ListSource.IE_OIREACHTAS);
     }
 }

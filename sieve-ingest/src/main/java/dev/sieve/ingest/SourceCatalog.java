@@ -691,6 +691,13 @@ public final class SourceCatalog {
                 "SE",
                 Format.JSON,
                 "https://data.riksdagen.se/");
+        put(
+                map,
+                ListSource.IE_OIREACHTAS,
+                "Houses of the Oireachtas",
+                "IE",
+                Format.JSON,
+                "https://api.oireachtas.ie/");
         return Collections.unmodifiableMap(map);
     }
 
@@ -899,6 +906,7 @@ public final class SourceCatalog {
             case BR_CAMARA -> unclear();
             case DK_FOLKETING -> unclear();
             case SE_RIKSDAG -> unclear();
+            case IE_OIREACHTAS -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1357,6 +1365,11 @@ public final class SourceCatalog {
                             + "from the Riksdag's open data person list, with year of birth, gender, party "
                             + "and constituency; loaded as politically exposed persons, so not published on "
                             + "the public site.";
+            case IE_OIREACHTAS ->
+                    "Members of the current Dáil and Seanad of Ireland from the Oireachtas open "
+                            + "data API, with party, constituency or panel, offices held (ministers among "
+                            + "them) and membership dates; loaded as politically exposed persons, so not "
+                            + "published on the public site.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "
