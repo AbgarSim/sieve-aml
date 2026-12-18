@@ -16,6 +16,7 @@ import dev.sieve.ingest.ca.CanadaConsolidatedProvider;
 import dev.sieve.ingest.cacommons.CaHouseOfCommonsProvider;
 import dev.sieve.ingest.ch.ChFinmaWarningListProvider;
 import dev.sieve.ingest.ch.ChSecoProvider;
+import dev.sieve.ingest.chparl.ChParliamentProvider;
 import dev.sieve.ingest.ciawl.CiaWorldLeadersProvider;
 import dev.sieve.ingest.cz.CzTerroristsProvider;
 import dev.sieve.ingest.debt.DeBundestagProvider;
@@ -197,7 +198,8 @@ public final class ProviderRegistry {
                 new UaVerkhovnaRadaProvider(),
                 new PlSejmProvider(),
                 new NoStortingProvider(),
-                new LtSeimasProvider());
+                new LtSeimasProvider(),
+                new ChParliamentProvider());
     }
 
     /** Environment variable holding the UA NSDC API key. */
