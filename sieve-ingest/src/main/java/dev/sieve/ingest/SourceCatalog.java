@@ -754,6 +754,13 @@ public final class SourceCatalog {
                 "JP",
                 Format.HTML,
                 "https://www.shugiin.go.jp/internet/index.nsf/html/index_e.htm");
+        put(
+                map,
+                ListSource.JP_SANGIIN,
+                "House of Councillors, Japan (参議院)",
+                "JP",
+                Format.HTML,
+                "https://www.sangiin.go.jp/eng/index.htm");
         return Collections.unmodifiableMap(map);
     }
 
@@ -971,6 +978,7 @@ public final class SourceCatalog {
             case BE_CHAMBER -> unclear();
             case AR_SENADO -> unclear();
             case JP_SHUGIIN -> unclear();
+            case JP_SANGIIN -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1470,6 +1478,11 @@ public final class SourceCatalog {
                     "Members of Japan's House of Representatives from the House's English member "
                             + "list, with party and electoral district or bloc; loaded as politically exposed"
                             + " persons, so not published on the public site.";
+            case JP_SANGIIN ->
+                    "Members of Japan's House of Councillors from the House's English member list, "
+                            + "with parliamentary group and, for members who sit under another name, their "
+                            + "legal name; loaded as politically exposed persons, so not published on the "
+                            + "public site.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "

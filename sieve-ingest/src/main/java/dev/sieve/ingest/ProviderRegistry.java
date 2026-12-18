@@ -51,6 +51,7 @@ import dev.sieve.ingest.iq.IqAmlProvider;
 import dev.sieve.ingest.isalthingi.IsAlthingiProvider;
 import dev.sieve.ingest.jp.JpMetiEndUserListProvider;
 import dev.sieve.ingest.jp.JpMofProvider;
+import dev.sieve.ingest.jpsangiin.JpSangiinProvider;
 import dev.sieve.ingest.jpshugiin.JpShugiinProvider;
 import dev.sieve.ingest.ke.KeFrcProvider;
 import dev.sieve.ingest.lt.LtEntryBanProvider;
@@ -225,7 +226,8 @@ public final class ProviderRegistry {
                 new TwLegislativeYuanProvider(),
                 new BeChamberProvider(),
                 new ArSenadoProvider(),
-                new JpShugiinProvider());
+                new JpShugiinProvider(),
+                new JpSangiinProvider());
     }
 
     /** Environment variable holding the UA NSDC API key. */
