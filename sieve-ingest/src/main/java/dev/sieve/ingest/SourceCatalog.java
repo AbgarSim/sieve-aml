@@ -544,6 +544,41 @@ public final class SourceCatalog {
                 "CH",
                 Format.JSON,
                 "https://www.finma.ch/en/finma-public/warnungen/warning-list/");
+        put(
+                map,
+                ListSource.TR_SPK_TRADING_BANS,
+                "Capital Markets Board of Turkey (SPK)",
+                "TR",
+                Format.JSON,
+                "https://idariyaptirimlar.spk.gov.tr/IslemYasaklari");
+        put(
+                map,
+                ListSource.PL_POLICE_WANTED,
+                "Polish Police (Komenda Główna Policji)",
+                "PL",
+                Format.HTML,
+                "https://poszukiwani.policja.gov.pl/");
+        put(
+                map,
+                ListSource.UK_PARLIAMENT,
+                "UK Parliament",
+                "GB",
+                Format.JSON,
+                "https://members-api.parliament.uk/");
+        put(
+                map,
+                ListSource.CIA_WORLD_LEADERS,
+                "U.S. Central Intelligence Agency",
+                "US",
+                Format.JSON,
+                "https://www.cia.gov/resources/world-leaders/");
+        put(
+                map,
+                ListSource.US_STATE_LEGISLATORS,
+                "Open States (Plural Policy)",
+                "US",
+                Format.CSV,
+                "https://open.pluralpolicy.com/data/");
         return Collections.unmodifiableMap(map);
     }
 
@@ -711,6 +746,19 @@ public final class SourceCatalog {
             case AU_SANCTIONED_SPONSORS -> unclear();
             case IN_NSE_DEBARRED -> unclear();
             case CH_FINMA_WARNING -> unclear();
+            case TR_SPK_TRADING_BANS -> unclear();
+            case PL_POLICE_WANTED -> unclear();
+            case UK_PARLIAMENT ->
+                    open(
+                            "Open Parliament Licence",
+                            "https://www.parliament.uk/site-information/copyright-parliament/open-parliament-licence/",
+                            "Contains Parliamentary information licensed under the Open Parliament Licence v3.0.");
+            case CIA_WORLD_LEADERS -> usGovernment("U.S. Central Intelligence Agency");
+            case US_STATE_LEGISLATORS ->
+                    open(
+                            "CC0 1.0",
+                            "https://creativecommons.org/publicdomain/zero/1.0/",
+                            "Legislator data from Open States, dedicated to the public domain (CC0).");
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1067,6 +1115,30 @@ public final class SourceCatalog {
                     "FINMA's warning list of companies and websites that may be offering financial "
                             + "services in or from Switzerland without the required licence, with publication"
                             + " dates, websites and whether each is entered in the commercial register.";
+            case TR_SPK_TRADING_BANS ->
+                    "People and companies that Turkey's Capital Markets Board has banned from "
+                            + "trading on Borsa Istanbul and other organised markets after market-abuse "
+                            + "investigations, with the share, board decision number and date and the length "
+                            + "of each ban; only bans in force are loaded.";
+            case PL_POLICE_WANTED ->
+                    "Persons wanted by the Polish Police whose wanted notices a prosecutor or court"
+                            + " allowed to be published on the police portal, read from the portal's list "
+                            + "pages; names and nicknames only.";
+            case UK_PARLIAMENT ->
+                    "Current members of the UK House of Commons and House of Lords from the "
+                            + "Parliament Members API, with party, constituency or kind of peerage and start "
+                            + "date; loaded as politically exposed persons, so not published on the public "
+                            + "site.";
+            case CIA_WORLD_LEADERS ->
+                    "The CIA's World Leaders directory of chiefs of state, heads of government, "
+                            + "cabinet members, central bank governors and ambassadors of foreign "
+                            + "governments, one page per country; loaded as politically exposed persons, so "
+                            + "not published on the public site.";
+            case US_STATE_LEGISLATORS ->
+                    "Current members of the legislatures of all 50 US states, the District of "
+                            + "Columbia and Puerto Rico, from the per-state files Open States publishes, with"
+                            + " party, chamber, district and, where known, date of birth; loaded as "
+                            + "politically exposed persons, so not published on the public site.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "

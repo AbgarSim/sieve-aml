@@ -289,7 +289,34 @@ public enum ListSource {
      * FINMA warning list of companies that may be offering financial services without
      * authorisation.
      */
-    CH_FINMA_WARNING("CH FINMA Warning List");
+    CH_FINMA_WARNING("CH FINMA Warning List"),
+
+    /**
+     * Trading bans of Turkey's Capital Markets Board (SPK) on people and companies after
+     * market-abuse investigations.
+     */
+    TR_SPK_TRADING_BANS("TR SPK Trading Bans"),
+
+    /**
+     * Persons wanted by the Polish Police whose wanted notices are published on the police portal.
+     */
+    PL_POLICE_WANTED("PL Police Wanted"),
+
+    /**
+     * Current members of the UK House of Commons and House of Lords (politically exposed persons).
+     */
+    UK_PARLIAMENT("UK Parliament Members"),
+
+    /**
+     * CIA directory of chiefs of state and cabinet members of foreign governments (politically
+     * exposed persons).
+     */
+    CIA_WORLD_LEADERS("CIA World Leaders"),
+
+    /**
+     * Current members of the US state legislatures, from Open States (politically exposed persons).
+     */
+    US_STATE_LEGISLATORS("US State Legislators");
 
     private final String displayName;
 
