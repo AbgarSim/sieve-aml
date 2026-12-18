@@ -5,20 +5,16 @@ on:
 permissions:
   contents: read
 jobs:
-  live:
+  curl:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '21'
-          cache: maven
-      - name: Live
+      - name: pages
         continue-on-error: true
-        run: >
-          mvn -B -q install -DskipTests -pl sieve-core -am &&
-          mvn -B test -pl sieve-ingest -Dgroups=integration -Dtest.excludedGroups=none
-          -Dtest='ProviderIntegrationTest#usUflpaEntityList*'
-          -Dsurefire.failIfNoSpecifiedTests=false 2>&1 | grep -E "fetched|Tests run|FAIL|ERROR\]  |Expect|US UFLPA|Exception" | head -30
+        run: |
+          get() { curl -sSL -m 120 -o "$1" -w "$1 %{http_code} %{size_download} %{content_type}\n" "$2" || echo "FAIL $1"; }
+          get ny.txt 'https://apps.omig.ny.gov/exclusions/tabdelimited.aspx'
+          get tx.html 'https://oig.hhsc.state.tx.us/oigportal2/Exclusions'
+          echo "ny lines $(wc -l < ny.txt)"; file ny.txt; head -5 ny.txt
+          for f in tx.html; do echo "== $f"; head -c 300000 $f | gzip -9c | base64 -w 200 | sed "s/^/B64$f:/"; done
+          head -c 20000 ny.txt | gzip -9c | base64 -w 200 | sed "s/^/B64ny.txt:/"
