@@ -1,0 +1,67 @@
+[
+  {
+    "mesureId": 1001,
+    "state": "active",
+    "nature": "Personne physique",
+    "nom": "PETROV",
+    "mesureDetails": {
+      "prenom": "Ivan",
+      "alias": "Ivan Petroff; I. Petrov",
+      "nationalite": "Russie, Serbie / France; Allemagne",
+      "dateNaissance": "12/03/1970",
+      "lieuNaissance": "Moscou",
+      "regimeSanction": "Ukraine"
+    }
+  },
+  {
+    "mesureId": 1002,
+    "state": "active",
+    "nature": "Personne morale",
+    "nom": "EXAMPLE TRADING LLC",
+    "mesureDetails": {}
+  },
+  {
+    "mesureId": 1003,
+    "state": "active",
+    "nature": "Navire",
+    "nom": "EXAMPLE STAR"
+  },
+  {
+    "mesureId": 1004,
+    "state": "withdrawal",
+    "nature": "Personne physique",
+    "nom": "REMOVED"
+  },
+  {
+    "mesureId": 1005,
+    "state": "active",
+    "nature": "Aéronef",
+    "nom": "EXAMPLE AIRCRAFT"
+  },
+  {
+    "mesureId": 1006,
+    "state": "inactive",
+    "nature": "Personne physique",
+    "nom": "DATE TEST",
+    "mesureDetails": {
+      "dateNaissance": "1985-06-20"
+    }
+  },
+  {
+    "mesureId": 1007,
+    "state": "active",
+    "nature": "Personne physique",
+    "nom": "COMMA TEST",
+    "mesureDetails": {
+      "dateNaissance": "15/08/1990,"
+    }
+  },
+  {
+    "mesureId": 1008,
+    "state": "active",
+    "nature": "Personne physique",
+    "mesureDetails": {
+      "prenom": "Missing"
+    }
+  }
+]

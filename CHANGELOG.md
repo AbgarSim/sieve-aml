@@ -11,6 +11,7 @@ reconstructed afterwards from the existing code, so its dates are approximate.
 ## [Unreleased]
 
 ### Added
+- Unit tests for the Monaco fund freezing loader (`MC_FUND_FREEZING`), covering entity types, names, aliases, nationalities, dates and withdrawal filtering.
 - Romania Senate Members (`RO_SENAT`, ids `ro-sen-` plus the parliamentarian id): senators read from the Senate's senators page, names family name first, with date of birth, constituency, parliamentary group and party (the page lists each senator under both; the two cards are joined). Topic: PEP, so the records stay off the public site.
 - Luxembourg Chamber of Deputies Members (`LU_CHAMBER`, ids `lu-mp-` plus the deputy number): the deputies read from the Chamber's deputies page, with political group or sensitivity, constituency and group presidents marked. Topic: PEP, so the records stay off the public site.
 - Estonia Riigikogu Members (`EE_RIIGIKOGU`, ids `ee-mp-` plus the person uuid): sitting members of the Riigikogu read from its open data API (`/api/plenary-members?lang=EN`), with date of birth, gender, plenary role, current faction and start date; contact fields are not read. Topic: PEP, so the records stay off the public site.
