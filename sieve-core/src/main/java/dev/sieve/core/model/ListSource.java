@@ -434,7 +434,10 @@ public enum ListSource {
     NI_ASSEMBLY("Northern Ireland Assembly Members"),
 
     /** Members of the National Assembly of the Republic of Serbia (politically exposed persons). */
-    RS_NATIONAL_ASSEMBLY("Serbia National Assembly Members");
+    RS_NATIONAL_ASSEMBLY("Serbia National Assembly Members"),
+
+    /** Members of Kenya's National Assembly (politically exposed persons). */
+    KE_NATIONAL_ASSEMBLY("Kenya National Assembly Members");
 
     private final String displayName;
 
