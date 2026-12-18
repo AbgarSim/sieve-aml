@@ -1,0 +1,83 @@
+{
+ "Items": [
+  {
+   "Id": "{688A90B6-CB8B-4097-BCC2-E1C932386CF2}",
+   "Title": "Walras Zurich Finance (Switzerland) AG / wzf-group.com",
+   "Link": "/en/finma-public/warnungen/warning-list/walras-zurich-finance-switzerland-ag---wzf-group_com/",
+   "Category": null,
+   "Type": "Page",
+   "Date": "16.12.2026",
+   "DateMobile": "16.12.2026",
+   "Timestamp": 639329724000000000,
+   "FacetColumn": "Not entered in commercial register",
+   "Tab": "tab1",
+   "Panel": "panel1"
+  },
+  {
+   "Id": "{8D233E15-201C-420E-BE2B-3610FB257314}",
+   "Title": "Tellidex / tellidex.com / tellidex.io",
+   "Link": "/en/finma-public/warnungen/warning-list/tellidex-tellidex-com/",
+   "Category": null,
+   "Type": "Page",
+   "Date": "28.11.2025",
+   "DateMobile": "28.11.2025",
+   "Timestamp": 638998812000000000,
+   "FacetColumn": "Not entered in commercial register",
+   "Tab": "tab1",
+   "Panel": "panel1"
+  },
+  {
+   "Id": "{4C10CF12-DD7F-49CD-B28C-806BBF08850C}",
+   "Title": "swiss-pwm.com",
+   "Link": "/en/finma-public/warnungen/warning-list/swiss-pwm_com/",
+   "Category": null,
+   "Type": "Page",
+   "Date": "16.12.2026",
+   "DateMobile": "16.12.2026",
+   "Timestamp": 639329724000000000,
+   "FacetColumn": "Not entered in commercial register",
+   "Tab": "tab1",
+   "Panel": "panel1"
+  },
+  {
+   "Id": "{053CD995-0980-4FDD-9E66-983748CB3FBC}",
+   "Title": "SP Trade Investment Capital Ltd. / SP Trader Fund",
+   "Link": "/en/finma-public/warnungen/warning-list/sp-trade-investment-capital-ltd,-d-,-,-s-,-sp-trader-fund/",
+   "Category": null,
+   "Type": "Page",
+   "Date": "10.07.2009",
+   "DateMobile": "10.07.2009",
+   "Timestamp": 633827808000000000,
+   "FacetColumn": "Not entered in commercial register",
+   "Tab": "tab1",
+   "Panel": "panel1"
+  },
+  {
+   "Id": "{3E90E411-E5CD-4740-A388-B61D52BDFC3B}",
+   "Title": "Conciel Holding AG",
+   "Link": "/en/finma-public/warnungen/warning-list/conciel-holding-ag/",
+   "Category": null,
+   "Type": "Page",
+   "Date": "09.12.2026",
+   "DateMobile": "09.12.2026",
+   "Timestamp": 639323676000000000,
+   "FacetColumn": "Entered in commercial register",
+   "Tab": "tab1",
+   "Panel": "panel1"
+  },
+  {
+   "Id": "{95DD0154-F700-490A-8C19-0588F5C5F572}",
+   "Title": "GoldPro SA / goldpro.com",
+   "Link": "/en/finma-public/warnungen/warning-list/goldpro-sa---goldpro_com/",
+   "Category": null,
+   "Type": "Page",
+   "Date": "28.04.2026",
+   "DateMobile": "28.04.2026",
+   "Timestamp": 639129240000000000,
+   "FacetColumn": "Negative list news",
+   "Tab": "tab1",
+   "Panel": "panel1"
+  }
+ ],
+ "Count": 6
+}

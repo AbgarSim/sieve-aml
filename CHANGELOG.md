@@ -11,6 +11,7 @@ reconstructed afterwards from the existing code, so its dates are approximate.
 ## [Unreleased]
 
 ### Added
+- CH FINMA Warning List (`CH_FINMA_WARNING`, ids `ch-finma-` plus FINMA's entry id): companies and websites that may be offering financial services without authorisation, read from the JSON search endpoint behind FINMA's warning-list page. Websites go into the remarks; an entry with only websites is named after the first one. Topic: regulatory action.
 - IN NSE Debarred (`IN_NSE_DEBARRED`, ids `in-nse-` plus a hash of the PAN or name): people and companies debarred from the Indian securities market by SEBI and other authorities, read from the National Stock Exchange's two workbooks. Revoked, completed and ended fixed-period debarments are left out; orders sharing a PAN become one record. Topic: debarment.
 - `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md` and three task guides in `.claude/skills/` (`add-data-source`, `check-before-pr`, `run-locally`) so AI coding agents can set up, build and contribute the way the project expects; CONTRIBUTING.md has a new section on agent-assisted pull requests.
 - AU Sanctioned Sponsors (`AU_SANCTIONED_SPONSORS`, ids `au-sponsor-` plus the ABN): the Australian Border Force register of businesses sanctioned for breaching skilled visa sponsorship obligations, read from the register page's JSON data endpoint. A sponsor sanctioned more than once is one record with each sanction in its remarks. Topic: regulatory action.

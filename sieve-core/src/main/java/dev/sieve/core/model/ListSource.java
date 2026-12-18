@@ -283,7 +283,13 @@ public enum ListSource {
      * Entities debarred from the Indian securities market by SEBI and other authorities, published
      * by the National Stock Exchange of India.
      */
-    IN_NSE_DEBARRED("IN NSE Debarred");
+    IN_NSE_DEBARRED("IN NSE Debarred"),
+
+    /**
+     * FINMA warning list of companies that may be offering financial services without
+     * authorisation.
+     */
+    CH_FINMA_WARNING("CH FINMA Warning List");
 
     private final String displayName;
 

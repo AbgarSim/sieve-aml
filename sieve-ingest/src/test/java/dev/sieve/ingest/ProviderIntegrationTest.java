@@ -15,6 +15,7 @@ import dev.sieve.ingest.br.BrSlaveLabourProvider;
 import dev.sieve.ingest.br.BrTcuProvider;
 import dev.sieve.ingest.ca.CaListedTerroristsProvider;
 import dev.sieve.ingest.ca.CanadaConsolidatedProvider;
+import dev.sieve.ingest.ch.ChFinmaWarningListProvider;
 import dev.sieve.ingest.ch.ChSecoProvider;
 import dev.sieve.ingest.cz.CzTerroristsProvider;
 import dev.sieve.ingest.eu.EsmaSanctionsProvider;
@@ -873,5 +874,15 @@ class ProviderIntegrationTest {
         log.info("IN NSE Debarred: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(3000);
         assertCommonInvariants(entities, ListSource.IN_NSE_DEBARRED);
+    }
+
+    @Test
+    void chFinmaWarning_shouldFetchAndParseEntities() throws Exception {
+        var provider = new ChFinmaWarningListProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("CH FINMA Warning List: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(1500);
+        assertCommonInvariants(entities, ListSource.CH_FINMA_WARNING);
     }
 }
