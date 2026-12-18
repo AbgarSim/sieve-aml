@@ -28,6 +28,7 @@ import dev.sieve.ingest.ch.ChSecoProvider;
 import dev.sieve.ingest.chparl.ChParliamentProvider;
 import dev.sieve.ingest.ciawl.CiaWorldLeadersProvider;
 import dev.sieve.ingest.clcamara.ClCamaraProvider;
+import dev.sieve.ingest.cosenado.CoSenadoProvider;
 import dev.sieve.ingest.cz.CzTerroristsProvider;
 import dev.sieve.ingest.czpsp.CzChamberOfDeputiesProvider;
 import dev.sieve.ingest.debt.DeBundestagProvider;
@@ -1364,5 +1365,15 @@ class ProviderIntegrationTest {
         log.info("Italy Senate Members: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(175);
         assertCommonInvariants(entities, ListSource.IT_SENATO);
+    }
+
+    @Test
+    void coSenado_shouldFetchAndParseEntities() throws Exception {
+        var provider = new CoSenadoProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("Colombia Senate Members: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(92);
+        assertCommonInvariants(entities, ListSource.CO_SENADO);
     }
 }

@@ -845,6 +845,13 @@ public final class SourceCatalog {
                 "IT",
                 Format.JSON,
                 "https://dati.senato.it/sito/home");
+        put(
+                map,
+                ListSource.CO_SENADO,
+                "Senado de la República de Colombia",
+                "CO",
+                Format.HTML,
+                "https://www.senado.gov.co/index.php/el-senado/senadores");
         return Collections.unmodifiableMap(map);
     }
 
@@ -1075,6 +1082,7 @@ public final class SourceCatalog {
             case KE_SENATE -> unclear();
             case BA_PARLIAMENT -> unclear();
             case IT_SENATO -> unclear();
+            case CO_SENADO -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1631,6 +1639,10 @@ public final class SourceCatalog {
                             + "Senate's open data SPARQL endpoint, with date and place of birth, mandate type"
                             + " and parliamentary group; loaded as politically exposed persons, so not "
                             + "published on the public site.";
+            case CO_SENADO ->
+                    "Members of Colombia's Senate, from the Senate's senator directory page, with "
+                            + "party; loaded as politically exposed persons, so not published on the public "
+                            + "site.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "
