@@ -11,6 +11,7 @@ reconstructed afterwards from the existing code, so its dates are approximate.
 ## [Unreleased]
 
 ### Added
+- Ukraine Verkhovna Rada Members (`UA_VERKHOVNA_RADA`, ids `ua-mp-` plus the Rada person id): deputies of the 9th convocation read from the Rada open data file `mps09-data.json`, with date of birth, gender, district or party list and mandate dates; sitting deputies and those who left less than five years ago. Topic: PEP, so the records stay off the public site.
 - Benchmark run of 18 December 2026 published in docs/performance/benchmarks.rst and the README: 62 lists (567,506 records, 770,032 names), false-alert and recall figures, speed, and the scale benchmark re-run
 - Canada House of Commons Members (`CA_HOUSE_OF_COMMONS`, ids `ca-mp-` plus the person id): current MPs read from the House of Commons member search XML export, with riding, province or territory, caucus and start of mandate; the honorific is kept as an alias. Topic: PEP, so the records stay off the public site.
 - German Bundestag Members (`DE_BUNDESTAG`, ids `de-mdb-` plus the Bundestag member id): living members of the Bundestag who sit now or left less than five years ago, read from the Bundestag's MdB-Stammdaten ZIP, with date and place of birth, gender, party and latest electoral term; the current name is used, the academic title kept as an alias. Topic: PEP, so the records stay off the public site.

@@ -628,6 +628,13 @@ public final class SourceCatalog {
                 "CA",
                 Format.XML,
                 "https://www.ourcommons.ca/Members/en/search");
+        put(
+                map,
+                ListSource.UA_VERKHOVNA_RADA,
+                "Verkhovna Rada of Ukraine",
+                "UA",
+                Format.JSON,
+                "https://data.rada.gov.ua/open/data/mps-skl9");
         return Collections.unmodifiableMap(map);
     }
 
@@ -823,6 +830,7 @@ public final class SourceCatalog {
             case US_UFLPA_ENTITY_LIST -> usGovernment("US Department of Homeland Security");
             case DE_BUNDESTAG -> unclear();
             case CA_HOUSE_OF_COMMONS -> unclear();
+            case UA_VERKHOVNA_RADA -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1237,6 +1245,11 @@ public final class SourceCatalog {
                             + "member search export, with constituency, province or territory, caucus and "
                             + "start of mandate; loaded as politically exposed persons, so not published on "
                             + "the public site.";
+            case UA_VERKHOVNA_RADA ->
+                    "Members of the Verkhovna Rada of Ukraine (9th convocation) from the Rada's "
+                            + "open data portal, with date of birth, gender, electoral district and party; "
+                            + "sitting deputies and those who left less than five years ago; loaded as "
+                            + "politically exposed persons, so not published on the public site.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "

@@ -343,7 +343,10 @@ public enum ListSource {
     DE_BUNDESTAG("German Bundestag Members"),
 
     /** Current Members of Parliament of Canada's House of Commons (politically exposed persons). */
-    CA_HOUSE_OF_COMMONS("Canada House of Commons Members");
+    CA_HOUSE_OF_COMMONS("Canada House of Commons Members"),
+
+    /** Members of the Verkhovna Rada of Ukraine, 9th convocation (politically exposed persons). */
+    UA_VERKHOVNA_RADA("Ukraine Verkhovna Rada Members");
 
     private final String displayName;
 
