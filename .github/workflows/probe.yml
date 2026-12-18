@@ -1,0 +1,42 @@
+name: probe
+on:
+  push:
+    branches: [claude/project-thread-6tuyny]
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Live
+        continue-on-error: true
+        run: >
+          mvn -B -q install -DskipTests -pl sieve-core -am &&
+          mvn -B test -pl sieve-ingest -Dgroups=integration -Dtest.excludedGroups=none
+          -Dtest='ProviderIntegrationTest#ltSeimas*'
+          -Dsurefire.failIfNoSpecifiedTests=false 2>&1 | grep -E "fetched|Tests run|FAIL|ERROR\]  |Expect|Seimas|Exception" | head -30
+  curl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: pages
+        continue-on-error: true
+        run: |
+          get() { curl -sSL -m 90 -o "$1" -w "$1 %{http_code} %{size_download} %{content_type}\n" "$2" || echo "FAIL $2"; }
+          get br1.json 'https://dadosabertos.camara.leg.br/api/v2/deputados?itens=100&pagina=1'
+          get brd1.json 'https://dadosabertos.camara.leg.br/api/v2/deputados/204379'
+          get brd2.json 'https://dadosabertos.camara.leg.br/api/v2/deputados/220714'
+          get ilp.json 'https://knesset.gov.il/Odata/ParliamentInfo.svc/KNS_Person?$filter=IsCurrent%20eq%20true&$format=json'
+          get ilpos.json 'https://knesset.gov.il/Odata/ParliamentInfo.svc/KNS_PersonToPosition?$filter=IsCurrent%20eq%20true&$format=json'
+          get ilposn.json 'https://knesset.gov.il/Odata/ParliamentInfo.svc/KNS_Position?$format=json'
+          get dk.json "https://oda.ft.dk/api/Akt%C3%B8r?\$filter=typeid%20eq%205%20and%20substringof('%3Cstatus%3E1%3C/status%3E',biografi)&\$inlinecount=allpages"
+          get se.json 'https://data.riksdagen.se/personlista/?utformat=json'
+          get ie.json 'https://api.oireachtas.ie/v1/members?chamber=dail&house_no=34&limit=200'
+          for f in br1.json brd1.json brd2.json ilp.json ilpos.json ilposn.json dk.json se.json ie.json; do echo "== $f"; gzip -9c $f | base64 -w 200 | sed "s/^/B64$f:/"; done
