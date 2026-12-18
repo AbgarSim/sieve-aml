@@ -452,7 +452,10 @@ public enum ListSource {
     BA_PARLIAMENT("Bosnia and Herzegovina House of Representatives Members"),
 
     /** Members of Italy's Senate, the Senato della Repubblica (politically exposed persons). */
-    IT_SENATO("Italy Senate Members");
+    IT_SENATO("Italy Senate Members"),
+
+    /** Members of Colombia's Senate (politically exposed persons). */
+    CO_SENADO("Colombia Senate Members");
 
     private final String displayName;
 
