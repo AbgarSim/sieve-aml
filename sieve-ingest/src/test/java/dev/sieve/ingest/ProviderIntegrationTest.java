@@ -66,6 +66,7 @@ import dev.sieve.ingest.pl.PlPoliceWantedProvider;
 import dev.sieve.ingest.plsejm.PlSejmProvider;
 import dev.sieve.ingest.qa.QaNctcProvider;
 import dev.sieve.ingest.sa.SaPcctProvider;
+import dev.sieve.ingest.seriksdag.SeRiksdagProvider;
 import dev.sieve.ingest.th.ThAmloProvider;
 import dev.sieve.ingest.tn.TnCnlctProvider;
 import dev.sieve.ingest.tr.TrMasakProvider;
@@ -1108,5 +1109,15 @@ class ProviderIntegrationTest {
         log.info("Denmark Folketing Members and Ministers: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(150);
         assertCommonInvariants(entities, ListSource.DK_FOLKETING);
+    }
+
+    @Test
+    void seRiksdag_shouldFetchAndParseEntities() throws Exception {
+        var provider = new SeRiksdagProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("Sweden Riksdag Members: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(320);
+        assertCommonInvariants(entities, ListSource.SE_RIKSDAG);
     }
 }

@@ -11,6 +11,7 @@ reconstructed afterwards from the existing code, so its dates are approximate.
 ## [Unreleased]
 
 ### Added
+- Sweden Riksdag Members (`SE_RIKSDAG`, ids `se-mp-` plus the Riksdag person id): everyone serving in the Riksdag today, substitutes included, read from the Riksdag open data person list (`personlista`), with year of birth (in the remarks), gender, party and constituency. Topic: PEP, so the records stay off the public site.
 - Denmark Folketing Members and Ministers (`DK_FOLKETING`, ids `dk-mp-` plus the ODA actor id): persons marked active in the Folketing open data service (`Aktør`, type 5) who today hold the title member of the Folketing or minister, with date of birth, gender and party. Topic: PEP, so the records stay off the public site.
 - Brazil Chamber of Deputies Members (`BR_CAMARA`, ids `br-dep-` plus the deputy id): federal deputies in office read from the Chamber's open data API (`/api/v2/deputados`, then each deputy's record), with civil name, CPF, gender, date and place of birth, state and party. Topic: PEP, so the records stay off the public site.
 - Netherlands House of Representatives Members (`NL_TWEEDE_KAMER`, ids `nl-mp-` plus the person number): sitting members of the Tweede Kamer read from the House's OData service (current `FractieZetelPersoon` seats with the person expanded), with date and place of birth, gender and parliamentary group. Topic: PEP, so the records stay off the public site.
