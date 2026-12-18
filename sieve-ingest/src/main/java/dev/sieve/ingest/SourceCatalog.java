@@ -670,6 +670,13 @@ public final class SourceCatalog {
                 "NL",
                 Format.JSON,
                 "https://opendata.tweedekamer.nl/");
+        put(
+                map,
+                ListSource.BR_CAMARA,
+                "Câmara dos Deputados",
+                "BR",
+                Format.JSON,
+                "https://dadosabertos.camara.leg.br/");
         return Collections.unmodifiableMap(map);
     }
 
@@ -875,6 +882,7 @@ public final class SourceCatalog {
                             "Seimas of the Republic of Lithuania open data (www.lrs.lt), CC BY 4.0.");
             case CH_PARLIAMENT -> unclear();
             case NL_TWEEDE_KAMER -> unclear();
+            case BR_CAMARA -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1319,6 +1327,11 @@ public final class SourceCatalog {
                             + "House's open data service, with date and place of birth, gender and "
                             + "parliamentary group; loaded as politically exposed persons, so not published "
                             + "on the public site.";
+            case BR_CAMARA ->
+                    "Federal deputies in office in Brazil's Chamber of Deputies from the Chamber's "
+                            + "open data API, with civil name, CPF, gender, date and place of birth, state "
+                            + "and party; loaded as politically exposed persons, so not published on the "
+                            + "public site.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "
