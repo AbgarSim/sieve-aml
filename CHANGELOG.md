@@ -11,6 +11,7 @@ reconstructed afterwards from the existing code, so its dates are approximate.
 ## [Unreleased]
 
 ### Added
+- Serbia National Assembly Members (`RS_NATIONAL_ASSEMBLY`, ids `rs-mp-` plus the Assembly deputy number): sitting deputies read from the Assembly's current legislature page, with the proposing party, hometown and year of birth (in the remarks; the page gives no full date). Topic: PEP, so the records stay off the public site.
 - Northern Ireland Assembly Members (`NI_ASSEMBLY`, ids `ni-mla-` plus the Assembly person id): sitting members read from the Assembly's open data service (`members.asmx/GetAllCurrentMembers_JSON`), with title, party and constituency; photos are not read. Topic: PEP, so the records stay off the public site.
 - Romania Senate Members (`RO_SENAT`, ids `ro-sen-` plus the parliamentarian id): senators read from the Senate's senators page, names family name first, with date of birth, constituency, parliamentary group and party (the page lists each senator under both; the two cards are joined). Topic: PEP, so the records stay off the public site.
 - Luxembourg Chamber of Deputies Members (`LU_CHAMBER`, ids `lu-mp-` plus the deputy number): the deputies read from the Chamber's deputies page, with political group or sensitivity, constituency and group presidents marked. Topic: PEP, so the records stay off the public site.

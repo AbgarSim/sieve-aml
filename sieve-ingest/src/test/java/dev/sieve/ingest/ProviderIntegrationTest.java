@@ -80,6 +80,7 @@ import dev.sieve.ingest.pl.PlPoliceWantedProvider;
 import dev.sieve.ingest.plsejm.PlSejmProvider;
 import dev.sieve.ingest.qa.QaNctcProvider;
 import dev.sieve.ingest.rosenat.RoSenatProvider;
+import dev.sieve.ingest.rsassembly.RsNationalAssemblyProvider;
 import dev.sieve.ingest.sa.SaPcctProvider;
 import dev.sieve.ingest.seriksdag.SeRiksdagProvider;
 import dev.sieve.ingest.th.ThAmloProvider;
@@ -1296,5 +1297,15 @@ class ProviderIntegrationTest {
         log.info("Northern Ireland Assembly Members: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(80);
         assertCommonInvariants(entities, ListSource.NI_ASSEMBLY);
+    }
+
+    @Test
+    void rsAssembly_shouldFetchAndParseEntities() throws Exception {
+        var provider = new RsNationalAssemblyProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("Serbia National Assembly Members: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(200);
+        assertCommonInvariants(entities, ListSource.RS_NATIONAL_ASSEMBLY);
     }
 }

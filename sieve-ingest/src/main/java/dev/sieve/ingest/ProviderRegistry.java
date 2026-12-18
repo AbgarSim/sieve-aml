@@ -78,6 +78,7 @@ import dev.sieve.ingest.pl.PlPoliceWantedProvider;
 import dev.sieve.ingest.plsejm.PlSejmProvider;
 import dev.sieve.ingest.qa.QaNctcProvider;
 import dev.sieve.ingest.rosenat.RoSenatProvider;
+import dev.sieve.ingest.rsassembly.RsNationalAssemblyProvider;
 import dev.sieve.ingest.sa.SaPcctProvider;
 import dev.sieve.ingest.seriksdag.SeRiksdagProvider;
 import dev.sieve.ingest.th.ThAmloProvider;
@@ -239,7 +240,8 @@ public final class ProviderRegistry {
                 new EeRiigikoguProvider(),
                 new LuChamberProvider(),
                 new RoSenatProvider(),
-                new NiAssemblyProvider());
+                new NiAssemblyProvider(),
+                new RsNationalAssemblyProvider());
     }
 
     /** Environment variable holding the UA NSDC API key. */
