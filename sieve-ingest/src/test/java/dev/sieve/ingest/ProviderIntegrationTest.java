@@ -9,6 +9,7 @@ import dev.sieve.ingest.arsenado.ArSenadoProvider;
 import dev.sieve.ingest.au.AuDfatProvider;
 import dev.sieve.ingest.au.AuListedTerroristsProvider;
 import dev.sieve.ingest.au.AuSanctionedSponsorsProvider;
+import dev.sieve.ingest.baparl.BaParliamentaryAssemblyProvider;
 import dev.sieve.ingest.be.BeFodProvider;
 import dev.sieve.ingest.bechamber.BeChamberProvider;
 import dev.sieve.ingest.bgparl.BgNationalAssemblyProvider;
@@ -1340,5 +1341,17 @@ class ProviderIntegrationTest {
         log.info("Kenya Senate Members: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(57);
         assertCommonInvariants(entities, ListSource.KE_SENATE);
+    }
+
+    @Test
+    void baParliament_shouldFetchAndParseEntities() throws Exception {
+        var provider = new BaParliamentaryAssemblyProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info(
+                "Bosnia and Herzegovina House of Representatives Members: fetched {} entities",
+                entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(36);
+        assertCommonInvariants(entities, ListSource.BA_PARLIAMENT);
     }
 }

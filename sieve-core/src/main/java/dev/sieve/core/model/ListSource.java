@@ -443,7 +443,13 @@ public enum ListSource {
     GB_SCOTTISH_PARLIAMENT("Scottish Parliament Members"),
 
     /** Members of Kenya's Senate (politically exposed persons). */
-    KE_SENATE("Kenya Senate Members");
+    KE_SENATE("Kenya Senate Members"),
+
+    /**
+     * Members of the House of Representatives of the Parliamentary Assembly of Bosnia and
+     * Herzegovina (politically exposed persons).
+     */
+    BA_PARLIAMENT("Bosnia and Herzegovina House of Representatives Members");
 
     private final String displayName;
 
