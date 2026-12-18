@@ -50,6 +50,7 @@ import dev.sieve.ingest.mc.McFundFreezingProvider;
 import dev.sieve.ingest.md.MdTerrorProvider;
 import dev.sieve.ingest.ng.NgNigsacProvider;
 import dev.sieve.ingest.nl.NlTerrorismProvider;
+import dev.sieve.ingest.nostorting.NoStortingProvider;
 import dev.sieve.ingest.nz.NzDesignatedTerroristsProvider;
 import dev.sieve.ingest.nz.NzRussiaProvider;
 import dev.sieve.ingest.ofac.OfacNonSdnProvider;
@@ -1038,5 +1039,15 @@ class ProviderIntegrationTest {
         log.info("Poland Sejm Members: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(450);
         assertCommonInvariants(entities, ListSource.PL_SEJM);
+    }
+
+    @Test
+    void noStorting_shouldFetchAndParseEntities() throws Exception {
+        var provider = new NoStortingProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("Norway Storting Members: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(150);
+        assertCommonInvariants(entities, ListSource.NO_STORTING);
     }
 }
