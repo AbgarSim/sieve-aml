@@ -59,6 +59,7 @@ import dev.sieve.ingest.jp.JpMofProvider;
 import dev.sieve.ingest.jpsangiin.JpSangiinProvider;
 import dev.sieve.ingest.jpshugiin.JpShugiinProvider;
 import dev.sieve.ingest.ke.KeFrcProvider;
+import dev.sieve.ingest.kenaassembly.KeNationalAssemblyProvider;
 import dev.sieve.ingest.lt.LtEntryBanProvider;
 import dev.sieve.ingest.ltseimas.LtSeimasProvider;
 import dev.sieve.ingest.luchd.LuChamberProvider;
@@ -1307,5 +1308,15 @@ class ProviderIntegrationTest {
         log.info("Serbia National Assembly Members: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(200);
         assertCommonInvariants(entities, ListSource.RS_NATIONAL_ASSEMBLY);
+    }
+
+    @Test
+    void keNationalAssembly_shouldFetchAndParseEntities() throws Exception {
+        var provider = new KeNationalAssemblyProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("Kenya National Assembly Members: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(300);
+        assertCommonInvariants(entities, ListSource.KE_NATIONAL_ASSEMBLY);
     }
 }

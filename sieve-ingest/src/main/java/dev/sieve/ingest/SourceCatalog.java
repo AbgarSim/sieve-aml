@@ -810,6 +810,13 @@ public final class SourceCatalog {
                 "RS",
                 Format.HTML,
                 "http://www.parlament.gov.rs/national-assembly/composition/members-of-parliament/current-legislature.487.html");
+        put(
+                map,
+                ListSource.KE_NATIONAL_ASSEMBLY,
+                "Parliament of Kenya",
+                "KE",
+                Format.HTML,
+                "https://www.parliament.go.ke/the-national-assembly/mps");
         return Collections.unmodifiableMap(map);
     }
 
@@ -1035,6 +1042,7 @@ public final class SourceCatalog {
             case RO_SENAT -> unclear();
             case NI_ASSEMBLY -> unclear();
             case RS_NATIONAL_ASSEMBLY -> unclear();
+            case KE_NATIONAL_ASSEMBLY -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1567,6 +1575,10 @@ public final class SourceCatalog {
             case RS_NATIONAL_ASSEMBLY ->
                     "Members of the National Assembly of the Republic of Serbia from the Assembly's"
                             + " current legislature page, with party, hometown and year of birth; loaded as "
+                            + "politically exposed persons, so not published on the public site.";
+            case KE_NATIONAL_ASSEMBLY ->
+                    "Members of Kenya's National Assembly from the Parliament's member list, with "
+                            + "constituency, county, party and whether elected or nominated; loaded as "
                             + "politically exposed persons, so not published on the public site.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
