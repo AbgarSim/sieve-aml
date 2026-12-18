@@ -20,6 +20,7 @@ import dev.sieve.ingest.ch.ChFinmaWarningListProvider;
 import dev.sieve.ingest.ch.ChSecoProvider;
 import dev.sieve.ingest.ciawl.CiaWorldLeadersProvider;
 import dev.sieve.ingest.cz.CzTerroristsProvider;
+import dev.sieve.ingest.debt.DeBundestagProvider;
 import dev.sieve.ingest.eu.EsmaSanctionsProvider;
 import dev.sieve.ingest.eu.EsmaSuspensionsProvider;
 import dev.sieve.ingest.eu.EuConsolidatedProvider;
@@ -994,5 +995,15 @@ class ProviderIntegrationTest {
         log.info("US UFLPA Entity List: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(100);
         assertCommonInvariants(entities, ListSource.US_UFLPA_ENTITY_LIST);
+    }
+
+    @Test
+    void deBundestag_shouldFetchAndParseEntities() throws Exception {
+        var provider = new DeBundestagProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("German Bundestag Members: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(500);
+        assertCommonInvariants(entities, ListSource.DE_BUNDESTAG);
     }
 }

@@ -337,7 +337,10 @@ public enum ListSource {
     EU_PARLIAMENT("European Parliament Members"),
 
     /** US Department of Homeland Security Uyghur Forced Labor Prevention Act Entity List. */
-    US_UFLPA_ENTITY_LIST("US UFLPA Entity List");
+    US_UFLPA_ENTITY_LIST("US UFLPA Entity List"),
+
+    /** Current and recent members of the German Bundestag (politically exposed persons). */
+    DE_BUNDESTAG("German Bundestag Members");
 
     private final String displayName;
 
