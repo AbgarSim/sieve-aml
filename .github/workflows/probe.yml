@@ -5,14 +5,20 @@ on:
 permissions:
   contents: read
 jobs:
-  curl:
+  live:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
-      - name: pages
-        shell: bash {0}
-        run: |
-          g() { k=$1; shift; curl -sSL -m 90 -H 'Accept: application/sparql-results+json' -o b.$k "$@"; echo "RES $k $? $(stat -c %s b.$k 2>/dev/null)"; echo "FULL $k $(head -c 400000 b.$k | gzip -9c | base64 -w0)"; }
-          g q1 'https://dati.senato.it/sparql?format=json&query=PREFIX%20osr%3A%20%3Chttp%3A//dati.senato.it/osr/%3E%0APREFIX%20foaf%3A%20%3Chttp%3A//xmlns.com/foaf/0.1/%3E%0ASELECT%20DISTINCT%20%3Fsenatore%20%3Fnome%20%3Fcognome%20%3FdataNascita%20%3FcittaNascita%20%0A%3FprovinciaNascita%20%3FtipoMandato%20%3FinizioMandato%20%3Fgruppo%0AWHERE%20%7B%0A%3Fsenatore%20a%20osr%3ASenatore%20%3B%0Afoaf%3AfirstName%20%3Fnome%20%3B%0Afoaf%3AlastName%20%3Fcognome%20%3B%0Aosr%3Amandato%20%3Fmandato%20.%0A%3Fmandato%20osr%3Ainizio%20%3FinizioMandato%20.%0AOPTIONAL%20%7B%20%3Fmandato%20osr%3Alegislatura%20%3Fleg%20%7D%0AOPTIONAL%20%7B%20%3Fmandato%20osr%3AtipoMandato%20%3FtipoMandato%20%7D%0AOPTIONAL%20%7B%20%3Fmandato%20osr%3Afine%20%3FfineMandato%20%7D%0AFILTER%20%28%21BOUND%28%3FfineMandato%29%29%0AFILTER%20%28STR%28%3Fleg%29%20%3D%20%2219%22%20%7C%7C%20CONTAINS%28LCASE%28STR%28%3FtipoMandato%29%29%2C%20%22vita%22%29%29%0AOPTIONAL%20%7B%20%3Fsenatore%20osr%3AdataNascita%20%3FdataNascita%20%7D%0AOPTIONAL%20%7B%20%3Fsenatore%20osr%3AcittaNascita%20%3FcittaNascita%20%7D%0AOPTIONAL%20%7B%20%3Fsenatore%20osr%3AprovinciaNascita%20%3FprovinciaNascita%20%7D%0AOPTIONAL%20%7B%0A%3Fsenatore%20osr%3Aaderisce%20%3Fadesione%20.%0A%3Fadesione%20osr%3Alegislatura%20%3FlegAd%20%3B%0Aosr%3Agruppo%20%3Fg%20.%0A%3Fg%20osr%3Adenominazione%20%3Fden%20.%0A%3Fden%20osr%3Atitolo%20%3Fgruppo%20.%0AOPTIONAL%20%7B%20%3Fadesione%20osr%3Afine%20%3FfineAd%20%7D%0AOPTIONAL%20%7B%20%3Fden%20osr%3Afine%20%3FfineDen%20%7D%0AFILTER%20%28STR%28%3FlegAd%29%20%3D%20%2219%22%20%26%26%20%21BOUND%28%3FfineAd%29%20%26%26%20%21BOUND%28%3FfineDen%29%29%0A%7D%0A%7D%0AORDER%20BY%20%3Fcognome%20%3Fnome'
-          g q2 'https://dati.senato.it/sparql?format=json&query=PREFIX%20osr%3A%20%3Chttp%3A//dati.senato.it/osr/%3E%0ASELECT%20%3Fp%20%28COUNT%28%2A%29%20AS%20%3Fn%29%20WHERE%20%7B%20%3Fm%20a%20osr%3AMandato%20%3B%20%3Fp%20%3Fo%20%7D%20GROUP%20BY%20%3Fp'
-          g q3 'https://dati.senato.it/sparql?format=json&query=PREFIX%20osr%3A%20%3Chttp%3A//dati.senato.it/osr/%3E%0ASELECT%20%3Ftipo%20%28COUNT%28%2A%29%20AS%20%3Fn%29%20WHERE%20%7B%20%3Fm%20a%20osr%3AMandato%20%3B%20osr%3Alegislatura%20%3Fl%20%3B%20osr%3AtipoMandato%20%3Ftipo%20.%20FILTER%28STR%28%3Fl%29%3D%2219%22%29%20%7D%20GROUP%20BY%20%3Ftipo'
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Live
+        continue-on-error: true
+        run: >
+          mvn -B -q install -DskipTests -pl sieve-core -am &&
+          mvn -B test -pl sieve-ingest -Dgroups=integration -Dtest.excludedGroups=none
+          -Dtest='ProviderIntegrationTest#itSenato*'
+          -Dsurefire.failIfNoSpecifiedTests=false 2>&1 | grep -E "fetched|Tests run|FAIL|ERROR\]  |Expect|Italy|Exception" | head -30
