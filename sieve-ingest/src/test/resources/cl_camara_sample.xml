@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<DiputadosPeriodoColeccion xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://opendata.camara.cl/camaradiputados/v1">
+  <DiputadoPeriodo>
+    <FechaInicio>2030-03-10T00:00:00</FechaInicio>
+    <FechaTermino xsi:nil="true" />
+    <Diputado>
+      <Id>1141</Id>
+      <Nombre>LUIS</Nombre>
+      <Nombre2 />
+      <ApellidoPaterno>MALLA</ApellidoPaterno>
+      <ApellidoMaterno>VALENZUELA</ApellidoMaterno>
+      <FechaNacimiento>1992-05-16T00:00:00</FechaNacimiento>
+      <RUT />
+      <RUTDV />
+      <Sexo Valor="1">Masculino</Sexo>
+      <Militancias>
+        <Militancia>
+          <FechaInicio>2022-03-11T00:00:00</FechaInicio>
+          <FechaTermino>2026-03-10T23:59:59</FechaTermino>
+          <Partido>
+            <Id>LIBERAL</Id>
+            <Nombre>Partido Liberal de Chile</Nombre>
+            <Alias>LIBERAL</Alias>
+          </Partido>
+        </Militancia>
+        <Militancia>
+          <FechaInicio>2026-03-11T00:00:00</FechaInicio>
+          <FechaTermino>2030-03-10T23:59:59</FechaTermino>
+          <Partido>
+            <Id>PL</Id>
+            <Nombre>Partido Liberal de Chile</Nombre>
+            <Alias>PL</Alias>
+          </Partido>
+        </Militancia>
+      </Militancias>
+    </Diputado>
+    <Distrito>
+      <Numero>1</Numero>
+      <Comunas>
+        <Comuna>
+          <Numero>15</Numero>
+          <Nombre>ARICA</Nombre>
+        </Comuna>
+        <Comuna>
+          <Numero>27</Numero>
+          <Nombre>CAMARONES</Nombre>
+        </Comuna>
+        <Comuna>
+          <Numero>100</Numero>
+          <Nombre>GENERAL LAGOS</Nombre>
+        </Comuna>
+        <Comuna>
+          <Numero>243</Numero>
+          <Nombre>PUTRE</Nombre>
+        </Comuna>
+      </Comunas>
+    </Distrito>
+  </DiputadoPeriodo>
+<DiputadoPeriodo>
+    <FechaInicio>2030-03-10T00:00:00</FechaInicio>
+    <FechaTermino xsi:nil="true" />
+    <Diputado>
+      <Id>1208</Id>
+      <Nombre>JORGE</Nombre>
+      <Nombre2>ELÍAS GREGORIO</Nombre2>
+      <ApellidoPaterno>DÍAZ</ApellidoPaterno>
+      <ApellidoMaterno>IBARRA</ApellidoMaterno>
+      <FechaNacimiento>1982-09-29T00:00:00</FechaNacimiento>
+      <RUT />
+      <RUTDV />
+      <Sexo Valor="1">Masculino</Sexo>
+      <Militancias>
+        <Militancia>
+          <FechaInicio>2026-03-11T00:00:00</FechaInicio>
+          <FechaTermino>2030-03-10T23:59:59</FechaTermino>
+          <Partido>
+            <Id>DC</Id>
+            <Nombre>Partido Demócrata Cristiano</Nombre>
+            <Alias>DC</Alias>
+          </Partido>
+        </Militancia>
+      </Militancias>
+    </Diputado>
+    <Distrito>
+      <Numero>1</Numero>
+      <Comunas>
+        <Comuna>
+          <Numero>15</Numero>
+          <Nombre>ARICA</Nombre>
+        </Comuna>
+        <Comuna>
+          <Numero>27</Numero>
+          <Nombre>CAMARONES</Nombre>
+        </Comuna>
+        <Comuna>
+          <Numero>100</Numero>
+          <Nombre>GENERAL LAGOS</Nombre>
+        </Comuna>
+        <Comuna>
+          <Numero>243</Numero>
+          <Nombre>PUTRE</Nombre>
+        </Comuna>
+      </Comunas>
+    </Distrito>
+  </DiputadoPeriodo>
+<DiputadoPeriodo>
+    <FechaInicio>2030-03-10T00:00:00</FechaInicio>
+    <FechaTermino xsi:nil="true" />
+    <Diputado>
+      <Id>1216</Id>
+      <Nombre>STEPHANIE</Nombre>
+      <Nombre2 />
+      <ApellidoPaterno>JÉLDREZ</ApellidoPaterno>
+      <ApellidoMaterno>ORTIZ</ApellidoMaterno>
+      <FechaNacimiento>1984-11-12T00:00:00</FechaNacimiento>
+      <RUT />
+      <RUTDV />
+      <Sexo Valor="0">Femenino</Sexo>
+      <Militancias>
+        <Militancia>
+          <FechaInicio>2026-03-11T00:00:00</FechaInicio>
+          <FechaTermino>2030-03-10T23:59:59</FechaTermino>
+          <Partido>
+            <Id>PREP</Id>
+            <Nombre>Partido Republicano</Nombre>
+            <Alias>PREP</Alias>
+          </Partido>
+        </Militancia>
+      </Militancias>
+    </Diputado>
+    <Distrito>
+      <Numero>1</Numero>
+      <Comunas>
+        <Comuna>
+          <Numero>15</Numero>
+          <Nombre>ARICA</Nombre>
+        </Comuna>
+        <Comuna>
+          <Numero>27</Numero>
+          <Nombre>CAMARONES</Nombre>
+        </Comuna>
+        <Comuna>
+          <Numero>100</Numero>
+          <Nombre>GENERAL LAGOS</Nombre>
+        </Comuna>
+        <Comuna>
+          <Numero>243</Numero>
+          <Nombre>PUTRE</Nombre>
+        </Comuna>
+      </Comunas>
+    </Distrito>
+  </DiputadoPeriodo>
+</DiputadosPeriodoColeccion>

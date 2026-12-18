@@ -698,6 +698,13 @@ public final class SourceCatalog {
                 "IE",
                 Format.JSON,
                 "https://api.oireachtas.ie/");
+        put(
+                map,
+                ListSource.CL_CAMARA,
+                "Cámara de Diputadas y Diputados de Chile",
+                "CL",
+                Format.XML,
+                "https://opendata.camara.cl/");
         return Collections.unmodifiableMap(map);
     }
 
@@ -907,6 +914,7 @@ public final class SourceCatalog {
             case DK_FOLKETING -> unclear();
             case SE_RIKSDAG -> unclear();
             case IE_OIREACHTAS -> unclear();
+            case CL_CAMARA -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1370,6 +1378,10 @@ public final class SourceCatalog {
                             + "data API, with party, constituency or panel, offices held (ministers among "
                             + "them) and membership dates; loaded as politically exposed persons, so not "
                             + "published on the public site.";
+            case CL_CAMARA ->
+                    "Deputies of the current period of Chile's Chamber of Deputies from the "
+                            + "Chamber's open data web service, with date of birth, sex, party and district; "
+                            + "loaded as politically exposed persons, so not published on the public site.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "
