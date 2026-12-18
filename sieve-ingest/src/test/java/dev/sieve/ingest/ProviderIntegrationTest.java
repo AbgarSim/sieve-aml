@@ -66,6 +66,7 @@ import dev.sieve.ingest.lv.LvFiuProvider;
 import dev.sieve.ingest.mc.McFundFreezingProvider;
 import dev.sieve.ingest.md.MdTerrorProvider;
 import dev.sieve.ingest.ng.NgNigsacProvider;
+import dev.sieve.ingest.niassembly.NiAssemblyProvider;
 import dev.sieve.ingest.nl.NlTerrorismProvider;
 import dev.sieve.ingest.nltk.NlTweedeKamerProvider;
 import dev.sieve.ingest.nostorting.NoStortingProvider;
@@ -1285,5 +1286,15 @@ class ProviderIntegrationTest {
         log.info("Romania Senate Members: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(120);
         assertCommonInvariants(entities, ListSource.RO_SENAT);
+    }
+
+    @Test
+    void niAssembly_shouldFetchAndParseEntities() throws Exception {
+        var provider = new NiAssemblyProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("Northern Ireland Assembly Members: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(80);
+        assertCommonInvariants(entities, ListSource.NI_ASSEMBLY);
     }
 }

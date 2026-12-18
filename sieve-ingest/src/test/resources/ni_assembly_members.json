@@ -1,0 +1,70 @@
+{
+ "AllMembersList": {
+  "Member": [
+   {
+    "PersonId": "5797",
+    "AffiliationId": "18814",
+    "MemberName": "Aiken, Steve OBE",
+    "MemberLastName": "Aiken",
+    "MemberFirstName": "Steve",
+    "MemberFullDisplayName": "Dr Steve Aiken OBE",
+    "MemberSortName": "AikenSteveOBE",
+    "MemberTitle": "MLA - South Antrim",
+    "PartyName": "Ulster Unionist Party",
+    "PartyOrganisationId": "26",
+    "ConstituencyName": "South Antrim",
+    "ConstituencyId": "12",
+    "MemberImgUrl": "",
+    "MemberPrefix": "Dr"
+   },
+   {
+    "PersonId": "5307",
+    "AffiliationId": "18816",
+    "MemberName": "Allen, Andy MBE",
+    "MemberLastName": "Allen",
+    "MemberFirstName": "Andy",
+    "MemberFullDisplayName": "Mr Andy Allen MBE",
+    "MemberSortName": "AllenAndyMBE",
+    "MemberTitle": "MLA - East Belfast",
+    "PartyName": "Ulster Unionist Party",
+    "PartyOrganisationId": "26",
+    "ConstituencyName": "East Belfast",
+    "ConstituencyId": "2",
+    "MemberImgUrl": "",
+    "MemberPrefix": "Mr"
+   },
+   {
+    "PersonId": "5800",
+    "AffiliationId": "18788",
+    "MemberName": "Archibald, Caoimhe",
+    "MemberLastName": "Archibald",
+    "MemberFirstName": "Caoimhe",
+    "MemberFullDisplayName": "Dr Caoimhe Archibald",
+    "MemberSortName": "ArchibaldCaoimhe",
+    "MemberTitle": "MLA - East Londonderry",
+    "PartyName": "Sinn Féin",
+    "PartyOrganisationId": "24",
+    "ConstituencyName": "East Londonderry",
+    "ConstituencyId": "3",
+    "MemberImgUrl": "",
+    "MemberPrefix": "Dr"
+   },
+   {
+    "PersonId": "5797",
+    "AffiliationId": "18814",
+    "MemberName": "Aiken, Steve OBE",
+    "MemberLastName": "Aiken",
+    "MemberFirstName": "Steve",
+    "MemberFullDisplayName": "Dr Steve Aiken OBE",
+    "MemberSortName": "AikenSteveOBE",
+    "MemberTitle": "MLA - South Antrim",
+    "PartyName": "Ulster Unionist Party",
+    "PartyOrganisationId": "26",
+    "ConstituencyName": "South Antrim",
+    "ConstituencyId": "12",
+    "MemberImgUrl": "",
+    "MemberPrefix": "Dr"
+   }
+  ]
+ }
+}
