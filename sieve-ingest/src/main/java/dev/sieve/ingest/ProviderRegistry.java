@@ -4,6 +4,7 @@ import dev.sieve.core.model.ListSource;
 import dev.sieve.ingest.ar.ArRepetProvider;
 import dev.sieve.ingest.au.AuDfatProvider;
 import dev.sieve.ingest.au.AuListedTerroristsProvider;
+import dev.sieve.ingest.au.AuSanctionedSponsorsProvider;
 import dev.sieve.ingest.be.BeFodProvider;
 import dev.sieve.ingest.br.BrCeisProvider;
 import dev.sieve.ingest.br.BrCnepProvider;
@@ -159,7 +160,8 @@ public final class ProviderRegistry {
                 new NgNigsacProvider(),
                 new IdDttotProvider(),
                 new TnCnlctProvider(),
-                new ThAmloProvider());
+                new ThAmloProvider(),
+                new AuSanctionedSponsorsProvider());
     }
 
     /** Environment variable holding the UA NSDC API key. */
