@@ -326,7 +326,12 @@ public enum ListSource {
     FR_ELECTED_OFFICIALS("FR Elected Officials"),
 
     /** Brazil's list of politically exposed persons from the federal transparency portal (CGU). */
-    BR_PEP("BR PEP");
+    BR_PEP("BR PEP"),
+
+    /**
+     * Current members of the US Senate and House of Representatives (politically exposed persons).
+     */
+    US_CONGRESS("US Congress Members");
 
     private final String displayName;
 
