@@ -30,6 +30,7 @@ import dev.sieve.ingest.il.IlCryptoSeizureProvider;
 import dev.sieve.ingest.il.IlWmdTerrorProvider;
 import dev.sieve.ingest.in.InMhaOrgProvider;
 import dev.sieve.ingest.in.InMhaProvider;
+import dev.sieve.ingest.in.InNseDebarredProvider;
 import dev.sieve.ingest.iq.IqAmlProvider;
 import dev.sieve.ingest.jp.JpMetiEndUserListProvider;
 import dev.sieve.ingest.jp.JpMofProvider;
@@ -161,7 +162,8 @@ public final class ProviderRegistry {
                 new IdDttotProvider(),
                 new TnCnlctProvider(),
                 new ThAmloProvider(),
-                new AuSanctionedSponsorsProvider());
+                new AuSanctionedSponsorsProvider(),
+                new InNseDebarredProvider());
     }
 
     /** Environment variable holding the UA NSDC API key. */
