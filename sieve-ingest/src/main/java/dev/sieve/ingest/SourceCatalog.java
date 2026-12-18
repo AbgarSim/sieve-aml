@@ -852,6 +852,13 @@ public final class SourceCatalog {
                 "CO",
                 Format.HTML,
                 "https://www.senado.gov.co/index.php/el-senado/senadores");
+        put(
+                map,
+                ListSource.BO_DIPUTADOS,
+                "Cámara de Diputados de Bolivia",
+                "BO",
+                Format.HTML,
+                "https://diputados.gob.bo/diputados/");
         return Collections.unmodifiableMap(map);
     }
 
@@ -1083,6 +1090,7 @@ public final class SourceCatalog {
             case BA_PARLIAMENT -> unclear();
             case IT_SENATO -> unclear();
             case CO_SENADO -> unclear();
+            case BO_DIPUTADOS -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1642,6 +1650,11 @@ public final class SourceCatalog {
             case CO_SENADO ->
                     "Members of Colombia's Senate, from the Senate's senator directory page, with "
                             + "party; loaded as politically exposed persons, so not published on the public "
+                            + "site.";
+            case BO_DIPUTADOS ->
+                    "Deputies of Bolivia's Chamber of Deputies and their alternates (suplentes), "
+                            + "from the Chamber's deputies page, with party, department, seat type and board "
+                            + "office; loaded as politically exposed persons, so not published on the public "
                             + "site.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "

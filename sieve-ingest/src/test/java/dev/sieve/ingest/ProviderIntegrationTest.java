@@ -13,6 +13,7 @@ import dev.sieve.ingest.baparl.BaParliamentaryAssemblyProvider;
 import dev.sieve.ingest.be.BeFodProvider;
 import dev.sieve.ingest.bechamber.BeChamberProvider;
 import dev.sieve.ingest.bgparl.BgNationalAssemblyProvider;
+import dev.sieve.ingest.bodiputados.BoDiputadosProvider;
 import dev.sieve.ingest.br.BrCeisProvider;
 import dev.sieve.ingest.br.BrCnepProvider;
 import dev.sieve.ingest.br.BrPepProvider;
@@ -1375,5 +1376,15 @@ class ProviderIntegrationTest {
         log.info("Colombia Senate Members: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(92);
         assertCommonInvariants(entities, ListSource.CO_SENADO);
+    }
+
+    @Test
+    void boDiputados_shouldFetchAndParseEntities() throws Exception {
+        var provider = new BoDiputadosProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("Bolivia Chamber of Deputies Members: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(220);
+        assertCommonInvariants(entities, ListSource.BO_DIPUTADOS);
     }
 }

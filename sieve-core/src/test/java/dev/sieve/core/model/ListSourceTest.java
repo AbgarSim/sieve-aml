@@ -128,7 +128,8 @@ class ListSourceTest {
         "KE_SENATE, Kenya Senate Members",
         "BA_PARLIAMENT, Bosnia and Herzegovina House of Representatives Members",
         "IT_SENATO, Italy Senate Members",
-        "CO_SENADO, Colombia Senate Members"
+        "CO_SENADO, Colombia Senate Members",
+        "BO_DIPUTADOS, Bolivia Chamber of Deputies Members"
     })
     void shouldReturnCorrectDisplayName(String enumName, String expectedDisplay) {
         ListSource source = ListSource.valueOf(enumName);
@@ -167,6 +168,6 @@ class ListSourceTest {
 
     @Test
     void shouldHaveExpectedValues() {
-        assertThat(ListSource.values()).hasSize(116);
+        assertThat(ListSource.values()).hasSize(117);
     }
 }

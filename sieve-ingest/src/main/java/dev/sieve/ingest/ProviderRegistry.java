@@ -10,6 +10,7 @@ import dev.sieve.ingest.baparl.BaParliamentaryAssemblyProvider;
 import dev.sieve.ingest.be.BeFodProvider;
 import dev.sieve.ingest.bechamber.BeChamberProvider;
 import dev.sieve.ingest.bgparl.BgNationalAssemblyProvider;
+import dev.sieve.ingest.bodiputados.BoDiputadosProvider;
 import dev.sieve.ingest.br.BrCeisProvider;
 import dev.sieve.ingest.br.BrCnepProvider;
 import dev.sieve.ingest.br.BrPepProvider;
@@ -253,7 +254,8 @@ public final class ProviderRegistry {
                 new KeSenateProvider(),
                 new BaParliamentaryAssemblyProvider(),
                 new ItSenatoProvider(),
-                new CoSenadoProvider());
+                new CoSenadoProvider(),
+                new BoDiputadosProvider());
     }
 
     /** Environment variable holding the UA NSDC API key. */
