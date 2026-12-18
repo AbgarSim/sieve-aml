@@ -558,6 +558,13 @@ public final class SourceCatalog {
                 "PL",
                 Format.HTML,
                 "https://poszukiwani.policja.gov.pl/");
+        put(
+                map,
+                ListSource.UK_PARLIAMENT,
+                "UK Parliament",
+                "GB",
+                Format.JSON,
+                "https://members-api.parliament.uk/");
         return Collections.unmodifiableMap(map);
     }
 
@@ -727,6 +734,11 @@ public final class SourceCatalog {
             case CH_FINMA_WARNING -> unclear();
             case TR_SPK_TRADING_BANS -> unclear();
             case PL_POLICE_WANTED -> unclear();
+            case UK_PARLIAMENT ->
+                    open(
+                            "Open Parliament Licence",
+                            "https://www.parliament.uk/site-information/copyright-parliament/open-parliament-licence/",
+                            "Contains Parliamentary information licensed under the Open Parliament Licence v3.0.");
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1092,6 +1104,11 @@ public final class SourceCatalog {
                     "Persons wanted by the Polish Police whose wanted notices a prosecutor or court"
                             + " allowed to be published on the police portal, read from the portal's list "
                             + "pages; names and nicknames only.";
+            case UK_PARLIAMENT ->
+                    "Current members of the UK House of Commons and House of Lords from the "
+                            + "Parliament Members API, with party, constituency or kind of peerage and start "
+                            + "date; loaded as politically exposed persons, so not published on the public "
+                            + "site.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "
