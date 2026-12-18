@@ -11,6 +11,7 @@ reconstructed afterwards from the existing code, so its dates are approximate.
 ## [Unreleased]
 
 ### Added
+- Iceland Althingi Members (`IS_ALTHINGI`, ids `is-mp-` plus the member number): everyone seated in the Althingi on the day of the fetch, read from the Althingi XML service (`altext/xml/thingmenn/?dagur=`), with date of birth and substitutes marked. Topic: PEP, so the records stay off the public site.
 - Brazil Federal Senate Members (`BR_SENADO`, ids `br-sen-` plus the parliamentarian code): senators in office read from the Senate open data API (`senador/lista/atual.json`, then each senator's record for date and place of birth), with the name used in office as an alias, state, party and substitutes marked. Topic: PEP, so the records stay off the public site.
 - Czech Chamber of Deputies Members (`CZ_CHAMBER_OF_DEPUTIES`, ids `cz-mp-` plus the person id): members of the latest Chamber term read from the open data archive `poslanci.zip` (tables `osoby`, `organy`, `zarazeni`, Windows-1250), with date of birth, sex, academic titles as an alias, current parliamentary club and membership dates. Topic: PEP, so the records stay off the public site.
 - Chile Chamber of Deputies Members (`CL_CAMARA`, ids `cl-dip-` plus the deputy id): deputies of the current period read from the Chamber's open data web service (`retornarDiputadosPeriodoActual`), with both family names, date of birth, sex, current party and district. Topic: PEP, so the records stay off the public site.

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<þingmannalisti><!-- tilgreina má þingnúmer ?lthing=139 -->
+<!-- eða dagsetningu t.d. ?dagur=14.2.2013 -->
+
+	<þingmaður id='1510'>
+		<nafn>Alma D. Möller</nafn>
+		<fæðingardagur>1961-06-24</fæðingardagur>
+		<skammstöfun>AMöll</skammstöfun>
+<tegund>þingmaður</tegund>
+		<xml>
+			<nánar>https://www.althingi.is/altext/xml/thingmenn/thingmadur/?nr=1510</nánar>
+			<lífshlaup>https://www.althingi.is/altext/xml/thingmenn/thingmadur/lifshlaup/?nr=1510</lífshlaup>
+			<hagsmunir>https://www.althingi.is/altext/xml/thingmenn/thingmadur/hagsmunir/?nr=1510</hagsmunir>
+			<þingseta>https://www.althingi.is/altext/xml/thingmenn/thingmadur/thingseta/?nr=1510</þingseta>
+			<nefndaseta>https://www.althingi.is/altext/xml/thingmenn/thingmadur/nefndaseta/?nr=1510</nefndaseta>
+		</xml>
+		<html>
+			<lífshlaup>https://www.althingi.is/altext/cv/?nfaerslunr=1510</lífshlaup>
+			<hagsmunir>https://www.althingi.is/altext/hagsmunir/?faerslunr=1510</hagsmunir>
+			<þingstörf>https://www.althingi.is/vefur/thmstorf.html?nfaerslunr=1510</þingstörf>
+		</html>
+	</þingmaður>
+
+	<þingmaður id='1538'>
+		<nafn>Bragi Þór Thoroddsen</nafn>
+		<fæðingardagur>1971-10-07</fæðingardagur>
+		<skammstöfun>BÞT</skammstöfun>
+<tegund>varaþingmaður</tegund>
+		<xml>
+			<nánar>https://www.althingi.is/altext/xml/thingmenn/thingmadur/?nr=1538</nánar>
+			<lífshlaup>https://www.althingi.is/altext/xml/thingmenn/thingmadur/lifshlaup/?nr=1538</lífshlaup>
+			<hagsmunir>https://www.althingi.is/altext/xml/thingmenn/thingmadur/hagsmunir/?nr=1538</hagsmunir>
+			<þingseta>https://www.althingi.is/altext/xml/thingmenn/thingmadur/thingseta/?nr=1538</þingseta>
+			<nefndaseta>https://www.althingi.is/altext/xml/thingmenn/thingmadur/nefndaseta/?nr=1538</nefndaseta>
+		</xml>
+		<html>
+			<lífshlaup>https://www.althingi.is/altext/cv/?nfaerslunr=1538</lífshlaup>
+			<hagsmunir>https://www.althingi.is/altext/hagsmunir/?faerslunr=1538</hagsmunir>
+			<þingstörf>https://www.althingi.is/vefur/thmstorf.html?nfaerslunr=1538</þingstörf>
+		</html>
+	</þingmaður>
+
+	<þingmaður id='1413'>
+		<nafn>Eyjólfur Ármannsson</nafn>
+		<fæðingardagur>1969-07-23</fæðingardagur>
+		<skammstöfun>EyjÁ</skammstöfun>
+<tegund>þingmaður með varamann</tegund>
+		<xml>
+			<nánar>https://www.althingi.is/altext/xml/thingmenn/thingmadur/?nr=1413</nánar>
+			<lífshlaup>https://www.althingi.is/altext/xml/thingmenn/thingmadur/lifshlaup/?nr=1413</lífshlaup>
+			<hagsmunir>https://www.althingi.is/altext/xml/thingmenn/thingmadur/hagsmunir/?nr=1413</hagsmunir>
+			<þingseta>https://www.althingi.is/altext/xml/thingmenn/thingmadur/thingseta/?nr=1413</þingseta>
+			<nefndaseta>https://www.althingi.is/altext/xml/thingmenn/thingmadur/nefndaseta/?nr=1413</nefndaseta>
+		</xml>
+		<html>
+			<lífshlaup>https://www.althingi.is/altext/cv/?nfaerslunr=1413</lífshlaup>
+			<hagsmunir>https://www.althingi.is/altext/hagsmunir/?faerslunr=1413</hagsmunir>
+			<þingstörf>https://www.althingi.is/vefur/thmstorf.html?nfaerslunr=1413</þingstörf>
+		</html>
+	</þingmaður>
+</þingmannalisti>
