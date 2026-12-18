@@ -572,6 +572,13 @@ public final class SourceCatalog {
                 "US",
                 Format.JSON,
                 "https://www.cia.gov/resources/world-leaders/");
+        put(
+                map,
+                ListSource.US_STATE_LEGISLATORS,
+                "Open States (Plural Policy)",
+                "US",
+                Format.CSV,
+                "https://open.pluralpolicy.com/data/");
         return Collections.unmodifiableMap(map);
     }
 
@@ -747,6 +754,11 @@ public final class SourceCatalog {
                             "https://www.parliament.uk/site-information/copyright-parliament/open-parliament-licence/",
                             "Contains Parliamentary information licensed under the Open Parliament Licence v3.0.");
             case CIA_WORLD_LEADERS -> usGovernment("U.S. Central Intelligence Agency");
+            case US_STATE_LEGISLATORS ->
+                    open(
+                            "CC0 1.0",
+                            "https://creativecommons.org/publicdomain/zero/1.0/",
+                            "Legislator data from Open States, dedicated to the public domain (CC0).");
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1122,6 +1134,11 @@ public final class SourceCatalog {
                             + "cabinet members, central bank governors and ambassadors of foreign "
                             + "governments, one page per country; loaded as politically exposed persons, so "
                             + "not published on the public site.";
+            case US_STATE_LEGISLATORS ->
+                    "Current members of the legislatures of all 50 US states, the District of "
+                            + "Columbia and Puerto Rico, from the per-state files Open States publishes, with"
+                            + " party, chamber, district and, where known, date of birth; loaded as "
+                            + "politically exposed persons, so not published on the public site.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "
