@@ -53,6 +53,7 @@ import dev.sieve.ingest.iq.IqAmlProvider;
 import dev.sieve.ingest.isalthingi.IsAlthingiProvider;
 import dev.sieve.ingest.jp.JpMetiEndUserListProvider;
 import dev.sieve.ingest.jp.JpMofProvider;
+import dev.sieve.ingest.jpshugiin.JpShugiinProvider;
 import dev.sieve.ingest.ke.KeFrcProvider;
 import dev.sieve.ingest.lt.LtEntryBanProvider;
 import dev.sieve.ingest.ltseimas.LtSeimasProvider;
@@ -1208,5 +1209,15 @@ class ProviderIntegrationTest {
         log.info("Argentina National Senate Members: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(60);
         assertCommonInvariants(entities, ListSource.AR_SENADO);
+    }
+
+    @Test
+    void jpShugiin_shouldFetchAndParseEntities() throws Exception {
+        var provider = new JpShugiinProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("Japan House of Representatives Members: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(400);
+        assertCommonInvariants(entities, ListSource.JP_SHUGIIN);
     }
 }

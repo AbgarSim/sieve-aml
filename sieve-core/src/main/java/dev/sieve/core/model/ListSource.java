@@ -407,7 +407,10 @@ public enum ListSource {
     BE_CHAMBER("Belgian Chamber of Representatives Members"),
 
     /** Senators in office in Argentina's National Senate (politically exposed persons). */
-    AR_SENADO("Argentina National Senate Members");
+    AR_SENADO("Argentina National Senate Members"),
+
+    /** Members of Japan's House of Representatives (politically exposed persons). */
+    JP_SHUGIIN("Japan House of Representatives Members");
 
     private final String displayName;
 
