@@ -311,7 +311,12 @@ public enum ListSource {
      * CIA directory of chiefs of state and cabinet members of foreign governments (politically
      * exposed persons).
      */
-    CIA_WORLD_LEADERS("CIA World Leaders");
+    CIA_WORLD_LEADERS("CIA World Leaders"),
+
+    /**
+     * Current members of the US state legislatures, from Open States (politically exposed persons).
+     */
+    US_STATE_LEGISLATORS("US State Legislators");
 
     private final String displayName;
 

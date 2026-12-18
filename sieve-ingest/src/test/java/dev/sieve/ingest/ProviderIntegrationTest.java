@@ -67,6 +67,7 @@ import dev.sieve.ingest.ukparl.UkParliamentProvider;
 import dev.sieve.ingest.un.UnConsolidatedProvider;
 import dev.sieve.ingest.usfbi.FbiWantedProvider;
 import dev.sieve.ingest.ushhs.HhsOigLeieProvider;
+import dev.sieve.ingest.usleg.UsStateLegislatorsProvider;
 import dev.sieve.ingest.ussam.SamExclusionsProvider;
 import dev.sieve.ingest.usstate.UsStateFtoProvider;
 import dev.sieve.ingest.usstate.UsStateTelProvider;
@@ -928,5 +929,15 @@ class ProviderIntegrationTest {
         log.info("CIA World Leaders: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(2000);
         assertCommonInvariants(entities, ListSource.CIA_WORLD_LEADERS);
+    }
+
+    @Test
+    void usStateLegislators_shouldFetchAndParseEntities() throws Exception {
+        var provider = new UsStateLegislatorsProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("US State Legislators: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(5000);
+        assertCommonInvariants(entities, ListSource.US_STATE_LEGISLATORS);
     }
 }
