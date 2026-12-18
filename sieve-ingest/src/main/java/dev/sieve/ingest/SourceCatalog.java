@@ -677,6 +677,13 @@ public final class SourceCatalog {
                 "BR",
                 Format.JSON,
                 "https://dadosabertos.camara.leg.br/");
+        put(
+                map,
+                ListSource.DK_FOLKETING,
+                "Folketinget",
+                "DK",
+                Format.JSON,
+                "https://www.ft.dk/da/dokumenter/aabne_data");
         return Collections.unmodifiableMap(map);
     }
 
@@ -883,6 +890,7 @@ public final class SourceCatalog {
             case CH_PARLIAMENT -> unclear();
             case NL_TWEEDE_KAMER -> unclear();
             case BR_CAMARA -> unclear();
+            case DK_FOLKETING -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1332,6 +1340,10 @@ public final class SourceCatalog {
                             + "open data API, with civil name, CPF, gender, date and place of birth, state "
                             + "and party; loaded as politically exposed persons, so not published on the "
                             + "public site.";
+            case DK_FOLKETING ->
+                    "Sitting members of the Folketing of Denmark and ministers from the Folketing's"
+                            + " open data service (ODA), with date of birth, gender and party; loaded as "
+                            + "politically exposed persons, so not published on the public site.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "

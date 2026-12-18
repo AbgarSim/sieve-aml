@@ -24,6 +24,7 @@ import dev.sieve.ingest.chparl.ChParliamentProvider;
 import dev.sieve.ingest.ciawl.CiaWorldLeadersProvider;
 import dev.sieve.ingest.cz.CzTerroristsProvider;
 import dev.sieve.ingest.debt.DeBundestagProvider;
+import dev.sieve.ingest.dkft.DkFolketingProvider;
 import dev.sieve.ingest.eu.EsmaSanctionsProvider;
 import dev.sieve.ingest.eu.EsmaSuspensionsProvider;
 import dev.sieve.ingest.eu.EuConsolidatedProvider;
@@ -1097,5 +1098,15 @@ class ProviderIntegrationTest {
         log.info("Brazil Chamber of Deputies Members: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(480);
         assertCommonInvariants(entities, ListSource.BR_CAMARA);
+    }
+
+    @Test
+    void dkFolketing_shouldFetchAndParseEntities() throws Exception {
+        var provider = new DkFolketingProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("Denmark Folketing Members and Ministers: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(150);
+        assertCommonInvariants(entities, ListSource.DK_FOLKETING);
     }
 }
