@@ -607,6 +607,13 @@ public final class SourceCatalog {
                 "EU",
                 Format.JSON,
                 "https://data.europarl.europa.eu/en/developer-corner/opendata-api");
+        put(
+                map,
+                ListSource.US_UFLPA_ENTITY_LIST,
+                "US Department of Homeland Security (Forced Labor Enforcement Task Force)",
+                "US",
+                Format.HTML,
+                "https://www.dhs.gov/uflpa-entity-list");
         return Collections.unmodifiableMap(map);
     }
 
@@ -799,6 +806,7 @@ public final class SourceCatalog {
                             "https://creativecommons.org/publicdomain/zero/1.0/",
                             "Congress member data from the congress-legislators project, dedicated to the public domain (CC0).");
             case EU_PARLIAMENT -> unclear();
+            case US_UFLPA_ENTITY_LIST -> usGovernment("US Department of Homeland Security");
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1199,6 +1207,10 @@ public final class SourceCatalog {
                     "Current Members of the European Parliament from the Parliament's open data "
                             + "API, with country of representation and political group; loaded as politically"
                             + " exposed persons, so not published on the public site.";
+            case US_UFLPA_ENTITY_LIST ->
+                    "Companies and other entities on the Uyghur Forced Labor Prevention Act Entity "
+                            + "List kept by the US Department of Homeland Security; goods they make are "
+                            + "presumed made with forced labor and barred from import into the United States.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "
