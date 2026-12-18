@@ -48,6 +48,7 @@ import dev.sieve.ingest.mc.McFundFreezingProvider;
 import dev.sieve.ingest.md.MdTerrorProvider;
 import dev.sieve.ingest.ng.NgNigsacProvider;
 import dev.sieve.ingest.nl.NlTerrorismProvider;
+import dev.sieve.ingest.nostorting.NoStortingProvider;
 import dev.sieve.ingest.nz.NzDesignatedTerroristsProvider;
 import dev.sieve.ingest.nz.NzRussiaProvider;
 import dev.sieve.ingest.ofac.OfacNonSdnProvider;
@@ -193,7 +194,8 @@ public final class ProviderRegistry {
                 new DeBundestagProvider(),
                 new CaHouseOfCommonsProvider(),
                 new UaVerkhovnaRadaProvider(),
-                new PlSejmProvider());
+                new PlSejmProvider(),
+                new NoStortingProvider());
     }
 
     /** Environment variable holding the UA NSDC API key. */

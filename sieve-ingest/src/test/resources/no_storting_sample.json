@@ -1,0 +1,172 @@
+{
+ "respons_dato_tid": "/Date(1797607512471+0100)/",
+ "versjon": "1.6",
+ "dagensrepresentanter_liste": [
+  {
+   "respons_dato_tid": "/Date(1797607512471+0100)/",
+   "versjon": "1.6",
+   "doedsdato": null,
+   "etternavn": "Nilsen",
+   "foedselsdato": "/Date(461282400000+0200)/",
+   "fornavn": "Marius Arion",
+   "id": "MARNIL",
+   "kjoenn": 2,
+   "fylke": {
+    "respons_dato_tid": "/Date(1797570335262+0100)/",
+    "versjon": "1.6",
+    "historisk_fylke": false,
+    "id": "AA",
+    "navn": "Aust-Agder"
+   },
+   "parti": {
+    "respons_dato_tid": "/Date(1797552023052+0100)/",
+    "versjon": "1.6",
+    "id": "FrP",
+    "navn": "Fremskrittspartiet",
+    "representert_parti": true
+   },
+   "vara_representant": false,
+   "fast_vara": null,
+   "fast_vara_for": null,
+   "komiteer_liste": [
+    {
+     "respons_dato_tid": "/Date(1797606095262+0100)/",
+     "versjon": "1.6",
+     "id": "NÆRING",
+     "navn": "Næringskomiteen"
+    }
+   ],
+   "vara": null,
+   "vara_for": null
+  },
+  {
+   "respons_dato_tid": "/Date(1797607512471+0100)/",
+   "versjon": "1.6",
+   "doedsdato": null,
+   "etternavn": "Mørland",
+   "foedselsdato": "/Date(325116000000+0200)/",
+   "fornavn": "Tellef Inge",
+   "id": "TIM",
+   "kjoenn": 2,
+   "fylke": {
+    "respons_dato_tid": "/Date(1797570335262+0100)/",
+    "versjon": "1.6",
+    "historisk_fylke": false,
+    "id": "AA",
+    "navn": "Aust-Agder"
+   },
+   "parti": {
+    "respons_dato_tid": "/Date(1797552023052+0100)/",
+    "versjon": "1.6",
+    "id": "A",
+    "navn": "Arbeiderpartiet",
+    "representert_parti": true
+   },
+   "vara_representant": false,
+   "fast_vara": null,
+   "fast_vara_for": null,
+   "komiteer_liste": [
+    {
+     "respons_dato_tid": "/Date(1797606095262+0100)/",
+     "versjon": "1.6",
+     "id": "UFK",
+     "navn": "Utenriks- og forsvarskomiteen"
+    }
+   ],
+   "vara": null,
+   "vara_for": null
+  },
+  {
+   "respons_dato_tid": "/Date(1797607512471+0100)/",
+   "versjon": "1.6",
+   "doedsdato": null,
+   "etternavn": "Gunnufsen",
+   "foedselsdato": "/Date(836085600000+0200)/",
+   "fornavn": "Amalie",
+   "id": "AMAGUN",
+   "kjoenn": 1,
+   "fylke": {
+    "respons_dato_tid": "/Date(1797570335262+0100)/",
+    "versjon": "1.6",
+    "historisk_fylke": false,
+    "id": "VA",
+    "navn": "Vest-Agder"
+   },
+   "parti": {
+    "respons_dato_tid": "/Date(1797552023052+0100)/",
+    "versjon": "1.6",
+    "id": "H",
+    "navn": "Høyre",
+    "representert_parti": true
+   },
+   "vara_representant": false,
+   "fast_vara": null,
+   "fast_vara_for": null,
+   "komiteer_liste": [
+    {
+     "respons_dato_tid": "/Date(1797606095262+0100)/",
+     "versjon": "1.6",
+     "id": "ARBSOS",
+     "navn": "Arbeids- og sosialkomiteen"
+    }
+   ],
+   "vara": null,
+   "vara_for": null
+  },
+  {
+   "respons_dato_tid": "/Date(1797607512471+0100)/",
+   "versjon": "1.6",
+   "doedsdato": null,
+   "etternavn": "Linge",
+   "foedselsdato": "/Date(870040800000+0200)/",
+   "fornavn": "Tobias Hangaard",
+   "id": "TOBLIN",
+   "kjoenn": 2,
+   "fylke": {
+    "respons_dato_tid": "/Date(1797570335262+0100)/",
+    "versjon": "1.6",
+    "historisk_fylke": false,
+    "id": "Ak",
+    "navn": "Akershus"
+   },
+   "parti": {
+    "respons_dato_tid": "/Date(1797552023052+0100)/",
+    "versjon": "1.6",
+    "id": "A",
+    "navn": "Arbeiderpartiet",
+    "representert_parti": true
+   },
+   "vara_representant": true,
+   "fast_vara": null,
+   "fast_vara_for": {
+    "respons_dato_tid": "/Date(1797606247090+0100)/",
+    "versjon": "1.6",
+    "doedsdato": null,
+    "etternavn": "Aukrust",
+    "foedselsdato": "/Date(478393200000+0100)/",
+    "fornavn": "Åsmund",
+    "id": "AAUK",
+    "kjoenn": 2
+   },
+   "komiteer_liste": [
+    {
+     "respons_dato_tid": "/Date(1797606095262+0100)/",
+     "versjon": "1.6",
+     "id": "NÆRING",
+     "navn": "Næringskomiteen"
+    }
+   ],
+   "vara": {
+    "respons_dato_tid": "/Date(1797607085566+0100)/",
+    "versjon": "1.6",
+    "doedsdato": null,
+    "etternavn": "Østensen",
+    "foedselsdato": "/Date(283820400000+0100)/",
+    "fornavn": "Marie",
+    "id": "MARSTE",
+    "kjoenn": 1
+   },
+   "vara_for": null
+  }
+ ]
+}
