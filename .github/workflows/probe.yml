@@ -1,0 +1,36 @@
+name: probe
+on:
+  push:
+    branches: [claude/parliaments-1797613877]
+permissions:
+  contents: read
+jobs:
+  curl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: pages
+        shell: bash {0}
+        run: |
+          UA='Mozilla/5.0 (X11; Linux x86_64)'
+          g() { k=$1; shift; curl -sSL -m 60 -A "$UA" -o b.$k "$@"; echo "RES $k $? $(stat -c %s b.$k 2>/dev/null)"; echo "FULL $k $(head -c 400000 b.$k | gzip -9c | base64 -w0)"; }
+          g hu 'https://www.parlament.hu/web/house-of-the-national-assembly/list-of-mps'
+          g rs 'http://www.parlament.gov.rs/national-assembly/composition/members-of-parliament/current-legislature.487.html'
+          g mk 'https://www.sobranie.mk/pratenici-vo-sobranieto.nspx'
+          g al 'https://www.parlament.al/deputetet'
+          g me 'https://www.skupstina.me/en/members-of-parliament'
+          g itc 'https://dati.camera.it/ocd/deputato.rdf'
+          g its 'https://dati.senato.it/DatiSenato/browse/6?testo_generico=11'
+          g scot 'https://data.parliament.scot/api/members'
+          g ni 'https://data.niassembly.gov.uk/members.asmx/GetAllCurrentMembers_JSON'
+          g wal 'https://business.senedd.wales/mgMemberIndex.aspx?VW=TABLE&PIC=1&FN='
+          g sg 'https://www.parliament.gov.sg/mps/list-of-current-mps'
+          g ke 'http://www.parliament.go.ke/the-national-assembly/mps'
+          g uy 'https://parlamento.gub.uy/camarasycomisiones/representantes/integracion-actual'
+          g co 'https://www.camara.gov.co/representantes'
+          g in 'https://sansad.in/api_ls/member/getMemberList?loksabha=18&page=1&size=10'
+          g my 'https://www.parlimen.gov.my/ahli-dewan.html?uweb=dr&lang=en'
+          g ec 'https://www.asambleanacional.gob.ec/es/pleno-asambleistas'
+          g py 'https://www.diputados.gov.py/index.php/diputados'
+          g ba 'https://www.parlament.ba/representative/list?lang=en'
+          g xk 'https://www.kuvendikosoves.org/eng/deputetet/'
