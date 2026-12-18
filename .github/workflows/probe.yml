@@ -1,0 +1,30 @@
+name: probe
+on:
+  push:
+    branches: [claude/project-thread-6tuyny]
+permissions:
+  contents: read
+jobs:
+  curl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: files
+        continue-on-error: true
+        run: |
+          mkdir fr && cd fr
+          for u in \
+            https://static.data.gouv.fr/resources/repertoire-national-des-elus-1/20261120-104722/elus-depute-dep.csv \
+            https://static.data.gouv.fr/resources/repertoire-national-des-elus-1/20261120-104706/elus-senateur-sen.csv \
+            https://static.data.gouv.fr/resources/repertoire-national-des-elus-1/20261120-104651/elus-representant-parlement-europeen-rpe.csv \
+            https://static.data.gouv.fr/resources/repertoire-national-des-elus-1/20261120-104618/elus-conseiller-regional-cr.csv \
+            https://static.data.gouv.fr/resources/repertoire-national-des-elus-1/20261120-104558/elus-conseiller-departemental-cd.csv \
+            https://static.data.gouv.fr/resources/repertoire-national-des-elus-1/20261120-104746/elus-maire-mai.csv \
+            https://static.data.gouv.fr/resources/repertoire-national-des-elus-1/20261120-104635/elus-membre-dune-assemblee-ma.csv; do
+            f=$(basename $u); curl -sSL -m 120 -o $f -w "$f %{http_code} %{size_download}\n" $u
+            echo "lines $(wc -l < $f)"; file $f; head -4 $f | iconv -f utf-8 -t utf-8 -c
+          done
+          cd .. && mkdir br && cd br
+          curl -sSL -m 300 -D h.txt -o pep.zip -w "br %{http_code} %{size_download} %{url_effective}\n" https://portaldatransparencia.gov.br/download-de-dados/pep/202610
+          grep -i -e '^location' -e '^content-type' -e '^HTTP' h.txt
+          unzip -l pep.zip && unzip -q pep.zip && for f in *.csv; do echo "== $f $(wc -l < $f)"; head -5 $f | iconv -f latin1 -t utf-8; done
