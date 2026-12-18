@@ -437,7 +437,10 @@ public enum ListSource {
     RS_NATIONAL_ASSEMBLY("Serbia National Assembly Members"),
 
     /** Members of Kenya's National Assembly (politically exposed persons). */
-    KE_NATIONAL_ASSEMBLY("Kenya National Assembly Members");
+    KE_NATIONAL_ASSEMBLY("Kenya National Assembly Members"),
+
+    /** Current Members of the Scottish Parliament (politically exposed persons). */
+    GB_SCOTTISH_PARLIAMENT("Scottish Parliament Members");
 
     private final String displayName;
 

@@ -83,6 +83,7 @@ import dev.sieve.ingest.qa.QaNctcProvider;
 import dev.sieve.ingest.rosenat.RoSenatProvider;
 import dev.sieve.ingest.rsassembly.RsNationalAssemblyProvider;
 import dev.sieve.ingest.sa.SaPcctProvider;
+import dev.sieve.ingest.scotparl.ScottishParliamentProvider;
 import dev.sieve.ingest.seriksdag.SeRiksdagProvider;
 import dev.sieve.ingest.th.ThAmloProvider;
 import dev.sieve.ingest.tn.TnCnlctProvider;
@@ -1318,5 +1319,15 @@ class ProviderIntegrationTest {
         log.info("Kenya National Assembly Members: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(300);
         assertCommonInvariants(entities, ListSource.KE_NATIONAL_ASSEMBLY);
+    }
+
+    @Test
+    void scottishParliament_shouldFetchAndParseEntities() throws Exception {
+        var provider = new ScottishParliamentProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("Scottish Parliament Members: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(110);
+        assertCommonInvariants(entities, ListSource.GB_SCOTTISH_PARLIAMENT);
     }
 }

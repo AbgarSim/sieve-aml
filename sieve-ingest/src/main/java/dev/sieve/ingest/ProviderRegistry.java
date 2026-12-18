@@ -81,6 +81,7 @@ import dev.sieve.ingest.qa.QaNctcProvider;
 import dev.sieve.ingest.rosenat.RoSenatProvider;
 import dev.sieve.ingest.rsassembly.RsNationalAssemblyProvider;
 import dev.sieve.ingest.sa.SaPcctProvider;
+import dev.sieve.ingest.scotparl.ScottishParliamentProvider;
 import dev.sieve.ingest.seriksdag.SeRiksdagProvider;
 import dev.sieve.ingest.th.ThAmloProvider;
 import dev.sieve.ingest.tn.TnCnlctProvider;
@@ -243,7 +244,8 @@ public final class ProviderRegistry {
                 new RoSenatProvider(),
                 new NiAssemblyProvider(),
                 new RsNationalAssemblyProvider(),
-                new KeNationalAssemblyProvider());
+                new KeNationalAssemblyProvider(),
+                new ScottishParliamentProvider());
     }
 
     /** Environment variable holding the UA NSDC API key. */

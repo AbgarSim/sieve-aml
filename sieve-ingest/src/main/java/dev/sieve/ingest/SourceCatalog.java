@@ -817,6 +817,13 @@ public final class SourceCatalog {
                 "KE",
                 Format.HTML,
                 "https://www.parliament.go.ke/the-national-assembly/mps");
+        put(
+                map,
+                ListSource.GB_SCOTTISH_PARLIAMENT,
+                "Scottish Parliament",
+                "GB",
+                Format.JSON,
+                "https://data.parliament.scot/api/");
         return Collections.unmodifiableMap(map);
     }
 
@@ -1043,6 +1050,7 @@ public final class SourceCatalog {
             case NI_ASSEMBLY -> unclear();
             case RS_NATIONAL_ASSEMBLY -> unclear();
             case KE_NATIONAL_ASSEMBLY -> unclear();
+            case GB_SCOTTISH_PARLIAMENT -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1580,6 +1588,11 @@ public final class SourceCatalog {
                     "Members of Kenya's National Assembly from the Parliament's member list, with "
                             + "constituency, county, party and whether elected or nominated; loaded as "
                             + "politically exposed persons, so not published on the public site.";
+            case GB_SCOTTISH_PARLIAMENT ->
+                    "Current Members of the Scottish Parliament (MSPs) from the Parliament's open "
+                            + "data API, with current party, constituency for constituency members and date "
+                            + "of birth where the API does not mark it protected; loaded as politically "
+                            + "exposed persons, so not published on the public site.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "

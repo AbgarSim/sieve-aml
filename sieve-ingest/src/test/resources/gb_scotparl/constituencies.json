@@ -1,0 +1,29 @@
+[
+ {
+  "ID": 29,
+  "ConstituencyCode": "S16000054",
+  "ShortName": "almv",
+  "Name": "Livingston",
+  "ValidFromDate": "1999-05-01T00:00:00",
+  "ValidUntilDate": "2011-05-04T00:00:00",
+  "RegionID": 4
+ },
+ {
+  "ID": 100,
+  "ConstituencyCode": "S16000080",
+  "ShortName": "almv",
+  "Name": "Almond Valley",
+  "ValidFromDate": "2011-05-04T00:00:00",
+  "ValidUntilDate": "2026-05-06T00:00:00",
+  "RegionID": 12
+ },
+ {
+  "ID": 217,
+  "ConstituencyCode": "S16000157",
+  "ShortName": "almv",
+  "Name": "Almond Valley",
+  "ValidFromDate": "2026-05-07T00:00:00",
+  "ValidUntilDate": null,
+  "RegionID": 30
+ }
+]
