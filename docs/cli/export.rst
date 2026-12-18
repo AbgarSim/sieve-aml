@@ -72,6 +72,11 @@ screening and investigation tools can load it. Each entity becomes an object of 
 ``Sanction`` object. Risk topics use the format's topic codes (``sanction``, ``role.pep`` and so
 on). ``dev.sieve.ingest.ftm.FtmReader`` reads the same format back.
 
+The nightly bulk downloads publish the openly licensed lists in this format every night at
+``https://sieveaml.org/data/downloads/entities.jsonl.gz`` (gzipped, listed with its checksum in
+``index.json``). Politically exposed persons and lists whose terms do not allow republishing are
+left out.
+
 .. code-block:: bash
 
    java -jar sieve-cli.jar export --format ftm > entities.ftm.json

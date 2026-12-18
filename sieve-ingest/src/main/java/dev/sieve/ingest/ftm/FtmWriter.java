@@ -24,10 +24,12 @@ import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -91,8 +93,9 @@ public final class FtmWriter {
         List<ObjectNode> nodes = new ArrayList<>();
         nodes.add(thing(entity));
         sanction(entity).ifPresent(nodes::add);
+        Map<String, ObjectNode> links = new HashMap<>();
         for (Relation relation : entity.relations()) {
-            nodes.add(link(entity, relation));
+            link(entity, relation, links).ifPresent(nodes::add);
             if (relation.type() == RelationType.POSITION_HELD && relation.role() != null) {
                 ObjectNode position = node(relation.targetId(), "Position", entity);
                 add(position, "name", relation.role());
@@ -187,7 +190,13 @@ public final class FtmWriter {
         return Optional.of(node);
     }
 
-    private ObjectNode link(SanctionedEntity entity, Relation relation) {
+    /**
+     * The link object for a relation. Two relations of one kind to the same target (a direct and an
+     * ultimate parent, say) share one link id, so the second adds its role, share and dates to the
+     * first and nothing new is returned: every id in the output stays unique.
+     */
+    private Optional<ObjectNode> link(
+            SanctionedEntity entity, Relation relation, Map<String, ObjectNode> links) {
         RelationType type = relation.type();
         String id =
                 entity.id()
@@ -195,14 +204,17 @@ public final class FtmWriter {
                         + type.name().toLowerCase().replace('_', '-')
                         + "-"
                         + relation.targetId();
-        ObjectNode node = node(id, type.schema(), entity);
+        ObjectNode existing = links.get(id);
+        ObjectNode node = existing != null ? existing : node(id, type.schema(), entity);
+        links.put(id, node);
         String[] ends = ends(type);
         add(node, ends[0], entity.id());
         add(node, ends[1], relation.targetId());
         if (ends[2] != null) {
             add(node, ends[2], relation.role());
         }
-        if (relation.sharePercentage() != null) {
+        // Only Ownership defines a percentage.
+        if (type == RelationType.OWNERSHIP && relation.sharePercentage() != null) {
             add(node, "percentage", String.valueOf(relation.sharePercentage()));
         }
         if (relation.startDate() != null) {
@@ -211,7 +223,7 @@ public final class FtmWriter {
         if (relation.endDate() != null) {
             add(node, "endDate", relation.endDate().toString());
         }
-        return node;
+        return existing != null ? Optional.empty() : Optional.of(node);
     }
 
     /**

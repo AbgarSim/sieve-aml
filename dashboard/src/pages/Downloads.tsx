@@ -21,7 +21,7 @@ export default function Downloads() {
       <Header active="Data" />
       <main className="wrap page">
         <section className="blk">
-          <div className="blk-h"><h1>Download the data</h1><p>Every published record as CSV and JSON Lines, rebuilt every night with the rest of the site. A daily changes file lists what was added, removed or changed.</p></div>
+          <div className="blk-h"><h1>Download the data</h1><p>Every published record as CSV, JSON Lines and FollowTheMoney entities, rebuilt every night with the rest of the site. A daily changes file lists what was added, removed or changed.</p></div>
           {index === undefined && !error && <div className="card empty"><div className="skl" style={{ width: 160, height: 12, margin: '0 auto' }} /></div>}
           {error && <div className="card empty"><Icon name="warn" size={36} /><h3>Downloads unavailable</h3>{error}</div>}
           {index === null && <div className="card empty"><Icon name="info" size={36} /><h3>No download files yet</h3>The nightly run writes them from its next snapshot on.</div>}
@@ -43,7 +43,7 @@ function Body({ index }: { index: DownloadIndex }) {
         <span><b className="num">{fmt(index.records)}</b> records from {included.filter(s => s.records > 0).length} lists</span>
         <span><b className="num">{included.length}</b> of {index.sources.length} lists included, as their terms allow republishing</span>
         <span>built <b className="num">{index.date}</b>, every night at 03:00 UTC</span>
-        <span>CSV and JSON Lines, UTF-8</span>
+        <span>CSV, JSON Lines and FollowTheMoney, UTF-8</span>
       </p>
 
       <div className="card" style={{ marginBottom: 20 }}>
@@ -85,8 +85,8 @@ function Body({ index }: { index: DownloadIndex }) {
           <p className="small" style={{ marginBottom: 8 }}>Tonight's records that were <b>added</b> to a list, <b>removed</b> from it or <b>changed</b>, compared with the night before. A list that failed to load counts as unchanged. Earlier nights are on <Link to="/changes">Changes by night</Link>.</p>
           <p className="num small muted">{index.columns.changes.join(', ')}</p>
         </div></div>
-        <div className="card"><div className="card-h"><h3>Entity schema file</h3></div><div className="card-b">
-          <p className="small"><span className="num">entities.jsonl.gz</span> holds the same records in an open entity schema: one JSON object per line with an <b>id</b>, a <b>schema</b> (Person, Company, Organization, Vessel and so on) and its <b>properties</b>, each a list of values. A record's sanction, its links to other parties and the positions it names are objects of their own that point to it by id, so the file loads into graph and entity-resolution tools as it is.</p>
+        <div className="card"><div className="card-h"><h3>FollowTheMoney file</h3></div><div className="card-b">
+          <p className="small"><span className="num">entities.jsonl.gz</span> holds the same records in the open <a href="https://followthemoney.tech/" target="_blank" rel="noopener">FollowTheMoney</a> entity format: one JSON object per line with an <b>id</b>, a <b>schema</b> (Person, Company, Organization, Vessel and so on) and its <b>properties</b>, each a list of values. A record's sanction, its links to other parties and the positions it names are objects of their own that point to it by id, so the file loads into FollowTheMoney, graph and entity-resolution tools as it is. A record a list publishes twice keeps its id both times, and FollowTheMoney tools merge the two into one entity.</p>
         </div></div>
         </div>
       </details>
