@@ -271,7 +271,13 @@ public enum ListSource {
      * Thailand List of persons designated under the Counter-Terrorism and Proliferation Financing
      * Act (Anti-Money Laundering Office).
      */
-    TH_AMLO("TH AMLO");
+    TH_AMLO("TH AMLO"),
+
+    /**
+     * Australian Border Force register of sponsors sanctioned for breaching skilled visa
+     * sponsorship obligations.
+     */
+    AU_SANCTIONED_SPONSORS("AU Sanctioned Sponsors");
 
     private final String displayName;
 

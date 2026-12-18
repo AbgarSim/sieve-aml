@@ -523,6 +523,13 @@ public final class SourceCatalog {
                 "TH",
                 Format.HTML,
                 "https://aps.amlo.go.th/aps/public/dplth/");
+        put(
+                map,
+                ListSource.AU_SANCTIONED_SPONSORS,
+                "Australian Border Force",
+                "AU",
+                Format.JSON,
+                "https://www.abf.gov.au/about-us/what-we-do/sponsor-sanctions/register-of-sanctioned-sponsors");
         return Collections.unmodifiableMap(map);
     }
 
@@ -687,6 +694,7 @@ public final class SourceCatalog {
             case ID_DTTOT -> unclear();
             case TN_CNLCT -> unclear();
             case TH_AMLO -> unclear();
+            case AU_SANCTIONED_SPONSORS -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1029,6 +1037,11 @@ public final class SourceCatalog {
                             + "Terrorism and Proliferation of Weapon of Mass Destruction Financing Act B.E. "
                             + "2559, published by the Anti-Money Laundering Office, with names in Thai and "
                             + "English, dates of birth, national ID and passport numbers.";
+            case AU_SANCTIONED_SPONSORS ->
+                    "Australian Border Force register of businesses sanctioned since March 2015 for"
+                            + " breaching their obligations as sponsors of skilled foreign worker visas, "
+                            + "published under section 140K of the Migration Act 1958, with ABNs, state and "
+                            + "postcode, the sanction, obligations breached and infringement notice amounts.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "
