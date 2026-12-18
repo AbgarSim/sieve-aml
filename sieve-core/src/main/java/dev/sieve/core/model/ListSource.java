@@ -428,7 +428,10 @@ public enum ListSource {
     LU_CHAMBER("Luxembourg Chamber of Deputies Members"),
 
     /** Members of Romania's Senate (politically exposed persons). */
-    RO_SENAT("Romania Senate Members");
+    RO_SENAT("Romania Senate Members"),
+
+    /** Members of the Northern Ireland Assembly (politically exposed persons). */
+    NI_ASSEMBLY("Northern Ireland Assembly Members");
 
     private final String displayName;
 

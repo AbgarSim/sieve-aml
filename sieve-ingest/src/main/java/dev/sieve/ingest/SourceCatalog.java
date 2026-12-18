@@ -796,6 +796,13 @@ public final class SourceCatalog {
                 "RO",
                 Format.HTML,
                 "https://www.senat.ro/FisaSenatori.aspx");
+        put(
+                map,
+                ListSource.NI_ASSEMBLY,
+                "Northern Ireland Assembly",
+                "GB",
+                Format.JSON,
+                "https://data.niassembly.gov.uk/");
         return Collections.unmodifiableMap(map);
     }
 
@@ -1019,6 +1026,7 @@ public final class SourceCatalog {
             case EE_RIIGIKOGU -> unclear();
             case LU_CHAMBER -> unclear();
             case RO_SENAT -> unclear();
+            case NI_ASSEMBLY -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1544,6 +1552,10 @@ public final class SourceCatalog {
                     "Members of Romania's Senate from the Senate's senators page, with date of "
                             + "birth, constituency, parliamentary group and party; loaded as politically "
                             + "exposed persons, so not published on the public site.";
+            case NI_ASSEMBLY ->
+                    "Members of the Northern Ireland Assembly (MLAs) from the Assembly's open data "
+                            + "service, with party and constituency; loaded as politically exposed persons, "
+                            + "so not published on the public site.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "
