@@ -747,6 +747,13 @@ public final class SourceCatalog {
                 "AR",
                 Format.JSON,
                 "https://www.senado.gob.ar/micrositios/DatosAbiertos/");
+        put(
+                map,
+                ListSource.JP_SHUGIIN,
+                "House of Representatives, Japan (衆議院)",
+                "JP",
+                Format.HTML,
+                "https://www.shugiin.go.jp/internet/index.nsf/html/index_e.htm");
         return Collections.unmodifiableMap(map);
     }
 
@@ -963,6 +970,7 @@ public final class SourceCatalog {
             case TW_LEGISLATIVE_YUAN -> unclear();
             case BE_CHAMBER -> unclear();
             case AR_SENADO -> unclear();
+            case JP_SHUGIIN -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1458,6 +1466,10 @@ public final class SourceCatalog {
                     "Senators in office in Argentina's National Senate from the Senate's open data "
                             + "export, with province, bloc, party or alliance and term dates; loaded as "
                             + "politically exposed persons, so not published on the public site.";
+            case JP_SHUGIIN ->
+                    "Members of Japan's House of Representatives from the House's English member "
+                            + "list, with party and electoral district or bloc; loaded as politically exposed"
+                            + " persons, so not published on the public site.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "
