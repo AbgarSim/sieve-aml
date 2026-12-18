@@ -19,6 +19,7 @@ import dev.sieve.ingest.ca.CanadaConsolidatedProvider;
 import dev.sieve.ingest.cacommons.CaHouseOfCommonsProvider;
 import dev.sieve.ingest.ch.ChFinmaWarningListProvider;
 import dev.sieve.ingest.ch.ChSecoProvider;
+import dev.sieve.ingest.chparl.ChParliamentProvider;
 import dev.sieve.ingest.ciawl.CiaWorldLeadersProvider;
 import dev.sieve.ingest.cz.CzTerroristsProvider;
 import dev.sieve.ingest.debt.DeBundestagProvider;
@@ -1060,5 +1061,17 @@ class ProviderIntegrationTest {
         log.info("Lithuania Seimas Members: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(130);
         assertCommonInvariants(entities, ListSource.LT_SEIMAS);
+    }
+
+    @Test
+    void chParliament_shouldFetchAndParseEntities() throws Exception {
+        var provider = new ChParliamentProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info(
+                "Switzerland Federal Assembly and Federal Council Members: fetched {} entities",
+                entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(230);
+        assertCommonInvariants(entities, ListSource.CH_PARLIAMENT);
     }
 }
