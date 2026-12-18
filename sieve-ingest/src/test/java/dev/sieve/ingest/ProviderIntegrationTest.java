@@ -55,6 +55,7 @@ import dev.sieve.ingest.sa.SaPcctProvider;
 import dev.sieve.ingest.th.ThAmloProvider;
 import dev.sieve.ingest.tn.TnCnlctProvider;
 import dev.sieve.ingest.tr.TrMasakProvider;
+import dev.sieve.ingest.tr.TrSpkTradingBansProvider;
 import dev.sieve.ingest.tw.TwShtcProvider;
 import dev.sieve.ingest.ua.UaGurProvider;
 import dev.sieve.ingest.uk.UkHmtProvider;
@@ -884,5 +885,15 @@ class ProviderIntegrationTest {
         log.info("CH FINMA Warning List: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(1500);
         assertCommonInvariants(entities, ListSource.CH_FINMA_WARNING);
+    }
+
+    @Test
+    void trSpkTradingBans_shouldFetchAndParseEntities() throws Exception {
+        var provider = new TrSpkTradingBansProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("TR SPK Trading Bans: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(100);
+        assertCommonInvariants(entities, ListSource.TR_SPK_TRADING_BANS);
     }
 }
