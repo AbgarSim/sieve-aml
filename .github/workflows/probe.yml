@@ -5,20 +5,20 @@ on:
 permissions:
   contents: read
 jobs:
-  curl:
+  live:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
-      - name: pages
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Live
         continue-on-error: true
-        run: |
-          get() { curl -sSL -m 90 -o "$1" -w "$1 %{http_code} %{size_download} %{content_type}\n" "$2" || echo "FAIL $2"; }
-          get pl.json 'https://api.sejm.gov.pl/sejm/term10/MP'
-          get ua.json 'https://data.rada.gov.ua/ogd/mps/skl9/mps09-data.json'
-          get ch.json "https://ws.parlament.ch/odata.svc/MemberCouncil?\$filter=Language%20eq%20'EN'%20and%20Active%20eq%20true&\$format=json"
-          get nl.json 'https://gegevensmagazijn.tweedekamer.nl/OData/v4/2.0/FractieZetelPersoon?$filter=TotEnMet%20eq%20null%20and%20Verwijderd%20eq%20false&$expand=Persoon'
-          get no.json 'https://data.stortinget.no/eksport/dagensrepresentanter?format=json'
-          get lt.xml 'https://apps.lrs.lt/sip/p2b.ad_seimo_nariai'
-          get plterms.html 'https://api.sejm.gov.pl/'
-          get uaterms.html 'https://data.rada.gov.ua/open/main/terms'
-          for f in pl.json ua.json ch.json nl.json no.json lt.xml plterms.html uaterms.html; do echo "== $f"; gzip -9c $f | base64 -w 200 | sed "s/^/B64$f:/"; done
+        run: >
+          mvn -B -q install -DskipTests -pl sieve-core -am &&
+          mvn -B test -pl sieve-ingest -Dgroups=integration -Dtest.excludedGroups=none
+          -Dtest='ProviderIntegrationTest#uaVerkhovnaRada*'
+          -Dsurefire.failIfNoSpecifiedTests=false 2>&1 | grep -E "fetched|Tests run|FAIL|ERROR\]  |Expect|Verkhovna|Exception" | head -30
