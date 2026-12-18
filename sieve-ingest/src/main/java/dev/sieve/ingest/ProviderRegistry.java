@@ -55,6 +55,7 @@ import dev.sieve.ingest.ofac.OfacSdnProvider;
 import dev.sieve.ingest.pl.PlGiifProvider;
 import dev.sieve.ingest.pl.PlMswiaProvider;
 import dev.sieve.ingest.pl.PlPoliceWantedProvider;
+import dev.sieve.ingest.plsejm.PlSejmProvider;
 import dev.sieve.ingest.qa.QaNctcProvider;
 import dev.sieve.ingest.sa.SaPcctProvider;
 import dev.sieve.ingest.th.ThAmloProvider;
@@ -191,7 +192,8 @@ public final class ProviderRegistry {
                 new UsUflpaEntityListProvider(),
                 new DeBundestagProvider(),
                 new CaHouseOfCommonsProvider(),
-                new UaVerkhovnaRadaProvider());
+                new UaVerkhovnaRadaProvider(),
+                new PlSejmProvider());
     }
 
     /** Environment variable holding the UA NSDC API key. */

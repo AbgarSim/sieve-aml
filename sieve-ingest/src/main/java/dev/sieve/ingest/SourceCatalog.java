@@ -635,6 +635,13 @@ public final class SourceCatalog {
                 "UA",
                 Format.JSON,
                 "https://data.rada.gov.ua/open/data/mps-skl9");
+        put(
+                map,
+                ListSource.PL_SEJM,
+                "Chancellery of the Sejm of the Republic of Poland",
+                "PL",
+                Format.JSON,
+                "https://api.sejm.gov.pl/");
         return Collections.unmodifiableMap(map);
     }
 
@@ -831,6 +838,7 @@ public final class SourceCatalog {
             case DE_BUNDESTAG -> unclear();
             case CA_HOUSE_OF_COMMONS -> unclear();
             case UA_VERKHOVNA_RADA -> unclear();
+            case PL_SEJM -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1250,6 +1258,11 @@ public final class SourceCatalog {
                             + "open data portal, with date of birth, gender, electoral district and party; "
                             + "sitting deputies and those who left less than five years ago; loaded as "
                             + "politically exposed persons, so not published on the public site.";
+            case PL_SEJM ->
+                    "Members of the current term of the Sejm of the Republic of Poland from the "
+                            + "Sejm API, with date and place of birth, club and electoral district; members "
+                            + "who died are left out; loaded as politically exposed persons, so not published"
+                            + " on the public site.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "
