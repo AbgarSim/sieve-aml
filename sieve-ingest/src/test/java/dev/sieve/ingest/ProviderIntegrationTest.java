@@ -7,6 +7,7 @@ import dev.sieve.core.model.SanctionedEntity;
 import dev.sieve.ingest.ar.ArRepetProvider;
 import dev.sieve.ingest.au.AuDfatProvider;
 import dev.sieve.ingest.au.AuListedTerroristsProvider;
+import dev.sieve.ingest.au.AuSanctionedSponsorsProvider;
 import dev.sieve.ingest.be.BeFodProvider;
 import dev.sieve.ingest.br.BrCeisProvider;
 import dev.sieve.ingest.br.BrCnepProvider;
@@ -851,5 +852,15 @@ class ProviderIntegrationTest {
         log.info("TH AMLO: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(200);
         assertCommonInvariants(entities, ListSource.TH_AMLO);
+    }
+
+    @Test
+    void auSanctionedSponsors_shouldFetchAndParseEntities() throws Exception {
+        var provider = new AuSanctionedSponsorsProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("AU Sanctioned Sponsors: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(1000);
+        assertCommonInvariants(entities, ListSource.AU_SANCTIONED_SPONSORS);
     }
 }
