@@ -398,7 +398,10 @@ public enum ListSource {
     /**
      * Members of Iceland's parliament, the Althingi, seated today (politically exposed persons).
      */
-    IS_ALTHINGI("Iceland Althingi Members");
+    IS_ALTHINGI("Iceland Althingi Members"),
+
+    /** Members of the current term of Taiwan's Legislative Yuan (politically exposed persons). */
+    TW_LEGISLATIVE_YUAN("Taiwan Legislative Yuan Members");
 
     private final String displayName;
 

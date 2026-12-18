@@ -77,6 +77,7 @@ import dev.sieve.ingest.tn.TnCnlctProvider;
 import dev.sieve.ingest.tr.TrMasakProvider;
 import dev.sieve.ingest.tr.TrSpkTradingBansProvider;
 import dev.sieve.ingest.tw.TwShtcProvider;
+import dev.sieve.ingest.twly.TwLegislativeYuanProvider;
 import dev.sieve.ingest.ua.UaGurProvider;
 import dev.sieve.ingest.uarada.UaVerkhovnaRadaProvider;
 import dev.sieve.ingest.uk.UkHmtProvider;
@@ -1174,5 +1175,15 @@ class ProviderIntegrationTest {
         log.info("Iceland Althingi Members: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(60);
         assertCommonInvariants(entities, ListSource.IS_ALTHINGI);
+    }
+
+    @Test
+    void twLegislativeYuan_shouldFetchAndParseEntities() throws Exception {
+        var provider = new TwLegislativeYuanProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("Taiwan Legislative Yuan Members: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(100);
+        assertCommonInvariants(entities, ListSource.TW_LEGISLATIVE_YUAN);
     }
 }
