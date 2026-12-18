@@ -355,7 +355,13 @@ public enum ListSource {
     NO_STORTING("Norway Storting Members"),
 
     /** Members of the current Seimas of the Republic of Lithuania (politically exposed persons). */
-    LT_SEIMAS("Lithuania Seimas Members");
+    LT_SEIMAS("Lithuania Seimas Members"),
+
+    /**
+     * Sitting members of the Swiss Federal Assembly, the Federal Council and the Federal Chancellor
+     * (politically exposed persons).
+     */
+    CH_PARLIAMENT("Switzerland Federal Assembly and Federal Council Members");
 
     private final String displayName;
 

@@ -656,6 +656,13 @@ public final class SourceCatalog {
                 "LT",
                 Format.XML,
                 "https://www.lrs.lt/sip/portal.show?p_r=37067");
+        put(
+                map,
+                ListSource.CH_PARLIAMENT,
+                "Parliamentary Services of the Swiss Federal Assembly",
+                "CH",
+                Format.JSON,
+                "https://ws.parlament.ch/odata.svc/");
         return Collections.unmodifiableMap(map);
     }
 
@@ -859,6 +866,7 @@ public final class SourceCatalog {
                             "CC BY 4.0",
                             "https://creativecommons.org/licenses/by/4.0/",
                             "Seimas of the Republic of Lithuania open data (www.lrs.lt), CC BY 4.0.");
+            case CH_PARLIAMENT -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1293,6 +1301,11 @@ public final class SourceCatalog {
                             + "open data service, with gender, nominating party, how they were elected and "
                             + "mandate dates; loaded as politically exposed persons, so not published on the "
                             + "public site.";
+            case CH_PARLIAMENT ->
+                    "Sitting members of the Swiss National Council and Council of States, the "
+                            + "Federal Council and the Federal Chancellor from the Parliament's open data web"
+                            + " service, with date and place of birth, canton, party and group; loaded as "
+                            + "politically exposed persons, so not published on the public site.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "

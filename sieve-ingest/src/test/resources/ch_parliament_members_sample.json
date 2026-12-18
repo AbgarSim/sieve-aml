@@ -1,0 +1,71 @@
+{
+ "d": {
+  "results": [
+   {
+    "ID": 491,
+    "FirstName": "Pierre-Yves",
+    "LastName": "Maillard",
+    "GenderAsString": "m",
+    "Council": 2,
+    "CantonName": "Vaud",
+    "PartyName": "Parti socialiste suisse",
+    "ParlGroupName": "Groupe socialiste",
+    "BirthPlace_City": "Lausanne",
+    "DateOfBirth": "/Date(-56678400000)/",
+    "DateJoining": "/Date(1701648000000)/"
+   },
+   {
+    "ID": 1109,
+    "FirstName": "Gerhard",
+    "LastName": "Pfister",
+    "GenderAsString": "m",
+    "Council": 1,
+    "CantonName": "Zoug",
+    "PartyName": "Le Centre",
+    "ParlGroupName": "Le Groupe du Centre. Le Centre. PEV.",
+    "BirthPlace_City": "Zoug",
+    "DateOfBirth": "/Date(-228873600000)/",
+    "DateJoining": "/Date(1701648000000)/"
+   },
+   {
+    "ID": 3999,
+    "FirstName": "Katharina",
+    "LastName": "Prelicz-Huber",
+    "GenderAsString": "f",
+    "Council": 1,
+    "CantonName": "Zurich",
+    "PartyName": "Les VERT-E-S suisses",
+    "ParlGroupName": "Groupe des VERT-E-S",
+    "BirthPlace_City": "Berne",
+    "DateOfBirth": "/Date(-322617600000)/",
+    "DateJoining": "/Date(1701648000000)/"
+   },
+   {
+    "ID": 1108,
+    "FirstName": "Guy",
+    "LastName": "Parmelin",
+    "GenderAsString": "m",
+    "Council": 99,
+    "CantonName": "Vaud",
+    "PartyName": "Union Démocratique du Centre",
+    "ParlGroupName": null,
+    "BirthPlace_City": "Bursins",
+    "DateOfBirth": "/Date(-320198400000)/",
+    "DateJoining": "/Date(1767225600000)/"
+   },
+   {
+    "ID": 4231,
+    "FirstName": "Viktor",
+    "LastName": "Rossi",
+    "GenderAsString": "m",
+    "Council": 98,
+    "CantonName": "Berne",
+    "PartyName": "Parti vert'libéral",
+    "ParlGroupName": null,
+    "BirthPlace_City": "Berne",
+    "DateOfBirth": "/Date(-36892800000)/",
+    "DateJoining": "/Date(1704067200000)/"
+   }
+  ]
+ }
+}
