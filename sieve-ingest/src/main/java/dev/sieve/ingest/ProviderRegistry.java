@@ -36,6 +36,7 @@ import dev.sieve.ingest.gleif.GleifSanctionLinkedProvider;
 import dev.sieve.ingest.gleif.GleifStateOwnedProvider;
 import dev.sieve.ingest.id.IdDttotProvider;
 import dev.sieve.ingest.idb.IdbSanctionsProvider;
+import dev.sieve.ingest.ieoir.IeOireachtasProvider;
 import dev.sieve.ingest.il.IlCryptoSeizureProvider;
 import dev.sieve.ingest.il.IlWmdTerrorProvider;
 import dev.sieve.ingest.in.InMhaOrgProvider;
@@ -207,7 +208,8 @@ public final class ProviderRegistry {
                 new NlTweedeKamerProvider(),
                 new BrCamaraProvider(),
                 new DkFolketingProvider(),
-                new SeRiksdagProvider());
+                new SeRiksdagProvider(),
+                new IeOireachtasProvider());
     }
 
     /** Environment variable holding the UA NSDC API key. */

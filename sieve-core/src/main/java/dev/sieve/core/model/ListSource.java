@@ -376,7 +376,10 @@ public enum ListSource {
     DK_FOLKETING("Denmark Folketing Members and Ministers"),
 
     /** Serving members of the Swedish Riksdag (politically exposed persons). */
-    SE_RIKSDAG("Sweden Riksdag Members");
+    SE_RIKSDAG("Sweden Riksdag Members"),
+
+    /** Members of the current Dáil and Seanad of Ireland (politically exposed persons). */
+    IE_OIREACHTAS("Ireland Oireachtas Members");
 
     private final String displayName;
 
