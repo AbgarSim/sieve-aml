@@ -9,7 +9,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - run: |
+      - shell: bash {0}
+        run: |
           cat > u.txt <<'URLS'
           is https://www.althingi.is/altext/xml/thingmenn/?lthing=157
           is2 https://www.althingi.is/altext/xml/thingmenn/
