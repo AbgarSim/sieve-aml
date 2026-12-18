@@ -621,6 +621,13 @@ public final class SourceCatalog {
                 "DE",
                 Format.XML,
                 "https://www.bundestag.de/services/opendata");
+        put(
+                map,
+                ListSource.CA_HOUSE_OF_COMMONS,
+                "House of Commons of Canada",
+                "CA",
+                Format.XML,
+                "https://www.ourcommons.ca/Members/en/search");
         return Collections.unmodifiableMap(map);
     }
 
@@ -815,6 +822,7 @@ public final class SourceCatalog {
             case EU_PARLIAMENT -> unclear();
             case US_UFLPA_ENTITY_LIST -> usGovernment("US Department of Homeland Security");
             case DE_BUNDESTAG -> unclear();
+            case CA_HOUSE_OF_COMMONS -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1224,6 +1232,11 @@ public final class SourceCatalog {
                             + "members since 1949, kept when sitting now or within five years of leaving, "
                             + "with date and place of birth, party and electoral term; loaded as politically "
                             + "exposed persons, so not published on the public site.";
+            case CA_HOUSE_OF_COMMONS ->
+                    "Current Members of Parliament of Canada's House of Commons from the House's "
+                            + "member search export, with constituency, province or territory, caucus and "
+                            + "start of mandate; loaded as politically exposed persons, so not published on "
+                            + "the public site.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "

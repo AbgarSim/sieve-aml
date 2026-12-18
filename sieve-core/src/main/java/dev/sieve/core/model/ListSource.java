@@ -340,7 +340,10 @@ public enum ListSource {
     US_UFLPA_ENTITY_LIST("US UFLPA Entity List"),
 
     /** Current and recent members of the German Bundestag (politically exposed persons). */
-    DE_BUNDESTAG("German Bundestag Members");
+    DE_BUNDESTAG("German Bundestag Members"),
+
+    /** Current Members of Parliament of Canada's House of Commons (politically exposed persons). */
+    CA_HOUSE_OF_COMMONS("Canada House of Commons Members");
 
     private final String displayName;
 
