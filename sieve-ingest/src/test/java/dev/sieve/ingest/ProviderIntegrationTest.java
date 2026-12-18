@@ -32,6 +32,7 @@ import dev.sieve.ingest.idb.IdbSanctionsProvider;
 import dev.sieve.ingest.il.IlWmdTerrorProvider;
 import dev.sieve.ingest.in.InMhaOrgProvider;
 import dev.sieve.ingest.in.InMhaProvider;
+import dev.sieve.ingest.in.InNseDebarredProvider;
 import dev.sieve.ingest.iq.IqAmlProvider;
 import dev.sieve.ingest.jp.JpMetiEndUserListProvider;
 import dev.sieve.ingest.jp.JpMofProvider;
@@ -862,5 +863,15 @@ class ProviderIntegrationTest {
         log.info("AU Sanctioned Sponsors: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(1000);
         assertCommonInvariants(entities, ListSource.AU_SANCTIONED_SPONSORS);
+    }
+
+    @Test
+    void inNseDebarred_shouldFetchAndParseEntities() throws Exception {
+        var provider = new InNseDebarredProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("IN NSE Debarred: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(3000);
+        assertCommonInvariants(entities, ListSource.IN_NSE_DEBARRED);
     }
 }
