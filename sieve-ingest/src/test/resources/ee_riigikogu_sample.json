@@ -1,0 +1,409 @@
+[
+ {
+  "uuid": "6b45cfb5-8a17-481c-b674-80fc00c6cf5d",
+  "fullName": "Jaak Aab",
+  "lastName": "Aab",
+  "firstName": "Jaak",
+  "active": true,
+  "email": "",
+  "phone": "",
+  "electoralDistrictHistory": [
+   {
+    "membership": 14,
+    "electoralDistrict": {
+     "code": "JARVA_JA_VILJANDIMAA",
+     "value": "Järvamaa and Viljandimaa"
+    }
+   },
+   {
+    "membership": 9,
+    "electoralDistrict": {
+     "code": "JARVA_JA_VILJANDIMAA",
+     "value": "Järvamaa and Viljandimaa"
+    }
+   },
+   {
+    "membership": 15,
+    "electoralDistrict": {
+     "code": "JARVA_JA_VILJANDIMAA",
+     "value": "Järvamaa and Viljandimaa"
+    }
+   },
+   {
+    "membership": 11,
+    "electoralDistrict": {
+     "code": "JARVA_JA_VILJANDIMAA",
+     "value": "Järvamaa and Viljandimaa"
+    }
+   }
+  ],
+  "photo": null,
+  "plenaryMembership": {
+   "uuid": "5694e620-b2fd-4bac-9399-7abe61777531",
+   "membershipNumber": 15,
+   "startDate": "2023-04-01",
+   "endDate": null,
+   "role": {
+    "code": "LIIGE",
+    "value": "member"
+   },
+   "jobTitle": {
+    "code": "RIIGIKOGU_LIIGE",
+    "value": "Member of the Riigikogu"
+   }
+  },
+  "factions": [
+   {
+    "uuid": "c99e4e31-617c-49ad-bfa6-814736842182",
+    "name": "Non-affiliated members",
+    "type": {
+     "code": "FRAKTSIOON",
+     "value": "faction"
+    },
+    "active": true,
+    "membership": {
+     "uuid": "c99e4e31-617c-49ad-bfa6-814736842182",
+     "membershipNumber": 15,
+     "startDate": "2024-01-05",
+     "endDate": null,
+     "role": {
+      "code": "LIIGE",
+      "value": "member"
+     },
+     "jobTitle": {
+      "code": "RIIGIKOGU_LIIGE",
+      "value": "Member of the Riigikogu"
+     }
+    },
+    "_links": {
+     "self": {
+      "href": "https://api.riigikogu.ee/api/usergroups/c99e4e31-617c-49ad-bfa6-814736842182?lang=EN"
+     }
+    }
+   },
+   {
+    "uuid": "3c1832c0-7727-18d1-d9d3-e685a58f44b0",
+    "name": "Estonian Centre Party Parliamentary Group",
+    "type": {
+     "code": "FRAKTSIOON",
+     "value": "faction"
+    },
+    "active": true,
+    "membership": {
+     "uuid": "3c1832c0-7727-18d1-d9d3-e685a58f44b0",
+     "membershipNumber": 15,
+     "startDate": "2023-04-11",
+     "endDate": "2024-01-05",
+     "role": {
+      "code": "LIIGE",
+      "value": "member"
+     },
+     "jobTitle": {
+      "code": "RIIGIKOGU_LIIGE",
+      "value": "Member of the Riigikogu"
+     }
+    },
+    "_links": {
+     "self": {
+      "href": "https://api.riigikogu.ee/api/usergroups/3c1832c0-7727-18d1-d9d3-e685a58f44b0?lang=EN"
+     }
+    }
+   },
+   {
+    "uuid": "c99e4e31-617c-49ad-bfa6-814736842182",
+    "name": "Non-affiliated members",
+    "type": {
+     "code": "FRAKTSIOON",
+     "value": "faction"
+    },
+    "active": true,
+    "membership": {
+     "uuid": "c99e4e31-617c-49ad-bfa6-814736842182",
+     "membershipNumber": 15,
+     "startDate": "2023-04-01",
+     "endDate": "2023-04-11",
+     "role": {
+      "code": "LIIGE",
+      "value": "member"
+     },
+     "jobTitle": {
+      "code": "RIIGIKOGU_LIIGE",
+      "value": "Member of the Riigikogu"
+     }
+    },
+    "_links": {
+     "self": {
+      "href": "https://api.riigikogu.ee/api/usergroups/c99e4e31-617c-49ad-bfa6-814736842182?lang=EN"
+     }
+    }
+   }
+  ],
+  "committees": [],
+  "gender": "MALE",
+  "parliamentSeniority": 3541,
+  "dateOfBirth": "1960-04-09",
+  "dateOfDeath": null,
+  "agesInParliament": [
+   {
+    "membership": 11,
+    "userAge": 46
+   },
+   {
+    "membership": 9,
+    "userAge": 41
+   },
+   {
+    "membership": 15,
+    "userAge": 62
+   },
+   {
+    "membership": 14,
+    "userAge": 58
+   }
+  ],
+  "upn": null,
+  "_links": {
+   "self": {
+    "href": "https://api.riigikogu.ee/api/plenary-members/6b45cfb5-8a17-481c-b674-80fc00c6cf5d?querySteno=true&includeInactive=false&lang=EN"
+   }
+  }
+ },
+ {
+  "uuid": "64c0141f-371b-4520-8a50-09e65231f775",
+  "fullName": "Lauri Hussar",
+  "lastName": "Hussar",
+  "firstName": "Lauri",
+  "active": true,
+  "email": "",
+  "phone": "",
+  "electoralDistrictHistory": [
+   {
+    "membership": 15,
+    "electoralDistrict": {
+     "code": "HARJU_VA_TALLINN_JA_RAPLAMAA",
+     "value": "Harjumaa and Raplamaa"
+    }
+   }
+  ],
+  "photo": null,
+  "plenaryMembership": {
+   "uuid": "5694e620-b2fd-4bac-9399-7abe61777531",
+   "membershipNumber": 15,
+   "startDate": "2023-04-10",
+   "endDate": null,
+   "role": {
+    "code": "ESIMEES",
+    "value": "Chairman"
+   },
+   "jobTitle": {
+    "code": "RIIGIKOGU_ESIMEES",
+    "value": "President of the Riigikogu"
+   }
+  },
+  "factions": [
+   {
+    "uuid": "c99e4e31-617c-49ad-bfa6-814736842182",
+    "name": "Non-affiliated members",
+    "type": {
+     "code": "FRAKTSIOON",
+     "value": "faction"
+    },
+    "active": true,
+    "membership": {
+     "uuid": "c99e4e31-617c-49ad-bfa6-814736842182",
+     "membershipNumber": 15,
+     "startDate": "2023-04-01",
+     "endDate": "2023-04-11",
+     "role": {
+      "code": "LIIGE",
+      "value": "member"
+     },
+     "jobTitle": {
+      "code": "RIIGIKOGU_LIIGE",
+      "value": "Member of the Riigikogu"
+     }
+    },
+    "_links": {
+     "self": {
+      "href": "https://api.riigikogu.ee/api/usergroups/c99e4e31-617c-49ad-bfa6-814736842182?lang=EN"
+     }
+    }
+   },
+   {
+    "uuid": "e4bf6970-f928-4230-961c-615cc54118f9",
+    "name": "Estonia 200 Parliamentary Group",
+    "type": {
+     "code": "FRAKTSIOON",
+     "value": "faction"
+    },
+    "active": true,
+    "membership": {
+     "uuid": "e4bf6970-f928-4230-961c-615cc54118f9",
+     "membershipNumber": 15,
+     "startDate": "2023-04-11",
+     "endDate": null,
+     "role": {
+      "code": "LIIGE",
+      "value": "member"
+     },
+     "jobTitle": {
+      "code": "RIIGIKOGU_LIIGE",
+      "value": "Member of the Riigikogu"
+     }
+    },
+    "_links": {
+     "self": {
+      "href": "https://api.riigikogu.ee/api/usergroups/e4bf6970-f928-4230-961c-615cc54118f9?lang=EN"
+     }
+    }
+   }
+  ],
+  "committees": [],
+  "gender": "MALE",
+  "parliamentSeniority": 1357,
+  "dateOfBirth": "1973-09-04",
+  "dateOfDeath": null,
+  "agesInParliament": [
+   {
+    "membership": 15,
+    "userAge": 49
+   }
+  ],
+  "upn": null,
+  "_links": {
+   "self": {
+    "href": "https://api.riigikogu.ee/api/plenary-members/64c0141f-371b-4520-8a50-09e65231f775?querySteno=true&includeInactive=false&lang=EN"
+   }
+  }
+ },
+ {
+  "uuid": "7655e8d3-b658-49f0-8e09-f6cbc4a2c714",
+  "fullName": "Annely Akkermann",
+  "lastName": "Akkermann",
+  "firstName": "Annely",
+  "active": true,
+  "email": "",
+  "phone": "",
+  "electoralDistrictHistory": [
+   {
+    "membership": 14,
+    "electoralDistrict": {
+     "code": "PARNUMAA",
+     "value": "Pärnumaa"
+    }
+   },
+   {
+    "membership": 12,
+    "electoralDistrict": {
+     "code": "PARNUMAA",
+     "value": "Pärnumaa"
+    }
+   },
+   {
+    "membership": 15,
+    "electoralDistrict": {
+     "code": "PARNUMAA",
+     "value": "Pärnumaa"
+    }
+   }
+  ],
+  "photo": null,
+  "plenaryMembership": {
+   "uuid": "5694e620-b2fd-4bac-9399-7abe61777531",
+   "membershipNumber": 15,
+   "startDate": "2023-04-01",
+   "endDate": null,
+   "role": {
+    "code": "LIIGE",
+    "value": "member"
+   },
+   "jobTitle": {
+    "code": "RIIGIKOGU_LIIGE",
+    "value": "Member of the Riigikogu"
+   }
+  },
+  "factions": [
+   {
+    "uuid": "8772fd6f-3197-6a53-2ffc-8c4d63407d1e",
+    "name": "Estonian Reform Party Parliamentary Group",
+    "type": {
+     "code": "FRAKTSIOON",
+     "value": "faction"
+    },
+    "active": true,
+    "membership": {
+     "uuid": "8772fd6f-3197-6a53-2ffc-8c4d63407d1e",
+     "membershipNumber": 15,
+     "startDate": "2023-04-10",
+     "endDate": null,
+     "role": {
+      "code": "LIIGE",
+      "value": "member"
+     },
+     "jobTitle": {
+      "code": "RIIGIKOGU_LIIGE",
+      "value": "Member of the Riigikogu"
+     }
+    },
+    "_links": {
+     "self": {
+      "href": "https://api.riigikogu.ee/api/usergroups/8772fd6f-3197-6a53-2ffc-8c4d63407d1e?lang=EN"
+     }
+    }
+   },
+   {
+    "uuid": "c99e4e31-617c-49ad-bfa6-814736842182",
+    "name": "Non-affiliated members",
+    "type": {
+     "code": "FRAKTSIOON",
+     "value": "faction"
+    },
+    "active": true,
+    "membership": {
+     "uuid": "c99e4e31-617c-49ad-bfa6-814736842182",
+     "membershipNumber": 15,
+     "startDate": "2023-04-01",
+     "endDate": "2023-04-10",
+     "role": {
+      "code": "LIIGE",
+      "value": "member"
+     },
+     "jobTitle": {
+      "code": "RIIGIKOGU_LIIGE",
+      "value": "Member of the Riigikogu"
+     }
+    },
+    "_links": {
+     "self": {
+      "href": "https://api.riigikogu.ee/api/usergroups/c99e4e31-617c-49ad-bfa6-814736842182?lang=EN"
+     }
+    }
+   }
+  ],
+  "committees": [],
+  "gender": "FEMALE",
+  "parliamentSeniority": 4114,
+  "dateOfBirth": "1972-10-05",
+  "dateOfDeath": null,
+  "agesInParliament": [
+   {
+    "membership": 14,
+    "userAge": 46
+   },
+   {
+    "membership": 15,
+    "userAge": 50
+   },
+   {
+    "membership": 12,
+    "userAge": 38
+   }
+  ],
+  "upn": null,
+  "_links": {
+   "self": {
+    "href": "https://api.riigikogu.ee/api/plenary-members/7655e8d3-b658-49f0-8e09-f6cbc4a2c714?querySteno=true&includeInactive=false&lang=EN"
+   }
+  }
+ }
+]
