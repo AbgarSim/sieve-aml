@@ -17,6 +17,7 @@ import dev.sieve.ingest.ch.ChFinmaWarningListProvider;
 import dev.sieve.ingest.ch.ChSecoProvider;
 import dev.sieve.ingest.ciawl.CiaWorldLeadersProvider;
 import dev.sieve.ingest.cz.CzTerroristsProvider;
+import dev.sieve.ingest.debt.DeBundestagProvider;
 import dev.sieve.ingest.eu.EsmaSanctionsProvider;
 import dev.sieve.ingest.eu.EsmaSuspensionsProvider;
 import dev.sieve.ingest.eu.EuConsolidatedProvider;
@@ -185,7 +186,8 @@ public final class ProviderRegistry {
                 new BrPepProvider(),
                 new UsCongressProvider(),
                 new EuParliamentProvider(),
-                new UsUflpaEntityListProvider());
+                new UsUflpaEntityListProvider(),
+                new DeBundestagProvider());
     }
 
     /** Environment variable holding the UA NSDC API key. */
