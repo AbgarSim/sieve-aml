@@ -69,6 +69,7 @@ import dev.sieve.ingest.ukdq.UkDisqualifiedDirectorsProvider;
 import dev.sieve.ingest.ukparl.UkParliamentProvider;
 import dev.sieve.ingest.un.UnConsolidatedProvider;
 import dev.sieve.ingest.uscongress.UsCongressProvider;
+import dev.sieve.ingest.usdhs.UsUflpaEntityListProvider;
 import dev.sieve.ingest.usfbi.FbiWantedProvider;
 import dev.sieve.ingest.ushhs.HhsOigLeieProvider;
 import dev.sieve.ingest.usleg.UsStateLegislatorsProvider;
@@ -983,5 +984,15 @@ class ProviderIntegrationTest {
         log.info("European Parliament Members: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(600);
         assertCommonInvariants(entities, ListSource.EU_PARLIAMENT);
+    }
+
+    @Test
+    void usUflpaEntityList_shouldFetchAndParseEntities() throws Exception {
+        var provider = new UsUflpaEntityListProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("US UFLPA Entity List: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(100);
+        assertCommonInvariants(entities, ListSource.US_UFLPA_ENTITY_LIST);
     }
 }
