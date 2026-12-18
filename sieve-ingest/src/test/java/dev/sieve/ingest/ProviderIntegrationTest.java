@@ -16,6 +16,7 @@ import dev.sieve.ingest.br.BrSlaveLabourProvider;
 import dev.sieve.ingest.br.BrTcuProvider;
 import dev.sieve.ingest.ca.CaListedTerroristsProvider;
 import dev.sieve.ingest.ca.CanadaConsolidatedProvider;
+import dev.sieve.ingest.cacommons.CaHouseOfCommonsProvider;
 import dev.sieve.ingest.ch.ChFinmaWarningListProvider;
 import dev.sieve.ingest.ch.ChSecoProvider;
 import dev.sieve.ingest.ciawl.CiaWorldLeadersProvider;
@@ -1005,5 +1006,15 @@ class ProviderIntegrationTest {
         log.info("German Bundestag Members: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(500);
         assertCommonInvariants(entities, ListSource.DE_BUNDESTAG);
+    }
+
+    @Test
+    void caHouseOfCommons_shouldFetchAndParseEntities() throws Exception {
+        var provider = new CaHouseOfCommonsProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("Canada House of Commons Members: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(300);
+        assertCommonInvariants(entities, ListSource.CA_HOUSE_OF_COMMONS);
     }
 }
