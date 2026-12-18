@@ -593,6 +593,13 @@ public final class SourceCatalog {
                 "BR",
                 Format.CSV,
                 "https://portaldatransparencia.gov.br/download-de-dados/pep");
+        put(
+                map,
+                ListSource.US_CONGRESS,
+                "congress-legislators project (unitedstates)",
+                "US",
+                Format.JSON,
+                "https://github.com/unitedstates/congress-legislators");
         return Collections.unmodifiableMap(map);
     }
 
@@ -779,6 +786,11 @@ public final class SourceCatalog {
                             "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
                             "Répertoire national des élus, Ministère de l'Intérieur, Licence Ouverte 2.0.");
             case BR_PEP -> unclear();
+            case US_CONGRESS ->
+                    open(
+                            "CC0 1.0",
+                            "https://creativecommons.org/publicdomain/zero/1.0/",
+                            "Congress member data from the congress-legislators project, dedicated to the public domain (CC0).");
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1170,6 +1182,11 @@ public final class SourceCatalog {
                             + "transparency portal: holders of relevant public functions and those who left "
                             + "them less than five years ago, with function, body and dates; loaded as "
                             + "politically exposed persons, so not published on the public site.";
+            case US_CONGRESS ->
+                    "Current members of the US Senate and House of Representatives from the public-"
+                            + "domain congress-legislators data set, with state, district, party, term, date "
+                            + "of birth and Bioguide id; loaded as politically exposed persons, so not "
+                            + "published on the public site.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "
