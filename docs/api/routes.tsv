@@ -43,3 +43,5 @@ POST	/api/v1/screen/address	yes	yes
 POST	/api/v1/screen/batch	yes	yes
 POST	/api/v1/screen/identifier	yes	yes
 POST	/api/v1/screen/wallet	yes	yes
+POST	/api/v1/subject-access/items	yes	yes
+POST	/api/v1/subject-access/report	yes	yes

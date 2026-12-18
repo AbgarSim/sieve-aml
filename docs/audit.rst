@@ -34,6 +34,9 @@ logs each screening. The
        or re-screened after a dataset change; the records of one run share a ``batchId``
    * - ``DECISION`` / ``DECISION_REVIEW``
      - a hit confirmed or cleared, and a second reviewer's answer (see below)
+   * - ``SUBJECT_ACCESS``
+     - a subject access report made with ``POST /api/v1/subject-access/report``: the request,
+       the items withheld or excluded and a hash of the report (see :doc:`personal-data`)
 
 A record holds:
 
