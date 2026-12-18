@@ -300,7 +300,12 @@ public enum ListSource {
     /**
      * Persons wanted by the Polish Police whose wanted notices are published on the police portal.
      */
-    PL_POLICE_WANTED("PL Police Wanted");
+    PL_POLICE_WANTED("PL Police Wanted"),
+
+    /**
+     * Current members of the UK House of Commons and House of Lords (politically exposed persons).
+     */
+    UK_PARLIAMENT("UK Parliament Members");
 
     private final String displayName;
 

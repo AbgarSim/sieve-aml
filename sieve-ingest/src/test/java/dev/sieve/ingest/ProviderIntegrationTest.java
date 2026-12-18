@@ -62,6 +62,7 @@ import dev.sieve.ingest.ua.UaGurProvider;
 import dev.sieve.ingest.uk.UkHmtProvider;
 import dev.sieve.ingest.uk.UkProscribedProvider;
 import dev.sieve.ingest.ukdq.UkDisqualifiedDirectorsProvider;
+import dev.sieve.ingest.ukparl.UkParliamentProvider;
 import dev.sieve.ingest.un.UnConsolidatedProvider;
 import dev.sieve.ingest.usfbi.FbiWantedProvider;
 import dev.sieve.ingest.ushhs.HhsOigLeieProvider;
@@ -906,5 +907,15 @@ class ProviderIntegrationTest {
         log.info("PL Police Wanted: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(20000);
         assertCommonInvariants(entities, ListSource.PL_POLICE_WANTED);
+    }
+
+    @Test
+    void ukParliament_shouldFetchAndParseEntities() throws Exception {
+        var provider = new UkParliamentProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("UK Parliament Members: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(1000);
+        assertCommonInvariants(entities, ListSource.UK_PARLIAMENT);
     }
 }
