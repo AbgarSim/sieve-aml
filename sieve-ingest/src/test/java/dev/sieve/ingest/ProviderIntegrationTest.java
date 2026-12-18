@@ -48,6 +48,7 @@ import dev.sieve.ingest.in.InMhaOrgProvider;
 import dev.sieve.ingest.in.InMhaProvider;
 import dev.sieve.ingest.in.InNseDebarredProvider;
 import dev.sieve.ingest.iq.IqAmlProvider;
+import dev.sieve.ingest.isalthingi.IsAlthingiProvider;
 import dev.sieve.ingest.jp.JpMetiEndUserListProvider;
 import dev.sieve.ingest.jp.JpMofProvider;
 import dev.sieve.ingest.ke.KeFrcProvider;
@@ -1163,5 +1164,15 @@ class ProviderIntegrationTest {
         log.info("Brazil Federal Senate Members: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(70);
         assertCommonInvariants(entities, ListSource.BR_SENADO);
+    }
+
+    @Test
+    void isAlthingi_shouldFetchAndParseEntities() throws Exception {
+        var provider = new IsAlthingiProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("Iceland Althingi Members: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(60);
+        assertCommonInvariants(entities, ListSource.IS_ALTHINGI);
     }
 }

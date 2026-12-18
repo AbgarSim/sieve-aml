@@ -393,7 +393,12 @@ public enum ListSource {
     CZ_CHAMBER_OF_DEPUTIES("Czech Chamber of Deputies Members"),
 
     /** Senators in office in Brazil's Federal Senate (politically exposed persons). */
-    BR_SENADO("Brazil Federal Senate Members");
+    BR_SENADO("Brazil Federal Senate Members"),
+
+    /**
+     * Members of Iceland's parliament, the Althingi, seated today (politically exposed persons).
+     */
+    IS_ALTHINGI("Iceland Althingi Members");
 
     private final String displayName;
 

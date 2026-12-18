@@ -46,6 +46,7 @@ import dev.sieve.ingest.in.InMhaOrgProvider;
 import dev.sieve.ingest.in.InMhaProvider;
 import dev.sieve.ingest.in.InNseDebarredProvider;
 import dev.sieve.ingest.iq.IqAmlProvider;
+import dev.sieve.ingest.isalthingi.IsAlthingiProvider;
 import dev.sieve.ingest.jp.JpMetiEndUserListProvider;
 import dev.sieve.ingest.jp.JpMofProvider;
 import dev.sieve.ingest.ke.KeFrcProvider;
@@ -215,7 +216,8 @@ public final class ProviderRegistry {
                 new IeOireachtasProvider(),
                 new ClCamaraProvider(),
                 new CzChamberOfDeputiesProvider(),
-                new BrSenadoProvider());
+                new BrSenadoProvider(),
+                new IsAlthingiProvider());
     }
 
     /** Environment variable holding the UA NSDC API key. */
