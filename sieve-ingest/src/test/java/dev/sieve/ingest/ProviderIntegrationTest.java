@@ -22,6 +22,7 @@ import dev.sieve.ingest.ch.ChFinmaWarningListProvider;
 import dev.sieve.ingest.ch.ChSecoProvider;
 import dev.sieve.ingest.chparl.ChParliamentProvider;
 import dev.sieve.ingest.ciawl.CiaWorldLeadersProvider;
+import dev.sieve.ingest.clcamara.ClCamaraProvider;
 import dev.sieve.ingest.cz.CzTerroristsProvider;
 import dev.sieve.ingest.debt.DeBundestagProvider;
 import dev.sieve.ingest.dkft.DkFolketingProvider;
@@ -1130,5 +1131,15 @@ class ProviderIntegrationTest {
         log.info("Ireland Oireachtas Members: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(200);
         assertCommonInvariants(entities, ListSource.IE_OIREACHTAS);
+    }
+
+    @Test
+    void clCamara_shouldFetchAndParseEntities() throws Exception {
+        var provider = new ClCamaraProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("Chile Chamber of Deputies Members: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(140);
+        assertCommonInvariants(entities, ListSource.CL_CAMARA);
     }
 }
