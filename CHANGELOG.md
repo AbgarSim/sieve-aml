@@ -11,6 +11,7 @@ reconstructed afterwards from the existing code, so its dates are approximate.
 ## [Unreleased]
 
 ### Added
+- Japan House of Councillors Members (`JP_SANGIIN`, ids `jp-hc-` plus the profile page number): members read from the House's English member list, names family name first, with parliamentary group, sex from the title, and the legal name as an alias where a member sits under another name. Topic: PEP, so the records stay off the public site.
 - Japan House of Representatives Members (`JP_SHUGIIN`, ids `jp-hr-` plus the English profile page id): members read from the House's English member list (one page per initial, `mem_a.htm` onward), names family name first, with party and electoral district or bloc. Topic: PEP, so the records stay off the public site.
 - Argentina National Senate Members (`AR_SENADO`, ids `ar-sen-` plus the senator id): the senators in office read from the Senate open data export (`ExportarListadoSenadores/json`), with province, bloc, party or alliance and term dates; contact fields are not read. Topic: PEP, so the records stay off the public site.
 - Belgian Chamber of Representatives Members (`BE_CHAMBER`, ids `be-mp-` plus the Chamber's member key): the 150 members of legislature 56 read from the Chamber's member list page, names family name first as published, with parliamentary group. Topic: PEP, so the records stay off the public site.

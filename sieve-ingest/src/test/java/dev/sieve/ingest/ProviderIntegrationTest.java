@@ -53,6 +53,7 @@ import dev.sieve.ingest.iq.IqAmlProvider;
 import dev.sieve.ingest.isalthingi.IsAlthingiProvider;
 import dev.sieve.ingest.jp.JpMetiEndUserListProvider;
 import dev.sieve.ingest.jp.JpMofProvider;
+import dev.sieve.ingest.jpsangiin.JpSangiinProvider;
 import dev.sieve.ingest.jpshugiin.JpShugiinProvider;
 import dev.sieve.ingest.ke.KeFrcProvider;
 import dev.sieve.ingest.lt.LtEntryBanProvider;
@@ -1219,5 +1220,15 @@ class ProviderIntegrationTest {
         log.info("Japan House of Representatives Members: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(400);
         assertCommonInvariants(entities, ListSource.JP_SHUGIIN);
+    }
+
+    @Test
+    void jpSangiin_shouldFetchAndParseEntities() throws Exception {
+        var provider = new JpSangiinProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("Japan House of Councillors Members: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(220);
+        assertCommonInvariants(entities, ListSource.JP_SANGIIN);
     }
 }
