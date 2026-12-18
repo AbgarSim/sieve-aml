@@ -586,6 +586,13 @@ public final class SourceCatalog {
                 "FR",
                 Format.CSV,
                 "https://www.data.gouv.fr/fr/datasets/repertoire-national-des-elus-1/");
+        put(
+                map,
+                ListSource.BR_PEP,
+                "Comptroller General of Brazil (CGU), Portal da Transparência",
+                "BR",
+                Format.CSV,
+                "https://portaldatransparencia.gov.br/download-de-dados/pep");
         return Collections.unmodifiableMap(map);
     }
 
@@ -771,6 +778,7 @@ public final class SourceCatalog {
                             "Licence Ouverte 2.0",
                             "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
                             "Répertoire national des élus, Ministère de l'Intérieur, Licence Ouverte 2.0.");
+            case BR_PEP -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1157,6 +1165,11 @@ public final class SourceCatalog {
                             + "Corsica and overseas assembly members, and mayors, with date of birth and "
                             + "mandate; loaded as politically exposed persons, so not published on the public"
                             + " site.";
+            case BR_PEP ->
+                    "Brazil's monthly list of politically exposed persons from the federal "
+                            + "transparency portal: holders of relevant public functions and those who left "
+                            + "them less than five years ago, with function, body and dates; loaded as "
+                            + "politically exposed persons, so not published on the public site.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "
