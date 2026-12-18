@@ -768,6 +768,13 @@ public final class SourceCatalog {
                 "HR",
                 Format.HTML,
                 "https://www.sabor.hr/en/mps");
+        put(
+                map,
+                ListSource.BG_NATIONAL_ASSEMBLY,
+                "Народно събрание на Република България",
+                "BG",
+                Format.JSON,
+                "https://www.parliament.bg/en");
         return Collections.unmodifiableMap(map);
     }
 
@@ -987,6 +994,7 @@ public final class SourceCatalog {
             case JP_SHUGIIN -> unclear();
             case JP_SANGIIN -> unclear();
             case HR_SABOR -> unclear();
+            case BG_NATIONAL_ASSEMBLY -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1495,6 +1503,11 @@ public final class SourceCatalog {
                     "Members of the current term of the Croatian Parliament from the Parliament's "
                             + "English member list, with party, constituency and mandate status; loaded as "
                             + "politically exposed persons, so not published on the public site.";
+            case BG_NATIONAL_ASSEMBLY ->
+                    "Members of the current Bulgarian National Assembly from the Assembly's member "
+                            + "list API, with names in Latin and Cyrillic script, parliamentary group and "
+                            + "position; loaded as politically exposed persons, so not published on the "
+                            + "public site.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "

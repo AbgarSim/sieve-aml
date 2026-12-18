@@ -416,7 +416,10 @@ public enum ListSource {
     JP_SANGIIN("Japan House of Councillors Members"),
 
     /** Members of the current term of the Croatian Parliament (politically exposed persons). */
-    HR_SABOR("Croatian Parliament Members");
+    HR_SABOR("Croatian Parliament Members"),
+
+    /** Members of Bulgaria's National Assembly (politically exposed persons). */
+    BG_NATIONAL_ASSEMBLY("Bulgaria National Assembly Members");
 
     private final String displayName;
 

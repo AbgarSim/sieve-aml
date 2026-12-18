@@ -11,6 +11,7 @@ import dev.sieve.ingest.au.AuListedTerroristsProvider;
 import dev.sieve.ingest.au.AuSanctionedSponsorsProvider;
 import dev.sieve.ingest.be.BeFodProvider;
 import dev.sieve.ingest.bechamber.BeChamberProvider;
+import dev.sieve.ingest.bgparl.BgNationalAssemblyProvider;
 import dev.sieve.ingest.br.BrCeisProvider;
 import dev.sieve.ingest.br.BrCnepProvider;
 import dev.sieve.ingest.br.BrPepProvider;
@@ -1241,5 +1242,15 @@ class ProviderIntegrationTest {
         log.info("Croatian Parliament Members: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(140);
         assertCommonInvariants(entities, ListSource.HR_SABOR);
+    }
+
+    @Test
+    void bgNationalAssembly_shouldFetchAndParseEntities() throws Exception {
+        var provider = new BgNationalAssemblyProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("Bulgaria National Assembly Members: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(220);
+        assertCommonInvariants(entities, ListSource.BG_NATIONAL_ASSEMBLY);
     }
 }
