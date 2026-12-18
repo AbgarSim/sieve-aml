@@ -11,29 +11,12 @@ jobs:
     steps:
       - shell: bash {0}
         run: |
-          cat > u.txt <<'URLS'
-          is https://www.althingi.is/altext/xml/thingmenn/?lthing=157
-          is2 https://www.althingi.is/altext/xml/thingmenn/
-          lv https://titania.saeima.lv/personal/deputati/saeima14_depweb_public.nsf/deputies?OpenView&lang=EN&count=1000
-          si https://fotogalerija.dz-rs.si/datoteke/opendata/P.XML
-          sk https://www.nrsr.sk/web/?sid=poslanci/zoznam_abc
-          hr https://www.sabor.hr/hr/zastupnici
-          at https://www.parlament.gv.at/recherchieren/open-data/
-          tw https://data.ly.gov.tw/odw/openDatasetJson.action?id=16&selectTerm=all&page=1
-          lu https://data.public.lu/api/1/datasets/?q=deputes
-          be https://www.dekamer.be/kvvcr/showpage.cfm?section=/depute&language=nl&cfm=cvlist54.cfm?legis=56
-          jp https://www.sangiin.go.jp/japanese/joho1/kousei/giin/218/giin.htm
-          nz https://www.parliament.nz/en/mps-and-electorates/members-of-parliament/
-          kr https://open.assembly.go.kr/portal/openapi/nwvrqwxyaytdsfvhu?Type=json&pIndex=1&pSize=5
-          ph https://www.congress.gov.ph/members/
-          mx https://www.diputados.gob.mx/
-          pe https://www.congreso.gob.pe/
-          za https://www.parliament.gov.za/
-          gr https://www.hellenicparliament.gr/
-          URLS
-          while read k u; do
-            [ -z "$k" ] && continue
-            code=$(curl -sS -L --max-time 30 -A 'sieve-aml/1.0' -o b.$k -w '%{http_code} %{size_download} %{content_type}' "$u" 2>&1)
-            echo "RES $k $code"
-            head -c 1500 b.$k | base64 -w0 | sed "s/^/B64 $k /"; echo
-          done < u.txt
+          g() { curl -sS -L --max-time 60 -A 'sieve-aml/1.0' -o "b.$1" -w "RES $1 %{http_code} %{size_download}\n" "$2"; gzip -9c "b.$1" | base64 -w0 | sed "s/^/FULL $1 /"; echo; }
+          g isd 'https://www.althingi.is/altext/xml/thingmenn/?dagur=18.12.2026'
+          g iscur 'https://www.althingi.is/altext/xml/loggjafarthing/yfirstandandi/'
+          g isset 'https://www.althingi.is/altext/xml/thingmenn/thingmadur/thingseta/?nr=1547'
+          g isdet 'https://www.althingi.is/altext/xml/thingmenn/thingmadur/?nr=1547'
+          curl -sS -L --max-time 60 -A 'sieve-aml/1.0' -o tw.json 'https://data.ly.gov.tw/odw/openDatasetJson.action?id=16&selectTerm=all&page=1'
+          jq -c '[.jsonList[]|select(.term=="11")]' tw.json > b.tw11; jq -r '.jsonList|map(.term)|group_by(.)|map("\(.[0]) \(length)")|join(", ")' tw.json
+          echo "RES tw11 $(jq length b.tw11)"; gzip -9c b.tw11 | base64 -w0 | sed "s/^/FULL tw11 /"; echo
+          g lv 'https://titania.saeima.lv/personal/deputati/saeima14_depweb_public.nsf/deputies?OpenView&lang=EN&count=1000'
