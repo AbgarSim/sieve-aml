@@ -422,7 +422,10 @@ public enum ListSource {
     BG_NATIONAL_ASSEMBLY("Bulgaria National Assembly Members"),
 
     /** Members of Estonia's parliament, the Riigikogu (politically exposed persons). */
-    EE_RIIGIKOGU("Estonia Riigikogu Members");
+    EE_RIIGIKOGU("Estonia Riigikogu Members"),
+
+    /** Members of Luxembourg's Chamber of Deputies (politically exposed persons). */
+    LU_CHAMBER("Luxembourg Chamber of Deputies Members");
 
     private final String displayName;
 

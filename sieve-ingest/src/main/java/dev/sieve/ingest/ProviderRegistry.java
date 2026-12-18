@@ -59,6 +59,7 @@ import dev.sieve.ingest.jpshugiin.JpShugiinProvider;
 import dev.sieve.ingest.ke.KeFrcProvider;
 import dev.sieve.ingest.lt.LtEntryBanProvider;
 import dev.sieve.ingest.ltseimas.LtSeimasProvider;
+import dev.sieve.ingest.luchd.LuChamberProvider;
 import dev.sieve.ingest.lv.LvFiuProvider;
 import dev.sieve.ingest.mc.McFundFreezingProvider;
 import dev.sieve.ingest.md.MdTerrorProvider;
@@ -233,7 +234,8 @@ public final class ProviderRegistry {
                 new JpSangiinProvider(),
                 new HrSaborProvider(),
                 new BgNationalAssemblyProvider(),
-                new EeRiigikoguProvider());
+                new EeRiigikoguProvider(),
+                new LuChamberProvider());
     }
 
     /** Environment variable holding the UA NSDC API key. */
