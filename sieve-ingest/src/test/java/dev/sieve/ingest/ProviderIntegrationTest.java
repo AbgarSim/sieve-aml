@@ -31,6 +31,7 @@ import dev.sieve.ingest.cz.CzTerroristsProvider;
 import dev.sieve.ingest.czpsp.CzChamberOfDeputiesProvider;
 import dev.sieve.ingest.debt.DeBundestagProvider;
 import dev.sieve.ingest.dkft.DkFolketingProvider;
+import dev.sieve.ingest.eeriigikogu.EeRiigikoguProvider;
 import dev.sieve.ingest.eu.EsmaSanctionsProvider;
 import dev.sieve.ingest.eu.EsmaSuspensionsProvider;
 import dev.sieve.ingest.eu.EuConsolidatedProvider;
@@ -1252,5 +1253,15 @@ class ProviderIntegrationTest {
         log.info("Bulgaria National Assembly Members: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(220);
         assertCommonInvariants(entities, ListSource.BG_NATIONAL_ASSEMBLY);
+    }
+
+    @Test
+    void eeRiigikogu_shouldFetchAndParseEntities() throws Exception {
+        var provider = new EeRiigikoguProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("Estonia Riigikogu Members: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(95);
+        assertCommonInvariants(entities, ListSource.EE_RIIGIKOGU);
     }
 }

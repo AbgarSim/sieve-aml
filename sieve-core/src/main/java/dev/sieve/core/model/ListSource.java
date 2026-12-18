@@ -419,7 +419,10 @@ public enum ListSource {
     HR_SABOR("Croatian Parliament Members"),
 
     /** Members of Bulgaria's National Assembly (politically exposed persons). */
-    BG_NATIONAL_ASSEMBLY("Bulgaria National Assembly Members");
+    BG_NATIONAL_ASSEMBLY("Bulgaria National Assembly Members"),
+
+    /** Members of Estonia's parliament, the Riigikogu (politically exposed persons). */
+    EE_RIIGIKOGU("Estonia Riigikogu Members");
 
     private final String displayName;
 

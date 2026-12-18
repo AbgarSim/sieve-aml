@@ -775,6 +775,13 @@ public final class SourceCatalog {
                 "BG",
                 Format.JSON,
                 "https://www.parliament.bg/en");
+        put(
+                map,
+                ListSource.EE_RIIGIKOGU,
+                "Riigikogu",
+                "EE",
+                Format.JSON,
+                "https://api.riigikogu.ee/swagger-ui.html");
         return Collections.unmodifiableMap(map);
     }
 
@@ -995,6 +1002,7 @@ public final class SourceCatalog {
             case JP_SANGIIN -> unclear();
             case HR_SABOR -> unclear();
             case BG_NATIONAL_ASSEMBLY -> unclear();
+            case EE_RIIGIKOGU -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1508,6 +1516,10 @@ public final class SourceCatalog {
                             + "list API, with names in Latin and Cyrillic script, parliamentary group and "
                             + "position; loaded as politically exposed persons, so not published on the "
                             + "public site.";
+            case EE_RIIGIKOGU ->
+                    "Members of Estonia's parliament, the Riigikogu, from the Riigikogu's open data"
+                            + " API, with date of birth, gender, plenary role and faction; loaded as "
+                            + "politically exposed persons, so not published on the public site.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "

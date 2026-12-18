@@ -28,6 +28,7 @@ import dev.sieve.ingest.cz.CzTerroristsProvider;
 import dev.sieve.ingest.czpsp.CzChamberOfDeputiesProvider;
 import dev.sieve.ingest.debt.DeBundestagProvider;
 import dev.sieve.ingest.dkft.DkFolketingProvider;
+import dev.sieve.ingest.eeriigikogu.EeRiigikoguProvider;
 import dev.sieve.ingest.eu.EsmaSanctionsProvider;
 import dev.sieve.ingest.eu.EsmaSuspensionsProvider;
 import dev.sieve.ingest.eu.EuConsolidatedProvider;
@@ -231,7 +232,8 @@ public final class ProviderRegistry {
                 new JpShugiinProvider(),
                 new JpSangiinProvider(),
                 new HrSaborProvider(),
-                new BgNationalAssemblyProvider());
+                new BgNationalAssemblyProvider(),
+                new EeRiigikoguProvider());
     }
 
     /** Environment variable holding the UA NSDC API key. */
