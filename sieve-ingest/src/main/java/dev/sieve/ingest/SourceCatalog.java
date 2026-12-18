@@ -712,6 +712,13 @@ public final class SourceCatalog {
                 "CZ",
                 Format.CSV,
                 "https://www.psp.cz/sqw/hp.sqw?k=1300");
+        put(
+                map,
+                ListSource.BR_SENADO,
+                "Senado Federal",
+                "BR",
+                Format.JSON,
+                "https://legis.senado.leg.br/dadosabertos/docs/");
         return Collections.unmodifiableMap(map);
     }
 
@@ -923,6 +930,7 @@ public final class SourceCatalog {
             case IE_OIREACHTAS -> unclear();
             case CL_CAMARA -> unclear();
             case CZ_CHAMBER_OF_DEPUTIES -> unclear();
+            case BR_SENADO -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1395,6 +1403,11 @@ public final class SourceCatalog {
                             + "Chamber's open data archive, with date of birth, sex, titles and parliamentary"
                             + " club; members who left during the term are kept with the end date; loaded as "
                             + "politically exposed persons, so not published on the public site.";
+            case BR_SENADO ->
+                    "Senators in office in Brazil's Federal Senate from the Senate's open data API,"
+                            + " with full name, the name used in office, date and place of birth, state and "
+                            + "party; substitutes sitting in place of a senator are included and marked; "
+                            + "loaded as politically exposed persons, so not published on the public site.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "

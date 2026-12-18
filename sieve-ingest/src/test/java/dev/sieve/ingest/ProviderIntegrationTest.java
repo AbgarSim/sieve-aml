@@ -15,6 +15,7 @@ import dev.sieve.ingest.br.BrPepProvider;
 import dev.sieve.ingest.br.BrSlaveLabourProvider;
 import dev.sieve.ingest.br.BrTcuProvider;
 import dev.sieve.ingest.brcamara.BrCamaraProvider;
+import dev.sieve.ingest.brsenado.BrSenadoProvider;
 import dev.sieve.ingest.ca.CaListedTerroristsProvider;
 import dev.sieve.ingest.ca.CanadaConsolidatedProvider;
 import dev.sieve.ingest.cacommons.CaHouseOfCommonsProvider;
@@ -1152,5 +1153,15 @@ class ProviderIntegrationTest {
         log.info("Czech Chamber of Deputies Members: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(190);
         assertCommonInvariants(entities, ListSource.CZ_CHAMBER_OF_DEPUTIES);
+    }
+
+    @Test
+    void brSenado_shouldFetchAndParseEntities() throws Exception {
+        var provider = new BrSenadoProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("Brazil Federal Senate Members: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(70);
+        assertCommonInvariants(entities, ListSource.BR_SENADO);
     }
 }
