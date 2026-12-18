@@ -78,6 +78,7 @@ import dev.sieve.ingest.pl.PlMswiaProvider;
 import dev.sieve.ingest.pl.PlPoliceWantedProvider;
 import dev.sieve.ingest.plsejm.PlSejmProvider;
 import dev.sieve.ingest.qa.QaNctcProvider;
+import dev.sieve.ingest.rosenat.RoSenatProvider;
 import dev.sieve.ingest.sa.SaPcctProvider;
 import dev.sieve.ingest.seriksdag.SeRiksdagProvider;
 import dev.sieve.ingest.th.ThAmloProvider;
@@ -1274,5 +1275,15 @@ class ProviderIntegrationTest {
         log.info("Luxembourg Chamber of Deputies Members: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(55);
         assertCommonInvariants(entities, ListSource.LU_CHAMBER);
+    }
+
+    @Test
+    void roSenat_shouldFetchAndParseEntities() throws Exception {
+        var provider = new RoSenatProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("Romania Senate Members: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(120);
+        assertCommonInvariants(entities, ListSource.RO_SENAT);
     }
 }
