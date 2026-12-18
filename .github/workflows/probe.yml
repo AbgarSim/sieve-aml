@@ -1,0 +1,40 @@
+name: probe
+on:
+  push:
+    branches: [claude/project-thread-6tuyny]
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Live
+        continue-on-error: true
+        run: >
+          mvn -B -q install -DskipTests -pl sieve-core -am &&
+          mvn -B test -pl sieve-ingest -Dgroups=integration -Dtest.excludedGroups=none
+          -Dtest='ProviderIntegrationTest#usCongress*'
+          -Dsurefire.failIfNoSpecifiedTests=false 2>&1 | grep -E "fetched|Tests run|FAIL|ERROR\]  |Expect|US Congress|Exception" | head -30
+  curl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: pages
+        continue-on-error: true
+        run: |
+          get() { curl -sSL -m 60 -o "$1" -w "$1 %{http_code} %{size_download} %{content_type}\n" "$2" || echo "FAIL $1"; }
+          get ep.json 'https://data.europarl.europa.eu/api/v2/meps/show-current?format=application%2Fld%2Bjson&offset=0&limit=5'
+          get eppage.html 'https://data.europarl.europa.eu/en/developer-corner/opendata-api'
+          get paris.html 'https://portal.emsa.europa.eu/web/thetis/refusal-of-access'
+          get parismou.html 'https://parismou.org/inspections-risk/library-faq/banning'
+          get tokyo.html 'https://apcis.tmou.org/public/'
+          get bsis.html 'https://bsis.bsmou.org/public/'
+          get abuja.html 'https://abujamou.org/'
+          for f in ep.json eppage.html paris.html parismou.html tokyo.html bsis.html abuja.html; do echo "== $f"; head -c 300000 $f | gzip -9c | base64 -w 200 | sed "s/^/B64$f:/"; done
