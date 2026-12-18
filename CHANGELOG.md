@@ -11,6 +11,7 @@ reconstructed afterwards from the existing code, so its dates are approximate.
 ## [Unreleased]
 
 ### Added
+- PL Police Wanted (`PL_POLICE_WANTED`, ids `pl-wanted-` plus the portal's record number): persons wanted by the Polish Police whose wanted notices are published on poszukiwani.policja.gov.pl, read from the portal's list pages (about 1,700 pages, six at a time). Names and nicknames only; the person pages are not opened. Topic: wanted.
 - TR SPK Trading Bans (`TR_SPK_TRADING_BANS`, ids `tr-spk-` plus a hash of the name): people and companies banned from trading by Turkey's Capital Markets Board, read from the JSON API behind the board's administrative sanctions site. Bans are grouped by name; bans whose stated length has run out are left out. Topic: regulatory action.
 - CH FINMA Warning List (`CH_FINMA_WARNING`, ids `ch-finma-` plus FINMA's entry id): companies and websites that may be offering financial services without authorisation, read from the JSON search endpoint behind FINMA's warning-list page. Websites go into the remarks; an entry with only websites is named after the first one. Topic: regulatory action.
 - IN NSE Debarred (`IN_NSE_DEBARRED`, ids `in-nse-` plus a hash of the PAN or name): people and companies debarred from the Indian securities market by SEBI and other authorities, read from the National Stock Exchange's two workbooks. Revoked, completed and ended fixed-period debarments are left out; orders sharing a PAN become one record. Topic: debarment.
