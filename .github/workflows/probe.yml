@@ -1,0 +1,38 @@
+name: probe
+on:
+  push:
+    branches: [claude/parliaments-1797613877]
+permissions:
+  contents: read
+jobs:
+  curl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: |
+          cat > u.txt <<'URLS'
+          is https://www.althingi.is/altext/xml/thingmenn/?lthing=157
+          is2 https://www.althingi.is/altext/xml/thingmenn/
+          lv https://titania.saeima.lv/personal/deputati/saeima14_depweb_public.nsf/deputies?OpenView&lang=EN&count=1000
+          si https://fotogalerija.dz-rs.si/datoteke/opendata/P.XML
+          sk https://www.nrsr.sk/web/?sid=poslanci/zoznam_abc
+          hr https://www.sabor.hr/hr/zastupnici
+          at https://www.parlament.gv.at/recherchieren/open-data/
+          tw https://data.ly.gov.tw/odw/openDatasetJson.action?id=16&selectTerm=all&page=1
+          lu https://data.public.lu/api/1/datasets/?q=deputes
+          be https://www.dekamer.be/kvvcr/showpage.cfm?section=/depute&language=nl&cfm=cvlist54.cfm?legis=56
+          jp https://www.sangiin.go.jp/japanese/joho1/kousei/giin/218/giin.htm
+          nz https://www.parliament.nz/en/mps-and-electorates/members-of-parliament/
+          kr https://open.assembly.go.kr/portal/openapi/nwvrqwxyaytdsfvhu?Type=json&pIndex=1&pSize=5
+          ph https://www.congress.gov.ph/members/
+          mx https://www.diputados.gob.mx/
+          pe https://www.congreso.gob.pe/
+          za https://www.parliament.gov.za/
+          gr https://www.hellenicparliament.gr/
+          URLS
+          while read k u; do
+            [ -z "$k" ] && continue
+            code=$(curl -sS -L --max-time 30 -A 'sieve-aml/1.0' -o b.$k -w '%{http_code} %{size_download} %{content_type}' "$u" 2>&1)
+            echo "RES $k $code"
+            head -c 1500 b.$k | base64 -w0 | sed "s/^/B64 $k /"; echo
+          done < u.txt
