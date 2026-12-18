@@ -1,0 +1,22 @@
+name: probe
+on:
+  push:
+    branches: [claude/parliaments-1797613877]
+permissions:
+  contents: read
+jobs:
+  curl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - shell: bash {0}
+        run: |
+          g() { curl -sS -L --max-time 60 -A 'sieve-aml/1.0' -o "b.$1" -w "RES $1 %{http_code} %{size_download} %{content_type}\n" "$2"; gzip -9c "b.$1" | base64 -w0 | sed "s/^/FULL $1 /"; echo; }
+          g bgen 'https://www.parliament.bg/api/v1/coll-list-ns/en'
+          g casen 'https://sencanada.ca/umbraco/surface/SenatorsAjax/GetSenators?lang=en'
+          g mxsen 'https://www.senado.gob.mx/66/datosAbiertos/senadoresDatosAb.json'
+          g ee 'https://api.riigikogu.ee/api/plenary-members?lang=EN'
+          g at 'https://www.parlament.gv.at/recherchieren/personen/nationalrat/'
+          g cy 'https://www.parliament.cy/en/composition-of-the-house-of-representatives'
+          g lu 'https://www.chd.lu/en/deputies'
+          g ge 'https://parliament.ge/en/parliament-members'
