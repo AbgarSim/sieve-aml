@@ -305,7 +305,13 @@ public enum ListSource {
     /**
      * Current members of the UK House of Commons and House of Lords (politically exposed persons).
      */
-    UK_PARLIAMENT("UK Parliament Members");
+    UK_PARLIAMENT("UK Parliament Members"),
+
+    /**
+     * CIA directory of chiefs of state and cabinet members of foreign governments (politically
+     * exposed persons).
+     */
+    CIA_WORLD_LEADERS("CIA World Leaders");
 
     private final String displayName;
 

@@ -11,6 +11,7 @@ reconstructed afterwards from the existing code, so its dates are approximate.
 ## [Unreleased]
 
 ### Added
+- CIA World Leaders (`CIA_WORLD_LEADERS`, ids `cia-wl-` plus a hash of country and name): chiefs of state and cabinet members of foreign governments, read from the JSON twin of every country page listed in the directory's sitemap. The country is recorded as nationality, the title in the remarks. Topic: PEP, so the records stay off the public site.
 - UK Parliament Members (`UK_PARLIAMENT`, ids `uk-parl-` plus the member id): current members of the House of Commons and House of Lords, read page by page from the UK Parliament Members API, with party, constituency or kind of peerage and start date. Topic: PEP, so the records stay off the public site.
 - PL Police Wanted (`PL_POLICE_WANTED`, ids `pl-wanted-` plus the portal's record number): persons wanted by the Polish Police whose wanted notices are published on poszukiwani.policja.gov.pl, read from the portal's list pages (about 1,700 pages, six at a time). Names and nicknames only; the person pages are not opened. Topic: wanted.
 - TR SPK Trading Bans (`TR_SPK_TRADING_BANS`, ids `tr-spk-` plus a hash of the name): people and companies banned from trading by Turkey's Capital Markets Board, read from the JSON API behind the board's administrative sanctions site. Bans are grouped by name; bans whose stated length has run out are left out. Topic: regulatory action.
