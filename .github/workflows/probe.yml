@@ -15,15 +15,10 @@ jobs:
           get() { curl -sSL -m 90 -o "$1" -w "$1 %{http_code} %{size_download} %{content_type}\n" "$2" || echo "FAIL $2"; }
           get pl.json 'https://api.sejm.gov.pl/sejm/term10/MP'
           get ua.json 'https://data.rada.gov.ua/ogd/mps/skl9/mps09-data.json'
-          get ch.json "https://ws.parlament.ch/odata.svc/MemberCouncil?\$filter=Language%20eq%20'EN'%20and%20Active%20eq%20true&\$format=json&\$top=3"
-          get nl.json 'https://gegevensmagazijn.tweedekamer.nl/OData/v4/2.0/Persoon?$top=2'
-          get aur.csv 'https://www.aph.gov.au/-/media/03_Senators_and_Members/Address_Labels_and_CSV_files/FamilynameRepsCSV.csv'
-          get aus.csv 'https://www.aph.gov.au/-/media/03_Senators_and_Members/Address_Labels_and_CSV_files/Senators/allsenel.csv'
+          get ch.json "https://ws.parlament.ch/odata.svc/MemberCouncil?\$filter=Language%20eq%20'EN'%20and%20Active%20eq%20true&\$format=json"
+          get nl.json 'https://gegevensmagazijn.tweedekamer.nl/OData/v4/2.0/FractieZetelPersoon?$filter=TotEnMet%20eq%20null%20and%20Verwijderd%20eq%20false&$expand=Persoon'
           get no.json 'https://data.stortinget.no/eksport/dagensrepresentanter?format=json'
-          get dk.json 'https://oda.ft.dk/api/Akt%C3%B8r?$top=2'
-          get fi.json 'https://avoindata.eduskunta.fi/api/v1/tables/MemberOfParliament/rows?perPage=2'
-          get cz.zip 'https://www.psp.cz/eknih/cdrom/opendata/poslanci.zip'
           get lt.xml 'https://apps.lrs.lt/sip/p2b.ad_seimo_nariai'
-          get ee.json 'https://api.riigikogu.ee/api/plenary-members?lang=EN'
-          for f in pl.json ua.json ch.json nl.json aur.csv aus.csv no.json dk.json fi.json lt.xml ee.json; do echo "== $f"; head -c 1500 $f | tr '\n' ' '; echo; done
-          unzip -l cz.zip | head -20
+          get plterms.html 'https://api.sejm.gov.pl/'
+          get uaterms.html 'https://data.rada.gov.ua/open/main/terms'
+          for f in pl.json ua.json ch.json nl.json no.json lt.xml plterms.html uaterms.html; do echo "== $f"; gzip -9c $f | base64 -w 200 | sed "s/^/B64$f:/"; done
