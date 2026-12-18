@@ -1,0 +1,36 @@
+name: probe
+on:
+  push:
+    branches: [claude/project-thread-6tuyny]
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Live
+        continue-on-error: true
+        run: >
+          mvn -B -q install -DskipTests -pl sieve-core -am &&
+          mvn -B test -pl sieve-ingest -Dgroups=integration -Dtest.excludedGroups=none
+          -Dtest='ProviderIntegrationTest#chParliament*'
+          -Dsurefire.failIfNoSpecifiedTests=false 2>&1 | grep -E "fetched|Tests run|FAIL|ERROR\]  |Expect|Federal Assembly|Exception" | head -30
+  curl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: pages
+        continue-on-error: true
+        run: |
+          get() { curl -sSL -m 90 -o "$1" -w "$1 %{http_code} %{size_download} %{content_type}\n" "$2" || echo "FAIL $2"; }
+          get ieh.json 'https://api.oireachtas.ie/v1/houses?limit=100'
+          get ies.json 'https://api.oireachtas.ie/v1/members?chamber=seanad&house_no=27&limit=100'
+          get ilfac.json 'https://knesset.gov.il/Odata/ParliamentInfo.svc/KNS_PersonToPosition?$filter=IsCurrent%20eq%20true%20and%20PositionID%20ne%2054&$format=json'
+          for f in ieh.json ies.json ilfac.json; do echo "== $f"; head -c 3000 $f | tr '\n' ' '; echo; done
