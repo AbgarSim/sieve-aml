@@ -649,6 +649,13 @@ public final class SourceCatalog {
                 "NO",
                 Format.JSON,
                 "https://data.stortinget.no/");
+        put(
+                map,
+                ListSource.LT_SEIMAS,
+                "Office of the Seimas of the Republic of Lithuania",
+                "LT",
+                Format.XML,
+                "https://www.lrs.lt/sip/portal.show?p_r=37067");
         return Collections.unmodifiableMap(map);
     }
 
@@ -847,6 +854,11 @@ public final class SourceCatalog {
             case UA_VERKHOVNA_RADA -> unclear();
             case PL_SEJM -> unclear();
             case NO_STORTING -> unclear();
+            case LT_SEIMAS ->
+                    open(
+                            "CC BY 4.0",
+                            "https://creativecommons.org/licenses/by/4.0/",
+                            "Seimas of the Republic of Lithuania open data (www.lrs.lt), CC BY 4.0.");
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1276,6 +1288,11 @@ public final class SourceCatalog {
                             + "included, from the Storting open data service, with date of birth, gender, "
                             + "county and party; loaded as politically exposed persons, so not published on "
                             + "the public site.";
+            case LT_SEIMAS ->
+                    "Members of the current Seimas of the Republic of Lithuania from the Seimas "
+                            + "open data service, with gender, nominating party, how they were elected and "
+                            + "mandate dates; loaded as politically exposed persons, so not published on the "
+                            + "public site.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "
