@@ -384,7 +384,13 @@ public enum ListSource {
     /**
      * Deputies of the current period of Chile's Chamber of Deputies (politically exposed persons).
      */
-    CL_CAMARA("Chile Chamber of Deputies Members");
+    CL_CAMARA("Chile Chamber of Deputies Members"),
+
+    /**
+     * Members of the current Chamber of Deputies of the Czech Republic (politically exposed
+     * persons).
+     */
+    CZ_CHAMBER_OF_DEPUTIES("Czech Chamber of Deputies Members");
 
     private final String displayName;
 

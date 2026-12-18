@@ -24,6 +24,7 @@ import dev.sieve.ingest.chparl.ChParliamentProvider;
 import dev.sieve.ingest.ciawl.CiaWorldLeadersProvider;
 import dev.sieve.ingest.clcamara.ClCamaraProvider;
 import dev.sieve.ingest.cz.CzTerroristsProvider;
+import dev.sieve.ingest.czpsp.CzChamberOfDeputiesProvider;
 import dev.sieve.ingest.debt.DeBundestagProvider;
 import dev.sieve.ingest.dkft.DkFolketingProvider;
 import dev.sieve.ingest.eu.EsmaSanctionsProvider;
@@ -1141,5 +1142,15 @@ class ProviderIntegrationTest {
         log.info("Chile Chamber of Deputies Members: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(140);
         assertCommonInvariants(entities, ListSource.CL_CAMARA);
+    }
+
+    @Test
+    void czChamberOfDeputies_shouldFetchAndParseEntities() throws Exception {
+        var provider = new CzChamberOfDeputiesProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("Czech Chamber of Deputies Members: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(190);
+        assertCommonInvariants(entities, ListSource.CZ_CHAMBER_OF_DEPUTIES);
     }
 }

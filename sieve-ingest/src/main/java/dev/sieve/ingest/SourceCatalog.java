@@ -705,6 +705,13 @@ public final class SourceCatalog {
                 "CL",
                 Format.XML,
                 "https://opendata.camara.cl/");
+        put(
+                map,
+                ListSource.CZ_CHAMBER_OF_DEPUTIES,
+                "Poslanecká sněmovna Parlamentu České republiky",
+                "CZ",
+                Format.CSV,
+                "https://www.psp.cz/sqw/hp.sqw?k=1300");
         return Collections.unmodifiableMap(map);
     }
 
@@ -915,6 +922,7 @@ public final class SourceCatalog {
             case SE_RIKSDAG -> unclear();
             case IE_OIREACHTAS -> unclear();
             case CL_CAMARA -> unclear();
+            case CZ_CHAMBER_OF_DEPUTIES -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1382,6 +1390,11 @@ public final class SourceCatalog {
                     "Deputies of the current period of Chile's Chamber of Deputies from the "
                             + "Chamber's open data web service, with date of birth, sex, party and district; "
                             + "loaded as politically exposed persons, so not published on the public site.";
+            case CZ_CHAMBER_OF_DEPUTIES ->
+                    "Members of the current term of the Czech Chamber of Deputies from the "
+                            + "Chamber's open data archive, with date of birth, sex, titles and parliamentary"
+                            + " club; members who left during the term are kept with the end date; loaded as "
+                            + "politically exposed persons, so not published on the public site.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "
