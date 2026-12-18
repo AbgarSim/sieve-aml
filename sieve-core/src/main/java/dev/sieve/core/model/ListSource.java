@@ -346,7 +346,10 @@ public enum ListSource {
     CA_HOUSE_OF_COMMONS("Canada House of Commons Members"),
 
     /** Members of the Verkhovna Rada of Ukraine, 9th convocation (politically exposed persons). */
-    UA_VERKHOVNA_RADA("Ukraine Verkhovna Rada Members");
+    UA_VERKHOVNA_RADA("Ukraine Verkhovna Rada Members"),
+
+    /** Members of the current term of the Polish Sejm (politically exposed persons). */
+    PL_SEJM("Poland Sejm Members");
 
     private final String displayName;
 

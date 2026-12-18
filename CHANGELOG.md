@@ -11,6 +11,7 @@ reconstructed afterwards from the existing code, so its dates are approximate.
 ## [Unreleased]
 
 ### Added
+- Poland Sejm Members (`PL_SEJM`, ids `pl-mp-` plus term and member number): members of the current Sejm term read from the Sejm API (`/sejm/term` then `/sejm/term{n}/MP`), with date and place of birth, club, district and mandate dates; members who died are left out. Topic: PEP, so the records stay off the public site.
 - Ukraine Verkhovna Rada Members (`UA_VERKHOVNA_RADA`, ids `ua-mp-` plus the Rada person id): deputies of the 9th convocation read from the Rada open data file `mps09-data.json`, with date of birth, gender, district or party list and mandate dates; sitting deputies and those who left less than five years ago. Topic: PEP, so the records stay off the public site.
 - Benchmark run of 18 December 2026 published in docs/performance/benchmarks.rst and the README: 62 lists (567,506 records, 770,032 names), false-alert and recall figures, speed, and the scale benchmark re-run
 - Canada House of Commons Members (`CA_HOUSE_OF_COMMONS`, ids `ca-mp-` plus the person id): current MPs read from the House of Commons member search XML export, with riding, province or territory, caucus and start of mandate; the honorific is kept as an alias. Topic: PEP, so the records stay off the public site.
