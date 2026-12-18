@@ -367,7 +367,10 @@ public enum ListSource {
      * Sitting members of the Dutch House of Representatives, the Tweede Kamer (politically exposed
      * persons).
      */
-    NL_TWEEDE_KAMER("Netherlands House of Representatives Members");
+    NL_TWEEDE_KAMER("Netherlands House of Representatives Members"),
+
+    /** Federal deputies in office in Brazil's Chamber of Deputies (politically exposed persons). */
+    BR_CAMARA("Brazil Chamber of Deputies Members");
 
     private final String displayName;
 

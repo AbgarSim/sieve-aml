@@ -11,6 +11,7 @@ reconstructed afterwards from the existing code, so its dates are approximate.
 ## [Unreleased]
 
 ### Added
+- Brazil Chamber of Deputies Members (`BR_CAMARA`, ids `br-dep-` plus the deputy id): federal deputies in office read from the Chamber's open data API (`/api/v2/deputados`, then each deputy's record), with civil name, CPF, gender, date and place of birth, state and party. Topic: PEP, so the records stay off the public site.
 - Netherlands House of Representatives Members (`NL_TWEEDE_KAMER`, ids `nl-mp-` plus the person number): sitting members of the Tweede Kamer read from the House's OData service (current `FractieZetelPersoon` seats with the person expanded), with date and place of birth, gender and parliamentary group. Topic: PEP, so the records stay off the public site.
 - Switzerland Federal Assembly and Federal Council Members (`CH_PARLIAMENT`, ids `ch-mp-` plus the person number): sitting members of the National Council and Council of States, the Federal Council and the Federal Chancellor read from the Parliament's OData web service (`MemberCouncil`), with date and place of birth, canton, party and group. Topic: PEP, so the records stay off the public site.
 - Lithuania Seimas Members (`LT_SEIMAS`, ids `lt-mp-` plus the person id): members of the current Seimas term read from the Seimas open data service `p2b.ad_seimo_nariai` (CC BY 4.0), with gender, nominating party, district or list and mandate dates. Topic: PEP, so the records stay off the public site.
