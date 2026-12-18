@@ -11,6 +11,7 @@ reconstructed afterwards from the existing code, so its dates are approximate.
 ## [Unreleased]
 
 ### Added
+- Canada House of Commons Members (`CA_HOUSE_OF_COMMONS`, ids `ca-mp-` plus the person id): current MPs read from the House of Commons member search XML export, with riding, province or territory, caucus and start of mandate; the honorific is kept as an alias. Topic: PEP, so the records stay off the public site.
 - German Bundestag Members (`DE_BUNDESTAG`, ids `de-mdb-` plus the Bundestag member id): living members of the Bundestag who sit now or left less than five years ago, read from the Bundestag's MdB-Stammdaten ZIP, with date and place of birth, gender, party and latest electoral term; the current name is used, the academic title kept as an alias. Topic: PEP, so the records stay off the public site.
 - US UFLPA Entity List (`US_UFLPA_ENTITY_LIST`, ids `us-uflpa-` plus a hash of the name): the DHS Uyghur Forced Labor Prevention Act Entity List, read from the tables on the DHS page; an entity named in several sections of the Act is one record with each section as a program, and aliases and former names come from the name's parenthesis. Topic: export control (trade restriction).
 - European Parliament Members (`EU_PARLIAMENT`, ids `eu-mep-` plus the member id): current MEPs read page by page from the European Parliament open data API (`/api/v2/meps/show-current`), with country of representation and political group. Topic: PEP, so the records stay off the public site.
