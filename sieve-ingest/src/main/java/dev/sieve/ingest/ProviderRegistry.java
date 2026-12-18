@@ -64,6 +64,7 @@ import dev.sieve.ingest.lv.LvFiuProvider;
 import dev.sieve.ingest.mc.McFundFreezingProvider;
 import dev.sieve.ingest.md.MdTerrorProvider;
 import dev.sieve.ingest.ng.NgNigsacProvider;
+import dev.sieve.ingest.niassembly.NiAssemblyProvider;
 import dev.sieve.ingest.nl.NlTerrorismProvider;
 import dev.sieve.ingest.nltk.NlTweedeKamerProvider;
 import dev.sieve.ingest.nostorting.NoStortingProvider;
@@ -77,6 +78,7 @@ import dev.sieve.ingest.pl.PlPoliceWantedProvider;
 import dev.sieve.ingest.plsejm.PlSejmProvider;
 import dev.sieve.ingest.qa.QaNctcProvider;
 import dev.sieve.ingest.rosenat.RoSenatProvider;
+import dev.sieve.ingest.rsassembly.RsNationalAssemblyProvider;
 import dev.sieve.ingest.sa.SaPcctProvider;
 import dev.sieve.ingest.seriksdag.SeRiksdagProvider;
 import dev.sieve.ingest.th.ThAmloProvider;
@@ -237,7 +239,9 @@ public final class ProviderRegistry {
                 new BgNationalAssemblyProvider(),
                 new EeRiigikoguProvider(),
                 new LuChamberProvider(),
-                new RoSenatProvider());
+                new RoSenatProvider(),
+                new NiAssemblyProvider(),
+                new RsNationalAssemblyProvider());
     }
 
     /** Environment variable holding the UA NSDC API key. */
