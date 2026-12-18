@@ -663,6 +663,13 @@ public final class SourceCatalog {
                 "CH",
                 Format.JSON,
                 "https://ws.parlament.ch/odata.svc/");
+        put(
+                map,
+                ListSource.NL_TWEEDE_KAMER,
+                "Tweede Kamer der Staten-Generaal",
+                "NL",
+                Format.JSON,
+                "https://opendata.tweedekamer.nl/");
         return Collections.unmodifiableMap(map);
     }
 
@@ -867,6 +874,7 @@ public final class SourceCatalog {
                             "https://creativecommons.org/licenses/by/4.0/",
                             "Seimas of the Republic of Lithuania open data (www.lrs.lt), CC BY 4.0.");
             case CH_PARLIAMENT -> unclear();
+            case NL_TWEEDE_KAMER -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1306,6 +1314,11 @@ public final class SourceCatalog {
                             + "Federal Council and the Federal Chancellor from the Parliament's open data web"
                             + " service, with date and place of birth, canton, party and group; loaded as "
                             + "politically exposed persons, so not published on the public site.";
+            case NL_TWEEDE_KAMER ->
+                    "Sitting members of the Dutch House of Representatives (Tweede Kamer) from the "
+                            + "House's open data service, with date and place of birth, gender and "
+                            + "parliamentary group; loaded as politically exposed persons, so not published "
+                            + "on the public site.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "

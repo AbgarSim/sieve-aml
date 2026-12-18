@@ -361,7 +361,13 @@ public enum ListSource {
      * Sitting members of the Swiss Federal Assembly, the Federal Council and the Federal Chancellor
      * (politically exposed persons).
      */
-    CH_PARLIAMENT("Switzerland Federal Assembly and Federal Council Members");
+    CH_PARLIAMENT("Switzerland Federal Assembly and Federal Council Members"),
+
+    /**
+     * Sitting members of the Dutch House of Representatives, the Tweede Kamer (politically exposed
+     * persons).
+     */
+    NL_TWEEDE_KAMER("Netherlands House of Representatives Members");
 
     private final String displayName;
 
