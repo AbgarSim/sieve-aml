@@ -155,7 +155,7 @@ cd dashboard && npm install && npm run dev
 | UK Disqualified Directors | Companies House — register of people and companies disqualified from running a UK company (Company Directors Disqualification Act 1986), with date of birth and post town | HTML | ~10,000 |
 | UK Parliament Members | UK Parliament — current members of the House of Commons and House of Lords, from the Members API (politically exposed persons; not on the public site) | JSON | ~1,450 |
 | European Parliament Members | European Parliament — current MEPs from the open data API, with country and political group (politically exposed persons; not on the public site) | JSON | ~720 |
-| German Bundestag Members | German Bundestag — sitting members and those within five years of leaving, from the master data file of all members since 1949, with date and place of birth (politically exposed persons; not on the public site) | XML (ZIP) | ~900 |
+| German Bundestag Members | German Bundestag — sitting members and those within five years of leaving, from the master data file of all members since 1949, with date and place of birth (politically exposed persons; not on the public site) | XML (ZIP) | ~1,000 |
 | CH SECO | Switzerland — State Secretariat for Economic Affairs | XML | ~5,700 |
 | CH FINMA Warning List | Switzerland — FINMA warning list of companies and websites that may be operating without authorisation | JSON | ~2,400 |
 | FR Trésor | France — Direction Générale du Trésor | JSON | ~6,000 |
