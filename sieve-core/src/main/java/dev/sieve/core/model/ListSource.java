@@ -323,7 +323,10 @@ public enum ListSource {
      * departmental councillors, territorial assembly members and mayors (politically exposed
      * persons).
      */
-    FR_ELECTED_OFFICIALS("FR Elected Officials");
+    FR_ELECTED_OFFICIALS("FR Elected Officials"),
+
+    /** Brazil's list of politically exposed persons from the federal transparency portal (CGU). */
+    BR_PEP("BR PEP");
 
     private final String displayName;
 
