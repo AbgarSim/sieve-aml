@@ -52,6 +52,7 @@ import dev.sieve.ingest.mc.McFundFreezingProvider;
 import dev.sieve.ingest.md.MdTerrorProvider;
 import dev.sieve.ingest.ng.NgNigsacProvider;
 import dev.sieve.ingest.nl.NlTerrorismProvider;
+import dev.sieve.ingest.nltk.NlTweedeKamerProvider;
 import dev.sieve.ingest.nostorting.NoStortingProvider;
 import dev.sieve.ingest.nz.NzDesignatedTerroristsProvider;
 import dev.sieve.ingest.nz.NzRussiaProvider;
@@ -1073,5 +1074,17 @@ class ProviderIntegrationTest {
                 entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(230);
         assertCommonInvariants(entities, ListSource.CH_PARLIAMENT);
+    }
+
+    @Test
+    void nlTweedeKamer_shouldFetchAndParseEntities() throws Exception {
+        var provider = new NlTweedeKamerProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info(
+                "Netherlands House of Representatives Members: fetched {} entities",
+                entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(140);
+        assertCommonInvariants(entities, ListSource.NL_TWEEDE_KAMER);
     }
 }
