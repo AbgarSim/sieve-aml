@@ -530,6 +530,13 @@ public final class SourceCatalog {
                 "AU",
                 Format.JSON,
                 "https://www.abf.gov.au/about-us/what-we-do/sponsor-sanctions/register-of-sanctioned-sponsors");
+        put(
+                map,
+                ListSource.IN_NSE_DEBARRED,
+                "National Stock Exchange of India (NSE)",
+                "IN",
+                Format.XLSX,
+                "https://www.nseindia.com/regulations/member-sebi-debarred-entities");
         return Collections.unmodifiableMap(map);
     }
 
@@ -695,6 +702,7 @@ public final class SourceCatalog {
             case TN_CNLCT -> unclear();
             case TH_AMLO -> unclear();
             case AU_SANCTIONED_SPONSORS -> unclear();
+            case IN_NSE_DEBARRED -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1042,6 +1050,11 @@ public final class SourceCatalog {
                             + " breaching their obligations as sponsors of skilled foreign worker visas, "
                             + "published under section 140K of the Migration Act 1958, with ABNs, state and "
                             + "postcode, the sanction, obligations breached and infringement notice amounts.";
+            case IN_NSE_DEBARRED ->
+                    "People and companies debarred from dealing in the Indian securities market by "
+                            + "SEBI orders and by orders of other authorities, published by the National "
+                            + "Stock Exchange of India, with PAN, DIN or CIN, the order and the debarment "
+                            + "period; only debarments still in force are loaded.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "

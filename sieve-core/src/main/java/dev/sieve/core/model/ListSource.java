@@ -277,7 +277,13 @@ public enum ListSource {
      * Australian Border Force register of sponsors sanctioned for breaching skilled visa
      * sponsorship obligations.
      */
-    AU_SANCTIONED_SPONSORS("AU Sanctioned Sponsors");
+    AU_SANCTIONED_SPONSORS("AU Sanctioned Sponsors"),
+
+    /**
+     * Entities debarred from the Indian securities market by SEBI and other authorities, published
+     * by the National Stock Exchange of India.
+     */
+    IN_NSE_DEBARRED("IN NSE Debarred");
 
     private final String displayName;
 
