@@ -782,6 +782,13 @@ public final class SourceCatalog {
                 "EE",
                 Format.JSON,
                 "https://api.riigikogu.ee/swagger-ui.html");
+        put(
+                map,
+                ListSource.LU_CHAMBER,
+                "Chambre des Députés du Grand-Duché de Luxembourg",
+                "LU",
+                Format.HTML,
+                "https://www.chd.lu/en/deputies");
         return Collections.unmodifiableMap(map);
     }
 
@@ -1003,6 +1010,7 @@ public final class SourceCatalog {
             case HR_SABOR -> unclear();
             case BG_NATIONAL_ASSEMBLY -> unclear();
             case EE_RIIGIKOGU -> unclear();
+            case LU_CHAMBER -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1520,6 +1528,10 @@ public final class SourceCatalog {
                     "Members of Estonia's parliament, the Riigikogu, from the Riigikogu's open data"
                             + " API, with date of birth, gender, plenary role and faction; loaded as "
                             + "politically exposed persons, so not published on the public site.";
+            case LU_CHAMBER ->
+                    "Members of Luxembourg's Chamber of Deputies from the Chamber's deputies page, "
+                            + "with political group and constituency; loaded as politically exposed persons, "
+                            + "so not published on the public site.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "

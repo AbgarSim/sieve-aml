@@ -61,6 +61,7 @@ import dev.sieve.ingest.jpshugiin.JpShugiinProvider;
 import dev.sieve.ingest.ke.KeFrcProvider;
 import dev.sieve.ingest.lt.LtEntryBanProvider;
 import dev.sieve.ingest.ltseimas.LtSeimasProvider;
+import dev.sieve.ingest.luchd.LuChamberProvider;
 import dev.sieve.ingest.lv.LvFiuProvider;
 import dev.sieve.ingest.mc.McFundFreezingProvider;
 import dev.sieve.ingest.md.MdTerrorProvider;
@@ -1263,5 +1264,15 @@ class ProviderIntegrationTest {
         log.info("Estonia Riigikogu Members: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(95);
         assertCommonInvariants(entities, ListSource.EE_RIIGIKOGU);
+    }
+
+    @Test
+    void luChamber_shouldFetchAndParseEntities() throws Exception {
+        var provider = new LuChamberProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("Luxembourg Chamber of Deputies Members: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(55);
+        assertCommonInvariants(entities, ListSource.LU_CHAMBER);
     }
 }
