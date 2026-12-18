@@ -11,6 +11,7 @@ reconstructed afterwards from the existing code, so its dates are approximate.
 ## [Unreleased]
 
 ### Added
+- FR Elected Officials (`FR_ELECTED_OFFICIALS`, ids `fr-elu-` plus a hash of name and date of birth): France's national register of elected officials, read from the Ministry of the Interior's CSV files on data.gouv.fr for deputies, senators, MEPs, regional and departmental councillors, territorial assembly members and mayors. A person with several mandates is one record. Topic: PEP, so the records stay off the public site.
 - US State Legislators (`US_STATE_LEGISLATORS`, ids `us-leg-` plus the Open Civic Data person id): current members of every state legislature, DC and Puerto Rico, read from the per-state current-legislator CSV files Open States publishes (CC0), with party, chamber, district and date of birth where known. Topic: PEP, so the records stay off the public site.
 - CIA World Leaders (`CIA_WORLD_LEADERS`, ids `cia-wl-` plus a hash of country and name): chiefs of state and cabinet members of foreign governments, read from the JSON twin of every country page listed in the directory's sitemap. The country is recorded as nationality, the title in the remarks. Topic: PEP, so the records stay off the public site.
 - UK Parliament Members (`UK_PARLIAMENT`, ids `uk-parl-` plus the member id): current members of the House of Commons and House of Lords, read page by page from the UK Parliament Members API, with party, constituency or kind of peerage and start date. Topic: PEP, so the records stay off the public site.
