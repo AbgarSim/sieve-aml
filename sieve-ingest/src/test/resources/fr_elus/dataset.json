@@ -1,0 +1,64 @@
+{
+ "resources": [
+  {
+   "title": "elus-conseillers-darrondissements-ca.csv",
+   "format": "csv",
+   "url": "https://static.data.gouv.fr/resources/repertoire-national-des-elus-1/20261120-103617/elus-conseiller-darrondissement-ca.csv"
+  },
+  {
+   "title": "elus-conseillers-municipaux-cm.csv",
+   "format": "csv",
+   "url": "https://static.data.gouv.fr/resources/repertoire-national-des-elus-1/20261120-105204/elus-conseiller-municipal-cm.csv"
+  },
+  {
+   "title": "elus-conseillers-communautaires-epci.csv",
+   "format": "csv",
+   "url": "https://static.data.gouv.fr/resources/repertoire-national-des-elus-1/20261120-104541/elus-conseiller-communautaire-epci.csv"
+  },
+  {
+   "title": "elus-conseillers-departementaux-cd.csv",
+   "format": "csv",
+   "url": "https://static.data.gouv.fr/resources/repertoire-national-des-elus-1/20261120-104558/elus-conseiller-departemental-cd.csv"
+  },
+  {
+   "title": "elus-conseillers-regionaux-cr.csv",
+   "format": "csv",
+   "url": "https://static.data.gouv.fr/resources/repertoire-national-des-elus-1/20261120-104618/elus-conseiller-regional-cr.csv"
+  },
+  {
+   "title": "elus-membres-assemblee-ma.csv",
+   "format": "csv",
+   "url": "https://static.data.gouv.fr/resources/repertoire-national-des-elus-1/20261120-104635/elus-membre-dune-assemblee-ma.csv"
+  },
+  {
+   "title": "elus-representants-Parlement-européen-rpe.csv",
+   "format": "csv",
+   "url": "https://static.data.gouv.fr/resources/repertoire-national-des-elus-1/20261120-104651/elus-representant-parlement-europeen-rpe.csv"
+  },
+  {
+   "title": "elus-senateurs-sen.csv",
+   "format": "csv",
+   "url": "https://static.data.gouv.fr/resources/repertoire-national-des-elus-1/20261120-104706/elus-senateur-sen.csv"
+  },
+  {
+   "title": "elus-deputes-dep.csv",
+   "format": "csv",
+   "url": "https://static.data.gouv.fr/resources/repertoire-national-des-elus-1/20261120-104722/elus-depute-dep.csv"
+  },
+  {
+   "title": "elus-maires-mai.csv",
+   "format": "csv",
+   "url": "https://static.data.gouv.fr/resources/repertoire-national-des-elus-1/20261120-104746/elus-maire-mai.csv"
+  },
+  {
+   "title": "elus-conseillers-des-francais-de-letranger-consfde.csv",
+   "format": "csv",
+   "url": "https://static.data.gouv.fr/resources/repertoire-national-des-elus-1/84949a7b-53e0-4d78-9a66-8446f5ab6ad4/20261216-162623/elus-conseillers-des-francais-de-letranger-cons.csv"
+  },
+  {
+   "title": "elus-assemblee-des-francais-de-letranger-afe.csv",
+   "format": "csv",
+   "url": "https://static.data.gouv.fr/resources/repertoire-national-des-elus-1/41cea915-fa63-46f2-825f-97fa354a26bc/20261216-162706/elus-assemblee-des-francais-de-letranger-afe.csv"
+  }
+ ]
+}
