@@ -11,6 +11,7 @@ reconstructed afterwards from the existing code, so its dates are approximate.
 ## [Unreleased]
 
 ### Added
+- Romania Senate Members (`RO_SENAT`, ids `ro-sen-` plus the parliamentarian id): senators read from the Senate's senators page, names family name first, with date of birth, constituency, parliamentary group and party (the page lists each senator under both; the two cards are joined). Topic: PEP, so the records stay off the public site.
 - Luxembourg Chamber of Deputies Members (`LU_CHAMBER`, ids `lu-mp-` plus the deputy number): the deputies read from the Chamber's deputies page, with political group or sensitivity, constituency and group presidents marked. Topic: PEP, so the records stay off the public site.
 - Estonia Riigikogu Members (`EE_RIIGIKOGU`, ids `ee-mp-` plus the person uuid): sitting members of the Riigikogu read from its open data API (`/api/plenary-members?lang=EN`), with date of birth, gender, plenary role, current faction and start date; contact fields are not read. Topic: PEP, so the records stay off the public site.
 - Bulgaria National Assembly Members (`BG_NATIONAL_ASSEMBLY`, ids `bg-mp-` plus the member id): members of the current National Assembly read from the Assembly's member list API in English (`/api/v1/coll-list-ns/en`), with the Bulgarian list's Cyrillic names as aliases, parliamentary group and position. Topic: PEP, so the records stay off the public site.

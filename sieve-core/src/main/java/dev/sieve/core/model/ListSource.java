@@ -425,7 +425,10 @@ public enum ListSource {
     EE_RIIGIKOGU("Estonia Riigikogu Members"),
 
     /** Members of Luxembourg's Chamber of Deputies (politically exposed persons). */
-    LU_CHAMBER("Luxembourg Chamber of Deputies Members");
+    LU_CHAMBER("Luxembourg Chamber of Deputies Members"),
+
+    /** Members of Romania's Senate (politically exposed persons). */
+    RO_SENAT("Romania Senate Members");
 
     private final String displayName;
 

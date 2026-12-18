@@ -789,6 +789,13 @@ public final class SourceCatalog {
                 "LU",
                 Format.HTML,
                 "https://www.chd.lu/en/deputies");
+        put(
+                map,
+                ListSource.RO_SENAT,
+                "Senatul României",
+                "RO",
+                Format.HTML,
+                "https://www.senat.ro/FisaSenatori.aspx");
         return Collections.unmodifiableMap(map);
     }
 
@@ -1011,6 +1018,7 @@ public final class SourceCatalog {
             case BG_NATIONAL_ASSEMBLY -> unclear();
             case EE_RIIGIKOGU -> unclear();
             case LU_CHAMBER -> unclear();
+            case RO_SENAT -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1532,6 +1540,10 @@ public final class SourceCatalog {
                     "Members of Luxembourg's Chamber of Deputies from the Chamber's deputies page, "
                             + "with political group and constituency; loaded as politically exposed persons, "
                             + "so not published on the public site.";
+            case RO_SENAT ->
+                    "Members of Romania's Senate from the Senate's senators page, with date of "
+                            + "birth, constituency, parliamentary group and party; loaded as politically "
+                            + "exposed persons, so not published on the public site.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "
