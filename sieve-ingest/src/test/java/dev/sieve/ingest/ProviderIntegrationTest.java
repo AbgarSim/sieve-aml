@@ -50,6 +50,7 @@ import dev.sieve.ingest.ofac.OfacNonSdnProvider;
 import dev.sieve.ingest.ofac.OfacSdnProvider;
 import dev.sieve.ingest.pl.PlGiifProvider;
 import dev.sieve.ingest.pl.PlMswiaProvider;
+import dev.sieve.ingest.pl.PlPoliceWantedProvider;
 import dev.sieve.ingest.qa.QaNctcProvider;
 import dev.sieve.ingest.sa.SaPcctProvider;
 import dev.sieve.ingest.th.ThAmloProvider;
@@ -895,5 +896,15 @@ class ProviderIntegrationTest {
         log.info("TR SPK Trading Bans: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(100);
         assertCommonInvariants(entities, ListSource.TR_SPK_TRADING_BANS);
+    }
+
+    @Test
+    void plPoliceWanted_shouldFetchAndParseEntities() throws Exception {
+        var provider = new PlPoliceWantedProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("PL Police Wanted: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(20000);
+        assertCommonInvariants(entities, ListSource.PL_POLICE_WANTED);
     }
 }
