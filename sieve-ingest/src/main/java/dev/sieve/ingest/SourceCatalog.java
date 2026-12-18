@@ -831,6 +831,13 @@ public final class SourceCatalog {
                 "KE",
                 Format.HTML,
                 "https://www.parliament.go.ke/the-senate/senators");
+        put(
+                map,
+                ListSource.BA_PARLIAMENT,
+                "Parliamentary Assembly of Bosnia and Herzegovina",
+                "BA",
+                Format.HTML,
+                "https://www.parlament.ba/representative/list?lang=en");
         return Collections.unmodifiableMap(map);
     }
 
@@ -1059,6 +1066,7 @@ public final class SourceCatalog {
             case KE_NATIONAL_ASSEMBLY -> unclear();
             case GB_SCOTTISH_PARLIAMENT -> unclear();
             case KE_SENATE -> unclear();
+            case BA_PARLIAMENT -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1605,6 +1613,11 @@ public final class SourceCatalog {
                     "Members of Kenya's Senate, from the Parliament's paged senator list, with "
                             + "county, party and whether elected or nominated; loaded as politically exposed "
                             + "persons, so not published on the public site.";
+            case BA_PARLIAMENT ->
+                    "Members of the House of Representatives of the Parliamentary Assembly of "
+                            + "Bosnia and Herzegovina, from the Assembly's paged representative list, with "
+                            + "caucus, party and electoral unit; loaded as politically exposed persons, so "
+                            + "not published on the public site.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "
