@@ -11,6 +11,7 @@ import dev.sieve.ingest.au.AuSanctionedSponsorsProvider;
 import dev.sieve.ingest.be.BeFodProvider;
 import dev.sieve.ingest.br.BrCeisProvider;
 import dev.sieve.ingest.br.BrCnepProvider;
+import dev.sieve.ingest.br.BrPepProvider;
 import dev.sieve.ingest.br.BrSlaveLabourProvider;
 import dev.sieve.ingest.br.BrTcuProvider;
 import dev.sieve.ingest.ca.CaListedTerroristsProvider;
@@ -950,5 +951,15 @@ class ProviderIntegrationTest {
         log.info("FR Elected Officials: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(30000);
         assertCommonInvariants(entities, ListSource.FR_ELECTED_OFFICIALS);
+    }
+
+    @Test
+    void brPep_shouldFetchAndParseEntities() throws Exception {
+        var provider = new BrPepProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("BR PEP: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(50000);
+        assertCommonInvariants(entities, ListSource.BR_PEP);
     }
 }
