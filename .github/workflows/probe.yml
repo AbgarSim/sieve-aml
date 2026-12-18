@@ -1,0 +1,46 @@
+name: probe
+on:
+  push:
+    branches: [claude/project-thread-6tuyny]
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Live
+        continue-on-error: true
+        run: >
+          mvn -B -q install -DskipTests -pl sieve-core -am &&
+          mvn -B test -pl sieve-ingest -Dgroups=integration -Dtest.excludedGroups=none
+          -Dtest='ProviderIntegrationTest#noStorting*'
+          -Dsurefire.failIfNoSpecifiedTests=false 2>&1 | grep -E "fetched|Tests run|FAIL|ERROR\]  |Expect|Storting|Exception" | head -30
+  curl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: pages
+        continue-on-error: true
+        run: |
+          get() { curl -sSL -m 90 -o "$1" -w "$1 %{http_code} %{size_download} %{content_type}\n" "$2" || echo "FAIL $2"; }
+          get fi.json 'https://avoindata.eduskunta.fi/api/v1/tables/MemberOfParliament/rows?perPage=100&page=0'
+          get dk.json 'https://oda.ft.dk/api/Akt%C3%B8r?$filter=typeid%20eq%205&$top=3&$orderby=opdateringsdato%20desc'
+          get cz.zip 'https://www.psp.cz/eknih/cdrom/opendata/poslanci.zip'
+          get se.json 'https://data.riksdagen.se/personlista/?utformat=json&rdlstatus=tjanstgorande'
+          get br.json 'https://dadosabertos.camara.leg.br/api/v2/deputados?itens=3'
+          get brd.json 'https://dadosabertos.camara.leg.br/api/v2/deputados/204554'
+          get ie.json 'https://api.oireachtas.ie/v1/members?chamber=dail&house_no=34&limit=3'
+          get il.json 'https://knesset.gov.il/Odata/ParliamentInfo.svc/KNS_PersonToPosition?$top=3&$format=json'
+          get es.html 'https://www.congreso.es/es/opendata/diputados'
+          get pt.html 'https://www.parlamento.pt/Cidadania/Paginas/DAComposicaoAR.aspx'
+          get at.json 'https://www.parlament.gv.at/recherchieren/open-data/daten-und-lizenz/'
+          for f in fi.json dk.json se.json br.json brd.json ie.json il.json; do echo "== $f"; head -c 2500 $f | tr '\n' ' '; echo; done
+          for f in es.html pt.html at.json; do echo "== $f"; grep -oiE 'href="[^"]*(json|xml|csv|zip)[^"]*"' $f | head -20; done
+          for f in cz.zip; do echo "== $f"; gzip -9c $f | base64 -w 200 | sed "s/^/B64$f:/"; done
