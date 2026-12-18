@@ -9,6 +9,7 @@ import dev.sieve.ingest.au.AuDfatProvider;
 import dev.sieve.ingest.au.AuListedTerroristsProvider;
 import dev.sieve.ingest.au.AuSanctionedSponsorsProvider;
 import dev.sieve.ingest.be.BeFodProvider;
+import dev.sieve.ingest.bechamber.BeChamberProvider;
 import dev.sieve.ingest.br.BrCeisProvider;
 import dev.sieve.ingest.br.BrCnepProvider;
 import dev.sieve.ingest.br.BrPepProvider;
@@ -1185,5 +1186,16 @@ class ProviderIntegrationTest {
         log.info("Taiwan Legislative Yuan Members: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(100);
         assertCommonInvariants(entities, ListSource.TW_LEGISLATIVE_YUAN);
+    }
+
+    @Test
+    void beChamber_shouldFetchAndParseEntities() throws Exception {
+        var provider = new BeChamberProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info(
+                "Belgian Chamber of Representatives Members: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(140);
+        assertCommonInvariants(entities, ListSource.BE_CHAMBER);
     }
 }

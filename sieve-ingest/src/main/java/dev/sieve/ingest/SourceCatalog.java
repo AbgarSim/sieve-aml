@@ -733,6 +733,13 @@ public final class SourceCatalog {
                 "TW",
                 Format.JSON,
                 "https://data.ly.gov.tw/");
+        put(
+                map,
+                ListSource.BE_CHAMBER,
+                "Kamer van volksvertegenwoordigers / Chambre des représentants",
+                "BE",
+                Format.HTML,
+                "https://www.dekamer.be/");
         return Collections.unmodifiableMap(map);
     }
 
@@ -947,6 +954,7 @@ public final class SourceCatalog {
             case BR_SENADO -> unclear();
             case IS_ALTHINGI -> unclear();
             case TW_LEGISLATIVE_YUAN -> unclear();
+            case BE_CHAMBER -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1433,6 +1441,10 @@ public final class SourceCatalog {
                     "Members of the current term of Taiwan's Legislative Yuan from the Legislative "
                             + "Yuan's open data platform, with English and Chinese name, sex and party; "
                             + "members who left during the term are kept with the leaving date; loaded as "
+                            + "politically exposed persons, so not published on the public site.";
+            case BE_CHAMBER ->
+                    "Members of the current legislature of Belgium's Chamber of Representatives "
+                            + "from the Chamber's member list page, with parliamentary group; loaded as "
                             + "politically exposed persons, so not published on the public site.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
