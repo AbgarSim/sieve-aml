@@ -111,6 +111,49 @@ Wikidata item or the name and office is enough). We answer within one month.
 A deployment can add its own removals on top of the shipped file with
 ``sieve.privacy.removals-file`` (``SIEVE_REMOVALS_FILE``), in the same format.
 
+Subject access reports
+----------------------
+
+A firm that runs a Sieve server holds screening records about its own customers: what was
+screened, the possible matches, the decisions its analysts took and the monitoring results. When
+a customer asks for their data (Article 15 GDPR and UK GDPR), both servers can draft the answer
+from those records. The endpoints need a database and sit behind the same bearer token as the
+audit trail.
+
+1. ``POST /api/v1/subject-access/items`` lists what is held. Give the day the request arrived
+   (``receivedOn``, the answer is due one month later) and the customer ``references`` the
+   requester is known by. ``names`` also finds screenings sent without a reference; check each
+   of those, as a name can belong to someone else.
+2. ``POST /api/v1/subject-access/report`` drafts the answer: the information Article 15(1) and
+   (2) lists (purposes, categories, recipients, retention, rights, complaints, source, automated
+   processing) and a copy of the data. ``withhold`` names the items held back under an exemption,
+   for example anything that would reveal a suspicion report; ``exclude`` names those that are
+   about someone else. Neither leaves a trace in the report. Add ``?format=markdown`` for the
+   letter alone.
+
+.. code-block:: json
+
+   {
+     "subjectName": "Jane Example",
+     "receivedOn": "2026-12-18",
+     "references": ["CUST-1042"],
+     "withhold": ["decision:5c1d0a3e-2b4f-4e6a-8c7d-9e0f1a2b3c4d"],
+     "controller": "Example Bank Ltd",
+     "contact": "dpo@example.com",
+     "supervisoryAuthority": "the Information Commissioner's Office"
+   }
+
+The response holds the ``report`` for the requester and an ``internal`` record for the firm:
+the items disclosed, withheld and excluded, the items disclosed that carried a check hint (such
+as a decision with an analyst's note), and the SHA-256 of the report. The same record goes into
+the audit trail as a ``SUBJECT_ACCESS`` record, which later subject access searches leave out.
+
+The report is always a draft. A person checks it, decides what the law lets the firm hold back
+(in the UK, the crime exemption in Schedule 2 to the Data Protection Act 2018; in the US, a
+suspicious activity report may never be disclosed), and sends it. Staff names are never part of
+the copy. ``recipients`` and ``retention`` replace the default wording with the firm's own; when
+``retention`` is empty, the wording follows ``sieve.audit.retention-days``.
+
 Access logging
 --------------
 

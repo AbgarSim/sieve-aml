@@ -572,6 +572,62 @@ public final class SourceCatalog {
                 "US",
                 Format.JSON,
                 "https://www.cia.gov/resources/world-leaders/");
+        put(
+                map,
+                ListSource.US_STATE_LEGISLATORS,
+                "Open States (Plural Policy)",
+                "US",
+                Format.CSV,
+                "https://open.pluralpolicy.com/data/");
+        put(
+                map,
+                ListSource.FR_ELECTED_OFFICIALS,
+                "French Ministry of the Interior",
+                "FR",
+                Format.CSV,
+                "https://www.data.gouv.fr/fr/datasets/repertoire-national-des-elus-1/");
+        put(
+                map,
+                ListSource.BR_PEP,
+                "Comptroller General of Brazil (CGU), Portal da Transparência",
+                "BR",
+                Format.CSV,
+                "https://portaldatransparencia.gov.br/download-de-dados/pep");
+        put(
+                map,
+                ListSource.US_CONGRESS,
+                "congress-legislators project (unitedstates)",
+                "US",
+                Format.JSON,
+                "https://github.com/unitedstates/congress-legislators");
+        put(
+                map,
+                ListSource.EU_PARLIAMENT,
+                "European Parliament",
+                "EU",
+                Format.JSON,
+                "https://data.europarl.europa.eu/en/developer-corner/opendata-api");
+        put(
+                map,
+                ListSource.US_UFLPA_ENTITY_LIST,
+                "US Department of Homeland Security (Forced Labor Enforcement Task Force)",
+                "US",
+                Format.HTML,
+                "https://www.dhs.gov/uflpa-entity-list");
+        put(
+                map,
+                ListSource.DE_BUNDESTAG,
+                "German Bundestag",
+                "DE",
+                Format.XML,
+                "https://www.bundestag.de/services/opendata");
+        put(
+                map,
+                ListSource.CA_HOUSE_OF_COMMONS,
+                "House of Commons of Canada",
+                "CA",
+                Format.XML,
+                "https://www.ourcommons.ca/Members/en/search");
         return Collections.unmodifiableMap(map);
     }
 
@@ -747,6 +803,26 @@ public final class SourceCatalog {
                             "https://www.parliament.uk/site-information/copyright-parliament/open-parliament-licence/",
                             "Contains Parliamentary information licensed under the Open Parliament Licence v3.0.");
             case CIA_WORLD_LEADERS -> usGovernment("U.S. Central Intelligence Agency");
+            case US_STATE_LEGISLATORS ->
+                    open(
+                            "CC0 1.0",
+                            "https://creativecommons.org/publicdomain/zero/1.0/",
+                            "Legislator data from Open States, dedicated to the public domain (CC0).");
+            case FR_ELECTED_OFFICIALS ->
+                    open(
+                            "Licence Ouverte 2.0",
+                            "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+                            "Répertoire national des élus, Ministère de l'Intérieur, Licence Ouverte 2.0.");
+            case BR_PEP -> unclear();
+            case US_CONGRESS ->
+                    open(
+                            "CC0 1.0",
+                            "https://creativecommons.org/publicdomain/zero/1.0/",
+                            "Congress member data from the congress-legislators project, dedicated to the public domain (CC0).");
+            case EU_PARLIAMENT -> unclear();
+            case US_UFLPA_ENTITY_LIST -> usGovernment("US Department of Homeland Security");
+            case DE_BUNDESTAG -> unclear();
+            case CA_HOUSE_OF_COMMONS -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1122,6 +1198,45 @@ public final class SourceCatalog {
                             + "cabinet members, central bank governors and ambassadors of foreign "
                             + "governments, one page per country; loaded as politically exposed persons, so "
                             + "not published on the public site.";
+            case US_STATE_LEGISLATORS ->
+                    "Current members of the legislatures of all 50 US states, the District of "
+                            + "Columbia and Puerto Rico, from the per-state files Open States publishes, with"
+                            + " party, chamber, district and, where known, date of birth; loaded as "
+                            + "politically exposed persons, so not published on the public site.";
+            case FR_ELECTED_OFFICIALS ->
+                    "France's national register of elected officials from data.gouv.fr: deputies, "
+                            + "senators, MEPs elected in France, regional and departmental councillors, "
+                            + "Corsica and overseas assembly members, and mayors, with date of birth and "
+                            + "mandate; loaded as politically exposed persons, so not published on the public"
+                            + " site.";
+            case BR_PEP ->
+                    "Brazil's monthly list of politically exposed persons from the federal "
+                            + "transparency portal: holders of relevant public functions and those who left "
+                            + "them less than five years ago, with function, body and dates; loaded as "
+                            + "politically exposed persons, so not published on the public site.";
+            case US_CONGRESS ->
+                    "Current members of the US Senate and House of Representatives from the public-"
+                            + "domain congress-legislators data set, with state, district, party, term, date "
+                            + "of birth and Bioguide id; loaded as politically exposed persons, so not "
+                            + "published on the public site.";
+            case EU_PARLIAMENT ->
+                    "Current Members of the European Parliament from the Parliament's open data "
+                            + "API, with country of representation and political group; loaded as politically"
+                            + " exposed persons, so not published on the public site.";
+            case US_UFLPA_ENTITY_LIST ->
+                    "Companies and other entities on the Uyghur Forced Labor Prevention Act Entity "
+                            + "List kept by the US Department of Homeland Security; goods they make are "
+                            + "presumed made with forced labor and barred from import into the United States.";
+            case DE_BUNDESTAG ->
+                    "Members of the German Bundestag from the Bundestag's master data file of all "
+                            + "members since 1949, kept when sitting now or within five years of leaving, "
+                            + "with date and place of birth, party and electoral term; loaded as politically "
+                            + "exposed persons, so not published on the public site.";
+            case CA_HOUSE_OF_COMMONS ->
+                    "Current Members of Parliament of Canada's House of Commons from the House's "
+                            + "member search export, with constituency, province or territory, caucus and "
+                            + "start of mandate; loaded as politically exposed persons, so not published on "
+                            + "the public site.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "

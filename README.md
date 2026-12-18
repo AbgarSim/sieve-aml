@@ -33,7 +33,7 @@
   <br><sub>The <a href="https://sieveaml.org/">Sanctions watch</a>, pictured every night from the live data.</sub>
 </p>
 
-Sieve fetches sanctions, export-control, debarment, wanted-person and politically exposed person (PEP) lists from 76 official sources, turns them into one entity model with relations and provenance, and screens names, crypto wallets, customers and payment messages against them. It runs as a CLI, two REST servers, an MCP server for AI assistants and a public site, **[sieveaml.org](https://sieveaml.org/)**, rebuilt from the lists every night. MIT licensed.
+Sieve fetches sanctions, export-control, debarment, wanted-person and politically exposed person (PEP) lists from 84 official sources, turns them into one entity model with relations and provenance, and screens names, crypto wallets, customers and payment messages against them. It runs as a CLI, two REST servers, an MCP server for AI assistants and a public site, **[sieveaml.org](https://sieveaml.org/)**, rebuilt from the lists every night. MIT licensed.
 
 ## Why Sieve
 
@@ -102,16 +102,16 @@ cd dashboard && npm install && npm run dev
 
 ## Data sources
 
-**76 list sources**: 34 national governments and registers, the United Nations, the European Union (7 lists, including Europol's most wanted and two ESMA registers), the World Bank, the Inter-American Development Bank, two open registries (Wikidata for PEPs, GLEIF for state-owned and sanction-linked companies) and the UK company register for companies that listed parties control. 75 are fetched every night; Ukraine's NSDC list waits on an API key. Each source's licence is checked before its records go into the [nightly downloads](https://sieveaml.org/#/downloads).
+**84 list sources**: 34 national governments and registers, the United Nations, the European Union (7 lists, including Europol's most wanted and two ESMA registers), the World Bank, the Inter-American Development Bank, two open registries (Wikidata for PEPs, GLEIF for state-owned and sanction-linked companies) and the UK company register for companies that listed parties control. 83 are fetched every night; Ukraine's NSDC list waits on an API key. Each source's licence is checked before its records go into the [nightly downloads](https://sieveaml.org/#/downloads).
 
 | Region | Lists | Includes |
 |--------|------:|----------|
 | International | 2 | UN Security Council consolidated list, Inter-American Development Bank sanctions with the World Bank, ADB, AfDB and EBRD debarments it enforces |
 | North America | 12 | OFAC SDN and Non-SDN, US Consolidated Screening List, BIS Entity and Military End-User lists, HHS-OIG and SAM.gov exclusions, State Department terrorist lists, FBI wanted, Canada |
-| Europe and global registries | 30 | EU consolidated, Official Journal, Sanctions Map and travel bans, ESMA sanctions and trading suspensions registers, UK, Switzerland, France, Belgium, Czech Republic, Poland, Latvia, Ukraine (GUR War and Sanctions), Monaco, Moldova, Netherlands, Lithuania, Europol most wanted, World Bank debarment, Wikidata PEPs, GLEIF |
+| Europe and global registries | 37 | EU consolidated, Official Journal, Sanctions Map and travel bans, ESMA sanctions and trading suspensions registers, UK, Switzerland, France, Belgium, Czech Republic, Poland, Latvia, Ukraine (GUR War and Sanctions), Monaco, Moldova, Netherlands, Lithuania, Europol most wanted, World Bank debarment, Wikidata PEPs, GLEIF |
 | Asia-Pacific | 13 | Australia, New Zealand, Japan, Taiwan, India, Indonesia, Thailand |
 | Middle East & Africa | 11 | Israel (including crypto seizures), Turkey, Qatar, South Africa, Saudi Arabia, Iraq, Kenya, Nigeria, Tunisia |
-| Latin America | 6 | Argentina terrorism registry, Brazil slave labour register, debarment register (CEIS), Clean Company Act register (CNEP) and TCU lists of firms unfit to bid and of people barred from office |
+| Latin America | 7 | Argentina terrorism registry, Brazil slave labour register, debarment register (CEIS), Clean Company Act register (CNEP) and TCU lists of firms unfit to bid and of people barred from office |
 
 <details>
 <summary><b>Every list, with its publisher, format and size</b></summary>
@@ -133,6 +133,7 @@ cd dashboard && npm install && npm run dev
 | US BIS MEU | U.S. Commerce Dept — Bureau of Industry and Security Military End-User List (from the CSL) | JSON | ~70 |
 | US HHS-OIG LEIE | U.S. Dept of Health and Human Services, Office of Inspector General — people and businesses excluded from Medicare, Medicaid and other federal health care programs, with date of birth, NPI, address and the exclusion authority | CSV | ~84,000 |
 | US SAM Exclusions | U.S. General Services Administration — SAM.gov exclusions: people, companies and vessels excluded from federal contracts and assistance, with excluding agency, exclusion type, UEI, CAGE code, address and dates | CSV | ~150,000 |
+| US UFLPA Entity List | US DHS — Uyghur Forced Labor Prevention Act Entity List: entities whose goods are presumed made with forced labor and barred from US import | HTML | ~190 |
 | Canada Consolidated | Global Affairs Canada (SEMA, FACFOA, Terrorists) | XML | ~2,700 |
 | CA Listed Terrorists | Public Safety Canada — entities listed as terrorist under section 83.05 of the Criminal Code, with aliases and the listing text | XML (Atom) | ~90 |
 | US State FTO | U.S. Department of State — Foreign Terrorist Organizations under INA section 219, with designation dates; "aka" names and acronyms become aliases, delisted groups are left out | HTML | ~100 |
@@ -153,6 +154,9 @@ cd dashboard && npm install && npm run dev
 | UK Proscribed Organisations | Home Office — organisations proscribed under Schedule 2 of the Terrorism Act 2000, from the current text on legislation.gov.uk; bracketed names become aliases | XML | ~90 |
 | UK Disqualified Directors | Companies House — register of people and companies disqualified from running a UK company (Company Directors Disqualification Act 1986), with date of birth and post town | HTML | ~10,000 |
 | UK Parliament Members | UK Parliament — current members of the House of Commons and House of Lords, from the Members API (politically exposed persons; not on the public site) | JSON | ~1,450 |
+| European Parliament Members | European Parliament — current MEPs from the open data API, with country and political group (politically exposed persons; not on the public site) | JSON | ~720 |
+| German Bundestag Members | German Bundestag — sitting members and those within five years of leaving, from the master data file of all members since 1949, with date and place of birth (politically exposed persons; not on the public site) | XML (ZIP) | ~1,000 |
+| Canada House of Commons Members | House of Commons of Canada — current MPs from the member search export, with riding and caucus (politically exposed persons; not on the public site) | XML | ~340 |
 | CH SECO | Switzerland — State Secretariat for Economic Affairs | XML | ~5,700 |
 | CH FINMA Warning List | Switzerland — FINMA warning list of companies and websites that may be operating without authorisation | JSON | ~2,400 |
 | FR Trésor | France — Direction Générale du Trésor | JSON | ~6,000 |
@@ -168,6 +172,10 @@ cd dashboard && npm install && npm run dev
 | IDB Sanctions | Inter-American Development Bank Group — sanctioned firms and individuals, plus the World Bank, ADB, AfDB and EBRD debarments it enforces; sanctions in force only | CSV | ~1,300 |
 | Wikidata PEPs | Wikidata — living holders of national offices (heads of state and government, ministers, central bank governors, military chiefs, members of parliament, judges, deputy ministers, ambassadors, attorneys general, party leaders) and the heads of first-level regions (state governors, regional premiers), current or within 5 years, plus their living relatives and close associates (spouses, partners, children, parents, siblings, relatives, business partners), each linked to their PEP; each PEP's listing reasons cite the directive category of the office and the state's own entry in the EU list of prominent public functions (OJ C/2023/724), which Sieve ships as a reference table | JSON (SPARQL) | ~81,000 PEPs, ~7,500 RCAs |
 | CIA World Leaders | U.S. CIA — chiefs of state and cabinet members of foreign governments, one page per country (politically exposed persons; not on the public site) | JSON | ~5,850 |
+| US State Legislators | Open States — current members of the 50 state legislatures, DC and Puerto Rico, one CSV file per state (politically exposed persons; not on the public site) | CSV | ~7,400 |
+| US Congress Members | congress-legislators project — current members of the US Senate and House of Representatives, with Bioguide id (politically exposed persons; not on the public site) | JSON | ~540 |
+| FR Elected Officials | French Ministry of the Interior — national register of elected officials: deputies, senators, MEPs, regional and departmental councillors, territorial assemblies, mayors (politically exposed persons; not on the public site) | CSV | ~40,000 |
+| BR PEP | Comptroller General of Brazil — monthly list of politically exposed persons from the Portal da Transparência, including those within five years of leaving office (politically exposed persons; not on the public site) | CSV (ZIP) | ~106,000 |
 | GLEIF State-Owned | Global Legal Entity Identifier Foundation — companies whose direct or ultimate accounting parent in the LEI register is a government entity (states, regions, cities, sovereign and public pension funds), with their government owners and the ownership links between them; LEI, registration number and BIC as identifiers | JSON (API) + CSV (relationship file) | ~1,300 |
 | GLEIF Sanction-Linked | Global Legal Entity Identifier Foundation — companies whose accounts a party on the OFAC SDN or EU consolidated list consolidates, directly or through other companies, found by following the LEI register's relationship records down from the LEIs those lists state (the OFAC and EU 50% rules); each carries a link to the listed owner's record and is left out when it is listed itself | JSON (API) + CSV (relationship file) | ~70 |
 | UK PSC Sanction-Linked | Companies House — UK companies that a party on the UK, OFAC SDN, EU or UN list controls (more than 50% of shares or votes, or the right to appoint the board), directly or through other UK companies, found by streaming the daily register of people with significant control; people are matched by name and month and year of birth (plus nationality for short names), companies by UK company number or by name and country; each carries a link to the listed owner's record, and dissolved or listed companies are left out | JSON (2.7 GB zip, streamed) + CSV | ~30 |
@@ -238,7 +246,7 @@ How data moves through Sieve:
 
 ```mermaid
 flowchart LR
-    SRC["76 publishers<br/>XML · JSON · CSV · XLSX · ODS · HTML · PDF · SPARQL"] -->|"providers fetch in parallel<br/>(virtual threads)"| ING["sieve-ingest<br/>parse · stable ids · relations<br/>country and name normalisation"]
+    SRC["84 publishers<br/>XML · JSON · CSV · XLSX · ODS · HTML · PDF · SPARQL"] -->|"providers fetch in parallel<br/>(virtual threads)"| ING["sieve-ingest<br/>parse · stable ids · relations<br/>country and name normalisation"]
     ING -->|"replace a list on refresh<br/>stamp first/last seen"| IDX[("Entity index<br/>in memory")]
     ING -->|Spring Boot server| PG[("PostgreSQL<br/>system of record<br/>removed-entity history")]
     PG -->|load at startup| IDX
@@ -502,7 +510,7 @@ docker compose up sieve-server
 
 | Area | State |
 |------|-------|
-| Data coverage | 76 list sources, 75 fetched nightly (Ukraine's NSDC list waits on an API key); roadmap Phase 1 complete |
+| Data coverage | 84 list sources, 83 fetched nightly (Ukraine's NSDC list waits on an API key); roadmap Phase 1 complete |
 | Matching | Exact, Jaro-Winkler, Double Metaphone and token engines on one transliterating name key; date of birth, country, identifiers, address and gender weighed into the score; wallet addresses matched exactly; cross-list entity resolution in the published snapshot |
 | Screening | Names, crypto wallets, customers with their owners and directors (onboarding), ISO 20022 and SWIFT MT103 payment messages, and a daily rescreen of a customer file |
 | Storage | In memory (Vert.x server, CLI); PostgreSQL system of record with first-seen and last-seen per value and a hash-chained screening audit trail (Spring Boot server) |
