@@ -65,6 +65,7 @@ import dev.sieve.ingest.tr.TrMasakProvider;
 import dev.sieve.ingest.tr.TrSpkTradingBansProvider;
 import dev.sieve.ingest.tw.TwShtcProvider;
 import dev.sieve.ingest.ua.UaGurProvider;
+import dev.sieve.ingest.uarada.UaVerkhovnaRadaProvider;
 import dev.sieve.ingest.uk.UkHmtProvider;
 import dev.sieve.ingest.uk.UkProscribedProvider;
 import dev.sieve.ingest.ukdq.UkDisqualifiedDirectorsProvider;
@@ -1016,5 +1017,15 @@ class ProviderIntegrationTest {
         log.info("Canada House of Commons Members: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(300);
         assertCommonInvariants(entities, ListSource.CA_HOUSE_OF_COMMONS);
+    }
+
+    @Test
+    void uaVerkhovnaRada_shouldFetchAndParseEntities() throws Exception {
+        var provider = new UaVerkhovnaRadaProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("Ukraine Verkhovna Rada Members: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(350);
+        assertCommonInvariants(entities, ListSource.UA_VERKHOVNA_RADA);
     }
 }
