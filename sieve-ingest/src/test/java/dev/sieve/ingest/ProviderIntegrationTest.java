@@ -26,6 +26,7 @@ import dev.sieve.ingest.eu.EuJournalProvider;
 import dev.sieve.ingest.eu.EuSanctionsMapProvider;
 import dev.sieve.ingest.eu.EuTravelBansProvider;
 import dev.sieve.ingest.europol.EuMostWantedProvider;
+import dev.sieve.ingest.fr.FrElectedOfficialsProvider;
 import dev.sieve.ingest.fr.FrTresorProvider;
 import dev.sieve.ingest.gleif.GleifSanctionLinkedProvider;
 import dev.sieve.ingest.gleif.GleifStateOwnedProvider;
@@ -939,5 +940,15 @@ class ProviderIntegrationTest {
         log.info("US State Legislators: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(5000);
         assertCommonInvariants(entities, ListSource.US_STATE_LEGISLATORS);
+    }
+
+    @Test
+    void frElectedOfficials_shouldFetchAndParseEntities() throws Exception {
+        var provider = new FrElectedOfficialsProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("FR Elected Officials: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(30000);
+        assertCommonInvariants(entities, ListSource.FR_ELECTED_OFFICIALS);
     }
 }

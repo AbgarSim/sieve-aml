@@ -579,6 +579,13 @@ public final class SourceCatalog {
                 "US",
                 Format.CSV,
                 "https://open.pluralpolicy.com/data/");
+        put(
+                map,
+                ListSource.FR_ELECTED_OFFICIALS,
+                "French Ministry of the Interior",
+                "FR",
+                Format.CSV,
+                "https://www.data.gouv.fr/fr/datasets/repertoire-national-des-elus-1/");
         return Collections.unmodifiableMap(map);
     }
 
@@ -759,6 +766,11 @@ public final class SourceCatalog {
                             "CC0 1.0",
                             "https://creativecommons.org/publicdomain/zero/1.0/",
                             "Legislator data from Open States, dedicated to the public domain (CC0).");
+            case FR_ELECTED_OFFICIALS ->
+                    open(
+                            "Licence Ouverte 2.0",
+                            "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+                            "Répertoire national des élus, Ministère de l'Intérieur, Licence Ouverte 2.0.");
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1139,6 +1151,12 @@ public final class SourceCatalog {
                             + "Columbia and Puerto Rico, from the per-state files Open States publishes, with"
                             + " party, chamber, district and, where known, date of birth; loaded as "
                             + "politically exposed persons, so not published on the public site.";
+            case FR_ELECTED_OFFICIALS ->
+                    "France's national register of elected officials from data.gouv.fr: deputies, "
+                            + "senators, MEPs elected in France, regional and departmental councillors, "
+                            + "Corsica and overseas assembly members, and mayors, with date of birth and "
+                            + "mandate; loaded as politically exposed persons, so not published on the public"
+                            + " site.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "

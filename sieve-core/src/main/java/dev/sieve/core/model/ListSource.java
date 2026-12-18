@@ -316,7 +316,14 @@ public enum ListSource {
     /**
      * Current members of the US state legislatures, from Open States (politically exposed persons).
      */
-    US_STATE_LEGISLATORS("US State Legislators");
+    US_STATE_LEGISLATORS("US State Legislators"),
+
+    /**
+     * France's national register of elected officials: deputies, senators, MEPs, regional and
+     * departmental councillors, territorial assembly members and mayors (politically exposed
+     * persons).
+     */
+    FR_ELECTED_OFFICIALS("FR Elected Officials");
 
     private final String displayName;
 

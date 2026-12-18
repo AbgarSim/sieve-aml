@@ -23,6 +23,7 @@ import dev.sieve.ingest.eu.EuJournalProvider;
 import dev.sieve.ingest.eu.EuSanctionsMapProvider;
 import dev.sieve.ingest.eu.EuTravelBansProvider;
 import dev.sieve.ingest.europol.EuMostWantedProvider;
+import dev.sieve.ingest.fr.FrElectedOfficialsProvider;
 import dev.sieve.ingest.fr.FrTresorProvider;
 import dev.sieve.ingest.gleif.GleifSanctionLinkedProvider;
 import dev.sieve.ingest.gleif.GleifStateOwnedProvider;
@@ -175,7 +176,8 @@ public final class ProviderRegistry {
                 new PlPoliceWantedProvider(),
                 new UkParliamentProvider(),
                 new CiaWorldLeadersProvider(),
-                new UsStateLegislatorsProvider());
+                new UsStateLegislatorsProvider(),
+                new FrElectedOfficialsProvider());
     }
 
     /** Environment variable holding the UA NSDC API key. */
