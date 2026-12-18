@@ -12,10 +12,7 @@ import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/**
- * Tests {@link ItSenatoProvider} on a hand-written SPARQL JSON answer in the endpoint's format; the
- * senator numbers in the fixture are placeholders, not the people's real Senate ids.
- */
+/** Tests {@link ItSenatoProvider} on rows taken from a live answer of the Senate's endpoint. */
 class ItSenatoProviderTest {
 
     private static List<SanctionedEntity> sample() throws Exception {
@@ -31,7 +28,7 @@ class ItSenatoProviderTest {
 
         assertThat(entities)
                 .extracting(SanctionedEntity::id)
-                .containsExactly("it-sen-3923", "it-sen-25208", "it-sen-1445");
+                .containsExactly("it-sen-1275", "it-sen-28543", "it-sen-32435");
         assertThat(entities).allSatisfy(e -> assertThat(e.topics()).containsExactly(RiskTopic.PEP));
     }
 
@@ -43,26 +40,30 @@ class ItSenatoProviderTest {
         assertThat(s.primaryName().givenName()).isEqualTo("Ignazio");
         assertThat(s.primaryName().familyName()).isEqualTo("La Russa");
         assertThat(s.datesOfBirth()).containsExactly(LocalDate.of(1947, 7, 18));
-        assertThat(s.placesOfBirth()).containsExactly("Paternò (Catania)");
+        assertThat(s.placesOfBirth()).containsExactly("Paterno' (Catania)");
         assertThat(s.nationalities()).containsExactly("IT");
-        assertThat(s.remarks())
-                .isEqualTo("Senator (Italy); group: Fratelli d'Italia; since 2022-10-13");
+        assertThat(s.remarks()).isEqualTo("Senator (Italy); since 2022-10-13");
     }
 
     @Test
-    void readsLifeSenatorsAndCompactDates() throws Exception {
-        SanctionedEntity s = sample().get(1);
+    void readsLifeSenators() throws Exception {
+        SanctionedEntity s = sample().get(2);
 
-        assertThat(s.remarks()).isEqualTo("Senator for life (Italy); since 2018-01-19");
+        assertThat(s.primaryName().fullName()).isEqualTo("Liliana Segre");
+        assertThat(s.remarks()).isEqualTo("Senator for life (Italy); since 2022-10-13");
         assertThat(s.datesOfBirth()).containsExactly(LocalDate.of(1930, 9, 10));
         assertThat(s.placesOfBirth()).containsExactly("Milano");
     }
 
     @Test
-    void toleratesMissingBirthData() throws Exception {
-        SanctionedEntity s = sample().get(2);
+    void readsCompactDates() throws Exception {
+        String json =
+                "{\"results\":{\"bindings\":[{\"senatore\":{\"value\":\"http://dati.senato.it/senatore/1\"},"
+                        + "\"nome\":{\"value\":\"A\"},\"cognome\":{\"value\":\"B\"},"
+                        + "\"dataNascita\":{\"value\":\"19300910\"}}]}}";
+        SanctionedEntity s = ItSenatoProvider.parse(new ObjectMapper().readTree(json)).get(0);
 
-        assertThat(s.datesOfBirth()).isEmpty();
+        assertThat(s.datesOfBirth()).containsExactly(LocalDate.of(1930, 9, 10));
         assertThat(s.placesOfBirth()).isEmpty();
     }
 
@@ -78,6 +79,9 @@ class ItSenatoProviderTest {
 
     @Test
     void queryTargetsTheCurrentLegislature() {
-        assertThat(ItSenatoProvider.QUERY).contains("osr:Senatore").contains("\"19\"");
+        assertThat(ItSenatoProvider.QUERY)
+                .contains("osr:Senatore")
+                .contains("\"19\"")
+                .contains("?mandato osr:tipoMandato ?tipoMandato .");
     }
 }
