@@ -1,0 +1,186 @@
+{
+ "head": {
+  "link": [],
+  "vars": [
+   "senatore",
+   "nome",
+   "cognome",
+   "dataNascita",
+   "cittaNascita",
+   "provinciaNascita",
+   "tipoMandato",
+   "inizioMandato",
+   "gruppo"
+  ]
+ },
+ "results": {
+  "distinct": false,
+  "ordered": true,
+  "bindings": [
+   {
+    "senatore": {
+     "type": "uri",
+     "value": "http://dati.senato.it/senatore/1275"
+    },
+    "nome": {
+     "type": "typed-literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Ignazio"
+    },
+    "cognome": {
+     "type": "typed-literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "La Russa"
+    },
+    "dataNascita": {
+     "type": "typed-literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "1947-07-18"
+    },
+    "cittaNascita": {
+     "type": "typed-literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Paterno'"
+    },
+    "provinciaNascita": {
+     "type": "typed-literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Catania"
+    },
+    "tipoMandato": {
+     "type": "typed-literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "elettivo"
+    },
+    "inizioMandato": {
+     "type": "typed-literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2022-10-13"
+    }
+   },
+   {
+    "senatore": {
+     "type": "uri",
+     "value": "http://dati.senato.it/senatore/1275"
+    },
+    "nome": {
+     "type": "typed-literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Ignazio"
+    },
+    "cognome": {
+     "type": "typed-literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "La Russa"
+    },
+    "dataNascita": {
+     "type": "typed-literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "1947-07-18"
+    },
+    "cittaNascita": {
+     "type": "typed-literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Paterno'"
+    },
+    "provinciaNascita": {
+     "type": "typed-literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Catania"
+    },
+    "tipoMandato": {
+     "type": "typed-literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "elettivo"
+    },
+    "inizioMandato": {
+     "type": "typed-literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2022-10-13"
+    }
+   },
+   {
+    "senatore": {
+     "type": "uri",
+     "value": "http://dati.senato.it/senatore/28543"
+    },
+    "nome": {
+     "type": "typed-literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Mario"
+    },
+    "cognome": {
+     "type": "typed-literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Monti"
+    },
+    "dataNascita": {
+     "type": "typed-literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "1943-03-19"
+    },
+    "cittaNascita": {
+     "type": "typed-literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Varese"
+    },
+    "provinciaNascita": {
+     "type": "typed-literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Varese"
+    },
+    "tipoMandato": {
+     "type": "typed-literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "a vita, di nomina del Presidente della Repubblica"
+    },
+    "inizioMandato": {
+     "type": "typed-literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2022-10-13"
+    }
+   },
+   {
+    "senatore": {
+     "type": "uri",
+     "value": "http://dati.senato.it/senatore/32435"
+    },
+    "nome": {
+     "type": "typed-literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Liliana"
+    },
+    "cognome": {
+     "type": "typed-literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Segre"
+    },
+    "dataNascita": {
+     "type": "typed-literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "1930-09-10"
+    },
+    "cittaNascita": {
+     "type": "typed-literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Milano"
+    },
+    "provinciaNascita": {
+     "type": "typed-literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "Milano"
+    },
+    "tipoMandato": {
+     "type": "typed-literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "a vita, di nomina del Presidente della Repubblica"
+    },
+    "inizioMandato": {
+     "type": "typed-literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2022-10-13"
+    }
+   }
+  ]
+ }
+}
