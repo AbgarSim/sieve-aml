@@ -824,6 +824,13 @@ public final class SourceCatalog {
                 "GB",
                 Format.JSON,
                 "https://data.parliament.scot/api/");
+        put(
+                map,
+                ListSource.KE_SENATE,
+                "Parliament of Kenya",
+                "KE",
+                Format.HTML,
+                "https://www.parliament.go.ke/the-senate/senators");
         return Collections.unmodifiableMap(map);
     }
 
@@ -1051,6 +1058,7 @@ public final class SourceCatalog {
             case RS_NATIONAL_ASSEMBLY -> unclear();
             case KE_NATIONAL_ASSEMBLY -> unclear();
             case GB_SCOTTISH_PARLIAMENT -> unclear();
+            case KE_SENATE -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1593,6 +1601,10 @@ public final class SourceCatalog {
                             + "data API, with current party, constituency for constituency members and date "
                             + "of birth where the API does not mark it protected; loaded as politically "
                             + "exposed persons, so not published on the public site.";
+            case KE_SENATE ->
+                    "Members of Kenya's Senate, from the Parliament's paged senator list, with "
+                            + "county, party and whether elected or nominated; loaded as politically exposed "
+                            + "persons, so not published on the public site.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "
