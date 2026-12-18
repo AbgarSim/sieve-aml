@@ -2,7 +2,7 @@ Benchmarks
 ==========
 
 This page records measured runs, newest first. The first section is the scale benchmark and
-the CI quality gate; the next four are runs against every list Sieve fetches, with a labelled matching evaluation; the later
+the CI quality gate; the next five are runs against every list Sieve fetches, with a labelled matching evaluation; the later
 sections are the earlier OFAC SDN-only results, kept for comparison.
 
 .. contents:: On this page
@@ -19,8 +19,9 @@ goes over; the hand-run Benchmark workflow runs it as its ``scale`` job. The nam
 (bundled given names with bundled or syllable-built surnames, a third of records with an alias),
 because the real lists hold about half a million names. Half the queries are spelling variants of
 indexed names and half are names never indexed. Measured on 4 CPUs with a 12 GB heap by
-`run 50302922653 <https://github.com/AbgarSim/sieve-aml/actions/runs/50302922653>`_
-(the first run, on 13 December, gave p99 170.1, 460.6 and 870.4 ms):
+`run 50399173013 <https://github.com/AbgarSim/sieve-aml/actions/runs/50399173013>`_
+(the first run, on 13 December, gave p99 170.1, 460.6 and 870.4 ms; the morning run of
+18 December 180.3, 448.5 and 830.7 ms):
 
 .. list-table::
    :header-rows: 1
@@ -37,38 +38,38 @@ indexed names and half are names never indexed. Measured on 4 CPUs with a 12 GB 
      - Budget
    * - 500,000
      - 333,333
-     - 5.0 s
-     - 405 MB
-     - 70.2 ms
-     - 62.8 ms
-     - 121.2 ms
-     - 180.3 ms
-     - 218.9 ms
+     - 3.7 s
+     - 404 MB
+     - 54.0 ms
+     - 48.2 ms
+     - 95.8 ms
+     - 136.4 ms
+     - 160.2 ms
      - within
    * - 1,000,000
      - 666,667
-     - 7.5 s
-     - 786 MB
-     - 204.8 ms
-     - 185.4 ms
-     - 356.9 ms
-     - 448.5 ms
-     - 680.6 ms
+     - 6.1 s
+     - 785 MB
+     - 165.0 ms
+     - 149.0 ms
+     - 293.2 ms
+     - 384.3 ms
+     - 512.7 ms
      - within
    * - 2,000,000
      - 1,333,333
-     - 14.1 s
-     - 1,578 MB
-     - 345.2 ms
-     - 309.8 ms
-     - 622.6 ms
-     - 830.7 ms
-     - 1242.1 ms
+     - 11.7 s
+     - 1,575 MB
+     - 284.8 ms
+     - 257.8 ms
+     - 501.5 ms
+     - 671.1 ms
+     - 1044.8 ms
      - within
 
 Latency grows about in step with the number of names, so two million names is close to the budget
 on this machine; the next step for larger indexes is narrower blocking, not more hardware. The
-real lists (770,032 names on 18 December) sit inside it.
+real lists (936,472 names on 18 December) sit inside it.
 
 **Quality gate (roadmap 2.9).** Every build runs ``MatchingQualityGateTest`` in sieve-benchmark: 80
 labelled match pairs and 38 labelled non-match pairs of real listed names
@@ -98,8 +99,114 @@ them at 0.80, as the real-list evaluation above found too; the gate's job is to 
 making that worse, and a change that improves a number raises the baseline in the same pull
 request.
 
-All lists, 18 December 2026
----------------------------
+All lists, 18 December 2026, evening
+------------------------------------
+
+Re-run the same evening after 41 more sources were merged that afternoon: 38
+parliaments and legislatures, France's register of elected officials (40,169
+records), Brazil's PEP list (106,443) and the US UFLPA Entity List. By the
+``Benchmark`` workflow with ``sieve-benchmark real`` (seed 20261005):
+
+- **Run:** main at ``e34952c``, `run 50399173013
+  <https://github.com/AbgarSim/sieve-aml/actions/runs/50399173013>`_
+- **Machine:** GitHub-hosted ``ubuntu-latest`` runner, 4 vCPUs, 15 GiB RAM;
+  Java 21.0.13, 10 GB maximum heap
+- **Data:** 103 lists fetched live, 734,666 records in 331 s; 731,136 records
+  and 936,472 names indexed. The same 13 lists as in the morning run failed
+  (the EU's download site was still down), and Ukraine's NSDC list was left
+  out
+
+Unlisted customers (2,000 generated names) raising at least one alert:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 40 10 10 10 10 10
+
+   * - Facts given
+     - 0.80
+     - 0.85
+     - 0.90
+     - 0.95
+   * - Name only
+     - 99.4%
+     - 97.5%
+     - 77.1%
+     - 27.8%
+   * - Name and date of birth
+     - 99.1%
+     - 96.1%
+     - 71.3%
+     - 24.2%
+   * - Name, date of birth and country
+     - 95.0%
+     - 84.8%
+     - 47.0%
+     - 8.7%
+   * - Name, screened as a person
+     - 88.6%
+     - 81.3%
+     - 61.6%
+     - 22.1%
+   * - As a person, date of birth and country
+     - 77.0%
+     - 63.6%
+     - 32.1%
+     - 5.3%
+
+Hits per alerted name, name only: 712.8 at 0.80, 37.5 at 0.90, 12.1 at 0.95.
+11.5% of the unlisted names are identical to a listed name after normalisation.
+
+Recall, name only:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 40 10 10 10 10 10
+
+   * - Query set
+     - 0.80
+     - 0.85
+     - 0.90
+     - 0.95
+   * - Same entity on another list (2,000 pairs)
+     - 80.4%
+     - 80.2%
+     - 79.0%
+     - 77.6%
+   * - … spelled differently (699 pairs)
+     - 44.1%
+     - 43.5%
+     - 40.2%
+     - 36.1%
+   * - Spelling variants (2,000)
+     - 98.2%
+     - 98.2%
+     - 97.9%
+     - 95.0%
+   * - Listed people with a date of birth (815), name only
+     - 99.9%
+     - 99.9%
+     - 99.1%
+     - 96.2%
+   * - … with own date of birth and nationality
+     - 100.0%
+     - 100.0%
+     - 99.9%
+     - 98.9%
+
+What it shows: 29% more records than the morning run move every false-alert
+figure up by one to two points (name only at 0.90 from 75.1% to 77.1%, as a
+person with date of birth and country from 31.1% to 32.1%) and leave recall
+where it was. Speed did not suffer: the index took 10.2 s to build and 2,974
+MB of heap (2,620 MB in the morning); one thread mean 69 ms, p50 56 ms, p95
+167 ms, p99 244 ms; in process 15 screenings/s on one thread and 35 at 4
+threads. Same-entity recall stays low until the EU lists load again.
+Over HTTP (Vert.x server, its own fetch of every list: 742,367 records loaded in
+414 s, 10,550 MB resident with a 10 GB heap limit, so a 10 GB heap is now the
+least it needs): 6 requests/s from one client (p50 135 ms), 15 from 4 clients
+(p50 209 ms, p99 962 ms) and 25 from 16 or more, with no errors.
+
+All lists, 18 December 2026, morning
+------------------------------------
 
 A re-run on the lists as they stood on 18 December, with the lists added since
 30 November (among them US SAM.gov exclusions, Poland's police
@@ -115,9 +222,9 @@ workflow with ``sieve-benchmark real`` (seed 20261005):
   15 GiB RAM; Java 21.0.13, 10 GB maximum heap
 - **Data:** 62 lists fetched live, 571,036 records in 757 s (Poland's police
   wanted list alone takes 12.6 minutes); 567,506 records and 770,032 names
-  indexed. 13 lists failed to download that day: the three EU lists (their XML
-  stopped parsing on 16 December, so GLEIF's sanction-linked list, which reads
-  the EU list, failed too), France's and Belgium's lists and South Africa's
+  indexed. 13 lists failed to download that day: the three EU lists (the EU's
+  download site answered with a maintenance page, so GLEIF's sanction-linked
+  list, which reads the EU list, failed too), France's and Belgium's lists and South Africa's
   (connection timed out), the US State Department's two terrorist lists and
   Japan's METI list (HTTP 403), Turkey's, Israel's and India's NSE lists, and
   Ukraine's list was left out because it needs an API key. Results with the EU
