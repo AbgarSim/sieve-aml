@@ -684,6 +684,13 @@ public final class SourceCatalog {
                 "DK",
                 Format.JSON,
                 "https://www.ft.dk/da/dokumenter/aabne_data");
+        put(
+                map,
+                ListSource.SE_RIKSDAG,
+                "Sveriges riksdag",
+                "SE",
+                Format.JSON,
+                "https://data.riksdagen.se/");
         return Collections.unmodifiableMap(map);
     }
 
@@ -891,6 +898,7 @@ public final class SourceCatalog {
             case NL_TWEEDE_KAMER -> unclear();
             case BR_CAMARA -> unclear();
             case DK_FOLKETING -> unclear();
+            case SE_RIKSDAG -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1344,6 +1352,11 @@ public final class SourceCatalog {
                     "Sitting members of the Folketing of Denmark and ministers from the Folketing's"
                             + " open data service (ODA), with date of birth, gender and party; loaded as "
                             + "politically exposed persons, so not published on the public site.";
+            case SE_RIKSDAG ->
+                    "Serving members of the Swedish Riksdag, substitutes serving today included, "
+                            + "from the Riksdag's open data person list, with year of birth, gender, party "
+                            + "and constituency; loaded as politically exposed persons, so not published on "
+                            + "the public site.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "

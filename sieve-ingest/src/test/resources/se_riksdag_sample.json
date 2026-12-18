@@ -1,0 +1,44 @@
+{
+ "personlista": {
+  "@systemdatum": "2026-12-18 17:14:15",
+  "@hits": "349",
+  "person": [
+   {
+    "intressent_id": "0723133822026",
+    "fodd_ar": "1994",
+    "kon": "man",
+    "efternamn": "Nordblom",
+    "tilltalsnamn": "Carl",
+    "sorteringsnamn": "Nordblom,Carl",
+    "iort": "",
+    "parti": "M",
+    "valkrets": "Stockholms kommun",
+    "status": "Tjänstgörande riksdagsledamot"
+   },
+   {
+    "intressent_id": "0836001490919",
+    "fodd_ar": "1965",
+    "kon": "kvinna",
+    "efternamn": "Heie",
+    "tilltalsnamn": "Ulrika",
+    "sorteringsnamn": "Heie,Ulrika",
+    "iort": "",
+    "parti": "C",
+    "valkrets": "Västra Götalands läns östra",
+    "status": "Tjänstgörande riksdagsledamot"
+   },
+   {
+    "intressent_id": "0386985788291",
+    "fodd_ar": "2001",
+    "kon": "man",
+    "efternamn": "Mehmeti",
+    "tilltalsnamn": "Edmir",
+    "sorteringsnamn": "Mehmeti,Edmir",
+    "iort": "",
+    "parti": "M",
+    "valkrets": "Skåne läns södra",
+    "status": "Tjänstgörande ersättare"
+   }
+  ]
+ }
+}

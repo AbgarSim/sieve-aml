@@ -64,6 +64,7 @@ import dev.sieve.ingest.pl.PlPoliceWantedProvider;
 import dev.sieve.ingest.plsejm.PlSejmProvider;
 import dev.sieve.ingest.qa.QaNctcProvider;
 import dev.sieve.ingest.sa.SaPcctProvider;
+import dev.sieve.ingest.seriksdag.SeRiksdagProvider;
 import dev.sieve.ingest.th.ThAmloProvider;
 import dev.sieve.ingest.tn.TnCnlctProvider;
 import dev.sieve.ingest.tr.TrMasakProvider;
@@ -205,7 +206,8 @@ public final class ProviderRegistry {
                 new ChParliamentProvider(),
                 new NlTweedeKamerProvider(),
                 new BrCamaraProvider(),
-                new DkFolketingProvider());
+                new DkFolketingProvider(),
+                new SeRiksdagProvider());
     }
 
     /** Environment variable holding the UA NSDC API key. */
