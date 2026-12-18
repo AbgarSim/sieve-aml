@@ -551,6 +551,13 @@ public final class SourceCatalog {
                 "TR",
                 Format.JSON,
                 "https://idariyaptirimlar.spk.gov.tr/IslemYasaklari");
+        put(
+                map,
+                ListSource.PL_POLICE_WANTED,
+                "Polish Police (Komenda Główna Policji)",
+                "PL",
+                Format.HTML,
+                "https://poszukiwani.policja.gov.pl/");
         return Collections.unmodifiableMap(map);
     }
 
@@ -719,6 +726,7 @@ public final class SourceCatalog {
             case IN_NSE_DEBARRED -> unclear();
             case CH_FINMA_WARNING -> unclear();
             case TR_SPK_TRADING_BANS -> unclear();
+            case PL_POLICE_WANTED -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1080,6 +1088,10 @@ public final class SourceCatalog {
                             + "trading on Borsa Istanbul and other organised markets after market-abuse "
                             + "investigations, with the share, board decision number and date and the length "
                             + "of each ban; only bans in force are loaded.";
+            case PL_POLICE_WANTED ->
+                    "Persons wanted by the Polish Police whose wanted notices a prosecutor or court"
+                            + " allowed to be published on the police portal, read from the portal's list "
+                            + "pages; names and nicknames only.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "

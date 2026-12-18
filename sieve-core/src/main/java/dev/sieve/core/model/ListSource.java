@@ -295,7 +295,12 @@ public enum ListSource {
      * Trading bans of Turkey's Capital Markets Board (SPK) on people and companies after
      * market-abuse investigations.
      */
-    TR_SPK_TRADING_BANS("TR SPK Trading Bans");
+    TR_SPK_TRADING_BANS("TR SPK Trading Bans"),
+
+    /**
+     * Persons wanted by the Polish Police whose wanted notices are published on the police portal.
+     */
+    PL_POLICE_WANTED("PL Police Wanted");
 
     private final String displayName;
 
