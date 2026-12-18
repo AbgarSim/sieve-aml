@@ -71,3 +71,6 @@ sieve-benchmark/results/
 
 # Dashboard snapshot output (sieve snapshot)
 /snapshot/
+
+# Claude Code personal settings
+.claude/settings.local.json
