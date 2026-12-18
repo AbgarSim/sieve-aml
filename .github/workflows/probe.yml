@@ -1,0 +1,23 @@
+name: probe
+on:
+  push:
+    branches: [claude/project-thread-6tuyny]
+permissions:
+  contents: read
+jobs:
+  curl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: pages
+        continue-on-error: true
+        run: |
+          get() { curl -sSL -m 60 -A 'Mozilla/5.0 (X11; Linux x86_64)' -o "$1" -w "$1 %{http_code} %{size_download} %{content_type}\n" "$2" || echo "FAIL $2"; }
+          get in.html 'https://www.nseindia.com/regulations/member-sebi-debarred-entities'
+          get au.html 'https://www.abf.gov.au/about-us/what-we-do/sponsor-sanctions/register-of-sanctioned-sponsors'
+          get tr.html 'https://idariyaptirimlar.spk.gov.tr/IslemYasaklari'
+          get ch.html 'https://www.finma.ch/en/finma-public/warnungen/warning-list/'
+          get mysc.html 'https://www.sc.com.my/investor-alert-list'
+          get mybnm.html 'https://www.bnm.gov.my/financial-consumer-alert-list'
+          get ph.html 'https://www.sec.gov.ph/advisories/'
+          for f in in.html au.html tr.html ch.html mysc.html mybnm.html ph.html; do echo "== $f"; gzip -9c $f | base64 -w 200 | sed "s/^/B64$f:/"; done
