@@ -1,0 +1,26 @@
+name: probe
+on:
+  push:
+    branches: [claude/parliaments-1797613877]
+permissions:
+  contents: read
+jobs:
+  curl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - shell: bash {0}
+        run: |
+          g() { curl -sS -L --max-time 60 -A 'sieve-aml/1.0' -o "b.$1" -w "RES $1 %{http_code} %{size_download} %{content_type}\n" "$2"; gzip -9c "b.$1" | base64 -w0 | sed "s/^/FULL $1 /"; echo; }
+          g hren 'https://www.sabor.hr/en/mps'
+          g hr2 'https://www.sabor.hr/hr/zastupnici?page=1'
+          g jpse 'https://www.sangiin.go.jp/japanese/joho1/kousei/eng/members/index.htm'
+          g jpre 'https://www.shugiin.go.jp/internet/itdb_english.nsf/html/statics/member/mem_a.htm'
+          g arsen 'https://www.senado.gob.ar/micrositios/DatosAbiertos/ExportarListadoSenadores/json'
+          g bg 'https://www.parliament.bg/api/v1/coll-list-ns/bg'
+          g lu 'https://www.chd.lu/fr/deputes'
+          g casen 'https://sencanada.ca/en/senators/'
+          g kr 'https://open.assembly.go.kr/portal/openapi/nwvrqwxyaytdsfvhu?KEY=sample&Type=json&pIndex=1&pSize=5'
+          g mt 'https://parlament.mt/en/14th-leg/political-groups/'
+          g am 'http://www.parliament.am/deputies.php?lang=eng'
+          g ro 'https://www.senat.ro/FisaSenatori.aspx'
