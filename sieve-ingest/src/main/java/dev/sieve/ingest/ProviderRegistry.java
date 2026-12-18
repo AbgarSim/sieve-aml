@@ -2,6 +2,7 @@ package dev.sieve.ingest;
 
 import dev.sieve.core.model.ListSource;
 import dev.sieve.ingest.ar.ArRepetProvider;
+import dev.sieve.ingest.arsenado.ArSenadoProvider;
 import dev.sieve.ingest.au.AuDfatProvider;
 import dev.sieve.ingest.au.AuListedTerroristsProvider;
 import dev.sieve.ingest.au.AuSanctionedSponsorsProvider;
@@ -221,7 +222,8 @@ public final class ProviderRegistry {
                 new BrSenadoProvider(),
                 new IsAlthingiProvider(),
                 new TwLegislativeYuanProvider(),
-                new BeChamberProvider());
+                new BeChamberProvider(),
+                new ArSenadoProvider());
     }
 
     /** Environment variable holding the UA NSDC API key. */

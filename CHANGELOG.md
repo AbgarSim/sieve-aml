@@ -11,6 +11,7 @@ reconstructed afterwards from the existing code, so its dates are approximate.
 ## [Unreleased]
 
 ### Added
+- Argentina National Senate Members (`AR_SENADO`, ids `ar-sen-` plus the senator id): the senators in office read from the Senate open data export (`ExportarListadoSenadores/json`), with province, bloc, party or alliance and term dates; contact fields are not read. Topic: PEP, so the records stay off the public site.
 - Belgian Chamber of Representatives Members (`BE_CHAMBER`, ids `be-mp-` plus the Chamber's member key): the 150 members of legislature 56 read from the Chamber's member list page, names family name first as published, with parliamentary group. Topic: PEP, so the records stay off the public site.
 - Taiwan Legislative Yuan Members (`TW_LEGISLATIVE_YUAN`, ids `tw-ly-` plus the portrait file number): members of the latest term read from dataset 16 of the Legislative Yuan open data platform, English name as the primary name and the Chinese name as an alias, with sex, party and the leaving date for those who left. Topic: PEP, so the records stay off the public site.
 - Iceland Althingi Members (`IS_ALTHINGI`, ids `is-mp-` plus the member number): everyone seated in the Althingi on the day of the fetch, read from the Althingi XML service (`altext/xml/thingmenn/?dagur=`), with date of birth and substitutes marked. Topic: PEP, so the records stay off the public site.
