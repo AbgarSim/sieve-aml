@@ -1,0 +1,188 @@
+{
+ "results": [
+  {
+   "member": {
+    "memberCode": "Ciarán-Ahern.D.2024-11-29",
+    "dateOfDeath": null,
+    "image": false,
+    "lastName": "Ahern",
+    "wikiTitle": null,
+    "gender": "",
+    "fullName": "Ciarán Ahern",
+    "uri": "https://data.oireachtas.ie/ie/oireachtas/member/id/Ciarán-Ahern.D.2024-11-29",
+    "memberships": [
+     {
+      "membership": {
+       "uri": "https://data.oireachtas.ie/ie/oireachtas/member/id/Ciarán-Ahern.D.2024-11-29/house/dail/34",
+       "dateRange": {
+        "start": "2024-11-29",
+        "end": null
+       },
+       "house": {
+        "showAs": "34th Dáil",
+        "houseNo": "34",
+        "chamberType": "house",
+        "houseCode": "dail",
+        "uri": "https://data.oireachtas.ie/ie/oireachtas/house/dail/34"
+       },
+       "parties": [
+        {
+         "party": {
+          "dateRange": {
+           "end": null,
+           "start": "2024-11-29"
+          },
+          "partyCode": "Labour_Party",
+          "showAs": "Labour Party",
+          "uri": "https://data.oireachtas.ie/ie/oireachtas/party/dail/34/Labour_Party"
+         }
+        }
+       ],
+       "represents": [
+        {
+         "represent": {
+          "uri": "https://data.oireachtas.ie/ie/oireachtas/house/dail/34/constituency/Dublin-South-West",
+          "representType": "constituency",
+          "representCode": "Dublin-South-West",
+          "showAs": "Dublin South-West"
+         }
+        }
+       ],
+       "offices": []
+      }
+     }
+    ],
+    "firstName": "Ciarán",
+    "showAs": "Ciarán Ahern",
+    "pId": "CiaranAhern"
+   }
+  },
+  {
+   "member": {
+    "memberCode": "Catherine-Ardagh.S.2016-04-25",
+    "dateOfDeath": null,
+    "image": false,
+    "lastName": "Ardagh",
+    "wikiTitle": null,
+    "gender": "",
+    "fullName": "Catherine Ardagh",
+    "uri": "https://data.oireachtas.ie/ie/oireachtas/member/id/Catherine-Ardagh.S.2016-04-25",
+    "memberships": [
+     {
+      "membership": {
+       "uri": "https://data.oireachtas.ie/ie/oireachtas/member/id/Catherine-Ardagh.S.2016-04-25/house/dail/34",
+       "dateRange": {
+        "start": "2024-11-29",
+        "end": null
+       },
+       "house": {
+        "showAs": "34th Dáil",
+        "houseNo": "34",
+        "chamberType": "house",
+        "houseCode": "dail",
+        "uri": "https://data.oireachtas.ie/ie/oireachtas/house/dail/34"
+       },
+       "parties": [
+        {
+         "party": {
+          "dateRange": {
+           "end": null,
+           "start": "2024-11-29"
+          },
+          "partyCode": "Fianna_Fáil",
+          "showAs": "Fianna Fáil",
+          "uri": "https://data.oireachtas.ie/ie/oireachtas/party/dail/34/Fianna_Fáil"
+         }
+        }
+       ],
+       "represents": [
+        {
+         "represent": {
+          "uri": "https://data.oireachtas.ie/ie/oireachtas/house/dail/34/constituency/Dublin-South-Central",
+          "representType": "constituency",
+          "representCode": "Dublin-South-Central",
+          "showAs": "Dublin South-Central"
+         }
+        }
+       ],
+       "offices": [
+        {
+         "office": {
+          "dateRange": {
+           "end": null,
+           "start": "2026-05-28"
+          },
+          "officeName": {
+           "uri": null,
+           "showAs": "Minister of State at the Department of Justice, Home Affairs and Migration"
+          }
+         }
+        }
+       ]
+      }
+     }
+    ],
+    "firstName": "Catherine",
+    "showAs": "Catherine Ardagh",
+    "pId": "CatherineArdagh"
+   }
+  },
+  {
+   "member": {
+    "memberCode": "Catherine-Connolly.D.2016-10-03",
+    "dateOfDeath": null,
+    "image": false,
+    "lastName": "Connolly",
+    "wikiTitle": null,
+    "gender": "",
+    "fullName": "Catherine Connolly",
+    "uri": "https://data.oireachtas.ie/ie/oireachtas/member/id/Catherine-Connolly.D.2016-10-03",
+    "memberships": [
+     {
+      "membership": {
+       "uri": "https://data.oireachtas.ie/ie/oireachtas/member/id/Catherine-Connolly.D.2016-10-03/house/dail/34",
+       "dateRange": {
+        "start": "2024-11-29",
+        "end": "2025-10-25"
+       },
+       "house": {
+        "showAs": "34th Dáil",
+        "houseNo": "34",
+        "chamberType": "house",
+        "houseCode": "dail",
+        "uri": "https://data.oireachtas.ie/ie/oireachtas/house/dail/34"
+       },
+       "parties": [
+        {
+         "party": {
+          "dateRange": {
+           "end": "2025-10-25",
+           "start": "2024-11-29"
+          },
+          "partyCode": "Independent",
+          "showAs": "Independent",
+          "uri": "https://data.oireachtas.ie/ie/oireachtas/party/dail/34/Independent"
+         }
+        }
+       ],
+       "represents": [
+        {
+         "represent": {
+          "uri": "https://data.oireachtas.ie/ie/oireachtas/house/dail/34/constituency/Galway-West",
+          "representType": "constituency",
+          "representCode": "Galway-West",
+          "showAs": "Galway West"
+         }
+        }
+       ],
+       "offices": []
+      }
+     }
+    ],
+    "firstName": "Catherine",
+    "showAs": "Catherine Connolly",
+    "pId": "CatherineConnolly"
+   }
+  }
+ ]
+}
