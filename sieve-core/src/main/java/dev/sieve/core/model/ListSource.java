@@ -373,7 +373,10 @@ public enum ListSource {
     BR_CAMARA("Brazil Chamber of Deputies Members"),
 
     /** Sitting members of the Danish Folketing and ministers (politically exposed persons). */
-    DK_FOLKETING("Denmark Folketing Members and Ministers");
+    DK_FOLKETING("Denmark Folketing Members and Ministers"),
+
+    /** Serving members of the Swedish Riksdag (politically exposed persons). */
+    SE_RIKSDAG("Sweden Riksdag Members");
 
     private final String displayName;
 
