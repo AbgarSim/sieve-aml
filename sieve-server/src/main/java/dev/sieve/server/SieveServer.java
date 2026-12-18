@@ -55,6 +55,7 @@ import dev.sieve.server.handler.QualityHandler;
 import dev.sieve.server.handler.ResolutionHandler;
 import dev.sieve.server.handler.RiskHandler;
 import dev.sieve.server.handler.ScreeningHandler;
+import dev.sieve.server.handler.SubjectAccessHandler;
 import dev.sieve.store.StoreDatabase;
 import dev.sieve.store.audit.AuditRecorder;
 import dev.sieve.store.audit.AuditTrail;
@@ -69,6 +70,7 @@ import dev.sieve.store.onboarding.OnboardingCaseStore;
 import dev.sieve.store.quality.QualityChecker;
 import dev.sieve.store.quality.QualityStore;
 import dev.sieve.store.revision.EntityRevisionStore;
+import dev.sieve.store.subjectaccess.SubjectAccess;
 import io.vertx.core.Vertx;
 import io.vertx.core.VertxOptions;
 import io.vertx.core.http.HttpMethod;
@@ -317,6 +319,21 @@ public final class SieveServer {
                         Optional.ofNullable(decisionStore),
                         System.getenv("SIEVE_AUDIT_TOKEN"),
                         objectMapper);
+        SubjectAccessHandler subjectAccessHandler =
+                new SubjectAccessHandler(
+                        database == null
+                                ? Optional.empty()
+                                : Optional.of(
+                                        new SubjectAccess(
+                                                auditTrail,
+                                                decisionStore,
+                                                monitoringStore,
+                                                auditRecorder,
+                                                objectMapper,
+                                                (int) envDouble("SIEVE_AUDIT_RETENTION_DAYS", 0),
+                                                Clock.systemUTC())),
+                        System.getenv("SIEVE_AUDIT_TOKEN"),
+                        objectMapper);
         String caseFile = System.getenv("SIEVE_ONBOARDING_CASE_FILE");
         OnboardingHandler onboardingHandler =
                 new OnboardingHandler(
@@ -412,6 +429,8 @@ public final class SieveServer {
         router.get("/api/v1/decisions").handler(decisionHandler::handleList);
         router.get("/api/v1/decisions/:id").handler(decisionHandler::handleGet);
         router.post("/api/v1/decisions/:id/review").handler(decisionHandler::handleReview);
+        router.post("/api/v1/subject-access/items").handler(subjectAccessHandler::handleItems);
+        router.post("/api/v1/subject-access/report").handler(subjectAccessHandler::handleReport);
         router.get("/api/v1/datasets").handler(datasetHandler::handleDatasets);
         router.get("/api/v1/datasets/:number").handler(datasetHandler::handleDataset);
         router.get("/api/v1/datasets/:number/quality").handler(qualityHandler::handleVersion);
