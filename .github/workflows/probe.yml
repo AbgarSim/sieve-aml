@@ -1,0 +1,30 @@
+name: probe
+on:
+  push:
+    branches: [claude/project-thread-6tuyny]
+permissions:
+  contents: read
+jobs:
+  curl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: pages
+        continue-on-error: true
+        run: |
+          get() { curl -sSL -m 90 -o "$1" -w "$1 %{http_code} %{size_download} %{content_type}\n" "$2" || echo "FAIL $2"; }
+          get brs.json 'https://legis.senado.leg.br/dadosabertos/senador/lista/atual.json'
+          get brsd.json 'https://legis.senado.leg.br/dadosabertos/senador/5012.json'
+          Q='PREFIX ocd: <http://dati.camera.it/ocd/> PREFIX foaf: <http://xmlns.com/foaf/0.1/> PREFIX dc: <http://purl.org/dc/elements/1.1/> SELECT DISTINCT ?persona ?nome ?cognome ?gender ?nascita ?luogo WHERE { ?d ocd:rif_mandatoCamera ?m; ocd:rif_leg <http://dati.camera.it/ocd/legislatura.rdf/repubblica_19>. ?m ocd:rif_leg <http://dati.camera.it/ocd/legislatura.rdf/repubblica_19>. FILTER NOT EXISTS { ?m ocd:endDate ?e } ?d foaf:firstName ?nome; foaf:surname ?cognome; ocd:rif_persona ?persona. OPTIONAL { ?persona foaf:gender ?gender } OPTIONAL { ?persona <http://purl.org/vocab/bio/0.1/Birth> ?b. ?b <http://purl.org/vocab/bio/0.1/date> ?nascita. OPTIONAL { ?b ocd:rif_luogo ?l. ?l dc:title ?luogo } } } LIMIT 5'
+          curl -sSL -m 90 -G -o it.json -w "it.json %{http_code} %{size_download}\n" --data-urlencode "query=$Q" --data-urlencode 'format=application/sparql-results+json' 'https://dati.camera.it/sparql' || echo FAIL it
+          get ar.csv 'https://datos.hcdn.gob.ar/dataset/diputados'
+          get cl.xml 'https://opendata.camara.cl/camaradiputados/WServices/WSDiputado.asmx/retornarDiputadosPeriodoActual'
+          get cz.zip 'https://www.psp.cz/eknih/cdrom/opendata/poslanci.zip'
+          get at.html 'https://www.parlament.gv.at/recherchieren/open-data/'
+          get ro.html 'https://www.cdep.ro/pls/parlam/structura2015.de?leg=2024&idl=1'
+          get lv.html 'https://titania.saeima.lv/Personal/Deputati/Saeima14_DepWeb_Public.nsf/deputies?OpenView&lang=EN&count=1000'
+          get md.html 'https://www.parlament.md/StructuraParlamentului/Deputa%C8%9Bii/tabid/87/language/ro-RO/Default.aspx'
+          for f in brs.json brsd.json it.json cl.xml; do echo "== $f"; head -c 2500 $f | tr '\n' ' '; echo; done
+          for f in ar.csv at.html; do echo "== $f"; grep -oiE 'href="[^"]*(json|xml|csv|zip|api)[^"]*"' $f | sort -u | head -25; done
+          for f in ro.html lv.html md.html; do echo "== $f"; head -c 600 $f | tr '\n' ' '; echo; done
+          ls -la cz.zip
