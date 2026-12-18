@@ -803,6 +803,13 @@ public final class SourceCatalog {
                 "GB",
                 Format.JSON,
                 "https://data.niassembly.gov.uk/");
+        put(
+                map,
+                ListSource.RS_NATIONAL_ASSEMBLY,
+                "National Assembly of the Republic of Serbia",
+                "RS",
+                Format.HTML,
+                "http://www.parlament.gov.rs/national-assembly/composition/members-of-parliament/current-legislature.487.html");
         return Collections.unmodifiableMap(map);
     }
 
@@ -1027,6 +1034,7 @@ public final class SourceCatalog {
             case LU_CHAMBER -> unclear();
             case RO_SENAT -> unclear();
             case NI_ASSEMBLY -> unclear();
+            case RS_NATIONAL_ASSEMBLY -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1556,6 +1564,10 @@ public final class SourceCatalog {
                     "Members of the Northern Ireland Assembly (MLAs) from the Assembly's open data "
                             + "service, with party and constituency; loaded as politically exposed persons, "
                             + "so not published on the public site.";
+            case RS_NATIONAL_ASSEMBLY ->
+                    "Members of the National Assembly of the Republic of Serbia from the Assembly's"
+                            + " current legislature page, with party, hometown and year of birth; loaded as "
+                            + "politically exposed persons, so not published on the public site.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "
