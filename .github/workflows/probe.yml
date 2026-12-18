@@ -5,26 +5,20 @@ on:
 permissions:
   contents: read
 jobs:
-  curl:
+  live:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
-      - name: files
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Live
         continue-on-error: true
-        run: |
-          mkdir fr && cd fr
-          for u in \
-            https://static.data.gouv.fr/resources/repertoire-national-des-elus-1/20261120-104722/elus-depute-dep.csv \
-            https://static.data.gouv.fr/resources/repertoire-national-des-elus-1/20261120-104706/elus-senateur-sen.csv \
-            https://static.data.gouv.fr/resources/repertoire-national-des-elus-1/20261120-104651/elus-representant-parlement-europeen-rpe.csv \
-            https://static.data.gouv.fr/resources/repertoire-national-des-elus-1/20261120-104618/elus-conseiller-regional-cr.csv \
-            https://static.data.gouv.fr/resources/repertoire-national-des-elus-1/20261120-104558/elus-conseiller-departemental-cd.csv \
-            https://static.data.gouv.fr/resources/repertoire-national-des-elus-1/20261120-104746/elus-maire-mai.csv \
-            https://static.data.gouv.fr/resources/repertoire-national-des-elus-1/20261120-104635/elus-membre-dune-assemblee-ma.csv; do
-            f=$(basename $u); curl -sSL -m 120 -o $f -w "$f %{http_code} %{size_download}\n" $u
-            echo "lines $(wc -l < $f)"; file $f; head -4 $f | iconv -f utf-8 -t utf-8 -c
-          done
-          cd .. && mkdir br && cd br
-          curl -sSL -m 300 -D h.txt -o pep.zip -w "br %{http_code} %{size_download} %{url_effective}\n" https://portaldatransparencia.gov.br/download-de-dados/pep/202610
-          grep -i -e '^location' -e '^content-type' -e '^HTTP' h.txt
-          unzip -l pep.zip && unzip -q pep.zip && for f in *.csv; do echo "== $f $(wc -l < $f)"; head -5 $f | iconv -f latin1 -t utf-8; done
+        run: >
+          mvn -B -q install -DskipTests -pl sieve-core -am &&
+          mvn -B test -pl sieve-ingest -Dgroups=integration -Dtest.excludedGroups=none
+          -Dtest='ProviderIntegrationTest#frElectedOfficials*'
+          -Dsurefire.failIfNoSpecifiedTests=false 2>&1 | grep -E "fetched|Tests run|FAIL|ERROR\]  |Expect|FR Elected|Exception" | head -30
