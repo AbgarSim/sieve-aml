@@ -1,0 +1,238 @@
+[
+ {
+  "id": {
+   "bioguide": "S000033",
+   "wikidata": "Q359442"
+  },
+  "name": {
+   "first": "Bernard",
+   "last": "Sanders",
+   "nickname": "Bernie",
+   "official_full": "Bernard Sanders"
+  },
+  "bio": {
+   "birthday": "1941-09-08",
+   "gender": "M"
+  },
+  "terms": [
+   {
+    "type": "sen",
+    "start": "2019-01-03",
+    "end": "2025-01-03",
+    "state": "VT",
+    "class": 1,
+    "party": "Independent",
+    "caucus": "Democrat",
+    "state_rank": "senior",
+    "url": "https://www.sanders.senate.gov",
+    "rss_url": "http://www.sanders.senate.gov/rss/",
+    "contact_form": "https://www.sanders.senate.gov/contact/",
+    "address": "332 Dirksen Senate Office Building Washington DC 20510",
+    "office": "332 Dirksen Senate Office Building",
+    "phone": "202-224-5141"
+   },
+   {
+    "type": "sen",
+    "start": "2025-01-03",
+    "end": "2031-01-03",
+    "state": "VT",
+    "class": 1,
+    "state_rank": "senior",
+    "party": "Independent",
+    "caucus": "Democrat",
+    "url": "https://www.sanders.senate.gov",
+    "rss_url": "http://www.sanders.senate.gov/rss/",
+    "contact_form": "https://www.sanders.senate.gov/contact/",
+    "address": "332 Dirksen Senate Office Building Washington DC 20510",
+    "office": "332 Dirksen Senate Office Building",
+    "phone": "202-224-5141"
+   }
+  ]
+ },
+ {
+  "id": {
+   "bioguide": "P000197",
+   "wikidata": "Q170581"
+  },
+  "name": {
+   "first": "Nancy",
+   "last": "Pelosi",
+   "official_full": "Nancy Pelosi"
+  },
+  "bio": {
+   "birthday": "1940-03-26",
+   "gender": "F"
+  },
+  "terms": [
+   {
+    "type": "rep",
+    "start": "2023-01-03",
+    "end": "2025-01-03",
+    "state": "CA",
+    "district": 11,
+    "party": "Democrat",
+    "url": "https://pelosi.house.gov",
+    "rss_url": "http://pelosi.house.gov/atom.xml",
+    "address": "1236 Longworth House Office Building Washington DC 20515-0511",
+    "office": "1236 Longworth House Office Building",
+    "phone": "202-225-4965"
+   },
+   {
+    "type": "rep",
+    "start": "2025-01-03",
+    "end": "2027-01-03",
+    "state": "CA",
+    "district": 11,
+    "party": "Democrat",
+    "url": "https://pelosi.house.gov",
+    "rss_url": "http://pelosi.house.gov/atom.xml",
+    "address": "1236 Longworth House Office Building Washington DC 20515-0511",
+    "office": "1236 Longworth House Office Building",
+    "phone": "202-225-4965"
+   }
+  ]
+ },
+ {
+  "id": {
+   "bioguide": "C000127",
+   "wikidata": "Q22250"
+  },
+  "name": {
+   "first": "Maria",
+   "last": "Cantwell",
+   "official_full": "Maria Cantwell"
+  },
+  "bio": {
+   "birthday": "1958-10-13",
+   "gender": "F"
+  },
+  "terms": [
+   {
+    "type": "sen",
+    "start": "2019-01-03",
+    "end": "2025-01-03",
+    "state": "WA",
+    "class": 1,
+    "party": "Democrat",
+    "state_rank": "junior",
+    "url": "https://www.cantwell.senate.gov",
+    "rss_url": "http://www.cantwell.senate.gov/public/index.cfm/rss/feed",
+    "contact_form": "https://www.cantwell.senate.gov/public/index.cfm/email-maria",
+    "address": "511 Hart Senate Office Building Washington DC 20510",
+    "office": "511 Hart Senate Office Building",
+    "phone": "202-224-3441"
+   },
+   {
+    "type": "sen",
+    "start": "2025-01-03",
+    "end": "2031-01-03",
+    "state": "WA",
+    "class": 1,
+    "state_rank": "junior",
+    "party": "Democrat",
+    "url": "https://www.cantwell.senate.gov",
+    "rss_url": "http://www.cantwell.senate.gov/public/index.cfm/rss/feed",
+    "contact_form": "https://www.cantwell.senate.gov/public/index.cfm/email-maria",
+    "address": "511 Hart Senate Office Building Washington DC 20510",
+    "office": "511 Hart Senate Office Building",
+    "phone": "202-224-3441"
+   }
+  ]
+ },
+ {
+  "id": {
+   "bioguide": "K000367",
+   "wikidata": "Q22237"
+  },
+  "name": {
+   "first": "Amy",
+   "middle": "Jean",
+   "last": "Klobuchar",
+   "official_full": "Amy Klobuchar"
+  },
+  "bio": {
+   "birthday": "1960-05-25",
+   "gender": "F"
+  },
+  "terms": [
+   {
+    "type": "sen",
+    "start": "2019-01-03",
+    "end": "2025-01-03",
+    "state": "MN",
+    "class": 1,
+    "party": "Democrat",
+    "state_rank": "senior",
+    "url": "https://www.klobuchar.senate.gov",
+    "contact_form": "https://www.klobuchar.senate.gov/public/index.cfm/contact",
+    "address": "425 Dirksen Senate Office Building Washington DC 20510",
+    "office": "425 Dirksen Senate Office Building",
+    "phone": "202-224-3244"
+   },
+   {
+    "type": "sen",
+    "start": "2025-01-03",
+    "end": "2031-01-03",
+    "state": "MN",
+    "class": 1,
+    "state_rank": "senior",
+    "party": "Democrat",
+    "url": "https://www.klobuchar.senate.gov",
+    "contact_form": "https://www.klobuchar.senate.gov/public/index.cfm/contact",
+    "address": "425 Dirksen Senate Office Building Washington DC 20510",
+    "office": "425 Dirksen Senate Office Building",
+    "phone": "202-224-3244"
+   }
+  ]
+ },
+ {
+  "id": {
+   "bioguide": "S000033",
+   "wikidata": "Q359442"
+  },
+  "name": {
+   "first": "Bernard",
+   "last": "Sanders",
+   "nickname": "Bernie",
+   "official_full": "Bernard Sanders"
+  },
+  "bio": {
+   "birthday": "1941-09-08",
+   "gender": "M"
+  },
+  "terms": [
+   {
+    "type": "sen",
+    "start": "2019-01-03",
+    "end": "2025-01-03",
+    "state": "VT",
+    "class": 1,
+    "party": "Independent",
+    "caucus": "Democrat",
+    "state_rank": "senior",
+    "url": "https://www.sanders.senate.gov",
+    "rss_url": "http://www.sanders.senate.gov/rss/",
+    "contact_form": "https://www.sanders.senate.gov/contact/",
+    "address": "332 Dirksen Senate Office Building Washington DC 20510",
+    "office": "332 Dirksen Senate Office Building",
+    "phone": "202-224-5141"
+   },
+   {
+    "type": "sen",
+    "start": "2025-01-03",
+    "end": "2031-01-03",
+    "state": "VT",
+    "class": 1,
+    "state_rank": "senior",
+    "party": "Independent",
+    "caucus": "Democrat",
+    "url": "https://www.sanders.senate.gov",
+    "rss_url": "http://www.sanders.senate.gov/rss/",
+    "contact_form": "https://www.sanders.senate.gov/contact/",
+    "address": "332 Dirksen Senate Office Building Washington DC 20510",
+    "office": "332 Dirksen Senate Office Building",
+    "phone": "202-224-5141"
+   }
+  ]
+ }
+]

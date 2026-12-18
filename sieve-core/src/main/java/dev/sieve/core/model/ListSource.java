@@ -311,7 +311,39 @@ public enum ListSource {
      * CIA directory of chiefs of state and cabinet members of foreign governments (politically
      * exposed persons).
      */
-    CIA_WORLD_LEADERS("CIA World Leaders");
+    CIA_WORLD_LEADERS("CIA World Leaders"),
+
+    /**
+     * Current members of the US state legislatures, from Open States (politically exposed persons).
+     */
+    US_STATE_LEGISLATORS("US State Legislators"),
+
+    /**
+     * France's national register of elected officials: deputies, senators, MEPs, regional and
+     * departmental councillors, territorial assembly members and mayors (politically exposed
+     * persons).
+     */
+    FR_ELECTED_OFFICIALS("FR Elected Officials"),
+
+    /** Brazil's list of politically exposed persons from the federal transparency portal (CGU). */
+    BR_PEP("BR PEP"),
+
+    /**
+     * Current members of the US Senate and House of Representatives (politically exposed persons).
+     */
+    US_CONGRESS("US Congress Members"),
+
+    /** Current Members of the European Parliament (politically exposed persons). */
+    EU_PARLIAMENT("European Parliament Members"),
+
+    /** US Department of Homeland Security Uyghur Forced Labor Prevention Act Entity List. */
+    US_UFLPA_ENTITY_LIST("US UFLPA Entity List"),
+
+    /** Current and recent members of the German Bundestag (politically exposed persons). */
+    DE_BUNDESTAG("German Bundestag Members"),
+
+    /** Current Members of Parliament of Canada's House of Commons (politically exposed persons). */
+    CA_HOUSE_OF_COMMONS("Canada House of Commons Members");
 
     private final String displayName;
 
