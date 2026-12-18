@@ -46,7 +46,7 @@ public final class JpShugiinProvider extends AbstractListProvider {
     private static final Pattern PAGE = Pattern.compile("href=\"(mem_[a-z]\\.htm)\"");
     private static final Pattern ROW =
             Pattern.compile(
-                    "<tr><td><a href='[^']*/member/(\\w+)\\.htm'>([^<]+)</a></td>"
+                    "<tr><td><a href='[^']*/member/(\\w+)\\.htm'>([^<]+)(?:</a>)?</td>"
                             + "<td>([^<]*)</td><td>([^<]*)</td></tr>");
 
     private volatile List<String> otherPages = List.of();
@@ -128,7 +128,7 @@ public final class JpShugiinProvider extends AbstractListProvider {
             while (m.find()) {
                 String id = m.group(1);
                 String name = clean(m.group(2));
-                if (name.isEmpty() || !seen.add(id)) {
+                if (name.isEmpty() || name.startsWith("●") || !seen.add(id)) {
                     continue;
                 }
                 StringBuilder role =

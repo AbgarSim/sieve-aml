@@ -28,7 +28,7 @@ class JpShugiinProviderTest {
 
         assertThat(entities)
                 .extracting(SanctionedEntity::id)
-                .containsExactly("jp-hr-e002", "jp-hr-e005", "jp-hr-e015");
+                .containsExactly("jp-hr-e002", "jp-hr-e005", "jp-hr-e015", "jp-hr-e182");
         assertThat(entities).allSatisfy(e -> assertThat(e.topics()).containsExactly(RiskTopic.PEP));
     }
 
@@ -44,6 +44,14 @@ class JpShugiinProviderTest {
                 .isEqualTo(
                         "Member of the House of Representatives of Japan for Fukuoka 8th District;"
                                 + " party: LDP");
+    }
+
+    @Test
+    void readsRowsWithoutAClosingLink() throws IOException {
+        SanctionedEntity m = sample().get(3);
+
+        assertThat(m.primaryName().fullName()).isEqualTo("SAIJO Masayoshi");
+        assertThat(m.remarks()).endsWith("for Kita Kanto Bloc; party: LDP");
     }
 
     @Test
