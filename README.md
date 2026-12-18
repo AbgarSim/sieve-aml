@@ -305,22 +305,22 @@ The published snapshot also resolves entities across lists: records of the same 
 
 ## Performance and accuracy
 
-The [Benchmark workflow](.github/workflows/benchmark.yml) fetches every list live and measures Sieve on it. The latest published run, on 30 November 2026 on a 4-vCPU GitHub runner against 297,495 records and 537,835 names from 39 lists:
+The [Benchmark workflow](.github/workflows/benchmark.yml) fetches every list live and measures Sieve on it. The latest published run, on 18 December 2026 on a 4-vCPU GitHub runner against 567,506 records and 770,032 names from 62 lists (13 more, the EU lists among them, failed to download that day):
 
 | Measure | Result |
 |---------|--------|
-| Index build and memory | 7.7 s to build the name cache and trigram index; 1,036 MB of heap |
-| Latency, one thread | p50 55 ms, p95 140 ms, p99 214 ms |
-| Throughput, in process | about 36 screenings/s at 4 threads (3 million a day) |
-| Throughput over HTTP (Vert.x server) | about 26 requests/s from 4 clients, p50 131 ms; 4.9 GB resident with every list loaded |
-| Same entity found on another list (2,000 pairs tied by a shared identifier) | 92.9% at threshold 0.80; 84.5% when the two lists spell the name differently |
-| Spelling variants found (typos, transliteration, word order) | 97.8% at 0.80 |
-| Unlisted names that raise an alert, name only | 99.3% at 0.80, 71.4% at 0.90, 21.2% at 0.95 |
-| … screened as a person | 89.1% at 0.80, 58.2% at 0.90, 17.2% at 0.95 |
-| … as a person, with date of birth and country | 67.1% at 0.80, 19.4% at 0.90, 1.5% at 0.95 |
-| Listed people found with their own date of birth and nationality | 99.6% at 0.80 (99.5% by name only) |
+| Index build and memory | 11.6 s to build the name cache and trigram index; 2,620 MB of heap |
+| Latency, one thread | p50 57 ms, p95 165 ms, p99 261 ms |
+| Throughput, in process | about 33 screenings/s at 4 threads (2.8 million a day) |
+| Throughput over HTTP (Vert.x server) | about 22 requests/s from 4 clients, p50 149 ms; 9.4 GB resident with every list loaded |
+| Same entity found on another list (2,000 pairs tied by a shared identifier) | 81.0% at threshold 0.80; 45.5% when the two lists spell the name differently (the EU lists, a large source of these pairs, were missing) |
+| Spelling variants found (typos, transliteration, word order) | 98.1% at 0.80 |
+| Unlisted names that raise an alert, name only | 99.3% at 0.80, 75.1% at 0.90, 25.6% at 0.95 |
+| … screened as a person | 87.9% at 0.80, 59.4% at 0.90, 20.0% at 0.95 |
+| … as a person, with date of birth and country | 76.4% at 0.80, 31.1% at 0.90, 5.4% at 0.95 |
+| Listed people found with their own date of birth and nationality | 99.5% at 0.80 (99.4% by name only) |
 
-Name-only screening of common names against this many records almost always finds a similar listed name at 0.80, and 9.3% of the unlisted test names are exact namesakes of a listed person. Grading sound-alike matches by spelling (instead of a flat 0.95) cut name-only alerts at 0.95 from 52.3% to 21.2% on the same day's data; saying the customer is a person and giving a date of birth and country brings alerts at 0.90 down to 19.4% without losing listed people. Method, every table, limits of the evaluation and earlier runs are in [docs/performance/benchmarks.rst](docs/performance/benchmarks.rst); [sieve-benchmark](sieve-benchmark/README.md) reproduces them.
+Name-only screening of common names against this many records almost always finds a similar listed name at 0.80, and 10.9% of the unlisted test names are exact namesakes of a listed person. With nearly twice the records of the 30 November run, false alerts rose (name only at 0.90 from 71.4% to 75.1%; as a person with date of birth and country from 19.4% to 31.1%), most likely because the two largest new lists, US SAM.gov exclusions and Poland's wanted list, give no date of birth or nationality to clear a hit; listed people and spelling variants are still found as before. Method, every table, limits of the evaluation and earlier runs are in [docs/performance/benchmarks.rst](docs/performance/benchmarks.rst); [sieve-benchmark](sieve-benchmark/README.md) reproduces them.
 
 ## Interfaces
 
