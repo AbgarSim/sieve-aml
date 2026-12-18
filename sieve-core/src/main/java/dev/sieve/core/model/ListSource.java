@@ -370,7 +370,10 @@ public enum ListSource {
     NL_TWEEDE_KAMER("Netherlands House of Representatives Members"),
 
     /** Federal deputies in office in Brazil's Chamber of Deputies (politically exposed persons). */
-    BR_CAMARA("Brazil Chamber of Deputies Members");
+    BR_CAMARA("Brazil Chamber of Deputies Members"),
+
+    /** Sitting members of the Danish Folketing and ministers (politically exposed persons). */
+    DK_FOLKETING("Denmark Folketing Members and Ministers");
 
     private final String displayName;
 
