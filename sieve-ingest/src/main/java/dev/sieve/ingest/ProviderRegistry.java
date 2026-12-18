@@ -21,6 +21,7 @@ import dev.sieve.ingest.chparl.ChParliamentProvider;
 import dev.sieve.ingest.ciawl.CiaWorldLeadersProvider;
 import dev.sieve.ingest.clcamara.ClCamaraProvider;
 import dev.sieve.ingest.cz.CzTerroristsProvider;
+import dev.sieve.ingest.czpsp.CzChamberOfDeputiesProvider;
 import dev.sieve.ingest.debt.DeBundestagProvider;
 import dev.sieve.ingest.dkft.DkFolketingProvider;
 import dev.sieve.ingest.eu.EsmaSanctionsProvider;
@@ -211,7 +212,8 @@ public final class ProviderRegistry {
                 new DkFolketingProvider(),
                 new SeRiksdagProvider(),
                 new IeOireachtasProvider(),
-                new ClCamaraProvider());
+                new ClCamaraProvider(),
+                new CzChamberOfDeputiesProvider());
     }
 
     /** Environment variable holding the UA NSDC API key. */
