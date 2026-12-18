@@ -600,6 +600,13 @@ public final class SourceCatalog {
                 "US",
                 Format.JSON,
                 "https://github.com/unitedstates/congress-legislators");
+        put(
+                map,
+                ListSource.EU_PARLIAMENT,
+                "European Parliament",
+                "EU",
+                Format.JSON,
+                "https://data.europarl.europa.eu/en/developer-corner/opendata-api");
         return Collections.unmodifiableMap(map);
     }
 
@@ -791,6 +798,7 @@ public final class SourceCatalog {
                             "CC0 1.0",
                             "https://creativecommons.org/publicdomain/zero/1.0/",
                             "Congress member data from the congress-legislators project, dedicated to the public domain (CC0).");
+            case EU_PARLIAMENT -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1187,6 +1195,10 @@ public final class SourceCatalog {
                             + "domain congress-legislators data set, with state, district, party, term, date "
                             + "of birth and Bioguide id; loaded as politically exposed persons, so not "
                             + "published on the public site.";
+            case EU_PARLIAMENT ->
+                    "Current Members of the European Parliament from the Parliament's open data "
+                            + "API, with country of representation and political group; loaded as politically"
+                            + " exposed persons, so not published on the public site.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "

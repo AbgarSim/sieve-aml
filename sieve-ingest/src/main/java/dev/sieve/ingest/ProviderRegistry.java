@@ -23,6 +23,7 @@ import dev.sieve.ingest.eu.EuConsolidatedProvider;
 import dev.sieve.ingest.eu.EuJournalProvider;
 import dev.sieve.ingest.eu.EuSanctionsMapProvider;
 import dev.sieve.ingest.eu.EuTravelBansProvider;
+import dev.sieve.ingest.euparl.EuParliamentProvider;
 import dev.sieve.ingest.europol.EuMostWantedProvider;
 import dev.sieve.ingest.fr.FrElectedOfficialsProvider;
 import dev.sieve.ingest.fr.FrTresorProvider;
@@ -181,7 +182,8 @@ public final class ProviderRegistry {
                 new UsStateLegislatorsProvider(),
                 new FrElectedOfficialsProvider(),
                 new BrPepProvider(),
-                new UsCongressProvider());
+                new UsCongressProvider(),
+                new EuParliamentProvider());
     }
 
     /** Environment variable holding the UA NSDC API key. */

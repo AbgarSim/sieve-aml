@@ -26,6 +26,7 @@ import dev.sieve.ingest.eu.EuConsolidatedProvider;
 import dev.sieve.ingest.eu.EuJournalProvider;
 import dev.sieve.ingest.eu.EuSanctionsMapProvider;
 import dev.sieve.ingest.eu.EuTravelBansProvider;
+import dev.sieve.ingest.euparl.EuParliamentProvider;
 import dev.sieve.ingest.europol.EuMostWantedProvider;
 import dev.sieve.ingest.fr.FrElectedOfficialsProvider;
 import dev.sieve.ingest.fr.FrTresorProvider;
@@ -972,5 +973,15 @@ class ProviderIntegrationTest {
         log.info("US Congress Members: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(500);
         assertCommonInvariants(entities, ListSource.US_CONGRESS);
+    }
+
+    @Test
+    void euParliament_shouldFetchAndParseEntities() throws Exception {
+        var provider = new EuParliamentProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("European Parliament Members: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(600);
+        assertCommonInvariants(entities, ListSource.EU_PARLIAMENT);
     }
 }
