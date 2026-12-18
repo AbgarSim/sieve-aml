@@ -79,7 +79,8 @@ class ListSourceTest {
         "IDB_SANCTIONS, IDB Sanctions",
         "KE_FRC, KE FRC",
         "NG_NIGSAC, NG NIGSAC",
-        "ID_DTTOT, ID DTTOT"
+        "ID_DTTOT, ID DTTOT",
+        "TN_CNLCT, TN CNLCT"
     })
     void shouldReturnCorrectDisplayName(String enumName, String expectedDisplay) {
         ListSource source = ListSource.valueOf(enumName);
@@ -118,6 +119,6 @@ class ListSourceTest {
 
     @Test
     void shouldHaveExpectedValues() {
-        assertThat(ListSource.values()).hasSize(67);
+        assertThat(ListSource.values()).hasSize(68);
     }
 }
