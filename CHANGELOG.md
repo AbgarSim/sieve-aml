@@ -11,6 +11,7 @@ reconstructed afterwards from the existing code, so its dates are approximate.
 ## [Unreleased]
 
 ### Added
+- Croatian Parliament Members (`HR_SABOR`, ids `hr-mp-` plus the member's page slug): members of the current term read from the Parliament's paged English member list, with party, constituency and mandate status. Topic: PEP, so the records stay off the public site.
 - Japan House of Councillors Members (`JP_SANGIIN`, ids `jp-hc-` plus the profile page number): members read from the House's English member list, names family name first, with parliamentary group, sex from the title, and the legal name as an alias where a member sits under another name. Topic: PEP, so the records stay off the public site.
 - Japan House of Representatives Members (`JP_SHUGIIN`, ids `jp-hr-` plus the English profile page id): members read from the House's English member list (one page per initial, `mem_a.htm` onward), names family name first, with party and electoral district or bloc. Topic: PEP, so the records stay off the public site.
 - Argentina National Senate Members (`AR_SENADO`, ids `ar-sen-` plus the senator id): the senators in office read from the Senate open data export (`ExportarListadoSenadores/json`), with province, bloc, party or alliance and term dates; contact fields are not read. Topic: PEP, so the records stay off the public site.

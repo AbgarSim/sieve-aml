@@ -39,6 +39,7 @@ import dev.sieve.ingest.fr.FrElectedOfficialsProvider;
 import dev.sieve.ingest.fr.FrTresorProvider;
 import dev.sieve.ingest.gleif.GleifSanctionLinkedProvider;
 import dev.sieve.ingest.gleif.GleifStateOwnedProvider;
+import dev.sieve.ingest.hrsabor.HrSaborProvider;
 import dev.sieve.ingest.id.IdDttotProvider;
 import dev.sieve.ingest.idb.IdbSanctionsProvider;
 import dev.sieve.ingest.ieoir.IeOireachtasProvider;
@@ -227,7 +228,8 @@ public final class ProviderRegistry {
                 new BeChamberProvider(),
                 new ArSenadoProvider(),
                 new JpShugiinProvider(),
-                new JpSangiinProvider());
+                new JpSangiinProvider(),
+                new HrSaborProvider());
     }
 
     /** Environment variable holding the UA NSDC API key. */

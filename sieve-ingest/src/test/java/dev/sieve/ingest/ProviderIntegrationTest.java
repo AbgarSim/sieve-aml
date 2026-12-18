@@ -42,6 +42,7 @@ import dev.sieve.ingest.fr.FrElectedOfficialsProvider;
 import dev.sieve.ingest.fr.FrTresorProvider;
 import dev.sieve.ingest.gleif.GleifSanctionLinkedProvider;
 import dev.sieve.ingest.gleif.GleifStateOwnedProvider;
+import dev.sieve.ingest.hrsabor.HrSaborProvider;
 import dev.sieve.ingest.id.IdDttotProvider;
 import dev.sieve.ingest.idb.IdbSanctionsProvider;
 import dev.sieve.ingest.ieoir.IeOireachtasProvider;
@@ -1230,5 +1231,15 @@ class ProviderIntegrationTest {
         log.info("Japan House of Councillors Members: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(220);
         assertCommonInvariants(entities, ListSource.JP_SANGIIN);
+    }
+
+    @Test
+    void hrSabor_shouldFetchAndParseEntities() throws Exception {
+        var provider = new HrSaborProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("Croatian Parliament Members: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(140);
+        assertCommonInvariants(entities, ListSource.HR_SABOR);
     }
 }

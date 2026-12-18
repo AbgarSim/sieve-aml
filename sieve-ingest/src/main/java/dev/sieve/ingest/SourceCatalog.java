@@ -761,6 +761,13 @@ public final class SourceCatalog {
                 "JP",
                 Format.HTML,
                 "https://www.sangiin.go.jp/eng/index.htm");
+        put(
+                map,
+                ListSource.HR_SABOR,
+                "Hrvatski sabor",
+                "HR",
+                Format.HTML,
+                "https://www.sabor.hr/en/mps");
         return Collections.unmodifiableMap(map);
     }
 
@@ -979,6 +986,7 @@ public final class SourceCatalog {
             case AR_SENADO -> unclear();
             case JP_SHUGIIN -> unclear();
             case JP_SANGIIN -> unclear();
+            case HR_SABOR -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1483,6 +1491,10 @@ public final class SourceCatalog {
                             + "with parliamentary group and, for members who sit under another name, their "
                             + "legal name; loaded as politically exposed persons, so not published on the "
                             + "public site.";
+            case HR_SABOR ->
+                    "Members of the current term of the Croatian Parliament from the Parliament's "
+                            + "English member list, with party, constituency and mandate status; loaded as "
+                            + "politically exposed persons, so not published on the public site.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "
