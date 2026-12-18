@@ -11,6 +11,7 @@ reconstructed afterwards from the existing code, so its dates are approximate.
 ## [Unreleased]
 
 ### Added
+- European Parliament Members (`EU_PARLIAMENT`, ids `eu-mep-` plus the member id): current MEPs read page by page from the European Parliament open data API (`/api/v2/meps/show-current`), with country of representation and political group. Topic: PEP, so the records stay off the public site.
 - US Congress Members (`US_CONGRESS`, ids `us-congress-` plus the Bioguide id): current members of the Senate and House of Representatives, read from the public-domain congress-legislators `legislators-current.json`, described by their latest term, with date of birth. Topic: PEP, so the records stay off the public site.
 - BR PEP (`BR_PEP`, ids `br-pep-` plus a hash of masked CPF and name): Brazil's monthly list of politically exposed persons from the CGU's Portal da Transparência; the download page names the latest month, rows past their five-year grace period are left out, and one person's functions are merged. Topic: PEP, so the records stay off the public site.
 - FR Elected Officials (`FR_ELECTED_OFFICIALS`, ids `fr-elu-` plus a hash of name and date of birth): France's national register of elected officials, read from the Ministry of the Interior's CSV files on data.gouv.fr for deputies, senators, MEPs, regional and departmental councillors, territorial assembly members and mayors. A person with several mandates is one record. Topic: PEP, so the records stay off the public site.

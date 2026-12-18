@@ -331,7 +331,10 @@ public enum ListSource {
     /**
      * Current members of the US Senate and House of Representatives (politically exposed persons).
      */
-    US_CONGRESS("US Congress Members");
+    US_CONGRESS("US Congress Members"),
+
+    /** Current Members of the European Parliament (politically exposed persons). */
+    EU_PARLIAMENT("European Parliament Members");
 
     private final String displayName;
 
