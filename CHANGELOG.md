@@ -11,6 +11,7 @@ reconstructed afterwards from the existing code, so its dates are approximate.
 ## [Unreleased]
 
 ### Added
+- Unit tests for the Monaco fund freezing loader (`MC_FUND_FREEZING`), covering entity types, names, aliases, nationalities, dates and withdrawal filtering.
 - EU ESMA Suspensions (`EU_ESMA_SUSPENSIONS`, ids `esma-saris-` plus the LEI or a name hash): issuers whose instruments EU and EEA market authorities suspended or removed from trading, read from ESMA's suspensions and removals register. Only suspensions still in force and actions ordered because of EU sanctions or market abuse are kept. Topic: regulatory action; issuers banned from trading because of EU sanctions are also sanction-linked.
 - EU ESMA Sanctions (`EU_ESMA_SANCTIONS`, ids `esma-sn-` plus the LEI or a name hash): sanctions that EU and EEA financial regulators have imposed under MiFID II, UCITS, EMIR, MAR and related laws, read from the public search of ESMA's sanctions register. A new risk topic, `REGULATORY` (code `reg.action`, "Regulatory action"), marks these records, and the dashboard shows it as a badge.
 - BR TCU Inabilitados (`BR_TCU_INABILITADOS`, ids `br-tcu-inabilitado-` plus the CPF): people Brazil's Federal Court of Accounts has barred from positions of trust in the federal administration, read from the same export as the TCU list of firms unfit to bid. Bars that have ended are left out. Topic: debarment.
