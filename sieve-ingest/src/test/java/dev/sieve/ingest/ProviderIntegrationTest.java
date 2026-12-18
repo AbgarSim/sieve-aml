@@ -55,6 +55,7 @@ import dev.sieve.ingest.in.InMhaProvider;
 import dev.sieve.ingest.in.InNseDebarredProvider;
 import dev.sieve.ingest.iq.IqAmlProvider;
 import dev.sieve.ingest.isalthingi.IsAlthingiProvider;
+import dev.sieve.ingest.itsenato.ItSenatoProvider;
 import dev.sieve.ingest.jp.JpMetiEndUserListProvider;
 import dev.sieve.ingest.jp.JpMofProvider;
 import dev.sieve.ingest.jpsangiin.JpSangiinProvider;
@@ -1353,5 +1354,15 @@ class ProviderIntegrationTest {
                 entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(36);
         assertCommonInvariants(entities, ListSource.BA_PARLIAMENT);
+    }
+
+    @Test
+    void itSenato_shouldFetchAndParseEntities() throws Exception {
+        var provider = new ItSenatoProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("Italy Senate Members: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(175);
+        assertCommonInvariants(entities, ListSource.IT_SENATO);
     }
 }
