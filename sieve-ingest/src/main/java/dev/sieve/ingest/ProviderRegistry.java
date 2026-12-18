@@ -53,6 +53,7 @@ import dev.sieve.ingest.sa.SaPcctProvider;
 import dev.sieve.ingest.th.ThAmloProvider;
 import dev.sieve.ingest.tn.TnCnlctProvider;
 import dev.sieve.ingest.tr.TrMasakProvider;
+import dev.sieve.ingest.tr.TrSpkTradingBansProvider;
 import dev.sieve.ingest.tw.TwShtcProvider;
 import dev.sieve.ingest.ua.UaGurProvider;
 import dev.sieve.ingest.ua.UaNsdcProvider;
@@ -165,7 +166,8 @@ public final class ProviderRegistry {
                 new ThAmloProvider(),
                 new AuSanctionedSponsorsProvider(),
                 new InNseDebarredProvider(),
-                new ChFinmaWarningListProvider());
+                new ChFinmaWarningListProvider(),
+                new TrSpkTradingBansProvider());
     }
 
     /** Environment variable holding the UA NSDC API key. */

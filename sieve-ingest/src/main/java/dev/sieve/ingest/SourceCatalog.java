@@ -544,6 +544,13 @@ public final class SourceCatalog {
                 "CH",
                 Format.JSON,
                 "https://www.finma.ch/en/finma-public/warnungen/warning-list/");
+        put(
+                map,
+                ListSource.TR_SPK_TRADING_BANS,
+                "Capital Markets Board of Turkey (SPK)",
+                "TR",
+                Format.JSON,
+                "https://idariyaptirimlar.spk.gov.tr/IslemYasaklari");
         return Collections.unmodifiableMap(map);
     }
 
@@ -711,6 +718,7 @@ public final class SourceCatalog {
             case AU_SANCTIONED_SPONSORS -> unclear();
             case IN_NSE_DEBARRED -> unclear();
             case CH_FINMA_WARNING -> unclear();
+            case TR_SPK_TRADING_BANS -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1067,6 +1075,11 @@ public final class SourceCatalog {
                     "FINMA's warning list of companies and websites that may be offering financial "
                             + "services in or from Switzerland without the required licence, with publication"
                             + " dates, websites and whether each is entered in the commercial register.";
+            case TR_SPK_TRADING_BANS ->
+                    "People and companies that Turkey's Capital Markets Board has banned from "
+                            + "trading on Borsa Istanbul and other organised markets after market-abuse "
+                            + "investigations, with the share, board decision number and date and the length "
+                            + "of each ban; only bans in force are loaded.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "
