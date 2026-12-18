@@ -5,18 +5,20 @@ on:
 permissions:
   contents: read
 jobs:
-  curl:
+  live:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
-      - shell: bash {0}
-        run: |
-          g() { curl -sS -L --max-time 60 -A 'sieve-aml/1.0' -o "b.$1" -w "RES $1 %{http_code} %{size_download}\n" "$2"; gzip -9c "b.$1" | base64 -w0 | sed "s/^/FULL $1 /"; echo; }
-          g isd 'https://www.althingi.is/altext/xml/thingmenn/?dagur=18.12.2026'
-          g iscur 'https://www.althingi.is/altext/xml/loggjafarthing/yfirstandandi/'
-          g isset 'https://www.althingi.is/altext/xml/thingmenn/thingmadur/thingseta/?nr=1547'
-          g isdet 'https://www.althingi.is/altext/xml/thingmenn/thingmadur/?nr=1547'
-          curl -sS -L --max-time 60 -A 'sieve-aml/1.0' -o tw.json 'https://data.ly.gov.tw/odw/openDatasetJson.action?id=16&selectTerm=all&page=1'
-          jq -c '[.jsonList[]|select(.term=="11")]' tw.json > b.tw11; jq -r '.jsonList|map(.term)|group_by(.)|map("\(.[0]) \(length)")|join(", ")' tw.json
-          echo "RES tw11 $(jq length b.tw11)"; gzip -9c b.tw11 | base64 -w0 | sed "s/^/FULL tw11 /"; echo
-          g lv 'https://titania.saeima.lv/personal/deputati/saeima14_depweb_public.nsf/deputies?OpenView&lang=EN&count=1000'
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Live
+        continue-on-error: true
+        run: >
+          mvn -B -q install -DskipTests -pl sieve-core -am &&
+          mvn -B test -pl sieve-ingest -Dgroups=integration -Dtest.excludedGroups=none
+          -Dtest='ProviderIntegrationTest#isAlthingi*'
+          -Dsurefire.failIfNoSpecifiedTests=false 2>&1 | grep -E "fetched|Tests run|FAIL|ERROR\]  |Expect|Iceland|Exception" | head -30
