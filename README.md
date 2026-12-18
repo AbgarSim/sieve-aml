@@ -528,6 +528,7 @@ Tagged versions are published on the [Releases page](https://github.com/AbgarSim
 - **Using Sieve?** Tell us how with the [I use Sieve](https://github.com/AbgarSim/sieve-aml/issues/new?template=adopter.yml) form - it decides what gets built next. Leave out anything confidential.
 - **Security reports:** follow [SECURITY.md](SECURITY.md), not a public issue.
 - **Contributing:** [CONTRIBUTING.md](CONTRIBUTING.md) explains how to build and test, how to add a data source and what a pull request needs; commits are signed off under the Developer Certificate of Origin. Issues labelled [good first issue](https://github.com/AbgarSim/sieve-aml/labels/good%20first%20issue) are a place to start. Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md).
+- **Using an AI coding agent?** It should read [AGENTS.md](AGENTS.md) first (Claude Code loads it through `CLAUDE.md`, with task guides in `.claude/skills/`); CONTRIBUTING.md has [what makes an agent-assisted pull request easy to accept](CONTRIBUTING.md#working-with-an-ai-coding-agent).
 
 ## Citing Sieve
 

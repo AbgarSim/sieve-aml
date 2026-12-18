@@ -115,13 +115,21 @@ sieve-aml/
 ├── sieve-address/         # address parsing and normalisation through a libpostal JNI binding
 ├── sieve-ingest/          # list providers and parsers (Jackson, POI, PDFBox, Playwright)
 ├── sieve-match/           # matching engines, name normalisation and transliteration (ICU4J)
+├── sieve-risk/            # behavioural risk scoring of a subject's transactions
+├── sieve-store/           # PostgreSQL schema and stores shared by both servers (audit trail)
 ├── sieve-spring-server/   # Spring Boot REST API; PostgreSQL system of record (JDBC and Flyway)
-├── sieve-server/          # Vert.x REST API, in memory only
+├── sieve-server/          # Vert.x REST API
 ├── sieve-cli/             # picocli CLI: fetch, screen, stats, export, snapshot, media
+├── sieve-mcp/             # MCP server for AI assistants over the nightly published data
+├── sieve-events/          # intraday regulator and enforcement items as Server-Sent Events
+├── sieve-beam/            # Apache Beam pipeline that screens and scores transaction batches
 ├── sieve-benchmark/       # JMH and real-data benchmarks, HTTP load test, matching evaluation
+├── extension/, sheets/    # browser extension and Google Sheets add-on
 ├── dashboard/             # the public dashboard (Vite, React, TypeScript) and the demo recorder
 ├── docs/                  # Sphinx documentation; the Doxyfile at the root feeds the Java API pages
-├── .github/workflows/     # ci.yml, dashboard.yml (nightly site), benchmark.yml (on demand)
+├── .github/workflows/     # ci.yml, dashboard.yml (nightly site), benchmark.yml and others
+├── .claude/skills/        # step-by-step task guides for AI coding agents (see below)
+├── AGENTS.md, CLAUDE.md   # short instructions for AI coding agents
 ├── Dockerfile             # Spring Boot server image, builds libpostal
 ├── Dockerfile.vertx       # Vert.x server image
 ├── docker-compose.yml     # postgres, sieve-spring and sieve-server services
@@ -256,6 +264,36 @@ a number there, change the README and the docs page together.
 - Run Spotless on the modules you touched. Both CI jobs must pass.
 - Sign every commit off (next section).
 - The maintainer reviews and merges. There is no other reviewer, so a reply can take a while.
+
+## Working with an AI coding agent
+
+Pull requests written with the help of Claude Code, Codex, Copilot, Cursor or another LLM tool
+are welcome on the same terms as any other. The repository carries instructions for them:
+
+- [AGENTS.md](AGENTS.md) is the short version of this file that agents read first: modules,
+  commands, code rules, and what a pull request needs. `CLAUDE.md` loads it for Claude Code and
+  `.github/copilot-instructions.md` points Copilot to it.
+- `.claude/skills/` holds step-by-step guides for recurring tasks: `add-data-source`,
+  `check-before-pr` and `run-locally`. Claude Code picks them up on its own; with another tool,
+  point it at the `SKILL.md` file for the task.
+
+What makes an agent-assisted pull request easy to accept:
+
+1. **Start from an issue**, and give the agent the issue text and this file. Small, well-scoped
+   issues (the [good first issue](https://github.com/AbgarSim/sieve-aml/labels/good%20first%20issue)
+   label) suit agents best.
+2. **Keep it to one change.** Agents like to tidy up nearby code; undo anything the issue did
+   not ask for, including formatting of files you did not need to touch.
+3. **No invented facts.** List names, URLs, legal bases, field formats, counts and benchmark
+   numbers must come from the publisher or from a run you made. Check every one the agent wrote.
+   A provider built from a guessed file format will be sent back.
+4. **Run the checks yourself** (`mvn -B -ntp verify`, Spotless, and `npm run build` and
+   `npm test` for the dashboard) and paste what you ran in the description. Tests must fail
+   without the change. Never let an agent skip, disable or weaken a test to get green.
+5. **Read every line before you submit.** You are the author: you should be able to explain any
+   part of the change in review. Say in the description that an AI tool helped and with what.
+6. **Sign off yourself.** The Developer Certificate of Origin sign-off is a statement by a person;
+   an agent cannot make it for you.
 
 ## Developer Certificate of Origin
 
