@@ -1,0 +1,57 @@
+name: probe
+on:
+  push:
+    branches: [claude/parliaments-1797613877]
+permissions:
+  contents: read
+jobs:
+  curl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: pages
+        shell: bash {0}
+        run: |
+          UA='Mozilla/5.0 (X11; Linux x86_64)'
+          g() { k=$1; shift; curl -sSL -m 60 -A "$UA" -o b.$k "$@"; echo "RES $k $? $(stat -c %s b.$k 2>/dev/null)"; echo "FULL $k $(head -c 300000 b.$k | gzip -9c | base64 -w0)"; }
+          g scotmp 'https://data.parliament.scot/api/memberparties'
+          g scotp 'https://data.parliament.scot/api/parties'
+          g scotme 'https://data.parliament.scot/api/MemberElectionConstituencyStatuses'
+          g scotc 'https://data.parliament.scot/api/constituencies'
+          g ke1 'https://www.parliament.go.ke/the-national-assembly/mps?field_name_value=%20&field_parliament_value=2022&field_employment_history_value=&page=7'
+          g kesen 'https://www.parliament.go.ke/the-senate/senators'
+          g baa 'https://www.parlament.ba/representative/list?lang=en'
+          g bad 'https://www.parlament.ba/representative/detail/632?lang=en'
+          g itcs 'https://dati.camera.it/sparql?query=SELECT+%3Fp+WHERE+%7B%3Fp+a+%3Chttp%3A%2F%2Fxmlns.com%2Ffoaf%2F0.1%2FPerson%3E%7D+LIMIT+3&format=json'
+          g itss 'https://dati.senato.it/sparql?query=SELECT+%3Fs+WHERE+%7B%3Fs+a+%3Chttp%3A%2F%2Fdati.senato.it%2Fosr%2FSenatore%3E%7D+LIMIT+3&format=json'
+          g trtb 'https://www.tbmm.gov.tr/milletvekili/liste'
+          g mxdip 'https://web.diputados.gob.mx/inicio/tusDiputados'
+          g zapa 'https://www.pa.org.za/position/member/parliament/national-assembly/'
+          g ngnass 'https://nass.gov.ng/mps/'
+          g ghana 'https://www.parliament.gh/mps?az'
+          g phsen 'https://legacy.senate.gov.ph/senators/sen20th.asp'
+          g iddpr 'https://www.dpr.go.id/anggota'
+          g mn 'https://www.parliament.mn/en/members'
+          g kz 'https://www.parlam.kz/en/mazhilis/People/DeputyList'
+          g ge2 'https://parliament.ge/en/parliament-members'
+          g md 'https://www.parlament.md/StructuraParlamentului/Deputies/tabid/87/language/en-US/Default.aspx'
+          g pe 'https://www.congreso.gob.pe/pleno/congresistas/'
+          g bo 'https://diputados.gob.bo/diputados/'
+          g cr 'https://www.asamblea.go.cr/Diputados/SitePages/Inicio.aspx'
+          g gt 'https://www.congreso.gob.gt/buscador_diputados'
+          g do 'https://www.camaradediputados.gob.do/diputados'
+          g pa 'https://www.asamblea.gob.pa/diputados'
+          g ve 'https://www.asambleanacional.gob.ve/diputados'
+          g sv 'https://www.asamblea.gob.sv/diputados/'
+          g hn 'https://www.congresonacional.hn/diputados/'
+          g cosen 'https://www.senado.gov.co/index.php/el-senado/senadores'
+          g ma 'https://www.chambredesrepresentants.ma/fr/les-deputes'
+          g mt 'https://www.parlament.mt/en/14th-leg/political-groups/'
+          g sk2 'https://www.nrsr.sk/web/?sid=poslanci/zoznam_abc'
+          g si 'https://www.dz-rs.si/wps/portal/en/Home/poslanci/seznam'
+          g lv14 'https://titania.saeima.lv/personal/deputati/saeima14_depweb_public.nsf/deputies?OpenView&lang=EN&count=1000'
+          g at 'https://www.parlament.gv.at/recherchieren/personen/nationalrat/'
+          g ro2 'https://www.cdep.ro/pls/parlam/structura2015.de?leg=2024&idl=2'
+          g pt 'https://app.parlamento.pt/webutils/docs/doc.txt?path=aaa'
+          g fi 'https://www.eduskunta.fi/EN/kansanedustajat/nykyiset_kansanedustajat/Pages/default.aspx'
+          g co2 'https://www.camara.gov.co/representantes'
