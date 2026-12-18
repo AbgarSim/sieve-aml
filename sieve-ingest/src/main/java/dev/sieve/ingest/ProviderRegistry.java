@@ -14,6 +14,7 @@ import dev.sieve.ingest.ca.CaListedTerroristsProvider;
 import dev.sieve.ingest.ca.CanadaConsolidatedProvider;
 import dev.sieve.ingest.ch.ChFinmaWarningListProvider;
 import dev.sieve.ingest.ch.ChSecoProvider;
+import dev.sieve.ingest.ciawl.CiaWorldLeadersProvider;
 import dev.sieve.ingest.cz.CzTerroristsProvider;
 import dev.sieve.ingest.eu.EsmaSanctionsProvider;
 import dev.sieve.ingest.eu.EsmaSuspensionsProvider;
@@ -171,7 +172,8 @@ public final class ProviderRegistry {
                 new ChFinmaWarningListProvider(),
                 new TrSpkTradingBansProvider(),
                 new PlPoliceWantedProvider(),
-                new UkParliamentProvider());
+                new UkParliamentProvider(),
+                new CiaWorldLeadersProvider());
     }
 
     /** Environment variable holding the UA NSDC API key. */
