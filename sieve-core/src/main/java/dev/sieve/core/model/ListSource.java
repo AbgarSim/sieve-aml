@@ -259,7 +259,13 @@ public enum ListSource {
     NG_NIGSAC("NG NIGSAC"),
 
     /** Indonesia's DTTOT list of suspected terrorists and terrorist organisations (PPATK). */
-    ID_DTTOT("ID DTTOT");
+    ID_DTTOT("ID DTTOT"),
+
+    /**
+     * Tunisia's national list of persons linked to terrorist crimes (National Counter-Terrorism
+     * Commission).
+     */
+    TN_CNLCT("TN CNLCT");
 
     private final String displayName;
 
