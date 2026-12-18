@@ -17,6 +17,7 @@ import dev.sieve.ingest.ca.CaListedTerroristsProvider;
 import dev.sieve.ingest.ca.CanadaConsolidatedProvider;
 import dev.sieve.ingest.ch.ChFinmaWarningListProvider;
 import dev.sieve.ingest.ch.ChSecoProvider;
+import dev.sieve.ingest.ciawl.CiaWorldLeadersProvider;
 import dev.sieve.ingest.cz.CzTerroristsProvider;
 import dev.sieve.ingest.eu.EsmaSanctionsProvider;
 import dev.sieve.ingest.eu.EsmaSuspensionsProvider;
@@ -50,19 +51,23 @@ import dev.sieve.ingest.ofac.OfacNonSdnProvider;
 import dev.sieve.ingest.ofac.OfacSdnProvider;
 import dev.sieve.ingest.pl.PlGiifProvider;
 import dev.sieve.ingest.pl.PlMswiaProvider;
+import dev.sieve.ingest.pl.PlPoliceWantedProvider;
 import dev.sieve.ingest.qa.QaNctcProvider;
 import dev.sieve.ingest.sa.SaPcctProvider;
 import dev.sieve.ingest.th.ThAmloProvider;
 import dev.sieve.ingest.tn.TnCnlctProvider;
 import dev.sieve.ingest.tr.TrMasakProvider;
+import dev.sieve.ingest.tr.TrSpkTradingBansProvider;
 import dev.sieve.ingest.tw.TwShtcProvider;
 import dev.sieve.ingest.ua.UaGurProvider;
 import dev.sieve.ingest.uk.UkHmtProvider;
 import dev.sieve.ingest.uk.UkProscribedProvider;
 import dev.sieve.ingest.ukdq.UkDisqualifiedDirectorsProvider;
+import dev.sieve.ingest.ukparl.UkParliamentProvider;
 import dev.sieve.ingest.un.UnConsolidatedProvider;
 import dev.sieve.ingest.usfbi.FbiWantedProvider;
 import dev.sieve.ingest.ushhs.HhsOigLeieProvider;
+import dev.sieve.ingest.usleg.UsStateLegislatorsProvider;
 import dev.sieve.ingest.ussam.SamExclusionsProvider;
 import dev.sieve.ingest.usstate.UsStateFtoProvider;
 import dev.sieve.ingest.usstate.UsStateTelProvider;
@@ -884,5 +889,55 @@ class ProviderIntegrationTest {
         log.info("CH FINMA Warning List: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(1500);
         assertCommonInvariants(entities, ListSource.CH_FINMA_WARNING);
+    }
+
+    @Test
+    void trSpkTradingBans_shouldFetchAndParseEntities() throws Exception {
+        var provider = new TrSpkTradingBansProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("TR SPK Trading Bans: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(100);
+        assertCommonInvariants(entities, ListSource.TR_SPK_TRADING_BANS);
+    }
+
+    @Test
+    void plPoliceWanted_shouldFetchAndParseEntities() throws Exception {
+        var provider = new PlPoliceWantedProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("PL Police Wanted: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(20000);
+        assertCommonInvariants(entities, ListSource.PL_POLICE_WANTED);
+    }
+
+    @Test
+    void ukParliament_shouldFetchAndParseEntities() throws Exception {
+        var provider = new UkParliamentProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("UK Parliament Members: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(1000);
+        assertCommonInvariants(entities, ListSource.UK_PARLIAMENT);
+    }
+
+    @Test
+    void ciaWorldLeaders_shouldFetchAndParseEntities() throws Exception {
+        var provider = new CiaWorldLeadersProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("CIA World Leaders: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(2000);
+        assertCommonInvariants(entities, ListSource.CIA_WORLD_LEADERS);
+    }
+
+    @Test
+    void usStateLegislators_shouldFetchAndParseEntities() throws Exception {
+        var provider = new UsStateLegislatorsProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("US State Legislators: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(5000);
+        assertCommonInvariants(entities, ListSource.US_STATE_LEGISLATORS);
     }
 }
