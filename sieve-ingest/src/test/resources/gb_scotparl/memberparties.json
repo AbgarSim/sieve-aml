@@ -1,0 +1,98 @@
+[
+ {
+  "ID": 50,
+  "PersonID": 1741,
+  "PartyID": 3,
+  "ValidFromDate": "2011-05-05T00:00:00",
+  "ValidUntilDate": "2016-03-23T23:59:59",
+  "MemberPartyRoles": null
+ },
+ {
+  "ID": 59,
+  "PersonID": 1741,
+  "PartyID": 3,
+  "ValidFromDate": "1999-05-06T00:00:00",
+  "ValidUntilDate": "2003-03-31T00:00:00",
+  "MemberPartyRoles": null
+ },
+ {
+  "ID": 60,
+  "PersonID": 1741,
+  "PartyID": 3,
+  "ValidFromDate": "2003-05-01T00:00:00",
+  "ValidUntilDate": "2007-04-02T23:59:59",
+  "MemberPartyRoles": null
+ },
+ {
+  "ID": 61,
+  "PersonID": 1741,
+  "PartyID": 3,
+  "ValidFromDate": "2007-05-03T00:00:00",
+  "ValidUntilDate": "2011-03-22T23:59:59",
+  "MemberPartyRoles": null
+ },
+ {
+  "ID": 404,
+  "PersonID": 1735,
+  "PartyID": 7,
+  "ValidFromDate": "2007-05-03T00:00:00",
+  "ValidUntilDate": "2011-03-22T23:59:59",
+  "MemberPartyRoles": null
+ },
+ {
+  "ID": 405,
+  "PersonID": 1735,
+  "PartyID": 7,
+  "ValidFromDate": "2011-05-05T00:00:00",
+  "ValidUntilDate": "2016-03-23T23:59:59",
+  "MemberPartyRoles": null
+ },
+ {
+  "ID": 598,
+  "PersonID": 1735,
+  "PartyID": 7,
+  "ValidFromDate": "2016-05-05T00:00:00",
+  "ValidUntilDate": "2021-05-04T00:00:00",
+  "MemberPartyRoles": null
+ },
+ {
+  "ID": 629,
+  "PersonID": 4987,
+  "PartyID": 3,
+  "ValidFromDate": "2016-05-05T00:00:00",
+  "ValidUntilDate": "2021-05-04T00:00:00",
+  "MemberPartyRoles": null
+ },
+ {
+  "ID": 776,
+  "PersonID": 1735,
+  "PartyID": 7,
+  "ValidFromDate": "2021-05-06T00:00:00",
+  "ValidUntilDate": "2026-04-08T23:59:59",
+  "MemberPartyRoles": null
+ },
+ {
+  "ID": 839,
+  "PersonID": 4987,
+  "PartyID": 3,
+  "ValidFromDate": "2021-05-06T00:00:00",
+  "ValidUntilDate": "2026-04-08T23:59:59",
+  "MemberPartyRoles": null
+ },
+ {
+  "ID": 897,
+  "PersonID": 1735,
+  "PartyID": 7,
+  "ValidFromDate": "2026-05-07T00:00:00",
+  "ValidUntilDate": null,
+  "MemberPartyRoles": null
+ },
+ {
+  "ID": 938,
+  "PersonID": 4987,
+  "PartyID": 3,
+  "ValidFromDate": "2026-05-07T00:00:00",
+  "ValidUntilDate": null,
+  "MemberPartyRoles": null
+ }
+]

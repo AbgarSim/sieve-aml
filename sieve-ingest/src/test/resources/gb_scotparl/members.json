@@ -1,0 +1,34 @@
+[
+ {
+  "PersonID": 1735,
+  "BirthDate": "1970-07-15T00:00:00",
+  "BirthDateIsProtected": true,
+  "ParliamentaryName": "Constance, Angela",
+  "PreferredName": "Angela",
+  "IsCurrent": true
+ },
+ {
+  "PersonID": 1741,
+  "BirthDate": null,
+  "BirthDateIsProtected": false,
+  "ParliamentaryName": "Goldie, Annabel",
+  "PreferredName": "Annabel",
+  "IsCurrent": false
+ },
+ {
+  "PersonID": 4987,
+  "BirthDate": "1983-03-30T00:00:00",
+  "BirthDateIsProtected": false,
+  "ParliamentaryName": "Briggs, Miles",
+  "PreferredName": "Miles",
+  "IsCurrent": true
+ },
+ {
+  "PersonID": 1735,
+  "BirthDate": "1970-07-15T00:00:00",
+  "BirthDateIsProtected": true,
+  "ParliamentaryName": "Constance, Angela",
+  "PreferredName": "Angela",
+  "IsCurrent": true
+ }
+]

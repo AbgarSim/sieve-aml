@@ -1,0 +1,35 @@
+[
+ {
+  "ID": 3,
+  "Abbreviation": "Con",
+  "ActualName": "Scottish Conservative and Unionist Party",
+  "PreferredName": "Scottish Conservative and Unionist Party",
+  "Notes": "",
+  "ValidFromDate": "1999-05-06T00:00:00",
+  "ValidUntilDate": null,
+  "MemberParties": null,
+  "PartyRoles": null
+ },
+ {
+  "ID": 7,
+  "Abbreviation": "SNP",
+  "ActualName": "Scottish National Party",
+  "PreferredName": "Scottish National Party",
+  "Notes": "",
+  "ValidFromDate": "1999-05-06T00:00:00",
+  "ValidUntilDate": null,
+  "MemberParties": null,
+  "PartyRoles": null
+ },
+ {
+  "ID": 13,
+  "Abbreviation": "Reform",
+  "ActualName": "Reform UK ",
+  "PreferredName": "Reform UK ",
+  "Notes": "",
+  "ValidFromDate": "2021-01-11T00:00:00",
+  "ValidUntilDate": null,
+  "MemberParties": null,
+  "PartyRoles": null
+ }
+]

@@ -11,6 +11,7 @@ reconstructed afterwards from the existing code, so its dates are approximate.
 ## [Unreleased]
 
 ### Added
+- Scottish Parliament Members (`GB_SCOTTISH_PARLIAMENT`, ids `scot-msp-` plus the person id): current Members of the Scottish Parliament read from its open data API (`/api/members`, with `/api/memberparties`, `/api/parties`, `/api/MemberElectionConstituencyStatuses` and `/api/constituencies` for the current party and constituency); birth dates the API marks protected, photos, notes and sex or gender fields are not read. Topic: PEP, so the records stay off the public site.
 - Kenya National Assembly Members (`KE_NATIONAL_ASSEMBLY`, ids `ke-mp-` plus the member page slug): sitting members of the National Assembly read from the Parliament's paged member list (parliament elected 2022), with constituency, county, party and whether elected or nominated; titles and honours are removed from names. Topic: PEP, so the records stay off the public site.
 - Unit tests for the Monaco fund freezing loader (`MC_FUND_FREEZING`), covering entity types, names, aliases, nationalities, dates and withdrawal filtering.
 - Serbia National Assembly Members (`RS_NATIONAL_ASSEMBLY`, ids `rs-mp-` plus the Assembly deputy number): sitting deputies read from the Assembly's current legislature page, with the proposing party, hometown and year of birth (in the remarks; the page gives no full date). Topic: PEP, so the records stay off the public site.
