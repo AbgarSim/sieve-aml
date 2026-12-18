@@ -537,6 +537,13 @@ public final class SourceCatalog {
                 "IN",
                 Format.XLSX,
                 "https://www.nseindia.com/regulations/member-sebi-debarred-entities");
+        put(
+                map,
+                ListSource.CH_FINMA_WARNING,
+                "Swiss Financial Market Supervisory Authority (FINMA)",
+                "CH",
+                Format.JSON,
+                "https://www.finma.ch/en/finma-public/warnungen/warning-list/");
         return Collections.unmodifiableMap(map);
     }
 
@@ -703,6 +710,7 @@ public final class SourceCatalog {
             case TH_AMLO -> unclear();
             case AU_SANCTIONED_SPONSORS -> unclear();
             case IN_NSE_DEBARRED -> unclear();
+            case CH_FINMA_WARNING -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1055,6 +1063,10 @@ public final class SourceCatalog {
                             + "SEBI orders and by orders of other authorities, published by the National "
                             + "Stock Exchange of India, with PAN, DIN or CIN, the order and the debarment "
                             + "period; only debarments still in force are loaded.";
+            case CH_FINMA_WARNING ->
+                    "FINMA's warning list of companies and websites that may be offering financial "
+                            + "services in or from Switzerland without the required licence, with publication"
+                            + " dates, websites and whether each is entered in the commercial register.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "
