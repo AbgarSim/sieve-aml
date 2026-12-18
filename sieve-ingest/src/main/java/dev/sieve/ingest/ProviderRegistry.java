@@ -43,6 +43,7 @@ import dev.sieve.ingest.jp.JpMetiEndUserListProvider;
 import dev.sieve.ingest.jp.JpMofProvider;
 import dev.sieve.ingest.ke.KeFrcProvider;
 import dev.sieve.ingest.lt.LtEntryBanProvider;
+import dev.sieve.ingest.ltseimas.LtSeimasProvider;
 import dev.sieve.ingest.lv.LvFiuProvider;
 import dev.sieve.ingest.mc.McFundFreezingProvider;
 import dev.sieve.ingest.md.MdTerrorProvider;
@@ -195,7 +196,8 @@ public final class ProviderRegistry {
                 new CaHouseOfCommonsProvider(),
                 new UaVerkhovnaRadaProvider(),
                 new PlSejmProvider(),
-                new NoStortingProvider());
+                new NoStortingProvider(),
+                new LtSeimasProvider());
     }
 
     /** Environment variable holding the UA NSDC API key. */

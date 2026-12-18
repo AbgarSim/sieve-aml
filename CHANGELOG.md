@@ -11,6 +11,7 @@ reconstructed afterwards from the existing code, so its dates are approximate.
 ## [Unreleased]
 
 ### Added
+- Lithuania Seimas Members (`LT_SEIMAS`, ids `lt-mp-` plus the person id): members of the current Seimas term read from the Seimas open data service `p2b.ad_seimo_nariai` (CC BY 4.0), with gender, nominating party, district or list and mandate dates. Topic: PEP, so the records stay off the public site.
 - Norway Storting Members (`NO_STORTING`, ids `no-mp-` plus the Storting person id): today's representatives, sitting substitutes included, read from the Storting open data export `dagensrepresentanter`, with date of birth, gender, county and party. Topic: PEP, so the records stay off the public site.
 - Poland Sejm Members (`PL_SEJM`, ids `pl-mp-` plus term and member number): members of the current Sejm term read from the Sejm API (`/sejm/term` then `/sejm/term{n}/MP`), with date and place of birth, club, district and mandate dates; members who died are left out. Topic: PEP, so the records stay off the public site.
 - Ukraine Verkhovna Rada Members (`UA_VERKHOVNA_RADA`, ids `ua-mp-` plus the Rada person id): deputies of the 9th convocation read from the Rada open data file `mps09-data.json`, with date of birth, gender, district or party list and mandate dates; sitting deputies and those who left less than five years ago. Topic: PEP, so the records stay off the public site.
