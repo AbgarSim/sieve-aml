@@ -47,6 +47,7 @@ import dev.sieve.ingest.pl.PlGiifProvider;
 import dev.sieve.ingest.pl.PlMswiaProvider;
 import dev.sieve.ingest.qa.QaNctcProvider;
 import dev.sieve.ingest.sa.SaPcctProvider;
+import dev.sieve.ingest.th.ThAmloProvider;
 import dev.sieve.ingest.tn.TnCnlctProvider;
 import dev.sieve.ingest.tr.TrMasakProvider;
 import dev.sieve.ingest.tw.TwShtcProvider;
@@ -157,7 +158,8 @@ public final class ProviderRegistry {
                 new KeFrcProvider(),
                 new NgNigsacProvider(),
                 new IdDttotProvider(),
-                new TnCnlctProvider());
+                new TnCnlctProvider(),
+                new ThAmloProvider());
     }
 
     /** Environment variable holding the UA NSDC API key. */
