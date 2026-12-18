@@ -77,12 +77,12 @@ public final class MdTerrorProvider extends AbstractListProvider {
             name = parts[0].strip().replaceAll("^[\\]\\), ]+", "").replaceAll("[\\[\\(\\., ]+$", "");
             for (int i = 1; i < parts.length; i++) {
                 String a = parts[i].strip().replaceAll("^[\\]\\), ]+", "").replaceAll("[\\[\\(\\., ]+$", "");
-                if (!a.isEmpty() && !a.equals(name)) {
+                if (hasLetter(a) && !a.equals(name)) {
                     aliases.add(new NameInfo(a, null, null, null, null, NameType.AKA, null, null));
                 }
             }
 
-            if (name.isEmpty()) continue;
+            if (!hasLetter(name)) continue;
 
             NameInfo primaryName = new NameInfo(
                     name, null, null, null, null, NameType.PRIMARY, null, null);
@@ -118,6 +118,10 @@ public final class MdTerrorProvider extends AbstractListProvider {
             idx++;
         }
         return entities;
+    }
+
+    private static boolean hasLetter(String s) {
+        return s != null && s.codePoints().anyMatch(Character::isLetter);
     }
 
     private static String stripHtml(String s) {
