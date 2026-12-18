@@ -11,6 +11,7 @@ reconstructed afterwards from the existing code, so its dates are approximate.
 ## [Unreleased]
 
 ### Added
+- Chile Chamber of Deputies Members (`CL_CAMARA`, ids `cl-dip-` plus the deputy id): deputies of the current period read from the Chamber's open data web service (`retornarDiputadosPeriodoActual`), with both family names, date of birth, sex, current party and district. Topic: PEP, so the records stay off the public site.
 - Ireland Oireachtas Members (`IE_OIREACHTAS`, ids `ie-mp-` plus the Oireachtas person id): members of the sitting Dáil and Seanad read from the Oireachtas open data API (`/v1/houses`, then `/v1/members` per house), with party, constituency or panel, current offices and membership dates. Topic: PEP, so the records stay off the public site.
 - Sweden Riksdag Members (`SE_RIKSDAG`, ids `se-mp-` plus the Riksdag person id): everyone serving in the Riksdag today, substitutes included, read from the Riksdag open data person list (`personlista`), with year of birth (in the remarks), gender, party and constituency. Topic: PEP, so the records stay off the public site.
 - Denmark Folketing Members and Ministers (`DK_FOLKETING`, ids `dk-mp-` plus the ODA actor id): persons marked active in the Folketing open data service (`Aktør`, type 5) who today hold the title member of the Folketing or minister, with date of birth, gender and party. Topic: PEP, so the records stay off the public site.

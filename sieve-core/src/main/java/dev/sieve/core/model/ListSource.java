@@ -379,7 +379,12 @@ public enum ListSource {
     SE_RIKSDAG("Sweden Riksdag Members"),
 
     /** Members of the current Dáil and Seanad of Ireland (politically exposed persons). */
-    IE_OIREACHTAS("Ireland Oireachtas Members");
+    IE_OIREACHTAS("Ireland Oireachtas Members"),
+
+    /**
+     * Deputies of the current period of Chile's Chamber of Deputies (politically exposed persons).
+     */
+    CL_CAMARA("Chile Chamber of Deputies Members");
 
     private final String displayName;
 
