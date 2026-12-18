@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.sieve.core.model.ListSource;
 import dev.sieve.core.model.SanctionedEntity;
 import dev.sieve.ingest.ar.ArRepetProvider;
+import dev.sieve.ingest.arsenado.ArSenadoProvider;
 import dev.sieve.ingest.au.AuDfatProvider;
 import dev.sieve.ingest.au.AuListedTerroristsProvider;
 import dev.sieve.ingest.au.AuSanctionedSponsorsProvider;
@@ -1197,5 +1198,15 @@ class ProviderIntegrationTest {
                 "Belgian Chamber of Representatives Members: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(140);
         assertCommonInvariants(entities, ListSource.BE_CHAMBER);
+    }
+
+    @Test
+    void arSenado_shouldFetchAndParseEntities() throws Exception {
+        var provider = new ArSenadoProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("Argentina National Senate Members: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(60);
+        assertCommonInvariants(entities, ListSource.AR_SENADO);
     }
 }

@@ -404,7 +404,10 @@ public enum ListSource {
     TW_LEGISLATIVE_YUAN("Taiwan Legislative Yuan Members"),
 
     /** Members of Belgium's Chamber of Representatives (politically exposed persons). */
-    BE_CHAMBER("Belgian Chamber of Representatives Members");
+    BE_CHAMBER("Belgian Chamber of Representatives Members"),
+
+    /** Senators in office in Argentina's National Senate (politically exposed persons). */
+    AR_SENADO("Argentina National Senate Members");
 
     private final String displayName;
 

@@ -1,0 +1,63 @@
+{
+ "table": {
+  "rows": [
+   {
+    "ID": "546",
+    "BLOQUE": "UCR - UNIÓN CÍVICA RADICAL",
+    "APELLIDO": "ABAD",
+    "NOMBRE": "MAXIMILIANO",
+    "PROVINCIA": "BUENOS AIRES",
+    "PARTIDO O ALIANZA": "JUNTOS POR EL CAMBIO",
+    "D_LEGAL": "2023-12-10",
+    "C_LEGAL": "2029-12-09",
+    "D_REAL": "2023-12-10",
+    "C_REAL": "Sin Datos",
+    "EMAIL": "",
+    "TELEFONO": "",
+    "FOTO": "https://www.senado.gob.ar/bundles/senadosenadores/images/fsena/546.gif",
+    "FACEBOOK": "",
+    "TWITTER": "",
+    "INSTAGRAM": "",
+    "YOUTUBE": ""
+   },
+   {
+    "ID": "564",
+    "BLOQUE": "LA LIBERTAD AVANZA",
+    "APELLIDO": "ABDALA",
+    "NOMBRE": "BARTOLOMÉ ESTEBAN",
+    "PROVINCIA": "SAN LUIS",
+    "PARTIDO O ALIANZA": "ALIANZA LA LIBERTAD AVANZA",
+    "D_LEGAL": "2023-12-10",
+    "C_LEGAL": "2029-12-09",
+    "D_REAL": "2023-12-10",
+    "C_REAL": "Sin Datos",
+    "EMAIL": "",
+    "TELEFONO": "",
+    "FOTO": "https://www.senado.gob.ar/bundles/senadosenadores/images/fsena/564.gif",
+    "FACEBOOK": "",
+    "TWITTER": "",
+    "INSTAGRAM": "",
+    "YOUTUBE": ""
+   },
+   {
+    "ID": "597",
+    "BLOQUE": "LA LIBERTAD AVANZA",
+    "APELLIDO": "LÓPEZ",
+    "NOMBRE": "CLAUDIA CECILIA",
+    "PROVINCIA": "LA RIOJA",
+    "PARTIDO O ALIANZA": "ALIANZA LA LIBERTAD AVANZA",
+    "D_LEGAL": "2023-12-10",
+    "C_LEGAL": "2029-12-09",
+    "D_REAL": "2026-10-29",
+    "C_REAL": "Sin Datos",
+    "EMAIL": "",
+    "TELEFONO": "",
+    "FOTO": "https://www.senado.gob.ar/bundles/senadosenadores/images/fsena/597.gif",
+    "FACEBOOK": "",
+    "TWITTER": "",
+    "INSTAGRAM": "",
+    "YOUTUBE": ""
+   }
+  ]
+ }
+}

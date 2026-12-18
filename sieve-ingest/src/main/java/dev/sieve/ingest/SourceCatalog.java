@@ -740,6 +740,13 @@ public final class SourceCatalog {
                 "BE",
                 Format.HTML,
                 "https://www.dekamer.be/");
+        put(
+                map,
+                ListSource.AR_SENADO,
+                "Honorable Senado de la Nación Argentina",
+                "AR",
+                Format.JSON,
+                "https://www.senado.gob.ar/micrositios/DatosAbiertos/");
         return Collections.unmodifiableMap(map);
     }
 
@@ -955,6 +962,7 @@ public final class SourceCatalog {
             case IS_ALTHINGI -> unclear();
             case TW_LEGISLATIVE_YUAN -> unclear();
             case BE_CHAMBER -> unclear();
+            case AR_SENADO -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1445,6 +1453,10 @@ public final class SourceCatalog {
             case BE_CHAMBER ->
                     "Members of the current legislature of Belgium's Chamber of Representatives "
                             + "from the Chamber's member list page, with parliamentary group; loaded as "
+                            + "politically exposed persons, so not published on the public site.";
+            case AR_SENADO ->
+                    "Senators in office in Argentina's National Senate from the Senate's open data "
+                            + "export, with province, bloc, party or alliance and term dates; loaded as "
                             + "politically exposed persons, so not published on the public site.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
