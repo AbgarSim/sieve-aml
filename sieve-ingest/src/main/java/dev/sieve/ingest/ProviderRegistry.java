@@ -6,6 +6,7 @@ import dev.sieve.ingest.au.AuDfatProvider;
 import dev.sieve.ingest.au.AuListedTerroristsProvider;
 import dev.sieve.ingest.au.AuSanctionedSponsorsProvider;
 import dev.sieve.ingest.be.BeFodProvider;
+import dev.sieve.ingest.bechamber.BeChamberProvider;
 import dev.sieve.ingest.br.BrCeisProvider;
 import dev.sieve.ingest.br.BrCnepProvider;
 import dev.sieve.ingest.br.BrPepProvider;
@@ -219,7 +220,8 @@ public final class ProviderRegistry {
                 new CzChamberOfDeputiesProvider(),
                 new BrSenadoProvider(),
                 new IsAlthingiProvider(),
-                new TwLegislativeYuanProvider());
+                new TwLegislativeYuanProvider(),
+                new BeChamberProvider());
     }
 
     /** Environment variable holding the UA NSDC API key. */
