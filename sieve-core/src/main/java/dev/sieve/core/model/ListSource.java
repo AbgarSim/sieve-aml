@@ -352,7 +352,10 @@ public enum ListSource {
     PL_SEJM("Poland Sejm Members"),
 
     /** Today's representatives in the Norwegian Storting (politically exposed persons). */
-    NO_STORTING("Norway Storting Members");
+    NO_STORTING("Norway Storting Members"),
+
+    /** Members of the current Seimas of the Republic of Lithuania (politically exposed persons). */
+    LT_SEIMAS("Lithuania Seimas Members");
 
     private final String displayName;
 

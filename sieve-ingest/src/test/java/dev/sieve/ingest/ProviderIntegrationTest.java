@@ -45,6 +45,7 @@ import dev.sieve.ingest.jp.JpMetiEndUserListProvider;
 import dev.sieve.ingest.jp.JpMofProvider;
 import dev.sieve.ingest.ke.KeFrcProvider;
 import dev.sieve.ingest.lt.LtEntryBanProvider;
+import dev.sieve.ingest.ltseimas.LtSeimasProvider;
 import dev.sieve.ingest.lv.LvFiuProvider;
 import dev.sieve.ingest.mc.McFundFreezingProvider;
 import dev.sieve.ingest.md.MdTerrorProvider;
@@ -1049,5 +1050,15 @@ class ProviderIntegrationTest {
         log.info("Norway Storting Members: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(150);
         assertCommonInvariants(entities, ListSource.NO_STORTING);
+    }
+
+    @Test
+    void ltSeimas_shouldFetchAndParseEntities() throws Exception {
+        var provider = new LtSeimasProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("Lithuania Seimas Members: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(130);
+        assertCommonInvariants(entities, ListSource.LT_SEIMAS);
     }
 }
