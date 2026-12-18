@@ -1,0 +1,24 @@
+name: probe
+on:
+  push:
+    branches: [claude/parliaments-1797613877]
+permissions:
+  contents: read
+jobs:
+  curl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - shell: bash {0}
+        run: |
+          g() { curl -sS -L --max-time 60 -A 'sieve-aml/1.0' -o "b.$1" -w "RES $1 %{http_code} %{size_download}\n" "$2"; gzip -9c "b.$1" | base64 -w0 | sed "s/^/FULL $1 /"; echo; }
+          g lv15 'https://titania.saeima.lv/personal/deputati/saeima15_depweb_public.nsf/deputies?OpenView&lang=EN&count=1000'
+          g lv14 'https://titania.saeima.lv/personal/deputati/saeima14_depweb_public.nsf/deputies?OpenView&lang=EN&count=1000'
+          g sk 'https://www.nrsr.sk/web/?sid=poslanci/zoznam_abc'
+          g hr 'https://www.sabor.hr/hr/zastupnici'
+          g nz 'https://www.parliament.nz/en/mps-and-electorates/members-of-parliament/'
+          g be 'https://www.dekamer.be/kvvcr/showpage.cfm?section=/depute&language=nl&cfm=cvlist54.cfm?legis=56'
+          g jp 'https://www.sangiin.go.jp/japanese/joho1/kousei/giin/218/giin.htm'
+          g jps 'https://www.shugiin.go.jp/internet/itdb_annai.nsf/html/statics/syu/1giin.htm'
+          g za 'https://www.parliament.gov.za/members-of-parliament'
+          g pe 'https://www.congreso.gob.pe/pleno/congresistas/'
