@@ -642,6 +642,13 @@ public final class SourceCatalog {
                 "PL",
                 Format.JSON,
                 "https://api.sejm.gov.pl/");
+        put(
+                map,
+                ListSource.NO_STORTING,
+                "Stortinget",
+                "NO",
+                Format.JSON,
+                "https://data.stortinget.no/");
         return Collections.unmodifiableMap(map);
     }
 
@@ -839,6 +846,7 @@ public final class SourceCatalog {
             case CA_HOUSE_OF_COMMONS -> unclear();
             case UA_VERKHOVNA_RADA -> unclear();
             case PL_SEJM -> unclear();
+            case NO_STORTING -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1263,6 +1271,11 @@ public final class SourceCatalog {
                             + "Sejm API, with date and place of birth, club and electoral district; members "
                             + "who died are left out; loaded as politically exposed persons, so not published"
                             + " on the public site.";
+            case NO_STORTING ->
+                    "Today's representatives in the Storting of Norway, sitting substitutes "
+                            + "included, from the Storting open data service, with date of birth, gender, "
+                            + "county and party; loaded as politically exposed persons, so not published on "
+                            + "the public site.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "

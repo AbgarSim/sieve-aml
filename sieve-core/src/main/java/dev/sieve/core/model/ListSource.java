@@ -349,7 +349,10 @@ public enum ListSource {
     UA_VERKHOVNA_RADA("Ukraine Verkhovna Rada Members"),
 
     /** Members of the current term of the Polish Sejm (politically exposed persons). */
-    PL_SEJM("Poland Sejm Members");
+    PL_SEJM("Poland Sejm Members"),
+
+    /** Today's representatives in the Norwegian Storting (politically exposed persons). */
+    NO_STORTING("Norway Storting Members");
 
     private final String displayName;
 
