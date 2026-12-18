@@ -1,7 +1,7 @@
 name: probe
 on:
   push:
-    branches: [claude/project-thread-6tuyny]
+    branches: [claude/parliaments-1797613877]
 permissions:
   contents: read
 jobs:
