@@ -17,6 +17,7 @@ import dev.sieve.ingest.ca.CaListedTerroristsProvider;
 import dev.sieve.ingest.ca.CanadaConsolidatedProvider;
 import dev.sieve.ingest.ch.ChFinmaWarningListProvider;
 import dev.sieve.ingest.ch.ChSecoProvider;
+import dev.sieve.ingest.ciawl.CiaWorldLeadersProvider;
 import dev.sieve.ingest.cz.CzTerroristsProvider;
 import dev.sieve.ingest.eu.EsmaSanctionsProvider;
 import dev.sieve.ingest.eu.EsmaSuspensionsProvider;
@@ -917,5 +918,15 @@ class ProviderIntegrationTest {
         log.info("UK Parliament Members: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(1000);
         assertCommonInvariants(entities, ListSource.UK_PARLIAMENT);
+    }
+
+    @Test
+    void ciaWorldLeaders_shouldFetchAndParseEntities() throws Exception {
+        var provider = new CiaWorldLeadersProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("CIA World Leaders: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(2000);
+        assertCommonInvariants(entities, ListSource.CIA_WORLD_LEADERS);
     }
 }

@@ -565,6 +565,13 @@ public final class SourceCatalog {
                 "GB",
                 Format.JSON,
                 "https://members-api.parliament.uk/");
+        put(
+                map,
+                ListSource.CIA_WORLD_LEADERS,
+                "U.S. Central Intelligence Agency",
+                "US",
+                Format.JSON,
+                "https://www.cia.gov/resources/world-leaders/");
         return Collections.unmodifiableMap(map);
     }
 
@@ -739,6 +746,7 @@ public final class SourceCatalog {
                             "Open Parliament Licence",
                             "https://www.parliament.uk/site-information/copyright-parliament/open-parliament-licence/",
                             "Contains Parliamentary information licensed under the Open Parliament Licence v3.0.");
+            case CIA_WORLD_LEADERS -> usGovernment("U.S. Central Intelligence Agency");
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1109,6 +1117,11 @@ public final class SourceCatalog {
                             + "Parliament Members API, with party, constituency or kind of peerage and start "
                             + "date; loaded as politically exposed persons, so not published on the public "
                             + "site.";
+            case CIA_WORLD_LEADERS ->
+                    "The CIA's World Leaders directory of chiefs of state, heads of government, "
+                            + "cabinet members, central bank governors and ambassadors of foreign "
+                            + "governments, one page per country; loaded as politically exposed persons, so "
+                            + "not published on the public site.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "
