@@ -114,8 +114,12 @@ import dev.sieve.ingest.usleg.UsStateLegislatorsProvider;
 import dev.sieve.ingest.usmedicaid.UsArMedicaidExclusionsProvider;
 import dev.sieve.ingest.usmedicaid.UsKyMedicaidTerminationsProvider;
 import dev.sieve.ingest.usmedicaid.UsMdSanctionedProvidersProvider;
+import dev.sieve.ingest.usmedicaid.UsMoMedicaidSanctionsProvider;
+import dev.sieve.ingest.usmedicaid.UsMtMedicaidExclusionsProvider;
 import dev.sieve.ingest.usmedicaid.UsNyOmigExclusionsProvider;
 import dev.sieve.ingest.usmedicaid.UsPaMedicheckProvider;
+import dev.sieve.ingest.usmedicaid.UsVtMedicaidExclusionsProvider;
+import dev.sieve.ingest.usmedicaid.UsWaMedicaidTerminationsProvider;
 import dev.sieve.ingest.usocc.UsOccEnforcementProvider;
 import dev.sieve.ingest.ussam.SamExclusionsProvider;
 import dev.sieve.ingest.usstate.UsStateFtoProvider;
@@ -1485,5 +1489,45 @@ class ProviderIntegrationTest {
         log.info("US Maryland Sanctioned Providers: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(1300);
         assertCommonInvariants(entities, ListSource.US_MD_SANCTIONED_PROVIDERS);
+    }
+
+    @Test
+    void usMtMedicaidExclusions_shouldFetchAndParseEntities() throws Exception {
+        var provider = new UsMtMedicaidExclusionsProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("US Montana Medicaid Exclusions: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(120);
+        assertCommonInvariants(entities, ListSource.US_MT_MEDICAID_EXCLUSIONS);
+    }
+
+    @Test
+    void usVtMedicaidExclusions_shouldFetchAndParseEntities() throws Exception {
+        var provider = new UsVtMedicaidExclusionsProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("US Vermont Medicaid Exclusions: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(50);
+        assertCommonInvariants(entities, ListSource.US_VT_MEDICAID_EXCLUSIONS);
+    }
+
+    @Test
+    void usWaMedicaidTerminations_shouldFetchAndParseEntities() throws Exception {
+        var provider = new UsWaMedicaidTerminationsProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("US Washington Medicaid Terminations: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(150);
+        assertCommonInvariants(entities, ListSource.US_WA_MEDICAID_TERMINATIONS);
+    }
+
+    @Test
+    void usMoMedicaidSanctions_shouldFetchAndParseEntities() throws Exception {
+        var provider = new UsMoMedicaidSanctionsProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("US Missouri Medicaid Sanctions: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(150);
+        assertCommonInvariants(entities, ListSource.US_MO_MEDICAID_SANCTIONS);
     }
 }

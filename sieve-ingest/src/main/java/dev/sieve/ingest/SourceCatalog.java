@@ -922,6 +922,34 @@ public final class SourceCatalog {
                 "US",
                 Format.XLSX,
                 "https://health.maryland.gov/mmcp/provider/Pages/sanctioned_list.aspx");
+        put(
+                map,
+                ListSource.US_MT_MEDICAID_EXCLUSIONS,
+                "Montana Department of Public Health and Human Services (DPHHS)",
+                "US",
+                Format.XLSX,
+                "https://dphhs.mt.gov/MontanaHealthcarePrograms/TerminatedExcludedProviders");
+        put(
+                map,
+                ListSource.US_VT_MEDICAID_EXCLUSIONS,
+                "Department of Vermont Health Access (Vermont Medicaid)",
+                "US",
+                Format.XLSX,
+                "https://www.vtmedicaid.com/");
+        put(
+                map,
+                ListSource.US_WA_MEDICAID_TERMINATIONS,
+                "Washington State Health Care Authority (HCA)",
+                "US",
+                Format.XLSX,
+                "https://www.hca.wa.gov/billers-providers-partners/become-apple-health-provider/provider-termination-and-exclusion-list");
+        put(
+                map,
+                ListSource.US_MO_MEDICAID_SANCTIONS,
+                "Missouri Medicaid Audit and Compliance (MMAC)",
+                "US",
+                Format.XLSX,
+                "https://mmac.mo.gov/providers/provider-sanctions/");
         return Collections.unmodifiableMap(map);
     }
 
@@ -1165,6 +1193,10 @@ public final class SourceCatalog {
             case US_NY_OMIG_EXCLUSIONS -> unclear();
             case US_KY_MEDICAID_TERMINATIONS -> unclear();
             case US_MD_SANCTIONED_PROVIDERS -> unclear();
+            case US_MT_MEDICAID_EXCLUSIONS -> unclear();
+            case US_VT_MEDICAID_EXCLUSIONS -> unclear();
+            case US_WA_MEDICAID_TERMINATIONS -> unclear();
+            case US_MO_MEDICAID_SANCTIONS -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1772,6 +1804,23 @@ public final class SourceCatalog {
                     "People and businesses the Maryland Department of Health has terminated or sanctioned in "
                             + "its Medicaid program, or lists after another authority's sanction, with profession, "
                             + "sanction type, NPI, licence number, date and address.";
+            case US_MT_MEDICAID_EXCLUSIONS ->
+                    "People and businesses the Montana Department of Public Health and Human Services lists "
+                            + "as excluded or terminated Medicaid providers, with healthcare profession, NPI, effective "
+                            + "date and whether the record is an HHS-OIG exclusion or a state termination.";
+            case US_VT_MEDICAID_EXCLUSIONS ->
+                    "People and businesses excluded for cause from participation with Vermont Medicaid, from "
+                            + "the monthly list on the Vermont Medicaid provider portal, with Vermont Medicaid provider "
+                            + "id, NPI, provider type, city and state, reason and effective date; reinstated providers "
+                            + "are left out.";
+            case US_WA_MEDICAID_TERMINATIONS ->
+                    "People and businesses the Washington State Health Care Authority lists as terminated "
+                            + "from or excluded in Apple Health (Medicaid), with licence number, NPI or ProviderOne "
+                            + "number, date and action; practices listed with a practitioner become their own records.";
+            case US_MO_MEDICAID_SANCTIONS ->
+                    "People and businesses Missouri Medicaid Audit and Compliance has terminated from the "
+                            + "state's Medicaid program, from the monthly sanction list, with NPI, licence number, "
+                            + "termination date, provider type and reason.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "

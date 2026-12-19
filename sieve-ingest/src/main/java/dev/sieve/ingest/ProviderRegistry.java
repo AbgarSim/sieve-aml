@@ -114,8 +114,12 @@ import dev.sieve.ingest.usleg.UsStateLegislatorsProvider;
 import dev.sieve.ingest.usmedicaid.UsArMedicaidExclusionsProvider;
 import dev.sieve.ingest.usmedicaid.UsKyMedicaidTerminationsProvider;
 import dev.sieve.ingest.usmedicaid.UsMdSanctionedProvidersProvider;
+import dev.sieve.ingest.usmedicaid.UsMoMedicaidSanctionsProvider;
+import dev.sieve.ingest.usmedicaid.UsMtMedicaidExclusionsProvider;
 import dev.sieve.ingest.usmedicaid.UsNyOmigExclusionsProvider;
 import dev.sieve.ingest.usmedicaid.UsPaMedicheckProvider;
+import dev.sieve.ingest.usmedicaid.UsVtMedicaidExclusionsProvider;
+import dev.sieve.ingest.usmedicaid.UsWaMedicaidTerminationsProvider;
 import dev.sieve.ingest.usocc.UsOccEnforcementProvider;
 import dev.sieve.ingest.ussam.SamExclusionsProvider;
 import dev.sieve.ingest.usstate.UsStateFtoProvider;
@@ -273,7 +277,11 @@ public final class ProviderRegistry {
                 new InLokSabhaProvider(),
                 new UsNyOmigExclusionsProvider(),
                 new UsKyMedicaidTerminationsProvider(),
-                new UsMdSanctionedProvidersProvider());
+                new UsMdSanctionedProvidersProvider(),
+                new UsMtMedicaidExclusionsProvider(),
+                new UsVtMedicaidExclusionsProvider(),
+                new UsWaMedicaidTerminationsProvider(),
+                new UsMoMedicaidSanctionsProvider());
     }
 
     /** Environment variable holding the UA NSDC API key. */

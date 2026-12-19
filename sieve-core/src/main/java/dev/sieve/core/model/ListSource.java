@@ -508,7 +508,27 @@ public enum ListSource {
     /**
      * Maryland Department of Health list of providers sanctioned in the Maryland Medicaid program.
      */
-    US_MD_SANCTIONED_PROVIDERS("US Maryland Sanctioned Providers");
+    US_MD_SANCTIONED_PROVIDERS("US Maryland Sanctioned Providers"),
+
+    /**
+     * Montana Department of Public Health and Human Services list of providers excluded or
+     * terminated from Montana Medicaid.
+     */
+    US_MT_MEDICAID_EXCLUSIONS("US Montana Medicaid Exclusions"),
+
+    /** Vermont Medicaid monthly list of providers excluded for cause. */
+    US_VT_MEDICAID_EXCLUSIONS("US Vermont Medicaid Exclusions"),
+
+    /**
+     * Washington State Health Care Authority list of providers terminated from or excluded in Apple
+     * Health (Medicaid).
+     */
+    US_WA_MEDICAID_TERMINATIONS("US Washington Medicaid Terminations"),
+
+    /**
+     * Missouri Medicaid Audit and Compliance list of providers terminated from Missouri Medicaid.
+     */
+    US_MO_MEDICAID_SANCTIONS("US Missouri Medicaid Sanctions");
 
     private final String displayName;
 
