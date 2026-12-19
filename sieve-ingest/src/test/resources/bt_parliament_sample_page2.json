@@ -1,0 +1,72 @@
+{
+ "data": [
+  {
+   "id": 258,
+   "documentId": "a2z11unc4yb5rskpcfwjqhid",
+   "name": "Hon. Jigme Wangchuk",
+   "dzongkhag": "Samdrup Jongkhar",
+   "designation": "member",
+   "parliament": "parliament-1",
+   "start": "2008",
+   "end": "2013",
+   "description": null,
+   "createdAt": "2025-08-22T06:39:04.620Z",
+   "updatedAt": "2025-09-08T05:47:18.809Z",
+   "publishedAt": "2025-09-08T05:47:18.822Z",
+   "locale": "en"
+  },
+  {
+   "id": 259,
+   "documentId": "wuez4kejc11t4qwu2mj9oza2",
+   "name": "Hon. Jigme Wangchuk",
+   "dzongkhag": "Samdrup Jongkhar",
+   "designation": "member",
+   "parliament": "parliament-2",
+   "start": "2013",
+   "end": "2018",
+   "description": null,
+   "createdAt": "2025-08-22T07:12:33.095Z",
+   "updatedAt": "2025-09-08T05:47:27.338Z",
+   "publishedAt": "2025-09-08T05:47:27.356Z",
+   "locale": "en"
+  },
+  {
+   "id": 260,
+   "documentId": "bzjt2hf62c9efqotffvk5utc",
+   "name": "Hon. Jigme Wangchuk",
+   "dzongkhag": "Samdrup Jongkhar",
+   "designation": "deputy-chairperson",
+   "parliament": "parliament-3",
+   "start": "2018",
+   "end": "2023",
+   "description": null,
+   "createdAt": "2025-08-22T08:45:08.888Z",
+   "updatedAt": "2025-09-08T05:47:36.961Z",
+   "publishedAt": "2025-09-08T05:47:36.975Z",
+   "locale": "en"
+  },
+  {
+   "id": 264,
+   "documentId": "md8ao1u6zf18ob1lqofwphuf",
+   "name": "Hon. Karma Damcho Nidup",
+   "dzongkhag": null,
+   "designation": "eminent-member",
+   "parliament": "parliament-1",
+   "start": "2008",
+   "end": "2013",
+   "description": null,
+   "createdAt": "2025-08-22T06:17:05.712Z",
+   "updatedAt": "2025-09-08T05:48:11.071Z",
+   "publishedAt": "2025-09-08T05:48:11.087Z",
+   "locale": "en"
+  }
+ ],
+ "meta": {
+  "pagination": {
+   "page": 2,
+   "pageSize": 8,
+   "pageCount": 2,
+   "total": 12
+  }
+ }
+}
