@@ -1,0 +1,7 @@
+{"total":4,"query":{"page":1,"resultPerPage":160},"_embedded":{"notices":[
+{"date_of_birth":"1980/04/12","nationalities":["RU","UA"],"entity_id":"2026/10001","forename":"IVAN PETROVICH","name":"EXAMPLOV","_links":{"self":{"href":"https://ws-public.interpol.int/notices/v1/red/2026-10001"},"images":{"href":"https://ws-public.interpol.int/notices/v1/red/2026-10001/images"},"thumbnail":{"href":"https://ws-public.interpol.int/notices/v1/red/2026-10001/images/60000001"}}},
+{"date_of_birth":"1975","nationalities":null,"entity_id":"2025/20002","forename":"MARIA","name":"SAMPLEZ GARCIA","_links":{"self":{"href":"https://ws-public.interpol.int/notices/v1/red/2025-20002"}}},
+{"date_of_birth":null,"nationalities":["SV"],"entity_id":"2024/30003","forename":null,"name":"TESTOV","_links":{"self":{"href":"https://ws-public.interpol.int/notices/v1/red/2024-30003"}}},
+{"date_of_birth":"1980/04/12","nationalities":["RU"],"entity_id":"2026/10001","forename":"IVAN PETROVICH","name":"EXAMPLOV","_links":{"self":{"href":"https://ws-public.interpol.int/notices/v1/red/2026-10001"}}},
+{"date_of_birth":"1990/01/01","nationalities":["FR"],"entity_id":"2023/40004","forename":null,"name":null,"_links":{}}
+]},"_links":{"self":{"href":"https://ws-public.interpol.int/notices/v1/red?&resultPerPage=160&page=1"}}}

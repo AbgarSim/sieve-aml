@@ -53,6 +53,7 @@ import dev.sieve.ingest.il.IlWmdTerrorProvider;
 import dev.sieve.ingest.in.InMhaOrgProvider;
 import dev.sieve.ingest.in.InMhaProvider;
 import dev.sieve.ingest.in.InNseDebarredProvider;
+import dev.sieve.ingest.interpol.InterpolRedNoticesProvider;
 import dev.sieve.ingest.iq.IqAmlProvider;
 import dev.sieve.ingest.isalthingi.IsAlthingiProvider;
 import dev.sieve.ingest.itsenato.ItSenatoProvider;
@@ -259,7 +260,8 @@ public final class ProviderRegistry {
                 new CoSenadoProvider(),
                 new BoDiputadosProvider(),
                 new UsOccEnforcementProvider(),
-                new UsFedEnforcementProvider());
+                new UsFedEnforcementProvider(),
+                new InterpolRedNoticesProvider());
     }
 
     /** Environment variable holding the UA NSDC API key. */

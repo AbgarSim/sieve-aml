@@ -55,6 +55,7 @@ import dev.sieve.ingest.il.IlWmdTerrorProvider;
 import dev.sieve.ingest.in.InMhaOrgProvider;
 import dev.sieve.ingest.in.InMhaProvider;
 import dev.sieve.ingest.in.InNseDebarredProvider;
+import dev.sieve.ingest.interpol.InterpolRedNoticesProvider;
 import dev.sieve.ingest.iq.IqAmlProvider;
 import dev.sieve.ingest.isalthingi.IsAlthingiProvider;
 import dev.sieve.ingest.itsenato.ItSenatoProvider;
@@ -1408,5 +1409,15 @@ class ProviderIntegrationTest {
         log.info("US Federal Reserve Enforcement Actions: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(2000);
         assertCommonInvariants(entities, ListSource.US_FED_ENFORCEMENT);
+    }
+
+    @Test
+    void interpolRed_shouldFetchAndParseEntities() throws Exception {
+        var provider = new InterpolRedNoticesProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("INTERPOL Red Notices: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(5000);
+        assertCommonInvariants(entities, ListSource.INTERPOL_RED);
     }
 }

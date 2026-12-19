@@ -473,7 +473,10 @@ public enum ListSource {
      * Enforcement actions of the U.S. Federal Reserve Board against banking organisations and the
      * people affiliated with them.
      */
-    US_FED_ENFORCEMENT("US Federal Reserve Enforcement Actions");
+    US_FED_ENFORCEMENT("US Federal Reserve Enforcement Actions"),
+
+    /** INTERPOL Red Notices: the public extracts of people wanted for extradition. */
+    INTERPOL_RED("INTERPOL Red Notices");
 
     private final String displayName;
 
