@@ -1,0 +1,1 @@
+{"page":2,"perPage":100,"hasMore":false,"tableName":"SeatingOfParliament","columnNames":["hetekaId","seatNumber","lastname","firstname","party","minister"],"rowData":[],"columnCount":6,"rowCount":0,"pkName":"seatNumber","pkStartValue":null,"pkLastValue":null}

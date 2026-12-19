@@ -36,6 +36,10 @@ export function countryName(code: string): string {
   if (c === 'IP') return 'INTERPOL';
   if (c === 'AB') return 'Asian Development Bank';
   if (c === 'FB') return 'African Development Bank';
+  if (c === 'EB') return 'European Bank for Reconstruction and Development';
+  if (c === 'XP') return 'Paris MoU on Port State Control';
+  if (c === 'XT') return 'Tokyo MoU on Port State Control';
+  if (c === 'XB') return 'Black Sea MoU on Port State Control';
   if (c === 'WD') return 'Wikidata';
   if (c === 'LE') return 'Global Legal Entity Identifier Foundation';
   if (c === 'XK') return 'Kosovo';

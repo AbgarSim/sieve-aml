@@ -1,0 +1,197 @@
+
+
+
+<div class="row sc-senators-list">
+    <div class="col-12">
+        <div class="text-center">
+            <form class="filters">
+                <div class="dropdown-container">
+                    <div class="dropdown-style">
+                        <label class="drop-down-label" for="ddFilterSenators">
+                            Filter by:
+                            <select name="Senator Filter" id="ddFilterSenators" onchange="$('#senator-list-view-table').DataTable().search(this.value).draw()">
+                                <option value="">All</option>
+                                <optgroup label="Senators by Province/Territory">
+                                        <option value="province-AB">Alberta</option>
+                                        <option value="province-BC">British Columbia</option>
+                                        <option value="province-MB">Manitoba</option>
+                                        <option value="province-NB">New Brunswick</option>
+                                        <option value="province-NL">Newfoundland and Labrador</option>
+                                        <option value="province-NT">Northwest Territories</option>
+                                        <option value="province-NS">Nova Scotia</option>
+                                        <option value="province-NU">Nunavut</option>
+                                        <option value="province-ON">Ontario</option>
+                                        <option value="province-PE">Prince Edward Island</option>
+                                        <option value="province-QC">Quebec</option>
+                                        <option value="province-SK">Saskatchewan</option>
+                                        <option value="province-YT">Yukon</option>
+                                </optgroup>
+                                <optgroup label="Senators by affiliation">
+                                        <option value="aff-CSG-">Canadian Senators Group</option>
+                                        <option value="aff-C-">Conservative Party of Canada</option>
+                                        <option value="aff-Senate Centrist Coalition-">Senate Centrist Coalition</option>
+                                        <option value="aff-ISG-">Independent Senators Group</option>
+                                        <option value="aff-Non-affiliated-">Non-affiliated</option>
+                                        <option value="aff-GRO-">Government Representative&#x2019;s Office</option>
+                                </optgroup>
+                                <option value="gender-woman">Women in the Senate</option>
+                            </select>
+                        </label>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="col-12">
+        <div class="table-responsive">
+            <table id="senator-list-view-table" class="sc-table table table-striped table-bordered">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Affiliation</th>
+                        <th>Province (Designation)</th>
+                        <th>Date of nomination</th>
+                        <th>Date of retirement</th>
+                        <th>Appointed on the advice of</th>
+                    </tr>
+                </thead>
+                <tbody>
+                        <tr>
+                            <td data-order="Adler, Charles S.">
+                                    <a href="/en/senators/adler-charles/">Adler, Charles S.</a>
+                            </td>
+                            <td data-search="aff-CSG-">CSG</td>
+                            <td data-search="province-MB" data-order="Manitoba">
+                                Manitoba 
+                            </td>
+                            <td data-search="gender-man"
+                                data-order="2024-08-16-1">
+                                2024-08-16
+                            </td>
+                            <td data-order="2029-08-25">2029-08-25</td>
+                            <td>
+                                Trudeau, Justin (Lib.)
+                            </td>
+                        </tr>
+                        <tr>
+                            <td data-order="Anderson, Dawn">
+                                    <a href="/en/senators/anderson-dawn/">Anderson, Dawn</a>
+                            </td>
+                            <td data-search="aff-C-">C</td>
+                            <td data-search="province-NT" data-order="Northwest Territories">
+                                Northwest Territories 
+                            </td>
+                            <td data-search="gender-woman"
+                                data-order="2018-12-12-1">
+                                2018-12-12
+                            </td>
+                            <td data-order="2042-04-14">2042-04-14</td>
+                            <td>
+                                Trudeau, Justin (Lib.)
+                            </td>
+                        </tr>
+                        <tr>
+                            <td data-order="Arnold, Dawn">
+                                    <a href="/en/senators/arnold-dawn/">Arnold, Dawn</a>
+                            </td>
+                            <td data-search="aff-Senate Centrist Coalition-">Senate Centrist Coalition</td>
+                            <td data-search="province-NB" data-order="New Brunswick">
+                                New Brunswick 
+                            </td>
+                            <td data-search="gender-woman"
+                                data-order="2025-03-07-1">
+                                2025-03-07
+                            </td>
+                            <td data-order="2041-04-23">2041-04-23</td>
+                            <td>
+                                Trudeau, Justin (Lib.)
+                            </td>
+                        </tr>
+                        <tr>
+                            <td data-order="Arnot, David M.">
+                                    <a href="/en/senators/arnot-david/">Arnot, David M.</a>
+                            </td>
+                            <td data-search="aff-ISG-">ISG</td>
+                            <td data-search="province-SK" data-order="Saskatchewan">
+                                Saskatchewan 
+                            </td>
+                            <td data-search="gender-man"
+                                data-order="2021-07-29-5">
+                                2021-07-29
+                            </td>
+                            <td data-order="2027-04-16">2027-04-16</td>
+                            <td>
+                                Trudeau, Justin (Lib.)
+                            </td>
+                        </tr>
+                        <tr>
+                            <td data-order="Ataullahjan, Salma">
+                                    <a href="/en/senators/ataullahjan-salma/">Ataullahjan, Salma</a>
+                            </td>
+                            <td data-search="aff-C-">C</td>
+                            <td data-search="province-ON" data-order="Ontario">
+                                Ontario 
+                            </td>
+                            <td data-search="gender-woman"
+                                data-order="2010-07-09-1">
+                                2010-07-09
+                            </td>
+                            <td data-order="2027-04-29">2027-04-29</td>
+                            <td>
+                                Harper, Stephen (C)
+                            </td>
+                        </tr>
+                        <tr>
+                            <td data-order="Aucoin, Rejean">
+                                    <a href="/en/senators/aucoin-rejean/">Aucoin, R&#xE9;jean</a>
+                            </td>
+                            <td data-search="aff-CSG-">CSG</td>
+                            <td data-search="province-NS" data-order="Nova Scotia">
+                                Nova Scotia 
+                            </td>
+                            <td data-search="gender-man"
+                                data-order="2023-10-31-4">
+                                2023-10-31
+                            </td>
+                            <td data-order="2030-07-04">2030-07-04</td>
+                            <td>
+                                Trudeau, Justin (Lib.)
+                            </td>
+                        </tr>
+                        <tr>
+                            <td data-order="Brazeau, Patrick">
+                                    <a href="/en/senators/brazeau-patrick/">Brazeau, Patrick</a>
+                            </td>
+                            <td data-search="aff-Non-affiliated-">Non-affiliated</td>
+                            <td data-search="province-QC" data-order="Quebec">
+                                Quebec 
+                            </td>
+                            <td data-search="gender-man"
+                                data-order="2009-01-08-16">
+                                2009-01-08
+                            </td>
+                            <td data-order="2049-11-11">2049-11-11</td>
+                            <td>
+                                Harper, Stephen (C)
+                            </td>
+                        </tr>
+                        <tr>
+                            <td data-order="Duncan, Pat">
+                                    <a href="/en/senators/duncan-pat/">Duncan, Pat</a>
+                            </td>
+                            <td data-search="aff-GRO-">GRO</td>
+                            <td data-search="province-YT" data-order="Yukon">
+                                Yukon 
+                            </td>
+                            <td data-search="gender-woman"
+                                data-order="2018-12-12-4">
+                                2018-12-12
+                            </td>
+                            <td data-order="2035-04-08">2035-04-08</td>
+                            <td>
+                                Trudeau, Justin (Lib.)
+                            </td>
+                        </tr>
+                        
+                </tbody>
+            </table>
