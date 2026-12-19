@@ -1,0 +1,233 @@
+[
+  {
+    "Institution": "American National Bank of Minnesota",
+    "CharterNumber": "24219",
+    "Company": "",
+    "Individual": "Rethwisch, Tracy",
+    "Location": "Baxter, MN",
+    "TypeCode": "Prohibition",
+    "TypeDescription": "Prohibition/Removal Orders",
+    "Amount": "0.00",
+    "StartDate": "08/25/2021",
+    "StartDocuments": [
+      "2021-033"
+    ],
+    "TerminationDate": "",
+    "TerminationDocuments": [],
+    "DocketNumber": "AA-CE-2021-16",
+    "SubjectMatters": [
+      "Breach of Fiduciary Duty",
+      "Insider Issues",
+      "Theft / Misappropriation of Funds"
+    ]
+  },
+  {
+    "Institution": "United Americas Bank, National Association",
+    "CharterNumber": "23781",
+    "Company": "",
+    "Individual": "Blanton, William R.",
+    "Location": "Atlanta, GA",
+    "TypeCode": "CMP",
+    "TypeDescription": "Civil Money Penalty (CMP)",
+    "Amount": "10000.00",
+    "StartDate": "07/10/2017",
+    "StartDocuments": [
+      "2017-064"
+    ],
+    "TerminationDate": "03/11/2019",
+    "TerminationDocuments": [
+      "2019-008"
+    ],
+    "DocketNumber": "AA-EC-2015-24",
+    "SubjectMatters": [
+      "Inaccurate / Incomplete / False Books and Records",
+      "Lending Issues",
+      "Other Lending Deficiencies",
+      "Overdrafts"
+    ]
+  },
+  {
+    "Institution": "PNC Bank, National Association",
+    "CharterNumber": "1316",
+    "Company": "",
+    "Individual": "Brown, Jr., Larry",
+    "Location": "Wilmington, DE",
+    "TypeCode": "1829",
+    "TypeDescription": "1829 Prohibition Notification",
+    "Amount": "0.00",
+    "StartDate": "11/02/2023",
+    "StartDocuments": [
+      "2023-056"
+    ],
+    "TerminationDate": "",
+    "TerminationDocuments": [],
+    "DocketNumber": "",
+    "SubjectMatters": [
+      "Violation Cited (Criminal Statute)"
+    ]
+  },
+  {
+    "Institution": "American National Bank",
+    "CharterNumber": "16617",
+    "Company": "ANLC (subsidiary of American National Bank)",
+    "Individual": "McKinney, Donald",
+    "Location": "Wichita Falls, TX",
+    "TypeCode": "CMP",
+    "TypeDescription": "Civil Money Penalty (CMP)",
+    "Amount": "75000.00",
+    "StartDate": "05/17/2005",
+    "StartDocuments": [
+      "2005-80"
+    ],
+    "TerminationDate": "N/A",
+    "TerminationDocuments": [
+      "N/A"
+    ],
+    "DocketNumber": "AA-EC-04-70",
+    "SubjectMatters": []
+  },
+  {
+    "Institution": "",
+    "CharterNumber": "",
+    "Company": "DocX, LLC",
+    "Individual": "",
+    "Location": "",
+    "TypeCode": "C&D",
+    "TypeDescription": "Cease-and-Desist Order (C&D) or Personal Cease-and-Desist Order (PC&D)",
+    "Amount": "0.00",
+    "StartDate": "04/13/2011",
+    "StartDocuments": [
+      "2011-053"
+    ],
+    "TerminationDate": "01/12/2018",
+    "TerminationDocuments": [
+      "2018-005"
+    ],
+    "DocketNumber": "AA-EC-11-46",
+    "SubjectMatters": []
+  },
+  {
+    "Institution": "1st National Bank",
+    "CharterNumber": "8709",
+    "Company": "",
+    "Individual": "",
+    "Location": "Lebanon, OH",
+    "TypeCode": "FA",
+    "TypeDescription": "Formal Agreement",
+    "Amount": "0.00",
+    "StartDate": "07/25/2024",
+    "StartDocuments": [
+      "AA-CE-2024-27"
+    ],
+    "TerminationDate": "02/23/2026",
+    "TerminationDocuments": [
+      "AA-CE-2026-1"
+    ],
+    "DocketNumber": "AA-CE-2024-27",
+    "SubjectMatters": [
+      "Board / Management Oversight",
+      "Capital",
+      "Earnings",
+      "Liquidity",
+      "Sensitivity to Market Risk",
+      "Strategic Planning"
+    ]
+  },
+  {
+    "Institution": "American Express Bank, FSB",
+    "CharterNumber": "715648",
+    "Company": "",
+    "Individual": "",
+    "Location": "Salt Lake City, UT",
+    "TypeCode": "CMP",
+    "TypeDescription": "Civil Money Penalty (CMP)",
+    "Amount": "3000000.00",
+    "StartDate": "12/19/2013",
+    "StartDocuments": [
+      "2013-190"
+    ],
+    "TerminationDate": "N/A",
+    "TerminationDocuments": [
+      "N/A"
+    ],
+    "DocketNumber": "AA-EC-2013-69",
+    "SubjectMatters": [
+      "Consumer Law",
+      "Unfair or Deceptive (UDAP)"
+    ]
+  },
+  {
+    "Institution": "Advanta National Bank",
+    "CharterNumber": "15033",
+    "Company": "",
+    "Individual": "",
+    "Location": "Wilmington, DE",
+    "TypeCode": "FA",
+    "TypeDescription": "Formal Agreement",
+    "Amount": "0.00",
+    "StartDate": "02/28/2001",
+    "StartDocuments": [
+      "2001-128"
+    ],
+    "TerminationDate": "05/03/2007",
+    "TerminationDocuments": [],
+    "DocketNumber": "",
+    "SubjectMatters": []
+  },
+  {
+    "Institution": "Advanta National Bank",
+    "CharterNumber": "15033",
+    "Company": "",
+    "Individual": "",
+    "Location": "Wilmington, DE",
+    "TypeCode": "FA",
+    "TypeDescription": "Formal Agreement",
+    "Amount": "0.00",
+    "StartDate": "07/28/2000",
+    "StartDocuments": [
+      "2000-76"
+    ],
+    "TerminationDate": "05/11/2001",
+    "TerminationDocuments": [
+      "2001-37"
+    ],
+    "DocketNumber": "",
+    "SubjectMatters": []
+  },
+  {
+    "Institution": "Advanta National Bank",
+    "CharterNumber": "15033",
+    "Company": "",
+    "Individual": "",
+    "Location": "Wilmington, DE",
+    "TypeCode": "C&D",
+    "TypeDescription": "Cease-and-Desist Order (C&D) or Personal Cease-and-Desist Order (PC&D)",
+    "Amount": "0.00",
+    "StartDate": "05/31/2000",
+    "StartDocuments": [
+      "2000-48"
+    ],
+    "TerminationDate": "05/03/2007",
+    "TerminationDocuments": [],
+    "DocketNumber": "AA-EC-2000-31",
+    "SubjectMatters": []
+  },
+  {
+    "Institution": "",
+    "CharterNumber": "",
+    "Company": "ServiceLink Holdings, LLC",
+    "Individual": "",
+    "Location": "",
+    "TypeCode": "C&D",
+    "TypeDescription": "Cease-and-Desist Order (C&D) or Personal Cease-and-Desist Order (PC&D)",
+    "Amount": "0.00",
+    "StartDate": "01/24/2017",
+    "StartDocuments": [
+      "2017-004"
+    ],
+    "TerminationDate": "",
+    "TerminationDocuments": [],
+    "DocketNumber": "AA-EC-2017-004",
+    "SubjectMatters": []
+  }
+]

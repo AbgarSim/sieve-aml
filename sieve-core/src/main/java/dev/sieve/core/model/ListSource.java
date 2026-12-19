@@ -461,7 +461,13 @@ public enum ListSource {
      * Members of Bolivia's Chamber of Deputies, with their alternates (politically exposed
      * persons).
      */
-    BO_DIPUTADOS("Bolivia Chamber of Deputies Members");
+    BO_DIPUTADOS("Bolivia Chamber of Deputies Members"),
+
+    /**
+     * Enforcement actions of the U.S. Office of the Comptroller of the Currency against banks and
+     * their affiliated people and companies.
+     */
+    US_OCC_ENFORCEMENT("US OCC Enforcement Actions");
 
     private final String displayName;
 
