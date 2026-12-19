@@ -873,6 +873,13 @@ public final class SourceCatalog {
                 "US",
                 Format.CSV,
                 "https://www.federalreserve.gov/supervisionreg/enforcementactions.htm");
+        put(
+                map,
+                ListSource.INTERPOL_RED,
+                "INTERPOL",
+                "IP",
+                Format.JSON,
+                "https://www.interpol.int/How-we-work/Notices/View-Red-Notices");
         return Collections.unmodifiableMap(map);
     }
 
@@ -1109,6 +1116,7 @@ public final class SourceCatalog {
                     usGovernment("Board of Governors of the Federal Reserve System");
             case US_OCC_ENFORCEMENT ->
                     usGovernment("U.S. Office of the Comptroller of the Currency");
+            case INTERPOL_RED -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1686,6 +1694,11 @@ public final class SourceCatalog {
                             + "orders, civil money penalties, prohibitions from banking and Section 19 letters. Each "
                             + "record lists its actions with dates, whether they were terminated and a link to the "
                             + "press release or order.";
+            case INTERPOL_RED ->
+                    "The public extracts of INTERPOL Red Notices: people a member country has asked"
+                            + " police worldwide to locate and provisionally arrest pending extradition,"
+                            + " with name, date of birth and nationalities. Only the notices INTERPOL"
+                            + " makes public are listed, and a Red Notice is not an arrest warrant.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "
