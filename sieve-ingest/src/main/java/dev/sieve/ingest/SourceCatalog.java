@@ -901,6 +901,13 @@ public final class SourceCatalog {
                 "IN",
                 Format.JSON,
                 "https://sansad.in/ls/members");
+        put(
+                map,
+                ListSource.US_NY_OMIG_EXCLUSIONS,
+                "New York State Office of the Medicaid Inspector General (OMIG)",
+                "US",
+                Format.XLSX,
+                "https://omig.ny.gov/medicaid-fraud/medicaid-exclusions");
         return Collections.unmodifiableMap(map);
     }
 
@@ -1141,6 +1148,7 @@ public final class SourceCatalog {
             case US_PA_MEDICHECK -> unclear();
             case US_AR_MEDICAID_EXCLUSIONS -> unclear();
             case IN_LOK_SABHA -> unclear();
+            case US_NY_OMIG_EXCLUSIONS -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1736,6 +1744,10 @@ public final class SourceCatalog {
                     "Members of the Lok Sabha, the lower house of India's Parliament: the sitting members and "
                             + "those whose last Lok Sabha was the previous one, with date of birth, gender, party, "
                             + "state and constituency and the Lok Sabhas they sat in.";
+            case US_NY_OMIG_EXCLUSIONS ->
+                    "People and businesses the New York State Office of the Medicaid Inspector General has "
+                            + "excluded from the state's Medicaid program, with licence number, NPI, provider type and "
+                            + "the date the exclusion took effect.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "
