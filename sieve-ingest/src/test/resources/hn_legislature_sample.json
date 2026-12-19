@@ -1,0 +1,123 @@
+{
+ "isError": false,
+ "message": "OK",
+ "data": {
+  "metricas": {
+   "total": 256,
+   "propietarios": 0,
+   "suplentes": 256,
+   "bancadas": 5,
+   "asistenciaPromedio": 0
+  },
+  "diputados": [
+   {
+    "userId": 360,
+    "displayName": "JOSÉ TOMÁS ZAMBRANO MOLINA",
+    "name": "JOSE TOMAS",
+    "lastname": "ZAMBRANO MOLINA",
+    "userDocument": "",
+    "citizenId": null,
+    "email": "",
+    "departamento": "VALLE",
+    "party": {
+     "name": "PARTIDO NACIONAL DE HONDURAS"
+    },
+    "imageUrl": "",
+    "isActive": true,
+    "role": "P",
+    "roleCompleto": "Presidente",
+    "createdOn": "2026-05-25T06:12:25.2366667"
+   },
+   {
+    "userId": 114,
+    "displayName": "GODOFREDO FAJARDO RAMÍREZ",
+    "name": "GODOFREDO FAJARDO",
+    "lastname": "RAMIREZ",
+    "userDocument": "",
+    "citizenId": null,
+    "email": "",
+    "departamento": "FRANCISCO MORAZAN",
+    "party": {
+     "name": "PARTIDO DEMOCRATA CRISTIANO DE HONDURAS"
+    },
+    "imageUrl": "",
+    "isActive": true,
+    "role": "VP9",
+    "roleCompleto": "9 Vice-Presidente",
+    "createdOn": "2026-05-25T06:12:01.94"
+   },
+   {
+    "userId": 115,
+    "displayName": "FLAVIO JAVIER NÁJERA ZELAYA",
+    "name": "FLAVIO JAVIER",
+    "lastname": "NAJERA ZELAYA",
+    "userDocument": "",
+    "citizenId": null,
+    "email": "",
+    "departamento": "FRANCISCO MORAZAN",
+    "party": {
+     "name": "PARTIDO DEMOCRATA CRISTIANO DE HONDURAS"
+    },
+    "imageUrl": "",
+    "isActive": true,
+    "role": "SU",
+    "roleCompleto": "Suplente",
+    "createdOn": "2026-05-25T06:12:02.0333333"
+   },
+   {
+    "userId": 118,
+    "displayName": "JOSÉ CARLENTON DÁVILA MONDRAGÓN",
+    "name": "JOSE CARLENTON",
+    "lastname": "DAVILA MONDRAGON",
+    "userDocument": "",
+    "citizenId": null,
+    "email": "",
+    "departamento": "FRANCISCO MORAZAN",
+    "party": {
+     "name": "PARTIDO INNOVACION Y UNIDAD SOCIAL DEMOCRATA"
+    },
+    "imageUrl": "",
+    "isActive": true,
+    "role": "D",
+    "roleCompleto": "Diputado",
+    "createdOn": "2026-05-25T06:12:02.3066667"
+   },
+   {
+    "userId": 305,
+    "displayName": "CARLOS ROBERTO LEDEZMA CASCO",
+    "name": "CARLOS ROBERTO",
+    "lastname": "LEDEZMA CASCO",
+    "userDocument": "",
+    "citizenId": null,
+    "email": "",
+    "departamento": "CHOLUTECA",
+    "party": {
+     "name": "PARTIDO NACIONAL DE HONDURAS"
+    },
+    "imageUrl": "",
+    "isActive": true,
+    "role": "S1",
+    "roleCompleto": "I Secretario",
+    "createdOn": "2026-05-25T06:12:20.0866667"
+   },
+   {
+    "userId": 386,
+    "displayName": "JORGE LUÍS CÁLIX ESPINAL",
+    "name": "JORGE LUÍS",
+    "lastname": "CÁLIX ESPINAL",
+    "userDocument": "",
+    "citizenId": null,
+    "email": "",
+    "departamento": "OLANCHO",
+    "party": {
+     "name": "PARTIDO LIBERAL DE HONDURAS"
+    },
+    "imageUrl": "",
+    "isActive": true,
+    "role": "D",
+    "roleCompleto": "Diputado",
+    "createdOn": "2026-09-23T02:51:33.8736748"
+   }
+  ]
+ }
+}
