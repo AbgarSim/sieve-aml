@@ -497,7 +497,13 @@ public enum ListSource {
      * New York State Office of the Medicaid Inspector General list of people and businesses
      * excluded from New York Medicaid.
      */
-    US_NY_OMIG_EXCLUSIONS("US New York OMIG Exclusions");
+    US_NY_OMIG_EXCLUSIONS("US New York OMIG Exclusions"),
+
+    /**
+     * Kentucky Department for Medicaid Services list of providers terminated from or excluded in
+     * Kentucky Medicaid.
+     */
+    US_KY_MEDICAID_TERMINATIONS("US Kentucky Medicaid Terminations");
 
     private final String displayName;
 
