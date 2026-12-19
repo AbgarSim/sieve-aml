@@ -79,6 +79,7 @@ import dev.sieve.ingest.lv.LvFiuProvider;
 import dev.sieve.ingest.mc.McFundFreezingProvider;
 import dev.sieve.ingest.md.MdTerrorProvider;
 import dev.sieve.ingest.my.MyBnmAlertProvider;
+import dev.sieve.ingest.nbim.NoNbimExclusionsProvider;
 import dev.sieve.ingest.ng.NgNigsacProvider;
 import dev.sieve.ingest.niassembly.NiAssemblyProvider;
 import dev.sieve.ingest.nl.NlTerrorismProvider;
@@ -89,6 +90,7 @@ import dev.sieve.ingest.nz.NzDesignatedTerroristsProvider;
 import dev.sieve.ingest.nz.NzRussiaProvider;
 import dev.sieve.ingest.ofac.OfacNonSdnProvider;
 import dev.sieve.ingest.ofac.OfacSdnProvider;
+import dev.sieve.ingest.phgppb.PhGppbBlacklistProvider;
 import dev.sieve.ingest.pl.PlGiifProvider;
 import dev.sieve.ingest.pl.PlMswiaProvider;
 import dev.sieve.ingest.pl.PlPoliceWantedProvider;
@@ -115,9 +117,12 @@ import dev.sieve.ingest.ukdq.UkDisqualifiedDirectorsProvider;
 import dev.sieve.ingest.ukparl.UkParliamentProvider;
 import dev.sieve.ingest.un.UnConsolidatedProvider;
 import dev.sieve.ingest.uscongress.UsCongressProvider;
+import dev.sieve.ingest.usdc.UsDcExcludedPartiesProvider;
 import dev.sieve.ingest.usdhs.UsUflpaEntityListProvider;
 import dev.sieve.ingest.usfbi.FbiWantedProvider;
+import dev.sieve.ingest.usfda.UsFdaDisqualifiedInvestigatorsProvider;
 import dev.sieve.ingest.usfed.UsFedEnforcementProvider;
+import dev.sieve.ingest.usfincen.UsFincenSpecialMeasuresProvider;
 import dev.sieve.ingest.ushhs.HhsOigLeieProvider;
 import dev.sieve.ingest.usleg.UsStateLegislatorsProvider;
 import dev.sieve.ingest.usmedicaid.UsArMedicaidExclusionsProvider;
@@ -137,6 +142,7 @@ import dev.sieve.ingest.usstate.UsStateCubaProvider;
 import dev.sieve.ingest.usstate.UsStateFtoProvider;
 import dev.sieve.ingest.usstate.UsStateKleptoProvider;
 import dev.sieve.ingest.usstate.UsStateTelProvider;
+import dev.sieve.ingest.ustrade.BisAntiboycottProvider;
 import dev.sieve.ingest.ustrade.BisEntityListProvider;
 import dev.sieve.ingest.ustrade.BisMilitaryEndUserProvider;
 import dev.sieve.ingest.ustrade.UsTradeCslProvider;
@@ -1682,5 +1688,66 @@ class ProviderIntegrationTest {
         log.info("US Missouri Medicaid Sanctions: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(150);
         assertCommonInvariants(entities, ListSource.US_MO_MEDICAID_SANCTIONS);
+    }
+
+    @Test
+    void phGppbBlacklist_shouldFetchAndParseEntities() throws Exception {
+        var provider = new PhGppbBlacklistProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("Philippines GPPB Blacklist: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(78);
+        assertCommonInvariants(entities, ListSource.PH_GPPB_BLACKLIST);
+    }
+
+    @Test
+    void usDcExcludedParties_shouldFetchAndParseEntities() throws Exception {
+        var provider = new UsDcExcludedPartiesProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("US DC Excluded Parties List: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(18);
+        assertCommonInvariants(entities, ListSource.US_DC_EXCLUDED_PARTIES);
+    }
+
+    @Test
+    void usFdaDisqualifiedInvestigators_shouldFetchAndParseEntities() throws Exception {
+        var provider = new UsFdaDisqualifiedInvestigatorsProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info(
+                "US FDA Disqualified Clinical Investigators: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(125);
+        assertCommonInvariants(entities, ListSource.US_FDA_DISQUALIFIED_INVESTIGATORS);
+    }
+
+    @Test
+    void bisAntiboycott_shouldFetchAndParseEntities() throws Exception {
+        var provider = new BisAntiboycottProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("US BIS Antiboycott Violations: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(70);
+        assertCommonInvariants(entities, ListSource.US_BIS_ANTIBOYCOTT);
+    }
+
+    @Test
+    void noNbimExclusions_shouldFetchAndParseEntities() throws Exception {
+        var provider = new NoNbimExclusionsProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("Norway NBIM Excluded Companies: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(140);
+        assertCommonInvariants(entities, ListSource.NO_NBIM_EXCLUSIONS);
+    }
+
+    @Test
+    void usFincenSpecialMeasures_shouldFetchAndParseEntities() throws Exception {
+        var provider = new UsFincenSpecialMeasuresProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("US FinCEN Special Measures: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(15);
+        assertCommonInvariants(entities, ListSource.US_FINCEN_SPECIAL_MEASURES);
     }
 }

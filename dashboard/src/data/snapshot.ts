@@ -133,7 +133,7 @@ const REGION: Record<string, string> = {
   US: 'North America', CA: 'North America', UN: 'International', WB: 'International', IA: 'International', IP: 'International', AB: 'International', FB: 'International', WD: 'International', LE: 'International',
   AU: 'Asia-Pacific', NZ: 'Asia-Pacific', JP: 'Asia-Pacific', TW: 'Asia-Pacific', ID: 'Asia-Pacific', TH: 'Asia-Pacific', MY: 'Asia-Pacific',
   TR: 'Middle East & Africa', IL: 'Middle East & Africa', QA: 'Middle East & Africa', ZA: 'Middle East & Africa',
-  SA: 'Middle East & Africa', IQ: 'Middle East & Africa', KE: 'Middle East & Africa', NG: 'Middle East & Africa', TN: 'Middle East & Africa', EG: 'Middle East & Africa', IN: 'Asia-Pacific', AR: 'Latin America', BR: 'Latin America',
+  SA: 'Middle East & Africa', IQ: 'Middle East & Africa', KE: 'Middle East & Africa', NG: 'Middle East & Africa', TN: 'Middle East & Africa', EG: 'Middle East & Africa', IN: 'Asia-Pacific', AR: 'Latin America', BR: 'Latin America', PH: 'Asia-Pacific',
 };
 /** Where flows from EU lists are drawn from on the map. */
 const EU_SEAT = 'BE';

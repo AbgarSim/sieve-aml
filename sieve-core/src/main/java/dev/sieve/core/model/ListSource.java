@@ -598,7 +598,43 @@ public enum ListSource {
     /**
      * Missouri Medicaid Audit and Compliance list of providers terminated from Missouri Medicaid.
      */
-    US_MO_MEDICAID_SANCTIONS("US Missouri Medicaid Sanctions");
+    US_MO_MEDICAID_SANCTIONS("US Missouri Medicaid Sanctions"),
+
+    /**
+     * Contractors blacklisted from Philippine public procurement, from the Government Procurement
+     * Policy Board's consolidated blacklist
+     */
+    PH_GPPB_BLACKLIST("Philippines GPPB Blacklist"),
+
+    /**
+     * Individuals and companies suspended or debarred from District of Columbia contracts by the
+     * Chief Procurement Officer
+     */
+    US_DC_EXCLUDED_PARTIES("US DC Excluded Parties List"),
+
+    /**
+     * Clinical investigators the U.S. FDA has disqualified or restricted from receiving
+     * investigational products
+     */
+    US_FDA_DISQUALIFIED_INVESTIGATORS("US FDA Disqualified Clinical Investigators"),
+
+    /**
+     * Companies named in BIS Office of Antiboycott Compliance orders for alleged antiboycott
+     * violations
+     */
+    US_BIS_ANTIBOYCOTT("US BIS Antiboycott Violations"),
+
+    /**
+     * Companies Norges Bank has excluded from, or placed under observation in, the Government
+     * Pension Fund Global
+     */
+    NO_NBIM_EXCLUSIONS("Norway NBIM Excluded Companies"),
+
+    /**
+     * Jurisdictions, institutions and transaction classes of primary money laundering concern under
+     * FinCEN special measures
+     */
+    US_FINCEN_SPECIAL_MEASURES("US FinCEN Special Measures");
 
     private final String displayName;
 

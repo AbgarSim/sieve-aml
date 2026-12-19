@@ -1048,6 +1048,48 @@ public final class SourceCatalog {
                 "US",
                 Format.XLSX,
                 "https://mmac.mo.gov/providers/provider-sanctions/");
+        put(
+                map,
+                ListSource.PH_GPPB_BLACKLIST,
+                "Government Procurement Policy Board (GPPB)",
+                "PH",
+                Format.JSON,
+                "https://onlineblacklistingportal.gppb.gov.ph/");
+        put(
+                map,
+                ListSource.US_DC_EXCLUDED_PARTIES,
+                "District of Columbia Office of Contracting and Procurement (OCP)",
+                "US",
+                Format.HTML,
+                "https://ocp.dc.gov/page/excluded-parties-list");
+        put(
+                map,
+                ListSource.US_FDA_DISQUALIFIED_INVESTIGATORS,
+                "U.S. Food and Drug Administration (FDA)",
+                "US",
+                Format.HTML,
+                "https://www.accessdata.fda.gov/scripts/SDA/sdExportData.cfm?sd=clinicalinvestigatorsdisqualificationproceedings&exportType=msexcel");
+        put(
+                map,
+                ListSource.US_BIS_ANTIBOYCOTT,
+                "U.S. Department of Commerce, Bureau of Industry and Security",
+                "US",
+                Format.HTML,
+                "https://www.bis.gov/about-bis/bis-leadership-and-offices/OAC/alleged-antiboycott-violations");
+        put(
+                map,
+                ListSource.NO_NBIM_EXCLUSIONS,
+                "Norges Bank Investment Management (NBIM)",
+                "NO",
+                Format.HTML,
+                "https://www.nbim.no/en/responsible-investment/exclusion-of-companies/");
+        put(
+                map,
+                ListSource.US_FINCEN_SPECIAL_MEASURES,
+                "U.S. Department of the Treasury, Financial Crimes Enforcement Network (FinCEN)",
+                "US",
+                Format.HTML,
+                "https://www.fincen.gov/resources/statutes-and-regulations/special-measures/");
         return Collections.unmodifiableMap(map);
     }
 
@@ -1312,6 +1354,15 @@ public final class SourceCatalog {
             case US_VT_MEDICAID_EXCLUSIONS -> unclear();
             case US_WA_MEDICAID_TERMINATIONS -> unclear();
             case US_MO_MEDICAID_SANCTIONS -> unclear();
+            case PH_GPPB_BLACKLIST -> unclear();
+            case US_DC_EXCLUDED_PARTIES -> unclear();
+            case NO_NBIM_EXCLUSIONS -> unclear();
+            case US_FINCEN_SPECIAL_MEASURES ->
+                    usGovernment("U.S. Financial Crimes Enforcement Network");
+            case US_BIS_ANTIBOYCOTT ->
+                    usGovernment("U.S. Department of Commerce, Bureau of Industry and Security");
+            case US_FDA_DISQUALIFIED_INVESTIGATORS ->
+                    usGovernment("U.S. Food and Drug Administration");
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -2015,6 +2066,34 @@ public final class SourceCatalog {
                     "People and businesses Missouri Medicaid Audit and Compliance has terminated from the "
                             + "state's Medicaid program, from the monthly sanction list, with NPI, licence number, "
                             + "termination date, provider type and reason.";
+            case PH_GPPB_BLACKLIST ->
+                    "Contractors, suppliers and consultants blacklisted by a Philippine procuring entity and "
+                            + "barred from public procurement while the blacklisting runs, from the GPPB Online "
+                            + "Blacklisting Portal, with PhilGEPS registration number, address, managing officer, "
+                            + "procuring entity, project, offences and blacklisting period.";
+            case US_DC_EXCLUDED_PARTIES ->
+                    "Individuals and companies the District of Columbia's Chief Procurement Officer has "
+                            + "suspended or debarred under D.C. Code § 2-359.07, from the current tables of the OCP "
+                            + "Excluded Parties List, with principal address, action and expiration dates, acting "
+                            + "agency and reason.";
+            case US_FDA_DISQUALIFIED_INVESTIGATORS ->
+                    "Clinical investigators whom the FDA has disqualified, restricted or totally restricted "
+                            + "from receiving investigational products, from the FDA's Clinical Investigators - "
+                            + "Disqualification Proceedings export, with FDA center, city, state, status and date of "
+                            + "status.";
+            case US_BIS_ANTIBOYCOTT ->
+                    "Companies named in orders of the Bureau of Industry and Security's Office of Antiboycott "
+                            + "Compliance for alleged antiboycott violations, one record per case, with the BIS case "
+                            + "id, order date and a link to the order.";
+            case NO_NBIM_EXCLUSIONS ->
+                    "Companies that Norges Bank has excluded from, or placed under observation in, the "
+                            + "Government Pension Fund Global, from NBIM's overview, with category, criterion, "
+                            + "decision, publishing date and former names.";
+            case US_FINCEN_SPECIAL_MEASURES ->
+                    "Jurisdictions, financial institutions and classes of transactions that FinCEN has found "
+                            + "to be of primary money laundering concern and against which it has proposed or imposed "
+                            + "special measures, with the finding, proposed rule and final rule dates and documents; "
+                            + "rescinded measures are left out.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "
