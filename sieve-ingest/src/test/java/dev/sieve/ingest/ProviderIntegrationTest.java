@@ -106,6 +106,7 @@ import dev.sieve.ingest.un.UnConsolidatedProvider;
 import dev.sieve.ingest.uscongress.UsCongressProvider;
 import dev.sieve.ingest.usdhs.UsUflpaEntityListProvider;
 import dev.sieve.ingest.usfbi.FbiWantedProvider;
+import dev.sieve.ingest.usfed.UsFedEnforcementProvider;
 import dev.sieve.ingest.ushhs.HhsOigLeieProvider;
 import dev.sieve.ingest.usleg.UsStateLegislatorsProvider;
 import dev.sieve.ingest.usocc.UsOccEnforcementProvider;
@@ -1397,5 +1398,15 @@ class ProviderIntegrationTest {
         log.info("US OCC Enforcement Actions: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(3500);
         assertCommonInvariants(entities, ListSource.US_OCC_ENFORCEMENT);
+    }
+
+    @Test
+    void usFedEnforcement_shouldFetchAndParseEntities() throws Exception {
+        var provider = new UsFedEnforcementProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("US Federal Reserve Enforcement Actions: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(2000);
+        assertCommonInvariants(entities, ListSource.US_FED_ENFORCEMENT);
     }
 }
