@@ -1,0 +1,365 @@
+{
+ "members": [
+  {
+   "id": 1,
+   "first_name": "Бямбацогт",
+   "last_name": "Сандаг",
+   "profile_image": "https://parliament.mn/uploads/parliament_members/profile/byambatsogt_s.jpg",
+   "party": {
+    "id": 2,
+    "name": "Монгол Ардын нам",
+    "logo": "https://parliament.mn/uploads/unit/man.jpg",
+    "display_order": 20
+   },
+   "positions": [
+    {
+     "id": 1,
+     "position_id": 1,
+     "name": "Дарга",
+     "display_order": 1,
+     "unit_id": 1,
+     "unit_name": "Монгол Улсын Их хурал",
+     "unit_type": "PARLIAMENT",
+     "unit_display_order": 1,
+     "start_date": "2026-04-02",
+     "end_date": "2028-07-01"
+    },
+    {
+     "id": 2,
+     "position_id": 3,
+     "name": "Гишүүн",
+     "display_order": 3,
+     "unit_id": 1,
+     "unit_name": "Монгол Улсын Их хурал",
+     "unit_type": "PARLIAMENT",
+     "unit_display_order": 1,
+     "start_date": "2024-07-02",
+     "end_date": "2028-08-02"
+    },
+    {
+     "id": 221,
+     "position_id": 21,
+     "name": "Гишүүн",
+     "display_order": 2,
+     "unit_id": 10,
+     "unit_name": "Төрийн байгуулалтын байнгын хороо",
+     "unit_type": "COMMITTEE",
+     "unit_display_order": 33,
+     "start_date": null,
+     "end_date": null
+    },
+    {
+     "id": 410,
+     "position_id": 41,
+     "name": "Гишүүн",
+     "display_order": 2,
+     "unit_id": 20,
+     "unit_name": "Улсын Их Хурлын гишүүний халдашгүй байдлын дэд хороо",
+     "unit_type": "SUBCOMMITTEE",
+     "unit_display_order": 46,
+     "start_date": null,
+     "end_date": null
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "first_name": "Алдаржавхлан",
+   "last_name": "Жуков",
+   "profile_image": "https://parliament.mn/uploads/parliament_members/profile/1_aldarjavkhlan.jpg",
+   "party": {
+    "id": 2,
+    "name": "Монгол Ардын нам",
+    "logo": "https://parliament.mn/uploads/unit/man.jpg",
+    "display_order": 20
+   },
+   "positions": [
+    {
+     "id": 25,
+     "position_id": 3,
+     "name": "Гишүүн",
+     "display_order": 3,
+     "unit_id": 1,
+     "unit_name": "Монгол Улсын Их хурал",
+     "unit_type": "PARLIAMENT",
+     "unit_display_order": 1,
+     "start_date": "2024-07-02",
+     "end_date": "2028-08-02"
+    },
+    {
+     "id": 132,
+     "position_id": 15,
+     "name": "Гишүүн",
+     "display_order": 102,
+     "unit_id": 7,
+     "unit_name": "Аюулгүй байдал, гадаад бодлогын байнгын хороо",
+     "unit_type": "COMMITTEE",
+     "unit_display_order": 30,
+     "start_date": "2026-07-01",
+     "end_date": "2028-08-01"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "first_name": "Алтангэрэл",
+   "last_name": "Оюунсайхан",
+   "profile_image": "https://parliament.mn/uploads/parliament_members/profile/2_altangerel.jpg",
+   "party": {
+    "id": 3,
+    "name": "Ардчилсан нам",
+    "logo": "https://parliament.mn/uploads/unit/an.jpg",
+    "display_order": 21
+   },
+   "positions": [
+    {
+     "id": 26,
+     "position_id": 3,
+     "name": "Гишүүн",
+     "display_order": 3,
+     "unit_id": 1,
+     "unit_name": "Монгол Улсын Их хурал",
+     "unit_type": "PARLIAMENT",
+     "unit_display_order": 1,
+     "start_date": "2024-07-02",
+     "end_date": "2028-08-02"
+    },
+    {
+     "id": 212,
+     "position_id": 21,
+     "name": "Гишүүн",
+     "display_order": 2,
+     "unit_id": 10,
+     "unit_name": "Төрийн байгуулалтын байнгын хороо",
+     "unit_type": "COMMITTEE",
+     "unit_display_order": 33,
+     "start_date": null,
+     "end_date": null
+    },
+    {
+     "id": 274,
+     "position_id": 25,
+     "name": "Гишүүн",
+     "display_order": 2,
+     "unit_id": 12,
+     "unit_name": "Хууль зүйн байнгын хороо",
+     "unit_type": "COMMITTEE",
+     "unit_display_order": 35,
+     "start_date": null,
+     "end_date": null
+    },
+    {
+     "id": 484,
+     "position_id": 59,
+     "name": "Гишүүн",
+     "display_order": 2,
+     "unit_id": 30,
+     "unit_name": "Хууль сахиулах ажиллагааны тусгай хяналтын дэд хороо",
+     "unit_type": "SUBCOMMITTEE",
+     "unit_display_order": 42,
+     "start_date": null,
+     "end_date": null
+    },
+    {
+     "id": 400,
+     "position_id": 39,
+     "name": "Гишүүн",
+     "display_order": 2,
+     "unit_id": 19,
+     "unit_name": "Ёс зүйн дэд хороо",
+     "unit_type": "SUBCOMMITTEE",
+     "unit_display_order": 45,
+     "start_date": null,
+     "end_date": null
+    },
+    {
+     "id": 427,
+     "position_id": 45,
+     "name": "Гишүүн",
+     "display_order": 2,
+     "unit_id": 22,
+     "unit_name": "Хүний эрхийн дэд хороо",
+     "unit_type": "SUBCOMMITTEE",
+     "unit_display_order": 48,
+     "start_date": null,
+     "end_date": null
+    }
+   ]
+  },
+  {
+   "id": 28,
+   "first_name": "Бат-Эрдэнэ",
+   "last_name": "Жадамба",
+   "profile_image": "https://parliament.mn/uploads/parliament_members/profile/27_Baterdene_J.jpg",
+   "party": {
+    "id": 2,
+    "name": "Монгол Ардын нам",
+    "logo": "https://parliament.mn/uploads/unit/man.jpg",
+    "display_order": 20
+   },
+   "positions": [
+    {
+     "id": 19,
+     "position_id": 2,
+     "name": "Дэд дарга",
+     "display_order": 2,
+     "unit_id": 1,
+     "unit_name": "Монгол Улсын Их хурал",
+     "unit_type": "PARLIAMENT",
+     "unit_display_order": 1,
+     "start_date": "2026-07-01",
+     "end_date": "2028-07-01"
+    },
+    {
+     "id": 46,
+     "position_id": 3,
+     "name": "Гишүүн",
+     "display_order": 3,
+     "unit_id": 1,
+     "unit_name": "Монгол Улсын Их хурал",
+     "unit_type": "PARLIAMENT",
+     "unit_display_order": 1,
+     "start_date": "2024-07-02",
+     "end_date": "2028-08-02"
+    },
+    {
+     "id": 169,
+     "position_id": 17,
+     "name": "гишүүн",
+     "display_order": 2,
+     "unit_id": 8,
+     "unit_name": "Байгаль орчин, хүнс, хөдөө аж ахуйн байнгын хороо",
+     "unit_type": "COMMITTEE",
+     "unit_display_order": 31,
+     "start_date": null,
+     "end_date": null
+    },
+    {
+     "id": 217,
+     "position_id": 21,
+     "name": "Гишүүн",
+     "display_order": 2,
+     "unit_id": 10,
+     "unit_name": "Төрийн байгуулалтын байнгын хороо",
+     "unit_type": "COMMITTEE",
+     "unit_display_order": 33,
+     "start_date": null,
+     "end_date": null
+    },
+    {
+     "id": 391,
+     "position_id": 36,
+     "name": "Дарга",
+     "display_order": 1,
+     "unit_id": 18,
+     "unit_name": "Бүсчилсэн хөгжлийн дэд хороо",
+     "unit_type": "SUBCOMMITTEE",
+     "unit_display_order": 44,
+     "start_date": null,
+     "end_date": null
+    }
+   ]
+  },
+  {
+   "id": 46,
+   "first_name": "Ганзориг",
+   "last_name": "Пүрэвжав",
+   "profile_image": "https://parliament.mn/uploads/parliament_members/profile/46_ganzorig.jpg",
+   "party": {
+    "id": 6,
+    "name": "Хүн нам",
+    "logo": "https://parliament.mn/uploads/unit/xyn_circle.png",
+    "display_order": 22
+   },
+   "positions": [
+    {
+     "id": 51,
+     "position_id": 3,
+     "name": "Гишүүн",
+     "display_order": 3,
+     "unit_id": 1,
+     "unit_name": "Монгол Улсын Их хурал",
+     "unit_type": "PARLIAMENT",
+     "unit_display_order": 1,
+     "start_date": "2024-07-02",
+     "end_date": "2028-08-02"
+    },
+    {
+     "id": 256,
+     "position_id": 23,
+     "name": "Гишүүн",
+     "display_order": 2,
+     "unit_id": 11,
+     "unit_name": "Төсвийн байнгын хороо",
+     "unit_type": "COMMITTEE",
+     "unit_display_order": 34,
+     "start_date": null,
+     "end_date": null
+    },
+    {
+     "id": 302,
+     "position_id": 26,
+     "name": "Дарга",
+     "display_order": 1,
+     "unit_id": 13,
+     "unit_name": "Хүний хөгжил, нийгмийн бодлогын байнгын хороо",
+     "unit_type": "COMMITTEE",
+     "unit_display_order": 36,
+     "start_date": null,
+     "end_date": null
+    },
+    {
+     "id": 421,
+     "position_id": 43,
+     "name": "Гишүүн",
+     "display_order": 2,
+     "unit_id": 21,
+     "unit_name": "Төсвийн зарлагын хяналтын дэд хороо",
+     "unit_type": "SUBCOMMITTEE",
+     "unit_display_order": 47,
+     "start_date": null,
+     "end_date": null
+    }
+   ]
+  }
+ ],
+ "filters": {
+  "parties": [
+   {
+    "id": 2,
+    "name": "Монгол Ардын нам",
+    "logo": "https://parliament.mn/uploads/unit/man.jpg",
+    "display_order": 20,
+    "member_count": 68
+   },
+   {
+    "id": 3,
+    "name": "Ардчилсан нам",
+    "logo": "https://parliament.mn/uploads/unit/an.jpg",
+    "display_order": 21,
+    "member_count": 42
+   },
+   {
+    "id": 6,
+    "name": "Хүн нам",
+    "logo": "https://parliament.mn/uploads/unit/xyn_circle.png",
+    "display_order": 22,
+    "member_count": 8
+   },
+   {
+    "id": 5,
+    "name": "Үндэсний эвсэл",
+    "logo": "https://parliament.mn/uploads/unit/ue.jpg",
+    "display_order": 23,
+    "member_count": 4
+   },
+   {
+    "id": 4,
+    "name": "Иргэний зориг ногоон нам",
+    "logo": "https://parliament.mn/uploads/unit/iznn.jpg",
+    "display_order": 24,
+    "member_count": 4
+   }
+  ]
+ }
+}
