@@ -915,6 +915,13 @@ public final class SourceCatalog {
                 "US",
                 Format.XLSX,
                 "https://chfs.ky.gov/agencies/dms/dpi/pe/Pages/terminated.aspx");
+        put(
+                map,
+                ListSource.US_MD_SANCTIONED_PROVIDERS,
+                "Maryland Department of Health",
+                "US",
+                Format.XLSX,
+                "https://health.maryland.gov/mmcp/provider/Pages/sanctioned_list.aspx");
         return Collections.unmodifiableMap(map);
     }
 
@@ -1157,6 +1164,7 @@ public final class SourceCatalog {
             case IN_LOK_SABHA -> unclear();
             case US_NY_OMIG_EXCLUSIONS -> unclear();
             case US_KY_MEDICAID_TERMINATIONS -> unclear();
+            case US_MD_SANCTIONED_PROVIDERS -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1760,6 +1768,10 @@ public final class SourceCatalog {
                     "People and practices the Kentucky Department for Medicaid Services has terminated from "
                             + "or excluded in its Medicaid program, with NPI, licence number, effective date and "
                             + "reason.";
+            case US_MD_SANCTIONED_PROVIDERS ->
+                    "People and businesses the Maryland Department of Health has terminated or sanctioned in "
+                            + "its Medicaid program, or lists after another authority's sanction, with profession, "
+                            + "sanction type, NPI, licence number, date and address.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "
