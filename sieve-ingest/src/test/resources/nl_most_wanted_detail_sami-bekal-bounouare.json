@@ -1,0 +1,76 @@
+{
+ "links": {
+  "self": {
+   "href": "https://www.politie.nl/en/headless-api/wanted/fugitives/2024/november/sami-bekal-bounouare",
+   "type": "external"
+  }
+ },
+ "page": {
+  "u3a30a056be884072a2e31a50d242e2ff": {
+   "type": "document",
+   "data": {
+    "id": "3a30a056-be88-4072-a2e3-1a50d242e2ff",
+    "displayName": "sami-bekal-bounouare",
+    "titel": "Sami Bekal Bounouare",
+    "gezochtType": "nationale-opsporingslijst",
+    "plaats": "",
+    "datum": 1731884400000,
+    "laatsteUpdate": 1731884400000,
+    "opgelost": false,
+    "signalement": [
+     {
+      "name": "politie2018:signalement",
+      "titel": "Signalement",
+      "eigenschappen": [
+       {
+        "label": "Sex",
+        "waarde": "Male",
+        "contentType": "politie:keyvalue"
+       },
+       {
+        "label": "Nationality",
+        "waarde": "Spanish / Moroccan",
+        "contentType": "politie:keyvalue"
+       },
+       {
+        "label": "Nicknames",
+        "waarde": "Colomo, Pacho, Pachito, Swilleh",
+        "contentType": "politie:keyvalue"
+       },
+       {
+        "label": "Date of birth",
+        "waarde": "28-09-1997",
+        "contentType": "politie:keyvalue"
+       },
+       {
+        "label": "Place of birth",
+        "waarde": "Palma (Spain)",
+        "contentType": "politie:keyvalue"
+       },
+       {
+        "label": "Height",
+        "waarde": "1,85 m.",
+        "contentType": "politie:keyvalue"
+       },
+       {
+        "label": "Hair colour",
+        "waarde": "Black",
+        "contentType": "politie:keyvalue"
+       },
+       {
+        "label": "Eye colour",
+        "waarde": "Brown",
+        "contentType": "politie:keyvalue"
+       },
+       {
+        "label": "Speaks",
+        "waarde": "Dutch, Spanish, French, Moroccan Arabic and probably English",
+        "contentType": "politie:keyvalue"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

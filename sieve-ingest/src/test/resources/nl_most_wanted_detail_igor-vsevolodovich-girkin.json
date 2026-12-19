@@ -1,0 +1,56 @@
+{
+ "links": {
+  "self": {
+   "href": "https://www.politie.nl/en/headless-api/wanted/fugitives/2019/juni/igor-vsevolodovich-girkin",
+   "type": "external"
+  }
+ },
+ "page": {
+  "u3ec77edb9bb246c3b1ed3d335102c110": {
+   "type": "document",
+   "data": {
+    "id": "3ec77edb-9bb2-46c3-b1ed-3d335102c110",
+    "displayName": "igor-vsevolodovich-girkin",
+    "titel": "Igor Vsevolodovich Girkin (Strelkov or Perviy)",
+    "gezochtType": "nationale-opsporingslijst",
+    "plaats": null,
+    "datum": null,
+    "laatsteUpdate": null,
+    "opgelost": false,
+    "signalement": [
+     {
+      "name": "politie2018:signalement",
+      "titel": "Signalement",
+      "eigenschappen": [
+       {
+        "label": "Sex",
+        "waarde": "Male",
+        "contentType": "politie:keyvalue"
+       },
+       {
+        "label": "Date of birth",
+        "waarde": "17-12-1970",
+        "contentType": "politie:keyvalue"
+       },
+       {
+        "label": "Hair colour",
+        "waarde": "Dark brown/ slightly greying",
+        "contentType": "politie:keyvalue"
+       },
+       {
+        "label": "Eye colour",
+        "waarde": "Blue/ grey",
+        "contentType": "politie:keyvalue"
+       },
+       {
+        "label": "Nationality",
+        "waarde": "Russian",
+        "contentType": "politie:keyvalue"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,218 @@
+{
+ "meta": {
+  "totalItems": 14,
+  "currentPage": 1
+ },
+ "data": [
+  {
+   "id": "6b1a8575f14682a9b917a072",
+   "attributes": {
+    "entityType": "Firm",
+    "name": "LLC “WOODMANMEBEL\"",
+    "address": "YUROVSKAYA STREET 92, OFFICE NO. 1, MOSCOW, 125466, Russian Federation",
+    "sanctionType": "Debarred",
+    "otherName": "",
+    "nationality": "Non ADB Member Country *2",
+    "effectiveDateOfSanction": "2020-01-07",
+    "lapseDateOfSanction": "Until Further Notice",
+    "grounds": "Cross-Debarment: WB",
+    "changesMadeOn": "2020-01-07"
+   }
+  },
+  {
+   "id": "6b1a8575f14682a9b9179958",
+   "attributes": {
+    "entityType": "Individual",
+    "name": "Nguyen, Phuong Quy",
+    "address": "Tower Center Office Building, No. 83A Ly Thuong Kiet Street, District Hoan Kiem, Hanoi, Vietnam",
+    "sanctionType": "Debarred",
+    "otherName": "Mr. Nguyen Phuong Quy; Mr. Quy",
+    "nationality": "Socialist Republic of Viet Nam",
+    "effectiveDateOfSanction": "2016-01-20",
+    "lapseDateOfSanction": "2026-12-14",
+    "grounds": "Cross-Debarment: WB",
+    "changesMadeOn": "2016-01-20"
+   }
+  },
+  {
+   "id": "6b1a8575f14682a9b91793d7",
+   "attributes": {
+    "entityType": "Individual",
+    "name": "Alam, Mohammed (Alam, Mohammad; Md. Alam)",
+    "address": "c/o Rana Builders Private Limited (formerly M/s Rana International Builders or “RIB” \r\n55 West Panthapath, Seltech Tower (7th Floor), E-Flat, (Lake Circus Kalabagan), Dhaka – 1205, BANGLADESH",
+    "sanctionType": "Accepted Proposed Sanction",
+    "otherName": "Managing Director of Rana Builders Private Limited, formerly M/s Rana International Builders or “RIB”. Mr. Mohammed Alam also spelled as Mohammad Alam and Md. Alam.",
+    "nationality": "Bangladesh",
+    "effectiveDateOfSanction": "2024-11-25",
+    "lapseDateOfSanction": "Indefinitely",
+    "grounds": "Sanction violation.",
+    "changesMadeOn": "2024-12-03"
+   }
+  },
+  {
+   "id": "6b1a8575f14682a9b9179c93",
+   "attributes": {
+    "entityType": "Individual",
+    "name": "SHARIFOV, Jamshed",
+    "address": "21/12-5, Dekhoti str., Dushanbe, Tajikistan; 18, Lenin str., Rudaki district, Tajikistan",
+    "sanctionType": "Debarred",
+    "otherName": "Джамшед Шарифов \r\nAlso known as Dzhamshed Abdulamidovich Sharifov",
+    "nationality": "Tajikistan, Rep. of",
+    "effectiveDateOfSanction": "2025-04-25",
+    "lapseDateOfSanction": "2031-04-25",
+    "grounds": "Violated ADB's Integrity Principles and Guidelines 2A (ii).",
+    "changesMadeOn": "2025-05-05"
+   }
+  },
+  {
+   "id": "6b1a8575f14682a9b91789e1",
+   "attributes": {
+    "entityType": "Firm",
+    "name": "Hongsheng Jianye Investment Group Co., Ltd. (also known as Hongsheng Construction Investment Group Co. Ltd.) (formerly known as Jiangxi Hongsheng Construction Group Co., Ltd.)",
+    "address": "Lane Building 5, Building B, Jiang Field Road, Zhabei District, Shanghai 1228, PEOPLE’S REPUBLIC OF CHINA \r\n\r\nBuilding B, Building 5, Lane 1228, Jiangchang Road, Jing’an District, Shanghai City 200000\r\nPEOPLE’S REPUBLIC OF CHINA\r\n\r\nUnit 109, 1st Floor, Songshan Resettlement Community Building, Zhanqian No. 2 Road\r\nXinzhou District, Shangrao City, Jiangxi Province, PEOPLE’S REPUBLIC OF CHINA\r\n\r\n4th Floor, Jinhao Plaza, Guangfeng County, Jiangxi Province, PEOPLE’S REPUBLIC OF CHINA",
+    "sanctionType": "Debarred",
+    "otherName": "宏盛建业投资集团有限公司 also known as 宏盛建业投资集团有限公司 formerly known as 江西宏盛建业投资集团有限公司, Unified Social Credit Code: 91361122615315079",
+    "nationality": "People's Republic of China",
+    "effectiveDateOfSanction": "2021-07-27",
+    "lapseDateOfSanction": "Until Further Notice",
+    "grounds": "Sanction violation.",
+    "changesMadeOn": "2021-07-27"
+   }
+  },
+  {
+   "id": "6b1a8575f14682a9b9179169",
+   "attributes": {
+    "entityType": "Firm",
+    "name": "TENGWANGGE CONSTRUCTION ENGINEERING GROUP CO., LTD. (滕王阁建工集团股份有限公司) (d/b/a Jiangxi Tengwangge Construction Engineering Group. Co. Ltd.)",
+    "address": "ROOM 1301, BUILDING A, HENG SHENG YIN DU, 850 FENGHUANG ZHONG AVENUE, HONGGUTAN NEW DISTRICT, NANCHANG CITY, JIANGXI PROVINCE, 330038 China ",
+    "sanctionType": "Debarred",
+    "otherName": "滕王阁建工集团股份有限公司",
+    "nationality": "People's Republic of China",
+    "effectiveDateOfSanction": "2020-01-06",
+    "lapseDateOfSanction": "Until Further Notice",
+    "grounds": "Cross-Debarment: WB",
+    "changesMadeOn": "2020-01-06"
+   }
+  },
+  {
+   "id": "6b1a8575f14682a9b9178905",
+   "attributes": {
+    "entityType": "Individual",
+    "name": "TUAN, Luu Duc",
+    "address": "c/o Tuan Hung Ltd., Xuan Tan Ward, Xuan Thanh Commune, Yen Thanh District, Nghe An Province, VIET NAM\r\n\r\nc/o Tuan Hung Ltd., Nha Ba Doan Thi Tam, Xom Tan Xuan, Commune Xuan Thanh, District Yen Thanh, VIET NAM",
+    "sanctionType": "Debarred",
+    "otherName": "Vietnamese name: LÝU ÐỨC TUÂN (Please click on details to view other Vietnamese name.)",
+    "nationality": "Socialist Republic of Viet Nam",
+    "effectiveDateOfSanction": "2021-03-30",
+    "lapseDateOfSanction": "Until Further Notice",
+    "grounds": "Violated ADB's Integrity Principles and Guidelines 2A(ii).",
+    "changesMadeOn": "2021-03-30"
+   }
+  },
+  {
+   "id": "6b1a8575f14682a9b9179c9e",
+   "attributes": {
+    "entityType": "Individual",
+    "name": "CHIM, Chamroeun",
+    "address": "No. 212D, National Road 6, Khtor Village, Sangkat Prekleap, Khan Chroy Changvar, Phnom Penh, CAMBODIA \r\n\r\nPhum Khtor, Preaek Lieb, Ruessei Kaev, Phnom Penh, 12112, CAMBODIA",
+    "sanctionType": "Debarred",
+    "otherName": "CHIM Chamroeun is the sole registered director of Chhuong Sing Engineering & Design Co., Ltd.",
+    "nationality": "Cambodia",
+    "effectiveDateOfSanction": "2025-07-17",
+    "lapseDateOfSanction": "2030-07-17",
+    "grounds": "Violated ADB's Integrity Principles and Guidelines 2A (ii).",
+    "changesMadeOn": "2025-07-25"
+   }
+  },
+  {
+   "id": "6b1a8575f14682a9b9178a10",
+   "attributes": {
+    "entityType": "Firm",
+    "name": "Hebei Construction Group Corporation Limited Cambodia Branch",
+    "address": "Jinbian City",
+    "sanctionType": "Accepted Proposed Sanction",
+    "otherName": "សាខាក្រុមហ៊ុន ហឺបី ខនស្ត្រាក់សិន គ្រុប ខបភើរេសិន, Registration No. 0055729",
+    "nationality": "Cambodia",
+    "effectiveDateOfSanction": "2024-07-22",
+    "lapseDateOfSanction": "2027-07-22",
+    "grounds": "Affiliate of a debarred entity",
+    "changesMadeOn": "2024-07-31"
+   }
+  },
+  {
+   "id": "6b1a8575f14682a9b9178e43",
+   "attributes": {
+    "entityType": "Firm",
+    "name": "CHASHA LANDS PVT. LTD. (Registration No. U45400DL2011PTC216145",
+    "address": "S-481 GREATER KAILASH-II, NEW DELHI, SOUTH DELHI, 110048\r\nIndia",
+    "sanctionType": "Debarred",
+    "otherName": "",
+    "nationality": "India",
+    "effectiveDateOfSanction": "2020-01-06",
+    "lapseDateOfSanction": "Until Further Notice",
+    "grounds": "Cross-Debarment: WB; Affiliate of a cross debarred entity",
+    "changesMadeOn": "2020-01-06"
+   }
+  },
+  {
+   "id": "6b1a8575f14682a9b917892e",
+   "attributes": {
+    "entityType": "Individual",
+    "name": "RUSHCHAK, VALERIY (MR.)",
+    "address": "OKRUZHNA STR. \r\n51/10,  79000 LVIV \r\nUkraine ",
+    "sanctionType": "Debarred",
+    "otherName": "",
+    "nationality": "Non ADB Member Country *2",
+    "effectiveDateOfSanction": "2014-11-28",
+    "lapseDateOfSanction": "Until Further Notice",
+    "grounds": "Cross-Debarment: WB",
+    "changesMadeOn": "2014-11-29"
+   }
+  },
+  {
+   "id": "6b1a8575f14682a9b9179d20",
+   "attributes": {
+    "entityType": "Individual",
+    "name": "LEE, PETER (AKA MR. LI YI)",
+    "address": "NO. 88 ERQI \r\nNORTH ROAD,  NANCHANG, 330046 \r\nPEOPLE'S REPUBLIC OF CHINA\r\n\r\nNO.1198， Fenghezhong Avenue， Honggutan District, Nanchang, P.R.C, (中国江西省南昌市丰和中大道1198号 邮政编码：330038)",
+    "sanctionType": "Debarred",
+    "otherName": "李义",
+    "nationality": "People's Republic of China",
+    "effectiveDateOfSanction": "2014-07-09",
+    "lapseDateOfSanction": "Until Further Notice",
+    "grounds": "Cross-Debarment: WB",
+    "changesMadeOn": "2014-07-09"
+   }
+  },
+  {
+   "id": "6b1a8575f14682a9b917a0bc",
+   "attributes": {
+    "entityType": "Firm",
+    "name": "Yuncai Network Technology Co., Ltd.",
+    "address": "Room 2410, Hebei Construction Business Center ,No 125 , Lugang Road, Jingxiu District, Baoding City, Hebei Province",
+    "sanctionType": "Accepted Proposed Sanction",
+    "otherName": "",
+    "nationality": "People's Republic of China",
+    "effectiveDateOfSanction": "2024-07-22",
+    "lapseDateOfSanction": "2027-07-22",
+    "grounds": "Affiliate of a debarred entity",
+    "changesMadeOn": "2024-07-31"
+   }
+  },
+  {
+   "id": "6b1a8575f14682a9b9178fdf",
+   "attributes": {
+    "entityType": "Firm",
+    "name": "URALKOTLOSERVICE PKF ZAO (TAMBOV) (also known as UralKotloservice Commercial Production Firm Closed Joint-Stock Co.)",
+    "address": "7A SHIROKAYA \r\nSTREET, 392000, TAMBOV\r\nRUSSIAN FEDERATION\r\n\r\n\r\n1 KRASNOARMEISKAY\r\nA SQUARE, \r\n392023, TAMBOV\r\n\r\n7A SHIROKAYA \r\nSTREET, 390218, TAMBOV\r\n\r\n9/7 KRASNOZNAMENNAY\r\nA STREET, \r\n620012, YEKATERINBURG\r\n\r\n9/7 KRASNOZNAMENNAY\r\nA STREET, \r\n620012, YEKATERINBURG\r\n",
+    "sanctionType": "Debarred",
+    "otherName": "",
+    "nationality": "Non ADB Member Country *2",
+    "effectiveDateOfSanction": "2012-10-05",
+    "lapseDateOfSanction": "Until Further Notice",
+    "grounds": "Cross-Debarment: WB",
+    "changesMadeOn": "2012-10-05"
+   }
+  }
+ ]
+}

@@ -1,0 +1,51 @@
+{
+ "links": {
+  "self": {
+   "href": "https://www.politie.nl/en/headless-api/wanted/fugitives/2010/december/04-jian-xia",
+   "type": "external"
+  }
+ },
+ "page": {
+  "uddf6b22e0266499b8135a81cefbab189": {
+   "type": "document",
+   "data": {
+    "id": "ddf6b22e-0266-499b-8135-a81cefbab189",
+    "displayName": "04-jian-xia",
+    "titel": "Jian Xia",
+    "gezochtType": "nationale-opsporingslijst",
+    "plaats": "Haarlem",
+    "datum": 1100559600000,
+    "laatsteUpdate": 1733734800000,
+    "opgelost": false,
+    "signalement": [
+     {
+      "name": "politie2018:signalement",
+      "titel": "Signalement",
+      "eigenschappen": [
+       {
+        "label": "Name",
+        "waarde": "Jian Xia",
+        "contentType": "politie:keyvalue"
+       },
+       {
+        "label": "Date of birth",
+        "waarde": "13-07-1977",
+        "contentType": "politie:keyvalue"
+       },
+       {
+        "label": "Gender",
+        "waarde": "Male",
+        "contentType": "politie:keyvalue"
+       },
+       {
+        "label": "Hair color",
+        "waarde": "Black",
+        "contentType": "politie:keyvalue"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

@@ -922,6 +922,104 @@ public final class SourceCatalog {
                 "US",
                 Format.XLSX,
                 "https://health.maryland.gov/mmcp/provider/Pages/sanctioned_list.aspx");
+        put(
+                map,
+                ListSource.ADB_SANCTIONS,
+                "Asian Development Bank (ADB) Office of Anticorruption and Integrity",
+                "AB",
+                Format.JSON,
+                "https://www.adb.org/who-we-are/integrity/sanctions");
+        put(
+                map,
+                ListSource.AFDB_DEBARRED,
+                "African Development Bank Group (AfDB) Sanctions Office",
+                "FB",
+                Format.JSON,
+                "https://www.afdb.org/en/projects-operations/debarment-and-sanctions-procedures");
+        put(
+                map,
+                ListSource.BR_BCB_DISQUALIFIED,
+                "Central Bank of Brazil (BCB)",
+                "BR",
+                Format.JSON,
+                "https://dadosabertos.bcb.gov.br/dataset/processo-administrativo-sancionador---qgi-e-qgp");
+        put(
+                map,
+                ListSource.BR_BCB_PROHIBITED,
+                "Central Bank of Brazil (BCB)",
+                "BR",
+                Format.JSON,
+                "https://dadosabertos.bcb.gov.br/dataset/processo-administrativo-sancionador---qgi-e-qgp");
+        put(
+                map,
+                ListSource.UA_SFMS,
+                "State Financial Monitoring Service of Ukraine (SFMS)",
+                "UA",
+                Format.XML,
+                "https://fiu.gov.ua/en/pages/dijalnist/protidija-terorizmu/perelik-teroristiv");
+        put(
+                map,
+                ListSource.EG_TERRORISTS,
+                "Egyptian Money Laundering and Terrorist Financing Combating Unit (EMLCU)",
+                "EG",
+                Format.XLSX,
+                "https://mlcu.org.eg/ar/3125/");
+        put(
+                map,
+                ListSource.DE_BKA_WANTED,
+                "Bundeskriminalamt (BKA)",
+                "DE",
+                Format.HTML,
+                "https://www.bka.de/DE/IhreSicherheit/Fahndungen/fahndungen_node.html");
+        put(
+                map,
+                ListSource.NL_MOST_WANTED,
+                "Politie (Netherlands Police)",
+                "NL",
+                Format.JSON,
+                "https://www.politie.nl/en/wanted/most-wanted-list");
+        put(
+                map,
+                ListSource.US_STATE_CUBA,
+                "U.S. Department of State",
+                "US",
+                Format.HTML,
+                "https://www.state.gov/cuba-sanctions/");
+        put(
+                map,
+                ListSource.US_STATE_KLEPTO,
+                "U.S. Department of State, Bureau of International Narcotics and Law Enforcement Affairs",
+                "US",
+                Format.HTML,
+                "https://www.state.gov/reports/report-to-congress-on-anti-kleptocracy-and-human-rights-visa-restrictions-public-listing/");
+        put(
+                map,
+                ListSource.US_SEC_PAUSE,
+                "U.S. Securities and Exchange Commission",
+                "US",
+                Format.HTML,
+                "https://www.sec.gov/enforcement-litigation/public-alerts-unregistered-soliciting-entities");
+        put(
+                map,
+                ListSource.US_SEC_HARMED_INVESTORS,
+                "U.S. Securities and Exchange Commission",
+                "US",
+                Format.HTML,
+                "https://www.sec.gov/enforcement-litigation/distributions-harmed-investors");
+        put(
+                map,
+                ListSource.MY_BNM_ALERT,
+                "Bank Negara Malaysia (BNM)",
+                "MY",
+                Format.JSON,
+                "https://www.bnm.gov.my/financial-consumer-alert-list");
+        put(
+                map,
+                ListSource.SI_BUSINESS_RESTRICTIONS,
+                "Commission for the Prevention of Corruption of Slovenia (KPK)",
+                "SI",
+                Format.JSON,
+                "https://www.kpk-rs.si/sl/instituti/omejitve-poslovanja");
         return Collections.unmodifiableMap(map);
     }
 
@@ -1165,6 +1263,23 @@ public final class SourceCatalog {
             case US_NY_OMIG_EXCLUSIONS -> unclear();
             case US_KY_MEDICAID_TERMINATIONS -> unclear();
             case US_MD_SANCTIONED_PROVIDERS -> unclear();
+            case ADB_SANCTIONS -> unclear();
+            case AFDB_DEBARRED -> unclear();
+            case BR_BCB_DISQUALIFIED, BR_BCB_PROHIBITED ->
+                    open(
+                            "Open Data Commons Open Database License (ODbL)",
+                            "https://dadosabertos.bcb.gov.br/dataset/processo-administrativo-sancionador---qgi-e-qgp",
+                            "Source: Banco Central do Brasil, open data portal, ODbL.");
+            case EG_TERRORISTS -> unclear();
+            case UA_SFMS -> unclear();
+            case NL_MOST_WANTED -> unclear();
+            case DE_BKA_WANTED -> unclear();
+            case US_SEC_HARMED_INVESTORS -> usGovernment("U.S. Securities and Exchange Commission");
+            case US_SEC_PAUSE -> usGovernment("U.S. Securities and Exchange Commission");
+            case US_STATE_KLEPTO -> usGovernment("U.S. Department of State");
+            case US_STATE_CUBA -> usGovernment("U.S. Department of State");
+            case MY_BNM_ALERT -> unclear();
+            case SI_BUSINESS_RESTRICTIONS -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1772,6 +1887,85 @@ public final class SourceCatalog {
                     "People and businesses the Maryland Department of Health has terminated or sanctioned in "
                             + "its Medicaid program, or lists after another authority's sanction, with profession, "
                             + "sanction type, NPI, licence number, date and address.";
+            case ADB_SANCTIONS ->
+                    "Firms and individuals the Asian Development Bank has debarred or sanctioned for"
+                            + " fraud, corruption and other integrity violations, the sanctions it has"
+                            + " accepted as proposed, and the World Bank, IDB, AfDB and EBRD debarments it"
+                            + " enforces. Sanctions whose lapse date has passed are left out.";
+            case AFDB_DEBARRED ->
+                    "Firms and individuals debarred by the African Development Bank Group, and the"
+                            + " World Bank, ADB, IDB and EBRD debarments it enforces under the"
+                            + " cross-debarment agreement. Debarments whose end date has passed are left"
+                            + " out unless the AfDB marks them ongoing or indefinite.";
+            case BR_BCB_DISQUALIFIED ->
+                    "People that the Central Bank of Brazil has barred, after an administrative"
+                            + " sanctioning proceeding, from serving as directors or board members of"
+                            + " financial institutions and consortium administrators (Quadro Geral de"
+                            + " Inabilitados), with case numbers, term and the dates the bar starts and"
+                            + " ends. Only bars still in force are kept.";
+            case BR_BCB_PROHIBITED ->
+                    "People and firms that the Central Bank of Brazil has prohibited, after an"
+                            + " administrative sanctioning proceeding, from providing auditing services"
+                            + " to the institutions it authorises (Quadro Geral de Proibidos), with case"
+                            + " numbers, term and the dates the prohibition starts and ends. Only"
+                            + " prohibitions still in force are kept.";
+            case UA_SFMS ->
+                    "Ukraine's own designations on the State Financial Monitoring Service list of "
+                            + "persons related to terrorist activity: organisations and groups recognised as "
+                            + "terrorist and people convicted of terrorist offences by Ukrainian courts, with "
+                            + "names in Ukrainian, Russian and Latin script. The UN Security Council entries "
+                            + "the list repeats are left out.";
+            case EG_TERRORISTS ->
+                    "Egypt's domestic lists of terrorist entities and terrorists under Law 8 of "
+                            + "2015, published by the Money Laundering and Terrorist Financing Combating "
+                            + "Unit: people with Arabic names and English spellings, terrorist organisations "
+                            + "in Egypt and abroad, and companies and associations, each with the listing "
+                            + "decision and Official Gazette issue.";
+            case NL_MOST_WANTED ->
+                    "The Dutch police's national most wanted list (Nationale Opsporingslijst): fugitives"
+                            + " the Public Prosecution Service and the police are searching for urgently, with"
+                            + " date and place of birth, nationality and the names they are also known as.";
+            case DE_BKA_WANTED ->
+                    "The people Germany's Federal Criminal Police Office (Bundeskriminalamt) names in its"
+                            + " public appeals for arrest (Fahndungen zur Festnahme), with offence, date of"
+                            + " birth, nationality and aliases. Appeals for suspects the police cannot name"
+                            + " are left out.";
+            case US_STATE_CUBA ->
+                    "The State Department's Cuba Restricted List of entities tied to the Cuban"
+                            + " military, intelligence or security services, with which direct financial"
+                            + " transactions are generally prohibited (31 CFR 515.209), and its Cuba"
+                            + " Prohibited Accommodations List of hotels and casas where persons subject"
+                            + " to U.S. jurisdiction may not lodge (31 CFR 515.210).";
+            case US_STATE_KLEPTO ->
+                    "Officials of foreign governments, and their immediate family members, whom the"
+                            + " Secretary of State has publicly designated under section 7031(c) for"
+                            + " involvement in significant corruption or a gross violation of human rights,"
+                            + " making them ineligible to enter the United States; from the yearly public"
+                            + " listings, with country and the family relationship.";
+            case US_SEC_PAUSE ->
+                    "The SEC's Public Alert: Unregistered Soliciting Entities (PAUSE) list of entities"
+                            + " that falsely claim to be registered, licensed or located in the United"
+                            + " States when soliciting investors, fictitious regulators and impersonators of"
+                            + " genuine firms, with the category and a link to each alert.";
+            case US_SEC_HARMED_INVESTORS ->
+                    "Companies and people named in SEC enforcement actions in which defendants or"
+                            + " respondents paid funds that the SEC may distribute to harmed investors, split"
+                            + " from the case captions on the SEC's Distributions to Harmed Investors page,"
+                            + " with every case and a link to its page.";
+            case MY_BNM_ALERT ->
+                    "Bank Negara Malaysia's Financial Consumer Alert List of companies, schemes,"
+                            + " websites and social-media accounts that may falsely claim to be"
+                            + " licensed, authorised or regulated by the bank, with the date each was"
+                            + " added, the websites and accounts it uses, and whether it is a potential"
+                            + " clone of a legitimate firm. Being off the list does not mean a firm is"
+                            + " authorised.";
+            case SI_BUSINESS_RESTRICTIONS ->
+                    "Companies, sole traders and farm holdings that a Slovenian public-sector body may"
+                            + " not do business with, or only under conditions, because one of its"
+                            + " officials or an official's family member has a stake in them (Article 35"
+                            + " of the Integrity and Prevention of Corruption Act), with the restricting"
+                            + " bodies, registration numbers and start dates; only restrictions in force"
+                            + " are loaded.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "

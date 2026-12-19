@@ -1,0 +1,56 @@
+{
+ "links": {
+  "self": {
+   "href": "https://www.politie.nl/en/headless-api/wanted/fugitives/2022/september/jos-leijdekkers",
+   "type": "external"
+  }
+ },
+ "page": {
+  "u3a69465bec5b4476b4d4c22548f6531a": {
+   "type": "document",
+   "data": {
+    "id": "3a69465b-ec5b-4476-b4d4-c22548f6531a",
+    "displayName": "jos-leijdekkers",
+    "titel": "Jos Leijdekkers (Bolle Jos or Omar/Umar Sharif/Sherrif)",
+    "gezochtType": "nationale-opsporingslijst",
+    "plaats": "Sierra Leone",
+    "datum": 1651528800000,
+    "laatsteUpdate": 1793606400000,
+    "opgelost": false,
+    "signalement": [
+     {
+      "name": "politie2018:signalement",
+      "titel": "About Jos Leijdekkers",
+      "eigenschappen": [
+       {
+        "label": "Date of birth",
+        "waarde": "01-07-1991",
+        "contentType": "politie:keyvalue"
+       },
+       {
+        "label": "Also known as",
+        "waarde": "Bolle Jos, Omar Sharif and Umar Sherrif.",
+        "contentType": "politie:keyvalue"
+       },
+       {
+        "label": "Whereabouts",
+        "waarde": "most likely Sierra Leone.",
+        "contentType": "politie:keyvalue"
+       },
+       {
+        "label": "Sentences",
+        "waarde": "24 years imprisonment in the Netherlands and 79 years imprisonment in Belgium.",
+        "contentType": "politie:keyvalue"
+       },
+       {
+        "label": "Convicted in the Netherlands for",
+        "waarde": "six drugs transports totalling nearly 7000 kilos of cocaine; an armed robbery; and giving orders for a murder.",
+        "contentType": "politie:keyvalue"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

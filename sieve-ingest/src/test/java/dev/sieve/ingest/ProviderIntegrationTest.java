@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.sieve.core.model.ListSource;
 import dev.sieve.core.model.SanctionedEntity;
+import dev.sieve.ingest.adb.AdbSanctionsProvider;
+import dev.sieve.ingest.afdb.AfdbDebarredProvider;
 import dev.sieve.ingest.ar.ArRepetProvider;
 import dev.sieve.ingest.arsenado.ArSenadoProvider;
 import dev.sieve.ingest.au.AuDfatProvider;
@@ -14,6 +16,7 @@ import dev.sieve.ingest.be.BeFodProvider;
 import dev.sieve.ingest.bechamber.BeChamberProvider;
 import dev.sieve.ingest.bgparl.BgNationalAssemblyProvider;
 import dev.sieve.ingest.bodiputados.BoDiputadosProvider;
+import dev.sieve.ingest.br.BrBcbProvider;
 import dev.sieve.ingest.br.BrCeisProvider;
 import dev.sieve.ingest.br.BrCnepProvider;
 import dev.sieve.ingest.br.BrPepProvider;
@@ -32,9 +35,11 @@ import dev.sieve.ingest.clcamara.ClCamaraProvider;
 import dev.sieve.ingest.cosenado.CoSenadoProvider;
 import dev.sieve.ingest.cz.CzTerroristsProvider;
 import dev.sieve.ingest.czpsp.CzChamberOfDeputiesProvider;
+import dev.sieve.ingest.debka.BkaWantedProvider;
 import dev.sieve.ingest.debt.DeBundestagProvider;
 import dev.sieve.ingest.dkft.DkFolketingProvider;
 import dev.sieve.ingest.eeriigikogu.EeRiigikoguProvider;
+import dev.sieve.ingest.eg.EgTerroristsProvider;
 import dev.sieve.ingest.eu.EsmaSanctionsProvider;
 import dev.sieve.ingest.eu.EsmaSuspensionsProvider;
 import dev.sieve.ingest.eu.EuConsolidatedProvider;
@@ -73,9 +78,11 @@ import dev.sieve.ingest.luchd.LuChamberProvider;
 import dev.sieve.ingest.lv.LvFiuProvider;
 import dev.sieve.ingest.mc.McFundFreezingProvider;
 import dev.sieve.ingest.md.MdTerrorProvider;
+import dev.sieve.ingest.my.MyBnmAlertProvider;
 import dev.sieve.ingest.ng.NgNigsacProvider;
 import dev.sieve.ingest.niassembly.NiAssemblyProvider;
 import dev.sieve.ingest.nl.NlTerrorismProvider;
+import dev.sieve.ingest.nlpolitie.NlMostWantedProvider;
 import dev.sieve.ingest.nltk.NlTweedeKamerProvider;
 import dev.sieve.ingest.nostorting.NoStortingProvider;
 import dev.sieve.ingest.nz.NzDesignatedTerroristsProvider;
@@ -92,6 +99,7 @@ import dev.sieve.ingest.rsassembly.RsNationalAssemblyProvider;
 import dev.sieve.ingest.sa.SaPcctProvider;
 import dev.sieve.ingest.scotparl.ScottishParliamentProvider;
 import dev.sieve.ingest.seriksdag.SeRiksdagProvider;
+import dev.sieve.ingest.si.SiBusinessRestrictionsProvider;
 import dev.sieve.ingest.th.ThAmloProvider;
 import dev.sieve.ingest.tn.TnCnlctProvider;
 import dev.sieve.ingest.tr.TrMasakProvider;
@@ -99,6 +107,7 @@ import dev.sieve.ingest.tr.TrSpkTradingBansProvider;
 import dev.sieve.ingest.tw.TwShtcProvider;
 import dev.sieve.ingest.twly.TwLegislativeYuanProvider;
 import dev.sieve.ingest.ua.UaGurProvider;
+import dev.sieve.ingest.ua.UaSfmsProvider;
 import dev.sieve.ingest.uarada.UaVerkhovnaRadaProvider;
 import dev.sieve.ingest.uk.UkHmtProvider;
 import dev.sieve.ingest.uk.UkProscribedProvider;
@@ -118,7 +127,11 @@ import dev.sieve.ingest.usmedicaid.UsNyOmigExclusionsProvider;
 import dev.sieve.ingest.usmedicaid.UsPaMedicheckProvider;
 import dev.sieve.ingest.usocc.UsOccEnforcementProvider;
 import dev.sieve.ingest.ussam.SamExclusionsProvider;
+import dev.sieve.ingest.ussec.SecHarmedInvestorsProvider;
+import dev.sieve.ingest.ussec.SecPauseProvider;
+import dev.sieve.ingest.usstate.UsStateCubaProvider;
 import dev.sieve.ingest.usstate.UsStateFtoProvider;
+import dev.sieve.ingest.usstate.UsStateKleptoProvider;
 import dev.sieve.ingest.usstate.UsStateTelProvider;
 import dev.sieve.ingest.ustrade.BisEntityListProvider;
 import dev.sieve.ingest.ustrade.BisMilitaryEndUserProvider;
@@ -1485,5 +1498,145 @@ class ProviderIntegrationTest {
         log.info("US Maryland Sanctioned Providers: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(1300);
         assertCommonInvariants(entities, ListSource.US_MD_SANCTIONED_PROVIDERS);
+    }
+
+    @Test
+    void adbSanctions_shouldFetchAndParseEntities() throws Exception {
+        var provider = new AdbSanctionsProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("ADB Sanctions: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(1000);
+        assertCommonInvariants(entities, ListSource.ADB_SANCTIONS);
+    }
+
+    @Test
+    void afdbDebarred_shouldFetchAndParseEntities() throws Exception {
+        var provider = new AfdbDebarredProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("AfDB Debarred: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(1000);
+        assertCommonInvariants(entities, ListSource.AFDB_DEBARRED);
+    }
+
+    @Test
+    void brBcbDisqualified_shouldFetchAndParseEntities() throws Exception {
+        var provider = BrBcbProvider.disqualified();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("BR BCB Disqualified: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(150);
+        assertCommonInvariants(entities, ListSource.BR_BCB_DISQUALIFIED);
+    }
+
+    @Test
+    void brBcbProhibited_shouldFetchAndParseEntities() throws Exception {
+        var provider = BrBcbProvider.prohibited();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("BR BCB Prohibited: fetched {} entities", entities.size());
+        assertThat(entities).isNotEmpty();
+        assertCommonInvariants(entities, ListSource.BR_BCB_PROHIBITED);
+    }
+
+    @Test
+    void uaSfms_shouldFetchAndParseEntities() throws Exception {
+        var provider = new UaSfmsProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("UA SFMS: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(10);
+        assertCommonInvariants(entities, ListSource.UA_SFMS);
+    }
+
+    @Test
+    void egTerrorists_shouldFetchAndParseEntities() throws Exception {
+        var provider = new EgTerroristsProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("EG Terrorists: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(1000);
+        assertCommonInvariants(entities, ListSource.EG_TERRORISTS);
+    }
+
+    @Test
+    void deBka_shouldFetchAndParseEntities() throws Exception {
+        var provider = new BkaWantedProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("BKA wanted: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(20);
+        assertCommonInvariants(entities, ListSource.DE_BKA_WANTED);
+    }
+
+    @Test
+    void nlMostWanted_shouldFetchAndParseEntities() throws Exception {
+        var provider = new NlMostWantedProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("Politie most wanted: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(15);
+        assertCommonInvariants(entities, ListSource.NL_MOST_WANTED);
+    }
+
+    @Test
+    void usStateCuba_shouldFetchAndParseEntities() throws Exception {
+        var provider = new UsStateCubaProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("US State Cuba lists: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(500);
+        assertCommonInvariants(entities, ListSource.US_STATE_CUBA);
+    }
+
+    @Test
+    void usStateKlepto_shouldFetchAndParseEntities() throws Exception {
+        var provider = new UsStateKleptoProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("US State anti-kleptocracy listings: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(400);
+        assertCommonInvariants(entities, ListSource.US_STATE_KLEPTO);
+    }
+
+    @Test
+    void usSecPause_shouldFetchAndParseEntities() throws Exception {
+        var provider = new SecPauseProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("US SEC PAUSE: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(1500);
+        assertCommonInvariants(entities, ListSource.US_SEC_PAUSE);
+    }
+
+    @Test
+    void usSecHarmedInvestors_shouldFetchAndParseEntities() throws Exception {
+        var provider = new SecHarmedInvestorsProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("US SEC Distributions to Harmed Investors: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(500);
+        assertCommonInvariants(entities, ListSource.US_SEC_HARMED_INVESTORS);
+    }
+
+    @Test
+    void myBnmAlert_shouldFetchAndParseEntities() throws Exception {
+        var provider = new MyBnmAlertProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("MY BNM Financial Consumer Alert List: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(500);
+        assertCommonInvariants(entities, ListSource.MY_BNM_ALERT);
+    }
+
+    @Test
+    void siBusinessRestrictions_shouldFetchAndParseEntities() throws Exception {
+        var provider = new SiBusinessRestrictionsProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("SI KPK Business Restrictions: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(3000);
+        assertCommonInvariants(entities, ListSource.SI_BUSINESS_RESTRICTIONS);
     }
 }
