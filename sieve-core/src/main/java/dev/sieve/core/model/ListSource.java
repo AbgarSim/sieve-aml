@@ -578,7 +578,27 @@ public enum ListSource {
      * Slovenia KPK business restrictions: firms and farm holdings that public bodies may not do
      * business with, or only under conditions, because an official has a stake in them.
      */
-    SI_BUSINESS_RESTRICTIONS("SI KPK Business Restrictions");
+    SI_BUSINESS_RESTRICTIONS("SI KPK Business Restrictions"),
+
+    /**
+     * Montana Department of Public Health and Human Services list of providers excluded or
+     * terminated from Montana Medicaid.
+     */
+    US_MT_MEDICAID_EXCLUSIONS("US Montana Medicaid Exclusions"),
+
+    /** Vermont Medicaid monthly list of providers excluded for cause. */
+    US_VT_MEDICAID_EXCLUSIONS("US Vermont Medicaid Exclusions"),
+
+    /**
+     * Washington State Health Care Authority list of providers terminated from or excluded in Apple
+     * Health (Medicaid).
+     */
+    US_WA_MEDICAID_TERMINATIONS("US Washington Medicaid Terminations"),
+
+    /**
+     * Missouri Medicaid Audit and Compliance list of providers terminated from Missouri Medicaid.
+     */
+    US_MO_MEDICAID_SANCTIONS("US Missouri Medicaid Sanctions");
 
     private final String displayName;
 

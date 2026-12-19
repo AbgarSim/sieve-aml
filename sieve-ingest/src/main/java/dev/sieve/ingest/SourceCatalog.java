@@ -1020,6 +1020,34 @@ public final class SourceCatalog {
                 "SI",
                 Format.JSON,
                 "https://www.kpk-rs.si/sl/instituti/omejitve-poslovanja");
+        put(
+                map,
+                ListSource.US_MT_MEDICAID_EXCLUSIONS,
+                "Montana Department of Public Health and Human Services (DPHHS)",
+                "US",
+                Format.XLSX,
+                "https://dphhs.mt.gov/MontanaHealthcarePrograms/TerminatedExcludedProviders");
+        put(
+                map,
+                ListSource.US_VT_MEDICAID_EXCLUSIONS,
+                "Department of Vermont Health Access (Vermont Medicaid)",
+                "US",
+                Format.XLSX,
+                "https://www.vtmedicaid.com/");
+        put(
+                map,
+                ListSource.US_WA_MEDICAID_TERMINATIONS,
+                "Washington State Health Care Authority (HCA)",
+                "US",
+                Format.XLSX,
+                "https://www.hca.wa.gov/billers-providers-partners/become-apple-health-provider/provider-termination-and-exclusion-list");
+        put(
+                map,
+                ListSource.US_MO_MEDICAID_SANCTIONS,
+                "Missouri Medicaid Audit and Compliance (MMAC)",
+                "US",
+                Format.XLSX,
+                "https://mmac.mo.gov/providers/provider-sanctions/");
         return Collections.unmodifiableMap(map);
     }
 
@@ -1280,6 +1308,10 @@ public final class SourceCatalog {
             case US_STATE_CUBA -> usGovernment("U.S. Department of State");
             case MY_BNM_ALERT -> unclear();
             case SI_BUSINESS_RESTRICTIONS -> unclear();
+            case US_MT_MEDICAID_EXCLUSIONS -> unclear();
+            case US_VT_MEDICAID_EXCLUSIONS -> unclear();
+            case US_WA_MEDICAID_TERMINATIONS -> unclear();
+            case US_MO_MEDICAID_SANCTIONS -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1966,6 +1998,23 @@ public final class SourceCatalog {
                             + " of the Integrity and Prevention of Corruption Act), with the restricting"
                             + " bodies, registration numbers and start dates; only restrictions in force"
                             + " are loaded.";
+            case US_MT_MEDICAID_EXCLUSIONS ->
+                    "People and businesses the Montana Department of Public Health and Human Services lists "
+                            + "as excluded or terminated Medicaid providers, with healthcare profession, NPI, effective "
+                            + "date and whether the record is an HHS-OIG exclusion or a state termination.";
+            case US_VT_MEDICAID_EXCLUSIONS ->
+                    "People and businesses excluded for cause from participation with Vermont Medicaid, from "
+                            + "the monthly list on the Vermont Medicaid provider portal, with Vermont Medicaid provider "
+                            + "id, NPI, provider type, city and state, reason and effective date; reinstated providers "
+                            + "are left out.";
+            case US_WA_MEDICAID_TERMINATIONS ->
+                    "People and businesses the Washington State Health Care Authority lists as terminated "
+                            + "from or excluded in Apple Health (Medicaid), with licence number, NPI or ProviderOne "
+                            + "number, date and action; practices listed with a practitioner become their own records.";
+            case US_MO_MEDICAID_SANCTIONS ->
+                    "People and businesses Missouri Medicaid Audit and Compliance has terminated from the "
+                            + "state's Medicaid program, from the monthly sanction list, with NPI, licence number, "
+                            + "termination date, provider type and reason.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "

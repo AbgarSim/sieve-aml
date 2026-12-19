@@ -33,7 +33,7 @@
   <br><sub>The <a href="https://sieveaml.org/">Sanctions watch</a>, pictured every night from the live data.</sub>
 </p>
 
-Sieve fetches sanctions, export-control, debarment, wanted-person and politically exposed person (PEP) lists from 140 official sources, turns them into one entity model with relations and provenance, and screens names, crypto wallets, customers and payment messages against them. It runs as a CLI, two REST servers, an MCP server for AI assistants and a public site, **[sieveaml.org](https://sieveaml.org/)**, rebuilt from the lists every night. MIT licensed.
+Sieve fetches sanctions, export-control, debarment, wanted-person and politically exposed person (PEP) lists from 144 official sources, turns them into one entity model with relations and provenance, and screens names, crypto wallets, customers and payment messages against them. It runs as a CLI, two REST servers, an MCP server for AI assistants and a public site, **[sieveaml.org](https://sieveaml.org/)**, rebuilt from the lists every night. MIT licensed.
 
 ## Why Sieve
 
@@ -102,12 +102,12 @@ cd dashboard && npm install && npm run dev
 
 ## Data sources
 
-**140 list sources**: sanctions, terrorism, wanted, debarment and regulatory lists from national governments and agencies, the United Nations, INTERPOL's public Red Notices, the European Union (Europol's most wanted and two ESMA registers among them), the World Bank, the Inter-American, Asian and African Development Banks; politically exposed persons from 39 parliaments and legislatures (the European Parliament, the US Congress and the 50 US state legislatures among them), Wikidata, the CIA's directory of world leaders, France's register of elected officials and Brazil's PEP list; GLEIF for state-owned and sanction-linked companies; and the UK company register for companies that listed parties control. 139 are fetched every night; Ukraine's NSDC list waits on an API key. Each source's licence is checked before its records go into the [nightly downloads](https://sieveaml.org/#/downloads).
+**144 list sources**: sanctions, terrorism, wanted, debarment and regulatory lists from national governments and agencies, the United Nations, INTERPOL's public Red Notices, the European Union (Europol's most wanted and two ESMA registers among them), the World Bank, the Inter-American, Asian and African Development Banks; politically exposed persons from 39 parliaments and legislatures (the European Parliament, the US Congress and the 50 US state legislatures among them), Wikidata, the CIA's directory of world leaders, France's register of elected officials and Brazil's PEP list; GLEIF for state-owned and sanction-linked companies; and the UK company register for companies that listed parties control. 139 are fetched every night; Ukraine's NSDC list waits on an API key. Each source's licence is checked before its records go into the [nightly downloads](https://sieveaml.org/#/downloads).
 
 | Region | Lists | Includes |
 |--------|------:|----------|
 | International | 5 | UN Security Council consolidated list, INTERPOL Red Notices, Asian Development Bank sanctions and African Development Bank debarments (all three fetched on the project's own runner, as their sites refuse GitHub's), Inter-American Development Bank sanctions with the World Bank, ADB, AfDB and EBRD debarments it enforces |
-| North America | 27 | OFAC SDN and Non-SDN, US Consolidated Screening List, BIS Entity and Military End-User lists, UFLPA Entity List, HHS-OIG, SAM.gov, Pennsylvania, New York, Kentucky, Maryland and Arkansas Medicaid exclusions, OCC and Federal Reserve enforcement actions, SEC PAUSE alerts and parties to SEC distributions to harmed investors, State Department terrorist lists, Cuba Restricted and Prohibited Accommodations lists and anti-kleptocracy visa restrictions, FBI wanted, US Congress and state legislators, Canada's sanctions, terrorist list and House of Commons |
+| North America | 31 | OFAC SDN and Non-SDN, US Consolidated Screening List, BIS Entity and Military End-User lists, UFLPA Entity List, HHS-OIG, SAM.gov, Pennsylvania, New York, Kentucky, Maryland, Montana, Vermont, Washington, Missouri and Arkansas Medicaid exclusions, OCC and Federal Reserve enforcement actions, SEC PAUSE alerts and parties to SEC distributions to harmed investors, State Department terrorist lists, Cuba Restricted and Prohibited Accommodations lists and anti-kleptocracy visa restrictions, FBI wanted, US Congress and state legislators, Canada's sanctions, terrorist list and House of Commons |
 | Europe and global registries | 60 | EU consolidated, Official Journal, Sanctions Map and travel bans, ESMA sanctions and trading suspensions registers, UK, Switzerland, France, Belgium, Czech Republic, Poland, Latvia, Ukraine (GUR War and Sanctions, SFMS terrorist list), Monaco, Moldova, Netherlands (including the police most wanted list), Slovenia (KPK business restrictions), Germany (BKA wanted persons), Lithuania, Europol most wanted, World Bank debarment, the European Parliament and 24 national and regional parliaments, French elected officials, Wikidata PEPs, CIA world leaders, GLEIF |
 | Asia-Pacific | 18 | Australia, New Zealand, Japan (including both houses of the Diet), Taiwan (including the Legislative Yuan), India (including the Lok Sabha), Indonesia, Thailand, Malaysia (Bank Negara Malaysia alert list) |
 | Middle East & Africa | 14 | Israel (including crypto seizures), Turkey, Qatar, South Africa, Saudi Arabia, Iraq, Kenya (including both houses of Parliament), Nigeria, Tunisia, Egypt |
@@ -146,6 +146,10 @@ cd dashboard && npm install && npm run dev
 | US Maryland Sanctioned Providers | Maryland Department of Health — people and businesses terminated or sanctioned in Maryland Medicaid, with profession, sanction type, NPI, licence number, date and address | XLSX | ~1,600 |
 | US SEC PAUSE | U.S. Securities and Exchange Commission — Public Alert: Unregistered Soliciting Entities: firms falsely claiming U.S. registration, fictitious regulators and impersonators of genuine firms, with category and a link to each alert; fetched on the project's own runner | HTML | ~1,800 |
 | US SEC Distributions to Harmed Investors | U.S. Securities and Exchange Commission — companies and people named in enforcement actions whose funds the SEC may distribute to harmed investors, split from the case captions, with every case and a link to its page; fetched on the project's own runner | HTML | ~890 |
+| US Montana Medicaid Exclusions | Montana Department of Public Health and Human Services — people and businesses excluded or terminated from Montana Medicaid, with profession, NPI, effective date and basis (HHS-OIG exclusion or state termination) | XLSX | ~170 |
+| US Vermont Medicaid Exclusions | Department of Vermont Health Access — people and businesses excluded for cause from Vermont Medicaid, with provider id, NPI, provider type, city and state, reason and effective date | XLSX | ~70 |
+| US Washington Medicaid Terminations | Washington State Health Care Authority — people and businesses terminated from or excluded in Apple Health (Medicaid), with licence number, NPI or ProviderOne number, date and action | XLSX | ~245 |
+| US Missouri Medicaid Sanctions | Missouri Medicaid Audit and Compliance — people and businesses terminated from Missouri Medicaid, with NPI, licence number, termination date, provider type and reason | XLSX | ~270 |
 | US UFLPA Entity List | US DHS — Uyghur Forced Labor Prevention Act Entity List: entities whose goods are presumed made with forced labor and barred from US import | HTML | ~190 |
 | Canada Consolidated | Global Affairs Canada (SEMA, FACFOA, Terrorists) | XML | ~2,700 |
 | CA Listed Terrorists | Public Safety Canada — entities listed as terrorist under section 83.05 of the Criminal Code, with aliases and the listing text | XML (Atom) | ~90 |
@@ -302,7 +306,7 @@ How data moves through Sieve:
 
 ```mermaid
 flowchart LR
-    SRC["140 publishers<br/>XML · JSON · CSV · XLSX · ODS · HTML · PDF · SPARQL"] -->|"providers fetch in parallel<br/>(virtual threads)"| ING["sieve-ingest<br/>parse · stable ids · relations<br/>country and name normalisation"]
+    SRC["144 publishers<br/>XML · JSON · CSV · XLSX · ODS · HTML · PDF · SPARQL"] -->|"providers fetch in parallel<br/>(virtual threads)"| ING["sieve-ingest<br/>parse · stable ids · relations<br/>country and name normalisation"]
     ING -->|"replace a list on refresh<br/>stamp first/last seen"| IDX[("Entity index<br/>in memory")]
     ING -->|Spring Boot server| PG[("PostgreSQL<br/>system of record<br/>removed-entity history")]
     PG -->|load at startup| IDX
@@ -566,7 +570,7 @@ docker compose up sieve-server
 
 | Area | State |
 |------|-------|
-| Data coverage | 140 list sources, 139 fetched nightly (Ukraine's NSDC list waits on an API key); roadmap Phase 1 complete |
+| Data coverage | 144 list sources, 143 fetched nightly (Ukraine's NSDC list waits on an API key); roadmap Phase 1 complete |
 | Matching | Exact, Jaro-Winkler, Double Metaphone and token engines on one transliterating name key; date of birth, country, identifiers, address and gender weighed into the score; wallet addresses matched exactly; cross-list entity resolution in the published snapshot |
 | Screening | Names, crypto wallets, customers with their owners and directors (onboarding), ISO 20022 and SWIFT MT103 payment messages, and a daily rescreen of a customer file |
 | Storage | In memory (Vert.x server, CLI); PostgreSQL system of record with first-seen and last-seen per value and a hash-chained screening audit trail (Spring Boot server) |

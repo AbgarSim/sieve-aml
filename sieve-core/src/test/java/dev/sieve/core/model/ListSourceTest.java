@@ -152,7 +152,11 @@ class ListSourceTest {
         "US_SEC_PAUSE, US SEC Public Alert: Unregistered Soliciting Entities",
         "US_SEC_HARMED_INVESTORS, US SEC Distributions to Harmed Investors",
         "MY_BNM_ALERT, MY BNM Financial Consumer Alert List",
-        "SI_BUSINESS_RESTRICTIONS, SI KPK Business Restrictions"
+        "SI_BUSINESS_RESTRICTIONS, SI KPK Business Restrictions",
+        "US_MT_MEDICAID_EXCLUSIONS, US Montana Medicaid Exclusions",
+        "US_VT_MEDICAID_EXCLUSIONS, US Vermont Medicaid Exclusions",
+        "US_WA_MEDICAID_TERMINATIONS, US Washington Medicaid Terminations",
+        "US_MO_MEDICAID_SANCTIONS, US Missouri Medicaid Sanctions"
     })
     void shouldReturnCorrectDisplayName(String enumName, String expectedDisplay) {
         ListSource source = ListSource.valueOf(enumName);
@@ -191,6 +195,6 @@ class ListSourceTest {
 
     @Test
     void shouldHaveExpectedValues() {
-        assertThat(ListSource.values()).hasSize(140);
+        assertThat(ListSource.values()).hasSize(144);
     }
 }
