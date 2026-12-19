@@ -11,6 +11,7 @@ reconstructed afterwards from the existing code, so its dates are approximate.
 ## [Unreleased]
 
 ### Added
+- Unit tests for the State Department name parser (`StateNames`), covering acronyms, a.k.a., f.k.a. and formerly names, notes, and odd spacing and punctuation.
 - Benchmark run of the evening of 18 December 2026, after the parliament and PEP sources were added, published in docs/performance/benchmarks.rst and the README: 103 lists (731,136 records, 936,472 names); the README's source tables now put each parliament under its own region and the region counts match the 117 sources
 - Bolivia Chamber of Deputies Members (`BO_DIPUTADOS`, ids `bo-dip-` plus the page's post slug): deputies of the 2025-2030 term and their alternates (suplentes) read from the Chamber's deputies page (`/diputados/`), which lists both in one table without marking which is which, with party, department, seat type, single-member district and board office; email and photo columns are not read. Topic: PEP, so the records stay off the public site.
 - Colombia Senate Members (`CO_SENADO`, ids `co-sen-` plus a hash of the name, as the page publishes no member key): sitting senators read from the Senate's A-Z senator directory page (`/index.php/el-senado/senadores`), with party; names split family-first, office, phone and email are not read. Topic: PEP, so the records stay off the public site.
