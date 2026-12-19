@@ -1478,7 +1478,7 @@ class ProviderIntegrationTest {
     }
 
     @Test
-    void usMdSanctioneds_shouldFetchAndParseEntities() throws Exception {
+    void usMdSanctionedProviders_shouldFetchAndParseEntities() throws Exception {
         var provider = new UsMdSanctionedProvidersProvider();
         List<SanctionedEntity> entities = provider.fetch();
 
