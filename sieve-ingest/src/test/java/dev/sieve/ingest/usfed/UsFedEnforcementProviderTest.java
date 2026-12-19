@@ -41,7 +41,7 @@ class UsFedEnforcementProviderTest {
     @Test
     void shouldMakeOneRecordPerPersonAndOrganisation() throws Exception {
         List<SanctionedEntity> all = sample();
-        assertThat(all).hasSize(22);
+        assertThat(all).hasSize(23);
         assertThat(all.stream().filter(e -> e.entityType() == EntityType.INDIVIDUAL)).hasSize(11);
         assertThat(all).extracting(SanctionedEntity::id).doesNotHaveDuplicates();
     }
@@ -97,6 +97,34 @@ class UsFedEnforcementProviderTest {
                 .containsExactly(
                         "American Express Company",
                         "American Express Travel Related Services Company, Inc.");
+    }
+
+    @Test
+    void shouldSplitOrganisationsJoinedByAndOrComma() {
+        assertThat(
+                        UsFedEnforcementProvider.organisations(
+                                "Fieldpoint Private Holdings, Inc., Greenwich, Connecticut and"
+                                        + " Fieldpoint Private Bank and Trust, Greenwich,"
+                                        + " Connecticut"))
+                .extracting(o -> o[0])
+                .containsExactly(
+                        "Fieldpoint Private Holdings, Inc.", "Fieldpoint Private Bank and Trust");
+        assertThat(
+                        UsFedEnforcementProvider.organisations(
+                                "SNB Bancshares, Inc., Eufaula, Oklahoma, and Bank of Eufaula,"
+                                        + " Eufaula, Oklahoma"))
+                .extracting(o -> o[0])
+                .containsExactly("SNB Bancshares, Inc.", "Bank of Eufaula");
+        assertThat(
+                        UsFedEnforcementProvider.organisations(
+                                "Pedcor Financial, LLC, Carmel, Indiana, Pedcor Financial Bancorp,"
+                                        + " Carmel, Indiana, Fidelity Federal Bancorp, Evansville,"
+                                        + " Indiana"))
+                .extracting(o -> o[0] + " / " + o[1])
+                .containsExactly(
+                        "Pedcor Financial, LLC / Carmel, Indiana",
+                        "Pedcor Financial Bancorp / Carmel, Indiana",
+                        "Fidelity Federal Bancorp / Evansville, Indiana");
     }
 
     @Test

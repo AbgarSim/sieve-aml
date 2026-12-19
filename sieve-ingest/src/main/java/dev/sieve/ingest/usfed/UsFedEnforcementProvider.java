@@ -55,7 +55,7 @@ public final class UsFedEnforcementProvider extends AbstractListProvider {
 
     /** Creates a provider that reads the Board's CSV file. */
     public UsFedEnforcementProvider() {
-        super(ListSource.US_FED_ENFORCEMENT, URI.create(DEFAULT_URL), "text/csv");
+        super(ListSource.US_FED_ENFORCEMENT, URI.create(DEFAULT_URL), "*/*");
     }
 
     /**
@@ -65,7 +65,7 @@ public final class UsFedEnforcementProvider extends AbstractListProvider {
      * @param httpClient the HTTP client to use
      */
     public UsFedEnforcementProvider(URI uri, HttpClient httpClient) {
-        super(ListSource.US_FED_ENFORCEMENT, uri, "text/csv", httpClient, Duration.ofSeconds(120));
+        super(ListSource.US_FED_ENFORCEMENT, uri, "*/*", httpClient, Duration.ofSeconds(120));
     }
 
     @Override
@@ -117,27 +117,198 @@ public final class UsFedEnforcementProvider extends AbstractListProvider {
     }
 
     /**
-     * Splits the banking-organisation field into names and places. Organisations are separated by
-     * semicolons, the last one often after "and"; each is "Name, City, State" when it has a place.
+     * Splits the banking-organisation field into names and places. Organisations are written "Name,
+     * City, State" and separated by semicolons, by "and" or by a comma after the state, as in "A,
+     * Inc., Salem, Illinois and B Bank, Salem, Illinois".
      */
     static List<String[]> organisations(String field) {
         List<String[]> out = new ArrayList<>();
         for (String part : field.split("\\s*;\\s*")) {
-            String p = part.replaceFirst("(?i)^and\\s+", "").replaceAll("\\s+", " ").strip();
-            if (p.isEmpty()) {
-                continue;
-            }
-            String[] pieces = p.split("\\s*,\\s*");
-            if (pieces.length >= 3) {
-                String name = String.join(", ", List.of(pieces).subList(0, pieces.length - 2));
-                String place = pieces[pieces.length - 2] + ", " + pieces[pieces.length - 1];
-                out.add(new String[] {name, place});
-            } else {
-                out.add(new String[] {p, null});
+            for (String org : splitAfterStates(part)) {
+                String p = org.replaceFirst("(?i)^and\\s+", "").replaceAll("\\s+", " ").strip();
+                if (p.isEmpty()) {
+                    continue;
+                }
+                String[] pieces = p.split("\\s*,\\s*");
+                if (pieces.length >= 3) {
+                    String name = String.join(", ", List.of(pieces).subList(0, pieces.length - 2));
+                    String place = pieces[pieces.length - 2] + ", " + pieces[pieces.length - 1];
+                    out.add(new String[] {name, place});
+                } else {
+                    out.add(new String[] {p, null});
+                }
             }
         }
         return out;
     }
+
+    /**
+     * Cuts one semicolon-free part after each US state that ends a "City, State" place and is
+     * followed by another organisation.
+     */
+    private static List<String> splitAfterStates(String part) {
+        String[] tokens = part.split(",", -1);
+        List<String> orgs = new ArrayList<>();
+        StringBuilder current = new StringBuilder();
+        int inCurrent = 0;
+        for (int i = 0; i < tokens.length; i++) {
+            String token = tokens[i];
+            String t = token.strip();
+            String rest = null;
+            String state = null;
+            for (String s : US_STATES) {
+                if (t.equals(s)) {
+                    state = s;
+                    break;
+                }
+                if (t.startsWith(s + " and ")) {
+                    state = s;
+                    rest = t.substring(s.length() + 5);
+                    break;
+                }
+            }
+            boolean last = i == tokens.length - 1;
+            boolean cityNamedLikeState =
+                    rest == null && !last && startsWithState(tokens[i + 1].strip());
+            if (state != null && inCurrent >= 2 && !cityNamedLikeState && (rest != null || !last)) {
+                current.append(',').append(' ').append(state);
+                orgs.add(current.toString().strip());
+                current = new StringBuilder();
+                inCurrent = 0;
+                if (rest != null) {
+                    current.append(rest);
+                    inCurrent = 1;
+                }
+                continue;
+            }
+            if (current.length() > 0) {
+                current.append(',');
+            }
+            current.append(token);
+            inCurrent++;
+        }
+        if (!current.toString().isBlank()) {
+            orgs.add(current.toString().strip());
+        }
+        return orgs;
+    }
+
+    private static boolean startsWithState(String token) {
+        for (String s : US_STATES) {
+            if (token.equals(s) || token.startsWith(s + " and ")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static final List<String> US_STATES =
+            List.of(
+                    "Alabama",
+                    "Alaska",
+                    "Arizona",
+                    "Arkansas",
+                    "California",
+                    "Colorado",
+                    "Connecticut",
+                    "Delaware",
+                    "District of Columbia",
+                    "Florida",
+                    "Georgia",
+                    "Hawaii",
+                    "Idaho",
+                    "Illinois",
+                    "Indiana",
+                    "Iowa",
+                    "Kansas",
+                    "Kentucky",
+                    "Louisiana",
+                    "Maine",
+                    "Maryland",
+                    "Massachusetts",
+                    "Michigan",
+                    "Minnesota",
+                    "Mississippi",
+                    "Missouri",
+                    "Montana",
+                    "Nebraska",
+                    "Nevada",
+                    "New Hampshire",
+                    "New Jersey",
+                    "New Mexico",
+                    "New York",
+                    "North Carolina",
+                    "North Dakota",
+                    "Ohio",
+                    "Oklahoma",
+                    "Oregon",
+                    "Pennsylvania",
+                    "Puerto Rico",
+                    "Rhode Island",
+                    "South Carolina",
+                    "South Dakota",
+                    "Tennessee",
+                    "Texas",
+                    "Utah",
+                    "Vermont",
+                    "Virginia",
+                    "Washington",
+                    "West Virginia",
+                    "Wisconsin",
+                    "Wyoming",
+                    "D.C.",
+                    "AL",
+                    "AK",
+                    "AZ",
+                    "AR",
+                    "CA",
+                    "CO",
+                    "CT",
+                    "DE",
+                    "DC",
+                    "FL",
+                    "GA",
+                    "HI",
+                    "ID",
+                    "IL",
+                    "IN",
+                    "IA",
+                    "KS",
+                    "KY",
+                    "LA",
+                    "ME",
+                    "MD",
+                    "MA",
+                    "MI",
+                    "MN",
+                    "MS",
+                    "MO",
+                    "MT",
+                    "NE",
+                    "NV",
+                    "NH",
+                    "NJ",
+                    "NM",
+                    "NY",
+                    "NC",
+                    "ND",
+                    "OH",
+                    "OK",
+                    "OR",
+                    "PA",
+                    "PR",
+                    "RI",
+                    "SC",
+                    "SD",
+                    "TN",
+                    "TX",
+                    "UT",
+                    "VT",
+                    "VA",
+                    "WA",
+                    "WV",
+                    "WI",
+                    "WY");
 
     private record Columns(
             int effective,
