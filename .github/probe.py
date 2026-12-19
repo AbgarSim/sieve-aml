@@ -1,11 +1,11 @@
 import json,collections,re,csv,io,subprocess
+def get(u,h=None):
+    for i in range(4):
+        r=subprocess.run(['curl','-sfL','-m','120','--retry','3','-A','Mozilla/5.0 (compatible; sieve-aml)',u],capture_output=True)
+        if r.returncode==0: return r.stdout
+        print('curl fail',r.returncode,u[:60])
+    raise SystemExit(1)
 def occ():
-    def get(u,h=None):
-        for i in range(4):
-            r=subprocess.run(['curl','-sfL','-m','120','--retry','3','-A','Mozilla/5.0 (compatible; sieve-aml)',u],capture_output=True)
-            if r.returncode==0: return r.stdout
-            print('curl fail',r.returncode,u[:60])
-        raise SystemExit(1)
     d=json.loads(get('https://apps.occ.gov/EASearch/Search/ExportToJSON?Search=&StartDateMinimum=&StartDateMaximum=&TerminationDateMinimum=&TerminationDateMaximum=&ShowIndividualActionsOnly=false&ShowInstitutionActionsOnly=false&ShowTerminatedActionsOnly=false&ShowActiveOnly=false&Category=&Sort=BankName&AutoCompleteSelection=&CurrentPageIndex=0&ItemsPerPage=10&view=Table&IsAdvanced=true'))
     kind=collections.Counter(('I' if x['Individual'] else 'C' if x['Company'] else 'B') for x in d); print(kind)
     subj=collections.Counter((x['Individual'] or x['Company'] or x['Institution'], x['CharterNumber'] if not x['Company'] else '') for x in d); print('subjects',len(subj))
