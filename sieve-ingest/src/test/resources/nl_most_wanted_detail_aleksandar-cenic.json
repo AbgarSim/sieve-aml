@@ -1,0 +1,56 @@
+{
+ "links": {
+  "self": {
+   "href": "https://www.politie.nl/en/headless-api/wanted/fugitives/2026/juli/aleksandar-cenic",
+   "type": "external"
+  }
+ },
+ "page": {
+  "u726f0fccf2bd45d5a66805fbdd7ecfa6": {
+   "type": "document",
+   "data": {
+    "id": "726f0fcc-f2bd-45d5-a668-05fbdd7ecfa6",
+    "displayName": "Aleksandar Cenic",
+    "titel": "Aleksandar Cenic",
+    "gezochtType": "nationale-opsporingslijst",
+    "plaats": "Belgrade (Serbia)",
+    "datum": 1656367200000,
+    "laatsteUpdate": 1793264400000,
+    "opgelost": false,
+    "signalement": [
+     {
+      "name": "politie2018:signalement",
+      "titel": "Description of the suspect",
+      "eigenschappen": [
+       {
+        "label": "Sex",
+        "waarde": "male",
+        "contentType": "politie:keyvalue"
+       },
+       {
+        "label": "Estimated height",
+        "waarde": "between 1,70 m. and 1,80 m.",
+        "contentType": "politie:keyvalue"
+       },
+       {
+        "label": "Eye colour",
+        "waarde": "brown",
+        "contentType": "politie:keyvalue"
+       },
+       {
+        "label": "Hair colour",
+        "waarde": "brown/ black",
+        "contentType": "politie:keyvalue"
+       },
+       {
+        "label": "Nationality",
+        "waarde": "Serbian",
+        "contentType": "politie:keyvalue"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,13 @@
+{"@odata.context":"https://was-p.bcnet.bcb.gov.br/olinda/servico/Gepad_QuadrosGeraisInternet/versao/v1/odata$metadata#QuadroGeralInabilitados","value":[
+{"PAS":"74308","Nome":"ADALBERTO SAVIOLI","CPF":"***.111.111-**","Penalidade":"INABILITAÇÃO","Prazo_em_anos":20,"Inicio_do_cumprimento":"2016-01-25","Prazo_final_penalidade":"2036-01-25"},
+{"PAS":"60722","Nome":"ADELAR FERREIRA ORTIZ","CPF":"***.222.222-**","Penalidade":"INABILITAÇÃO","Prazo_em_anos":12,"Inicio_do_cumprimento":"2015-08-04","Prazo_final_penalidade":"2027-08-04"},
+{"PAS":"266783","Nome":"ADELINO DA CONCEICAO BASILIO","CPF":"***.333.333-**","Penalidade":"INABILITAÇÃO","Prazo_em_anos":5,"Inicio_do_cumprimento":"2025-11-19","Prazo_final_penalidade":"2030-11-19"},
+{"PAS":"58130","Nome":"BENEDITO IVO LODO FILHO","CPF":"***.444.444-**","Penalidade":"INABILITAÇÃO","Prazo_em_anos":20,"Inicio_do_cumprimento":"2018-05-08","Prazo_final_penalidade":"Consolidado"},
+{"PAS":"57852","Nome":"BENEDITO IVO LODO FILHO","CPF":"***.444.444-**","Penalidade":"INABILITAÇÃO","Prazo_em_anos":20,"Inicio_do_cumprimento":"2018-05-18","Prazo_final_penalidade":"Consolidado"},
+{"PAS":"57852, 58130","Nome":"BENEDITO IVO LODO FILHO","CPF":"***.444.444-**","Penalidade":"INABILITAÇÃO","Prazo_em_anos":20,"Inicio_do_cumprimento":"2018-05-08","Prazo_final_penalidade":"2038-05-08"},
+{"PAS":"240690","Nome":"ALVARO GOMES DE OLIVEIRA JUNIOR","CPF":"***.555.555-**","Penalidade":"INABILITAÇÃO","Prazo_em_anos":3.5,"Inicio_do_cumprimento":"2025-11-19","Prazo_final_penalidade":"2029-05-19"},
+{"PAS":"61941","Nome":"AUGUSTO CÉSAR FALCÃO DE QUEIROZ","CPF":"***.666.666-**","Penalidade":"INABILITAÇÃO","Prazo_em_anos":20,"Inicio_do_cumprimento":"2007-03-01","Prazo_final_penalidade":"2027-03-01"},
+{"PAS":"108301","Nome":"CASSIO DOLABELLA FRANÇA","CPF":"***.777.777-**","Penalidade":"INABILITAÇÃO","Prazo_em_anos":10,"Inicio_do_cumprimento":"2018-02-28","Prazo_final_penalidade":"2028-02-28"},
+{"PAS":"149839","Nome":"MARCOS FRITZ HENNE","CPF":"***.888.888-**","Penalidade":"INABILITAÇÃO","Prazo_em_anos":4,"Inicio_do_cumprimento":"2023-01-07","Prazo_final_penalidade":"2027-01-07"},
+{"PAS":"57852, 58130","Nome":"ANTONIO LUIZ DE OLIVEIRA PINTO PASCOAL","CPF":"***.999.999-**","Penalidade":"INABILITAÇÃO","Prazo_em_anos":20,"Inicio_do_cumprimento":"2018-05-08","Prazo_final_penalidade":"2038-05-08"}
+]}

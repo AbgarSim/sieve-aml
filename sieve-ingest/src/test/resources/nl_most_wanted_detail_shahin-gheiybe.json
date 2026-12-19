@@ -1,0 +1,66 @@
+{
+ "links": {
+  "self": {
+   "href": "https://www.politie.nl/en/headless-api/wanted/fugitives/2019/maart/shahin-gheiybe",
+   "type": "external"
+  }
+ },
+ "page": {
+  "u30c1cc10bb344beb8b85c67f4e801e04": {
+   "type": "document",
+   "data": {
+    "id": "30c1cc10-bb34-4beb-8b85-c67f4e801e04",
+    "displayName": "shahin-gheiybe",
+    "titel": "Shahin Gheiybe",
+    "gezochtType": "nationale-opsporingslijst",
+    "plaats": null,
+    "datum": null,
+    "laatsteUpdate": 1551740400000,
+    "opgelost": false,
+    "signalement": [
+     {
+      "name": "politie2018:signalement",
+      "titel": "Signalement",
+      "eigenschappen": [
+       {
+        "label": "Sex",
+        "waarde": "Male",
+        "contentType": "politie:keyvalue"
+       },
+       {
+        "label": "Date of birth",
+        "waarde": "28- 8- 1983",
+        "contentType": "politie:keyvalue"
+       },
+       {
+        "label": "Place of birth",
+        "waarde": "Tehran (Iran)",
+        "contentType": "politie:keyvalue"
+       },
+       {
+        "label": "Lenght",
+        "waarde": "1,88 m.",
+        "contentType": "politie:keyvalue"
+       },
+       {
+        "label": "Hair colour",
+        "waarde": "Black (short, wavy/curly)",
+        "contentType": "politie:keyvalue"
+       },
+       {
+        "label": "Eye colour",
+        "waarde": "Brown/ black",
+        "contentType": "politie:keyvalue"
+       },
+       {
+        "label": "Other physical charateristics",
+        "waarde": "Dimple in the chin, birth mark on left cheek near mouth",
+        "contentType": "politie:keyvalue"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}
