@@ -113,6 +113,7 @@ import dev.sieve.ingest.ushhs.HhsOigLeieProvider;
 import dev.sieve.ingest.usleg.UsStateLegislatorsProvider;
 import dev.sieve.ingest.usmedicaid.UsArMedicaidExclusionsProvider;
 import dev.sieve.ingest.usmedicaid.UsKyMedicaidTerminationsProvider;
+import dev.sieve.ingest.usmedicaid.UsMdSanctionedProvidersProvider;
 import dev.sieve.ingest.usmedicaid.UsNyOmigExclusionsProvider;
 import dev.sieve.ingest.usmedicaid.UsPaMedicheckProvider;
 import dev.sieve.ingest.usocc.UsOccEnforcementProvider;
@@ -1474,5 +1475,15 @@ class ProviderIntegrationTest {
         log.info("US Kentucky Medicaid Terminations: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(300);
         assertCommonInvariants(entities, ListSource.US_KY_MEDICAID_TERMINATIONS);
+    }
+
+    @Test
+    void usMdSanctionedProviders_shouldFetchAndParseEntities() throws Exception {
+        var provider = new UsMdSanctionedProvidersProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("US Maryland Sanctioned Providers: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(1300);
+        assertCommonInvariants(entities, ListSource.US_MD_SANCTIONED_PROVIDERS);
     }
 }

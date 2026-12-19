@@ -503,7 +503,12 @@ public enum ListSource {
      * Kentucky Department for Medicaid Services list of providers terminated from or excluded in
      * Kentucky Medicaid.
      */
-    US_KY_MEDICAID_TERMINATIONS("US Kentucky Medicaid Terminations");
+    US_KY_MEDICAID_TERMINATIONS("US Kentucky Medicaid Terminations"),
+
+    /**
+     * Maryland Department of Health list of providers sanctioned in the Maryland Medicaid program.
+     */
+    US_MD_SANCTIONED_PROVIDERS("US Maryland Sanctioned Providers");
 
     private final String displayName;
 

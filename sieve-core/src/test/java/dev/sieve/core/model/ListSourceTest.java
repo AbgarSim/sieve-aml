@@ -137,7 +137,8 @@ class ListSourceTest {
         "US_AR_MEDICAID_EXCLUSIONS, US Arkansas Excluded Provider List",
         "IN_LOK_SABHA, India Lok Sabha Members",
         "US_NY_OMIG_EXCLUSIONS, US New York OMIG Exclusions",
-        "US_KY_MEDICAID_TERMINATIONS, US Kentucky Medicaid Terminations"
+        "US_KY_MEDICAID_TERMINATIONS, US Kentucky Medicaid Terminations",
+        "US_MD_SANCTIONED_PROVIDERS, US Maryland Sanctioned Providers"
     })
     void shouldReturnCorrectDisplayName(String enumName, String expectedDisplay) {
         ListSource source = ListSource.valueOf(enumName);
@@ -176,6 +177,6 @@ class ListSourceTest {
 
     @Test
     void shouldHaveExpectedValues() {
-        assertThat(ListSource.values()).hasSize(125);
+        assertThat(ListSource.values()).hasSize(126);
     }
 }
