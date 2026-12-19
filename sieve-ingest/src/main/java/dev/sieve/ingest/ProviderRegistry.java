@@ -1,6 +1,7 @@
 package dev.sieve.ingest;
 
 import dev.sieve.core.model.ListSource;
+import dev.sieve.ingest.usmedicaid.UsArMedicaidExclusionsProvider;
 import dev.sieve.ingest.usmedicaid.UsPaMedicheckProvider;
 import dev.sieve.ingest.ar.ArRepetProvider;
 import dev.sieve.ingest.arsenado.ArSenadoProvider;
@@ -263,7 +264,8 @@ public final class ProviderRegistry {
                 new UsOccEnforcementProvider(),
                 new UsFedEnforcementProvider(),
                 new InterpolRedNoticesProvider(),
-                new UsPaMedicheckProvider());
+                new UsPaMedicheckProvider(),
+                new UsArMedicaidExclusionsProvider());
     }
 
     /** Environment variable holding the UA NSDC API key. */

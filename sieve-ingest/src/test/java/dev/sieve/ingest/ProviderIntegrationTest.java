@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.sieve.core.model.ListSource;
 import dev.sieve.core.model.SanctionedEntity;
+import dev.sieve.ingest.usmedicaid.UsArMedicaidExclusionsProvider;
 import dev.sieve.ingest.usmedicaid.UsPaMedicheckProvider;
 import dev.sieve.ingest.ar.ArRepetProvider;
 import dev.sieve.ingest.arsenado.ArSenadoProvider;
@@ -1430,5 +1431,15 @@ class ProviderIntegrationTest {
         log.info("US Pennsylvania Medicheck List: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(5000);
         assertCommonInvariants(entities, ListSource.US_PA_MEDICHECK);
+    }
+
+    @Test
+    void usArMedicaidExclusions_shouldFetchAndParseEntities() throws Exception {
+        var provider = new UsArMedicaidExclusionsProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("US Arkansas Excluded Provider List: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(1800);
+        assertCommonInvariants(entities, ListSource.US_AR_MEDICAID_EXCLUSIONS);
     }
 }

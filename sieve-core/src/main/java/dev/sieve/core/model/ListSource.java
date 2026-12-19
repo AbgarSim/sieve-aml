@@ -479,7 +479,10 @@ public enum ListSource {
     INTERPOL_RED("INTERPOL Red Notices"),
 
     /** Pennsylvania Department of Human Services Medicheck list of providers precluded from the Medical Assistance program. */
-    US_PA_MEDICHECK("US Pennsylvania Medicheck List");
+    US_PA_MEDICHECK("US Pennsylvania Medicheck List"),
+
+    /** Arkansas Department of Human Services list of people and facilities excluded from doing business with the department, Medicaid included. */
+    US_AR_MEDICAID_EXCLUSIONS("US Arkansas Excluded Provider List");
 
     private final String displayName;
 
