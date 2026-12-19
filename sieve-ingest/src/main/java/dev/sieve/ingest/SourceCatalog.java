@@ -866,6 +866,13 @@ public final class SourceCatalog {
                 "US",
                 Format.JSON,
                 "https://apps.occ.gov/EASearch/");
+        put(
+                map,
+                ListSource.US_FED_ENFORCEMENT,
+                "Board of Governors of the U.S. Federal Reserve System",
+                "US",
+                Format.CSV,
+                "https://www.federalreserve.gov/supervisionreg/enforcementactions.htm");
         return Collections.unmodifiableMap(map);
     }
 
@@ -1098,6 +1105,8 @@ public final class SourceCatalog {
             case IT_SENATO -> unclear();
             case CO_SENADO -> unclear();
             case BO_DIPUTADOS -> unclear();
+            case US_FED_ENFORCEMENT ->
+                    usGovernment("Board of Governors of the Federal Reserve System");
             case US_OCC_ENFORCEMENT ->
                     usGovernment("U.S. Office of the Comptroller of the Currency");
             case UK_PSC_LINKED ->
@@ -1671,6 +1680,12 @@ public final class SourceCatalog {
                             + "with them: cease-and-desist orders, formal agreements, civil money penalties, "
                             + "prohibition and removal orders. Each record lists its actions with dates, penalties and "
                             + "whether they were terminated.";
+            case US_FED_ENFORCEMENT ->
+                    "Enforcement actions the U.S. Federal Reserve Board has taken against banking "
+                            + "organisations and the people affiliated with them: written agreements, cease-and-desist "
+                            + "orders, civil money penalties, prohibitions from banking and Section 19 letters. Each "
+                            + "record lists its actions with dates, whether they were terminated and a link to the "
+                            + "press release or order.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "
