@@ -51,9 +51,9 @@ import java.util.zip.GZIPOutputStream;
  * <pre>
  *   downloads/targets.csv        one row per record, multi-valued fields joined by "; "
  *   downloads/targets.jsonl.gz   one record per line, the same fields as the entity shards
- *   downloads/entities.jsonl.gz  the same records in the open entity schema: one object per line
- *                                with id, schema and properties, plus sanction, relation and
- *                                position objects
+ *   downloads/entities.jsonl.gz  the same records in the FollowTheMoney entity format: one object
+ *                                per line with id, schema and properties, plus sanction, relation
+ *                                and position objects
  *   downloads/changes.csv        tonight's added, removed and changed records, complete
  *   downloads/changes.jsonl      the same, one change per line
  *   downloads/index.json         the files, their sizes and checksums, and per list the licence,
@@ -307,9 +307,9 @@ final class Downloads implements Closeable {
                         "entities.jsonl.gz",
                         "jsonl+gzip",
                         Math.toIntExact(entityObjects),
-                        "The same records in the open entity schema (id, schema, properties), with"
-                                + " their sanctions, relations and positions as objects of their"
-                                + " own, one per line, gzipped"));
+                        "The same records in the FollowTheMoney entity format (id, schema,"
+                                + " properties), with their sanctions, relations and positions as"
+                                + " objects of their own, one per line, gzipped"));
         if (Files.exists(dir.resolve("changes.csv"))) {
             files.add(
                     file(

@@ -81,6 +81,46 @@ class FtmRoundTripTest {
     }
 
     @Test
+    void shouldWriteOneLinkPerTargetAndKeepPercentageOnOwnershipOnly() throws IOException {
+        SanctionedEntity company =
+                withRelations(
+                        withId(person(), "lei-1"),
+                        List.of(
+                                new Relation(
+                                        RelationType.OWNERSHIP,
+                                        "lei-2",
+                                        "direct parent",
+                                        60.0,
+                                        null,
+                                        null),
+                                new Relation(
+                                        RelationType.OWNERSHIP,
+                                        "lei-2",
+                                        "ultimate parent",
+                                        null,
+                                        null,
+                                        null),
+                                new Relation(
+                                        RelationType.LINKED,
+                                        "ofac-sdn-9",
+                                        "owner",
+                                        50.0,
+                                        null,
+                                        null)));
+
+        List<JsonNode> nodes = lines(writer.writeToString(List.of(company)));
+
+        assertThat(nodes.stream().map(n -> n.get("id").asText())).doesNotHaveDuplicates();
+        JsonNode ownership = bySchema(nodes).get("Ownership");
+        assertThat(texts(ownership.get("properties"), "role"))
+                .containsExactly("direct parent", "ultimate parent");
+        assertThat(texts(ownership.get("properties"), "percentage")).containsExactly("60.0");
+        JsonNode link = bySchema(nodes).get("UnknownLink");
+        assertThat(texts(link.get("properties"), "role")).containsExactly("owner");
+        assertThat(link.get("properties").has("percentage")).isFalse();
+    }
+
+    @Test
     void shouldLeaveOutPropertiesTheSchemaDoesNotDefine() throws IOException {
         SanctionedEntity vessel =
                 new SanctionedEntity(
@@ -360,6 +400,27 @@ class FtmRoundTripTest {
                 e.lastUpdated(),
                 e.topics(),
                 e.relations());
+    }
+
+    private static SanctionedEntity withRelations(SanctionedEntity e, List<Relation> relations) {
+        return new SanctionedEntity(
+                e.id(),
+                e.entityType(),
+                e.listSource(),
+                e.primaryName(),
+                e.aliases(),
+                e.addresses(),
+                e.identifiers(),
+                e.nationalities(),
+                e.citizenships(),
+                e.datesOfBirth(),
+                e.placesOfBirth(),
+                e.remarks(),
+                e.programs(),
+                e.listedDate(),
+                e.lastUpdated(),
+                e.topics(),
+                relations);
     }
 
     private static NameInfo name(String fullName) {
