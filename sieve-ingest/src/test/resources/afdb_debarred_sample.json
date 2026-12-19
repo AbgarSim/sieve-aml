@@ -1,0 +1,19 @@
+[
+  {"Type": "FIRM", "Name": "Global Technology Solutions Inc", "Nationality": "United States of America", "From": "2010-04-01", "To": "", "Basis": "CROSS DEBARMENT : WBG", "Notes": "ONGOING"},
+  {"Type": "INDIVIDUAL", "Name": "Maurence Anguh (also known as Mr. Anguh)", "Nationality": "United States of America", "From": "2010-04-01", "To": "", "Basis": "CROSS DEBARMENT : WBG", "Notes": "ONGOING"},
+  {"Type": "INDIVIDUAL", "Name": "Tith Voeurn", "Nationality": "Cambodia", "From": "2012-02-07", "To": "2016-02-06", "Basis": "CROSS DEBARMENT : WBG", "Notes": "ONGOING"},
+  {"Type": "FIRM", "Name": "Jean Charles And Co / Apec", "Nationality": "Haiti", "From": "2019-11-12", "To": "2026-11-11", "Basis": "CROSS-DEBARMENT: IDB", "Notes": ""},
+  {"Type": "INDIVIDUAL", "Name": "A K M Shahid Ullah", "Nationality": "Bangladesh", "From": "2020-05-25", "To": "", "Basis": "CROSS-DEBARMENT: ADB", "Notes": "INDEFINITE"},
+  {"Type": "FIRM", "Name": "Tuan Hung Ltd (also known as Công Ty TNHH Tuấn Hưng)", "Nationality": "Vietnam", "From": "2021-07-16", "To": "2026-06-15", "Basis": "CROSS-DEBARMENT: ADB", "Notes": "ONGOING"},
+  {"Type": "FIRM", "Name": "Jiangxi Mingzheng Intelligent Electrical Co Ltd (江西明正智能电气有限公司)", "Nationality": "People’s Republic of China", "From": "2023-03-24", "To": "2027-03-24", "Basis": "CROSS-DEBARMENT: ADB", "Notes": ""},
+  {"Type": "INDIVIDUAL", "Name": "Mr Jamshed Sharifov (also known as - in Russian: Джамшед Шарифов Also known as Dzhamshed Abdulamidovich Sharifov (in Tajik: Чамшед Абдуламидович Шарифов)", "Nationality": "Tajikistan", "From": "2025-04-25", "To": "2031-04-25", "Basis": "CROSS-DEBARMENT: ADB", "Notes": ""},
+  {"Type": "FIRM", "Name": "BAIRD &amp; ASSOCIATES S.A. (&quot;BAIRD &amp;\nASSOCIATES&quot;)", "Nationality": "Chile", "From": "2024-09-24", "To": "2031-09-23", "Basis": "CROSS-DEBARMENT: IDB", "Notes": ""},
+  {"Type": "FIRM", "Name": "Hebei Construction Group Corporation Limited Xi&#039;an Branch", "Nationality": "People’s Republic of China", "From": "2024-07-22", "To": "2027-07-22", "Basis": "CROSS-DEBARMENT: ADB", "Notes": ""},
+  {"Type": "FIRM", "Name": "Construcciones Del Siglo 21 S.A.S. (also known as Siglo 21, Formerly Constructora Fajardo Nieto Ltda)", "Nationality": "Colombia", "From": "2024-06-25", "To": "2027-10-24", "Basis": "CROSS DEBARMENT : WBG", "Notes": ""},
+  {"Type": "FIRM", "Name": "Qi Technologies (formerly known as Sao Bac Dau Technology Service Joint Stock Company or SBD Service)", "Nationality": "Vietnam", "From": "2020-06-23", "To": "2027-06-22", "Basis": "CROSS DEBARMENT : WBG", "Notes": ""},
+  {"Type": "INDIVIDUAL", "Name": "M. AYITEVI YAO MAWULOLO AMADOTE", "Nationality": "Togo", "From": "2025-11-28", "To": "2027-05-27", "Basis": "DEBARMENT:AFDB", "Notes": ""},
+  {"Type": "FIRM", "Name": "Hangzhou Fuchuan Electric Equipment Co Ltd (also known as Hangzhou Fuchuan Electric Power Equipment Co Ltd)", "Nationality": "People’s Republic of China", "From": "2025-10-27", "To": "2028-10-26", "Basis": "DEBARMENT:AFDB", "Notes": ""},
+  {"Type": "FIRM", "Name": "Black Forest d.o.o. Sarajevo (*Controlled Entity by Mr. Mirza Resic)", "Nationality": "Bosnia and Herzegovina", "From": "2026-03-05", "To": "2027-09-04", "Basis": "CROSS DEBARMENT : EBRD", "Notes": ""},
+  {"Type": "INDIVIDUAL", "Name": "Mr PEDRO CESAR LAZO MONTEJO, (also MR. PEDRO CÉSAR LAZO MONTEJO)", "Nationality": "Peru", "From": "2016-08-23", "To": "", "Basis": "CROSS DEBARMENT : WBG", "Notes": "ONGOING"},
+  {"Type": "FIRM", "Name": "Kenoster (Nigeria) Limited (also known as Kenoster)", "Nationality": "Nigeria", "From": "2020-02-03", "To": "2024-02-02", "Basis": "CROSS DEBARMENT : WBG", "Notes": "ONGOING"}
+]

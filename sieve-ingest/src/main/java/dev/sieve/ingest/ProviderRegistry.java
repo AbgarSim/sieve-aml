@@ -1,6 +1,8 @@
 package dev.sieve.ingest;
 
 import dev.sieve.core.model.ListSource;
+import dev.sieve.ingest.adb.AdbSanctionsProvider;
+import dev.sieve.ingest.afdb.AfdbDebarredProvider;
 import dev.sieve.ingest.ar.ArRepetProvider;
 import dev.sieve.ingest.arsenado.ArSenadoProvider;
 import dev.sieve.ingest.au.AuDfatProvider;
@@ -11,6 +13,7 @@ import dev.sieve.ingest.be.BeFodProvider;
 import dev.sieve.ingest.bechamber.BeChamberProvider;
 import dev.sieve.ingest.bgparl.BgNationalAssemblyProvider;
 import dev.sieve.ingest.bodiputados.BoDiputadosProvider;
+import dev.sieve.ingest.br.BrBcbProvider;
 import dev.sieve.ingest.br.BrCeisProvider;
 import dev.sieve.ingest.br.BrCnepProvider;
 import dev.sieve.ingest.br.BrPepProvider;
@@ -29,9 +32,11 @@ import dev.sieve.ingest.clcamara.ClCamaraProvider;
 import dev.sieve.ingest.cosenado.CoSenadoProvider;
 import dev.sieve.ingest.cz.CzTerroristsProvider;
 import dev.sieve.ingest.czpsp.CzChamberOfDeputiesProvider;
+import dev.sieve.ingest.debka.BkaWantedProvider;
 import dev.sieve.ingest.debt.DeBundestagProvider;
 import dev.sieve.ingest.dkft.DkFolketingProvider;
 import dev.sieve.ingest.eeriigikogu.EeRiigikoguProvider;
+import dev.sieve.ingest.eg.EgTerroristsProvider;
 import dev.sieve.ingest.eu.EsmaSanctionsProvider;
 import dev.sieve.ingest.eu.EsmaSuspensionsProvider;
 import dev.sieve.ingest.eu.EuConsolidatedProvider;
@@ -71,9 +76,11 @@ import dev.sieve.ingest.luchd.LuChamberProvider;
 import dev.sieve.ingest.lv.LvFiuProvider;
 import dev.sieve.ingest.mc.McFundFreezingProvider;
 import dev.sieve.ingest.md.MdTerrorProvider;
+import dev.sieve.ingest.my.MyBnmAlertProvider;
 import dev.sieve.ingest.ng.NgNigsacProvider;
 import dev.sieve.ingest.niassembly.NiAssemblyProvider;
 import dev.sieve.ingest.nl.NlTerrorismProvider;
+import dev.sieve.ingest.nlpolitie.NlMostWantedProvider;
 import dev.sieve.ingest.nltk.NlTweedeKamerProvider;
 import dev.sieve.ingest.nostorting.NoStortingProvider;
 import dev.sieve.ingest.nz.NzDesignatedTerroristsProvider;
@@ -90,6 +97,7 @@ import dev.sieve.ingest.rsassembly.RsNationalAssemblyProvider;
 import dev.sieve.ingest.sa.SaPcctProvider;
 import dev.sieve.ingest.scotparl.ScottishParliamentProvider;
 import dev.sieve.ingest.seriksdag.SeRiksdagProvider;
+import dev.sieve.ingest.si.SiBusinessRestrictionsProvider;
 import dev.sieve.ingest.th.ThAmloProvider;
 import dev.sieve.ingest.tn.TnCnlctProvider;
 import dev.sieve.ingest.tr.TrMasakProvider;
@@ -98,6 +106,7 @@ import dev.sieve.ingest.tw.TwShtcProvider;
 import dev.sieve.ingest.twly.TwLegislativeYuanProvider;
 import dev.sieve.ingest.ua.UaGurProvider;
 import dev.sieve.ingest.ua.UaNsdcProvider;
+import dev.sieve.ingest.ua.UaSfmsProvider;
 import dev.sieve.ingest.uarada.UaVerkhovnaRadaProvider;
 import dev.sieve.ingest.uk.UkHmtProvider;
 import dev.sieve.ingest.uk.UkProscribedProvider;
@@ -122,7 +131,11 @@ import dev.sieve.ingest.usmedicaid.UsVtMedicaidExclusionsProvider;
 import dev.sieve.ingest.usmedicaid.UsWaMedicaidTerminationsProvider;
 import dev.sieve.ingest.usocc.UsOccEnforcementProvider;
 import dev.sieve.ingest.ussam.SamExclusionsProvider;
+import dev.sieve.ingest.ussec.SecHarmedInvestorsProvider;
+import dev.sieve.ingest.ussec.SecPauseProvider;
+import dev.sieve.ingest.usstate.UsStateCubaProvider;
 import dev.sieve.ingest.usstate.UsStateFtoProvider;
+import dev.sieve.ingest.usstate.UsStateKleptoProvider;
 import dev.sieve.ingest.usstate.UsStateTelProvider;
 import dev.sieve.ingest.ustrade.BisEntityListProvider;
 import dev.sieve.ingest.ustrade.BisMilitaryEndUserProvider;
@@ -278,6 +291,20 @@ public final class ProviderRegistry {
                 new UsNyOmigExclusionsProvider(),
                 new UsKyMedicaidTerminationsProvider(),
                 new UsMdSanctionedProvidersProvider(),
+                new AdbSanctionsProvider(),
+                new AfdbDebarredProvider(),
+                BrBcbProvider.disqualified(),
+                BrBcbProvider.prohibited(),
+                new UaSfmsProvider(),
+                new EgTerroristsProvider(),
+                new BkaWantedProvider(),
+                new NlMostWantedProvider(),
+                new UsStateCubaProvider(),
+                new UsStateKleptoProvider(),
+                new SecPauseProvider(),
+                new SecHarmedInvestorsProvider(),
+                new MyBnmAlertProvider(),
+                new SiBusinessRestrictionsProvider(),
                 new UsMtMedicaidExclusionsProvider(),
                 new UsVtMedicaidExclusionsProvider(),
                 new UsWaMedicaidTerminationsProvider(),

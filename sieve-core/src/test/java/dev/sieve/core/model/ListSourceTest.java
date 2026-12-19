@@ -139,6 +139,20 @@ class ListSourceTest {
         "US_NY_OMIG_EXCLUSIONS, US New York OMIG Exclusions",
         "US_KY_MEDICAID_TERMINATIONS, US Kentucky Medicaid Terminations",
         "US_MD_SANCTIONED_PROVIDERS, US Maryland Sanctioned Providers",
+        "ADB_SANCTIONS, ADB Sanctions",
+        "AFDB_DEBARRED, AfDB Debarred",
+        "BR_BCB_DISQUALIFIED, BR Central Bank Disqualified Persons",
+        "BR_BCB_PROHIBITED, BR Central Bank Prohibited Auditors",
+        "UA_SFMS, UA SFMS Terrorist List",
+        "EG_TERRORISTS, EG Terrorist Entities and Terrorists",
+        "DE_BKA_WANTED, Germany BKA Wanted Persons",
+        "NL_MOST_WANTED, Netherlands Police Most Wanted",
+        "US_STATE_CUBA, US State Cuba Restricted and Prohibited Accommodations Lists",
+        "US_STATE_KLEPTO, US State Anti-Kleptocracy and Human Rights Visa Restrictions",
+        "US_SEC_PAUSE, US SEC Public Alert: Unregistered Soliciting Entities",
+        "US_SEC_HARMED_INVESTORS, US SEC Distributions to Harmed Investors",
+        "MY_BNM_ALERT, MY BNM Financial Consumer Alert List",
+        "SI_BUSINESS_RESTRICTIONS, SI KPK Business Restrictions",
         "US_MT_MEDICAID_EXCLUSIONS, US Montana Medicaid Exclusions",
         "US_VT_MEDICAID_EXCLUSIONS, US Vermont Medicaid Exclusions",
         "US_WA_MEDICAID_TERMINATIONS, US Washington Medicaid Terminations",
@@ -181,6 +195,6 @@ class ListSourceTest {
 
     @Test
     void shouldHaveExpectedValues() {
-        assertThat(ListSource.values()).hasSize(130);
+        assertThat(ListSource.values()).hasSize(144);
     }
 }

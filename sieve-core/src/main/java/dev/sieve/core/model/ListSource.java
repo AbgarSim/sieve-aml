@@ -511,6 +511,76 @@ public enum ListSource {
     US_MD_SANCTIONED_PROVIDERS("US Maryland Sanctioned Providers"),
 
     /**
+     * Asian Development Bank sanctions: firms and individuals the ADB has debarred or sanctioned,
+     * with the cross-debarments of other development banks it enforces.
+     */
+    ADB_SANCTIONS("ADB Sanctions"),
+
+    /**
+     * African Development Bank Group debarred firms and individuals, with the debarments of other
+     * development banks it enforces.
+     */
+    AFDB_DEBARRED("AfDB Debarred"),
+    /**
+     * Central Bank of Brazil register of people barred from senior posts in financial institutions
+     * (Quadro Geral de Inabilitados).
+     */
+    BR_BCB_DISQUALIFIED("BR Central Bank Disqualified Persons"),
+
+    /**
+     * Central Bank of Brazil register of people and firms prohibited from auditing the institutions
+     * it authorises (Quadro Geral de Proibidos).
+     */
+    BR_BCB_PROHIBITED("BR Central Bank Prohibited Auditors"),
+    /**
+     * Ukraine State Financial Monitoring Service list of persons related to terrorist activity
+     * (national designations; the UN entries it repeats are left out).
+     */
+    UA_SFMS("UA SFMS Terrorist List"),
+
+    /** Egypt's domestic lists of terrorist entities and terrorists (Law 8 of 2015), from EMLCU. */
+    EG_TERRORISTS("EG Terrorist Entities and Terrorists"),
+    /** Germany's Federal Criminal Police Office (BKA): named people wanted for arrest. */
+    DE_BKA_WANTED("Germany BKA Wanted Persons"),
+
+    /** The Dutch police's national most wanted list (Nationale Opsporingslijst). */
+    NL_MOST_WANTED("Netherlands Police Most Wanted"),
+    /**
+     * U.S. Department of State Cuba Restricted List (31 CFR 515.209) and Cuba Prohibited
+     * Accommodations List (31 CFR 515.210).
+     */
+    US_STATE_CUBA("US State Cuba Restricted and Prohibited Accommodations Lists"),
+
+    /**
+     * U.S. Department of State public listing of visa restrictions under section 7031(c) for
+     * significant corruption or gross violations of human rights.
+     */
+    US_STATE_KLEPTO("US State Anti-Kleptocracy and Human Rights Visa Restrictions"),
+
+    /**
+     * U.S. Securities and Exchange Commission Public Alert: Unregistered Soliciting Entities
+     * (PAUSE).
+     */
+    US_SEC_PAUSE("US SEC Public Alert: Unregistered Soliciting Entities"),
+
+    /**
+     * Parties to the U.S. Securities and Exchange Commission enforcement actions listed on its
+     * Distributions to Harmed Investors page.
+     */
+    US_SEC_HARMED_INVESTORS("US SEC Distributions to Harmed Investors"),
+    /**
+     * Bank Negara Malaysia Financial Consumer Alert List: entities and schemes that may falsely
+     * claim to be authorised by the bank.
+     */
+    MY_BNM_ALERT("MY BNM Financial Consumer Alert List"),
+
+    /**
+     * Slovenia KPK business restrictions: firms and farm holdings that public bodies may not do
+     * business with, or only under conditions, because an official has a stake in them.
+     */
+    SI_BUSINESS_RESTRICTIONS("SI KPK Business Restrictions"),
+
+    /**
      * Montana Department of Public Health and Human Services list of providers excluded or
      * terminated from Montana Medicaid.
      */
