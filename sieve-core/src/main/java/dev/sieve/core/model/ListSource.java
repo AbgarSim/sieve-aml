@@ -482,7 +482,10 @@ public enum ListSource {
     US_PA_MEDICHECK("US Pennsylvania Medicheck List"),
 
     /** Arkansas Department of Human Services list of people and facilities excluded from doing business with the department, Medicaid included. */
-    US_AR_MEDICAID_EXCLUSIONS("US Arkansas Excluded Provider List");
+    US_AR_MEDICAID_EXCLUSIONS("US Arkansas Excluded Provider List"),
+
+    /** Members of the Lok Sabha, the lower house of the Parliament of India. */
+    IN_LOK_SABHA("India Lok Sabha Members");
 
     private final String displayName;
 

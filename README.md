@@ -33,7 +33,7 @@
   <br><sub>The <a href="https://sieveaml.org/">Sanctions watch</a>, pictured every night from the live data.</sub>
 </p>
 
-Sieve fetches sanctions, export-control, debarment, wanted-person and politically exposed person (PEP) lists from 122 official sources, turns them into one entity model with relations and provenance, and screens names, crypto wallets, customers and payment messages against them. It runs as a CLI, two REST servers, an MCP server for AI assistants and a public site, **[sieveaml.org](https://sieveaml.org/)**, rebuilt from the lists every night. MIT licensed.
+Sieve fetches sanctions, export-control, debarment, wanted-person and politically exposed person (PEP) lists from 123 official sources, turns them into one entity model with relations and provenance, and screens names, crypto wallets, customers and payment messages against them. It runs as a CLI, two REST servers, an MCP server for AI assistants and a public site, **[sieveaml.org](https://sieveaml.org/)**, rebuilt from the lists every night. MIT licensed.
 
 ## Why Sieve
 
@@ -102,14 +102,14 @@ cd dashboard && npm install && npm run dev
 
 ## Data sources
 
-**122 list sources**: sanctions, terrorism, wanted, debarment and regulatory lists from national governments and agencies, the United Nations, INTERPOL's public Red Notices, the European Union (Europol's most wanted and two ESMA registers among them), the World Bank and the Inter-American Development Bank; politically exposed persons from 39 parliaments and legislatures (the European Parliament, the US Congress and the 50 US state legislatures among them), Wikidata, the CIA's directory of world leaders, France's register of elected officials and Brazil's PEP list; GLEIF for state-owned and sanction-linked companies; and the UK company register for companies that listed parties control. 121 are fetched every night; Ukraine's NSDC list waits on an API key. Each source's licence is checked before its records go into the [nightly downloads](https://sieveaml.org/#/downloads).
+**123 list sources**: sanctions, terrorism, wanted, debarment and regulatory lists from national governments and agencies, the United Nations, INTERPOL's public Red Notices, the European Union (Europol's most wanted and two ESMA registers among them), the World Bank and the Inter-American Development Bank; politically exposed persons from 39 parliaments and legislatures (the European Parliament, the US Congress and the 50 US state legislatures among them), Wikidata, the CIA's directory of world leaders, France's register of elected officials and Brazil's PEP list; GLEIF for state-owned and sanction-linked companies; and the UK company register for companies that listed parties control. 122 are fetched every night; Ukraine's NSDC list waits on an API key. Each source's licence is checked before its records go into the [nightly downloads](https://sieveaml.org/#/downloads).
 
 | Region | Lists | Includes |
 |--------|------:|----------|
 | International | 3 | UN Security Council consolidated list, INTERPOL Red Notices (fetched on the project's own runner, as INTERPOL refuses GitHub's), Inter-American Development Bank sanctions with the World Bank, ADB, AfDB and EBRD debarments it enforces |
 | North America | 20 | OFAC SDN and Non-SDN, US Consolidated Screening List, BIS Entity and Military End-User lists, UFLPA Entity List, HHS-OIG, SAM.gov, Pennsylvania and Arkansas Medicaid exclusions, OCC and Federal Reserve enforcement actions, State Department terrorist lists, FBI wanted, US Congress and state legislators, Canada's sanctions, terrorist list and House of Commons |
 | Europe and global registries | 56 | EU consolidated, Official Journal, Sanctions Map and travel bans, ESMA sanctions and trading suspensions registers, UK, Switzerland, France, Belgium, Czech Republic, Poland, Latvia, Ukraine (GUR War and Sanctions), Monaco, Moldova, Netherlands, Lithuania, Europol most wanted, World Bank debarment, the European Parliament and 24 national and regional parliaments, French elected officials, Wikidata PEPs, CIA world leaders, GLEIF |
-| Asia-Pacific | 16 | Australia, New Zealand, Japan (including both houses of the Diet), Taiwan (including the Legislative Yuan), India, Indonesia, Thailand |
+| Asia-Pacific | 17 | Australia, New Zealand, Japan (including both houses of the Diet), Taiwan (including the Legislative Yuan), India (including the Lok Sabha), Indonesia, Thailand |
 | Middle East & Africa | 13 | Israel (including crypto seizures), Turkey, Qatar, South Africa, Saudi Arabia, Iraq, Kenya (including both houses of Parliament), Nigeria, Tunisia |
 | Latin America | 13 | Argentina terrorism registry and Senate, Brazil slave labour register, debarment register (CEIS), Clean Company Act register (CNEP), TCU lists of firms unfit to bid and of people barred from office, PEP list, Chamber of Deputies and Senate, Chile's and Bolivia's chambers of deputies, Colombia's Senate |
 
@@ -225,6 +225,7 @@ cd dashboard && npm install && npm run dev
 | Japan House of Representatives Members | House of Representatives — members from the English member list, with party and district (politically exposed persons; not on the public site) | HTML | ~465 |
 | Japan House of Councillors Members | House of Councillors — members from the English member list, with parliamentary group (politically exposed persons; not on the public site) | HTML | ~246 |
 | Taiwan Legislative Yuan Members | Legislative Yuan — members of the current term from the open data platform, English and Chinese names (politically exposed persons; not on the public site) | JSON | ~123 |
+| India Lok Sabha Members | Lok Sabha Secretariat — sitting members and members of the previous Lok Sabha, with date of birth, gender, party and constituency (politically exposed persons; not on the public site) | JSON | ~850 |
 | IN MHA | India — Ministry of Home Affairs individual terrorists under UAPA | HTML | ~60 |
 | IN MHA Organisations | India — Ministry of Home Affairs banned organisations under UAPA: terrorist organisations of the First Schedule and unlawful associations under Section 3, read from the ministry's PDFs | PDF | ~75 |
 | IN NSE Debarred | India — National Stock Exchange list of entities debarred from the securities market by SEBI and other authorities (in force only) | XLS | ~5,000 |
@@ -284,7 +285,7 @@ How data moves through Sieve:
 
 ```mermaid
 flowchart LR
-    SRC["122 publishers<br/>XML · JSON · CSV · XLSX · ODS · HTML · PDF · SPARQL"] -->|"providers fetch in parallel<br/>(virtual threads)"| ING["sieve-ingest<br/>parse · stable ids · relations<br/>country and name normalisation"]
+    SRC["123 publishers<br/>XML · JSON · CSV · XLSX · ODS · HTML · PDF · SPARQL"] -->|"providers fetch in parallel<br/>(virtual threads)"| ING["sieve-ingest<br/>parse · stable ids · relations<br/>country and name normalisation"]
     ING -->|"replace a list on refresh<br/>stamp first/last seen"| IDX[("Entity index<br/>in memory")]
     ING -->|Spring Boot server| PG[("PostgreSQL<br/>system of record<br/>removed-entity history")]
     PG -->|load at startup| IDX
@@ -548,7 +549,7 @@ docker compose up sieve-server
 
 | Area | State |
 |------|-------|
-| Data coverage | 122 list sources, 121 fetched nightly (Ukraine's NSDC list waits on an API key); roadmap Phase 1 complete |
+| Data coverage | 123 list sources, 122 fetched nightly (Ukraine's NSDC list waits on an API key); roadmap Phase 1 complete |
 | Matching | Exact, Jaro-Winkler, Double Metaphone and token engines on one transliterating name key; date of birth, country, identifiers, address and gender weighed into the score; wallet addresses matched exactly; cross-list entity resolution in the published snapshot |
 | Screening | Names, crypto wallets, customers with their owners and directors (onboarding), ISO 20022 and SWIFT MT103 payment messages, and a daily rescreen of a customer file |
 | Storage | In memory (Vert.x server, CLI); PostgreSQL system of record with first-seen and last-seen per value and a hash-chained screening audit trail (Spring Boot server) |

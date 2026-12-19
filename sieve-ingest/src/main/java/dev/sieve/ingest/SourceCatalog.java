@@ -894,6 +894,13 @@ public final class SourceCatalog {
                 "US",
                 Format.CSV,
                 "https://dhs.arkansas.gov/dhs/portal/Exclusions/PublicSearch/");
+        put(
+                map,
+                ListSource.IN_LOK_SABHA,
+                "Lok Sabha Secretariat, Parliament of India",
+                "IN",
+                Format.JSON,
+                "https://sansad.in/ls/members");
         return Collections.unmodifiableMap(map);
     }
 
@@ -1133,6 +1140,7 @@ public final class SourceCatalog {
             case INTERPOL_RED -> unclear();
             case US_PA_MEDICHECK -> unclear();
             case US_AR_MEDICAID_EXCLUSIONS -> unclear();
+            case IN_LOK_SABHA -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1724,6 +1732,10 @@ public final class SourceCatalog {
                     "People and facilities the Arkansas Department of Human Services has excluded from doing "
                             + "business with it, Medicaid and the child nutrition programs included, with the excluding "
                             + "division, the facility and its city.";
+            case IN_LOK_SABHA ->
+                    "Members of the Lok Sabha, the lower house of India's Parliament: the sitting members and "
+                            + "those whose last Lok Sabha was the previous one, with date of birth, gender, party, "
+                            + "state and constituency and the Lok Sabhas they sat in.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "

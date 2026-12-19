@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.sieve.core.model.ListSource;
 import dev.sieve.core.model.SanctionedEntity;
+import dev.sieve.ingest.inloksabha.InLokSabhaProvider;
 import dev.sieve.ingest.usmedicaid.UsArMedicaidExclusionsProvider;
 import dev.sieve.ingest.usmedicaid.UsPaMedicheckProvider;
 import dev.sieve.ingest.ar.ArRepetProvider;
@@ -1441,5 +1442,15 @@ class ProviderIntegrationTest {
         log.info("US Arkansas Excluded Provider List: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(1800);
         assertCommonInvariants(entities, ListSource.US_AR_MEDICAID_EXCLUSIONS);
+    }
+
+    @Test
+    void inLokSabha_shouldFetchAndParseEntities() throws Exception {
+        var provider = new InLokSabhaProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("India Lok Sabha Members: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(700);
+        assertCommonInvariants(entities, ListSource.IN_LOK_SABHA);
     }
 }
