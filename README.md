@@ -102,16 +102,16 @@ cd dashboard && npm install && npm run dev
 
 ## Data sources
 
-**117 list sources**: 34 national governments and registers, the United Nations, the European Union (7 lists, including Europol's most wanted and two ESMA registers), the World Bank, the Inter-American Development Bank, two open registries (Wikidata for PEPs, GLEIF for state-owned and sanction-linked companies) and the UK company register for companies that listed parties control. 116 are fetched every night; Ukraine's NSDC list waits on an API key. Each source's licence is checked before its records go into the [nightly downloads](https://sieveaml.org/#/downloads).
+**117 list sources**: sanctions, terrorism, wanted, debarment and regulatory lists from national governments and agencies, the United Nations, the European Union (Europol's most wanted and two ESMA registers among them), the World Bank and the Inter-American Development Bank; politically exposed persons from 39 parliaments and legislatures (the European Parliament, the US Congress and the 50 US state legislatures among them), Wikidata, the CIA's directory of world leaders, France's register of elected officials and Brazil's PEP list; GLEIF for state-owned and sanction-linked companies; and the UK company register for companies that listed parties control. 116 are fetched every night; Ukraine's NSDC list waits on an API key. Each source's licence is checked before its records go into the [nightly downloads](https://sieveaml.org/#/downloads).
 
 | Region | Lists | Includes |
 |--------|------:|----------|
 | International | 2 | UN Security Council consolidated list, Inter-American Development Bank sanctions with the World Bank, ADB, AfDB and EBRD debarments it enforces |
-| North America | 12 | OFAC SDN and Non-SDN, US Consolidated Screening List, BIS Entity and Military End-User lists, HHS-OIG and SAM.gov exclusions, State Department terrorist lists, FBI wanted, Canada |
-| Europe and global registries | 59 | EU consolidated, Official Journal, Sanctions Map and travel bans, ESMA sanctions and trading suspensions registers, UK, Switzerland, France, Belgium, Czech Republic, Poland, Latvia, Ukraine (GUR War and Sanctions), Monaco, Moldova, Netherlands, Lithuania, Europol most wanted, World Bank debarment, Wikidata PEPs, GLEIF |
-| Asia-Pacific | 16 | Australia, New Zealand, Japan, Taiwan, India, Indonesia, Thailand |
-| Middle East & Africa | 13 | Israel (including crypto seizures), Turkey, Qatar, South Africa, Saudi Arabia, Iraq, Kenya, Nigeria, Tunisia |
-| Latin America | 13 | Argentina terrorism registry, Brazil slave labour register, debarment register (CEIS), Clean Company Act register (CNEP) and TCU lists of firms unfit to bid and of people barred from office |
+| North America | 16 | OFAC SDN and Non-SDN, US Consolidated Screening List, BIS Entity and Military End-User lists, UFLPA Entity List, HHS-OIG and SAM.gov exclusions, State Department terrorist lists, FBI wanted, US Congress and state legislators, Canada's sanctions, terrorist list and House of Commons |
+| Europe and global registries | 56 | EU consolidated, Official Journal, Sanctions Map and travel bans, ESMA sanctions and trading suspensions registers, UK, Switzerland, France, Belgium, Czech Republic, Poland, Latvia, Ukraine (GUR War and Sanctions), Monaco, Moldova, Netherlands, Lithuania, Europol most wanted, World Bank debarment, the European Parliament and 24 national and regional parliaments, French elected officials, Wikidata PEPs, CIA world leaders, GLEIF |
+| Asia-Pacific | 16 | Australia, New Zealand, Japan (including both houses of the Diet), Taiwan (including the Legislative Yuan), India, Indonesia, Thailand |
+| Middle East & Africa | 13 | Israel (including crypto seizures), Turkey, Qatar, South Africa, Saudi Arabia, Iraq, Kenya (including both houses of Parliament), Nigeria, Tunisia |
+| Latin America | 13 | Argentina terrorism registry and Senate, Brazil slave labour register, debarment register (CEIS), Clean Company Act register (CNEP), TCU lists of firms unfit to bid and of people barred from office, PEP list, Chamber of Deputies and Senate, Chile's and Bolivia's chambers of deputies, Colombia's Senate |
 
 <details>
 <summary><b>Every list, with its publisher, format and size</b></summary>
@@ -121,6 +121,7 @@ cd dashboard && npm install && npm run dev
 | Provider | Source | Format | Entities |
 |----------|--------|--------|----------|
 | UN Consolidated | UN Security Council; parties the comments cite by reference number become relations, typed by the words before them (member of, brother of, leader of) | XML | ~800 |
+| IDB Sanctions | Inter-American Development Bank Group — sanctioned firms and individuals, plus the World Bank, ADB, AfDB and EBRD debarments it enforces; sanctions in force only | CSV | ~1,300 |
 
 ### North America
 
@@ -139,6 +140,9 @@ cd dashboard && npm install && npm run dev
 | US State FTO | U.S. Department of State — Foreign Terrorist Organizations under INA section 219, with designation dates; "aka" names and acronyms become aliases, delisted groups are left out | HTML | ~100 |
 | US State TEL | U.S. Department of State — Terrorist Exclusion List (USA PATRIOT Act section 411); "a.k.a." and "f.k.a." names become aliases, delisted groups are left out | HTML | ~55 |
 | US FBI Wanted | U.S. Federal Bureau of Investigation — wanted persons (open posters naming a suspect) | JSON | ~500 |
+| Canada House of Commons Members | House of Commons of Canada — current MPs from the member search export, with riding and caucus (politically exposed persons; not on the public site) | XML | ~340 |
+| US State Legislators | Open States — current members of the 50 state legislatures, DC and Puerto Rico, one CSV file per state (politically exposed persons; not on the public site) | CSV | ~7,400 |
+| US Congress Members | congress-legislators project — current members of the US Senate and House of Representatives, with Bioguide id (politically exposed persons; not on the public site) | JSON | ~540 |
 
 ### Europe and global registries
 
@@ -156,21 +160,16 @@ cd dashboard && npm install && npm run dev
 | UK Parliament Members | UK Parliament — current members of the House of Commons and House of Lords, from the Members API (politically exposed persons; not on the public site) | JSON | ~1,450 |
 | European Parliament Members | European Parliament — current MEPs from the open data API, with country and political group (politically exposed persons; not on the public site) | JSON | ~720 |
 | German Bundestag Members | German Bundestag — sitting members and those within five years of leaving, from the master data file of all members since 1949, with date and place of birth (politically exposed persons; not on the public site) | XML (ZIP) | ~1,000 |
-| Canada House of Commons Members | House of Commons of Canada — current MPs from the member search export, with riding and caucus (politically exposed persons; not on the public site) | XML | ~340 |
 | Ukraine Verkhovna Rada Members | Verkhovna Rada of Ukraine — deputies of the 9th convocation from the open data portal, with date of birth (politically exposed persons; not on the public site) | JSON | ~400 |
 | Poland Sejm Members | Chancellery of the Sejm — members of the current term from the Sejm API, with date and place of birth (politically exposed persons; not on the public site) | JSON | ~500 |
 | Norway Storting Members | Stortinget — today's representatives from the open data service, with date of birth (politically exposed persons; not on the public site) | JSON | ~170 |
 | Lithuania Seimas Members | Office of the Seimas — members of the current term from the Seimas open data service (politically exposed persons; not on the public site) | XML | ~150 |
 | Switzerland Federal Assembly and Federal Council Members | Parliamentary Services — sitting members of both chambers, the Federal Council and the Chancellor, with date and place of birth (politically exposed persons; not on the public site) | JSON | ~250 |
 | Netherlands House of Representatives Members | Tweede Kamer — sitting members from the open data service, with date and place of birth (politically exposed persons; not on the public site) | JSON | ~150 |
-| Brazil Chamber of Deputies Members | Câmara dos Deputados — federal deputies in office from the open data API, with CPF and date of birth (politically exposed persons; not on the public site) | JSON | ~510 |
 | Denmark Folketing Members and Ministers | Folketinget — sitting members and ministers from the open data service, with date of birth (politically exposed persons; not on the public site) | JSON | ~180 |
 | Sweden Riksdag Members | Sveriges riksdag — serving members from the open data person list, with year of birth (politically exposed persons; not on the public site) | JSON | ~350 |
 | Ireland Oireachtas Members | Houses of the Oireachtas — members of the current Dáil and Seanad from the open data API, with offices held (politically exposed persons; not on the public site) | JSON | ~240 |
-| Chile Chamber of Deputies Members | Cámara de Diputadas y Diputados — deputies of the current period from the open data web service, with date of birth (politically exposed persons; not on the public site) | XML | ~155 |
 | Czech Chamber of Deputies Members | Poslanecká sněmovna — members of the current term from the open data archive, with date of birth (politically exposed persons; not on the public site) | CSV | ~210 |
-| Brazil Federal Senate Members | Senado Federal — senators in office from the open data API, with date and place of birth (politically exposed persons; not on the public site) | JSON | ~81 |
-| Argentina National Senate Members | Senado de la Nación — senators in office from the open data export, with province, bloc and term (politically exposed persons; not on the public site) | JSON | ~72 |
 | Iceland Althingi Members | Alþingi — members seated today from the open XML service, with date of birth (politically exposed persons; not on the public site) | XML | ~67 |
 | Belgian Chamber of Representatives Members | Chamber of Representatives — members of the current legislature from the member list page, with parliamentary group (politically exposed persons; not on the public site) | HTML | ~150 |
 | Croatian Parliament Members | Hrvatski sabor — members of the current term from the English member list, with party and constituency (politically exposed persons; not on the public site) | HTML | ~150 |
@@ -178,15 +177,11 @@ cd dashboard && npm install && npm run dev
 | Estonia Riigikogu Members | Riigikogu — sitting members from the open data API, with date of birth and faction (politically exposed persons; not on the public site) | JSON | ~101 |
 | Luxembourg Chamber of Deputies Members | Chambre des Députés — the 60 deputies from the deputies page, with political group and constituency (politically exposed persons; not on the public site) | HTML | ~60 |
 | Romania Senate Members | Senatul României — senators from the senators page, with date of birth, group and party (politically exposed persons; not on the public site) | HTML | ~134 |
-| Bolivia Chamber of Deputies Members | Cámara de Diputados — the 130 deputies and their alternates from the deputies page, with party and constituency (politically exposed persons; not on the public site) | HTML | ~260 |
-| Colombia Senate Members | Senado de la República — sitting senators from the senator directory page, with party (politically exposed persons; not on the public site) | HTML | ~108 |
 | Italy Senate Members | Senato della Repubblica — sitting senators, including senators for life, from the open data SPARQL endpoint, with date and place of birth (politically exposed persons; not on the public site) | JSON | ~205 |
 | Bosnia and Herzegovina House of Representatives Members | Parliamentary Assembly of BiH — members of the House of Representatives from the paged representative list, with caucus, party and electoral unit (politically exposed persons; not on the public site) | HTML | ~42 |
-| Kenya Senate Members | Parliament of Kenya — senators from the paged senator list, with county, party and elected/nominated status (politically exposed persons; not on the public site) | HTML | ~67 |
 | Scottish Parliament Members | Scottish Parliament — current MSPs from the open data API, with party and constituency (politically exposed persons; not on the public site) | JSON | ~129 |
 | Northern Ireland Assembly Members | Northern Ireland Assembly — sitting MLAs from the open data service, with party and constituency (politically exposed persons; not on the public site) | JSON | ~90 |
 | Serbia National Assembly Members | National Assembly of Serbia — sitting deputies from the current legislature page, with party, hometown and birth year (politically exposed persons; not on the public site) | HTML | ~250 |
-| Kenya National Assembly Members | Parliament of Kenya — sitting members of the National Assembly from the paged member list, with constituency, county and party (politically exposed persons; not on the public site) | HTML | ~350 |
 | CH SECO | Switzerland — State Secretariat for Economic Affairs | XML | ~5,700 |
 | CH FINMA Warning List | Switzerland — FINMA warning list of companies and websites that may be operating without authorisation | JSON | ~2,400 |
 | FR Trésor | France — Direction Générale du Trésor | JSON | ~6,000 |
@@ -199,13 +194,9 @@ cd dashboard && npm install && npm run dev
 | UA GUR War and Sanctions | Ukraine — Defence Intelligence (GUR) War and Sanctions portal: shadow-fleet and other vessels (IMO), ship masters, weapons-component and drone makers, Rostec companies, war financiers, managers, engineers, kidnappers of children, propagandists | HTML | ~4,700 |
 | EU Most Wanted | Europol / ENFAST — Europe's most wanted fugitives | HTML | ~50 |
 | World Bank Debarred | World Bank Group — firms and individuals debarred from Bank-financed contracts | JSON | ~1,500 |
-| IDB Sanctions | Inter-American Development Bank Group — sanctioned firms and individuals, plus the World Bank, ADB, AfDB and EBRD debarments it enforces; sanctions in force only | CSV | ~1,300 |
 | Wikidata PEPs | Wikidata — living holders of national offices (heads of state and government, ministers, central bank governors, military chiefs, members of parliament, judges, deputy ministers, ambassadors, attorneys general, party leaders) and the heads of first-level regions (state governors, regional premiers), current or within 5 years, plus their living relatives and close associates (spouses, partners, children, parents, siblings, relatives, business partners), each linked to their PEP; each PEP's listing reasons cite the directive category of the office and the state's own entry in the EU list of prominent public functions (OJ C/2023/724), which Sieve ships as a reference table | JSON (SPARQL) | ~81,000 PEPs, ~7,500 RCAs |
 | CIA World Leaders | U.S. CIA — chiefs of state and cabinet members of foreign governments, one page per country (politically exposed persons; not on the public site) | JSON | ~5,850 |
-| US State Legislators | Open States — current members of the 50 state legislatures, DC and Puerto Rico, one CSV file per state (politically exposed persons; not on the public site) | CSV | ~7,400 |
-| US Congress Members | congress-legislators project — current members of the US Senate and House of Representatives, with Bioguide id (politically exposed persons; not on the public site) | JSON | ~540 |
 | FR Elected Officials | French Ministry of the Interior — national register of elected officials: deputies, senators, MEPs, regional and departmental councillors, territorial assemblies, mayors (politically exposed persons; not on the public site) | CSV | ~40,000 |
-| BR PEP | Comptroller General of Brazil — monthly list of politically exposed persons from the Portal da Transparência, including those within five years of leaving office (politically exposed persons; not on the public site) | CSV (ZIP) | ~106,000 |
 | GLEIF State-Owned | Global Legal Entity Identifier Foundation — companies whose direct or ultimate accounting parent in the LEI register is a government entity (states, regions, cities, sovereign and public pension funds), with their government owners and the ownership links between them; LEI, registration number and BIC as identifiers | JSON (API) + CSV (relationship file) | ~1,300 |
 | GLEIF Sanction-Linked | Global Legal Entity Identifier Foundation — companies whose accounts a party on the OFAC SDN or EU consolidated list consolidates, directly or through other companies, found by following the LEI register's relationship records down from the LEIs those lists state (the OFAC and EU 50% rules); each carries a link to the listed owner's record and is left out when it is listed itself | JSON (API) + CSV (relationship file) | ~70 |
 | UK PSC Sanction-Linked | Companies House — UK companies that a party on the UK, OFAC SDN, EU or UN list controls (more than 50% of shares or votes, or the right to appoint the board), directly or through other UK companies, found by streaming the daily register of people with significant control; people are matched by name and month and year of birth (plus nationality for short names), companies by UK company number or by name and country; each carries a link to the listed owner's record, and dissolved or listed companies are left out | JSON (2.7 GB zip, streamed) + CSV | ~30 |
@@ -232,6 +223,8 @@ cd dashboard && npm install && npm run dev
 | IN MHA | India — Ministry of Home Affairs individual terrorists under UAPA | HTML | ~60 |
 | IN MHA Organisations | India — Ministry of Home Affairs banned organisations under UAPA: terrorist organisations of the First Schedule and unlawful associations under Section 3, read from the ministry's PDFs | PDF | ~75 |
 | IN NSE Debarred | India — National Stock Exchange list of entities debarred from the securities market by SEBI and other authorities (in force only) | XLS | ~5,000 |
+| ID DTTOT | Indonesia — PPATK list of suspected terrorists and terrorist organisations (DTTOT): domestic designations and republished UN listings | XLSX | ~530 |
+| TH AMLO | Thailand — Anti-Money Laundering Office list of persons designated under section 7 of the Counter-Terrorism and Proliferation Financing Act | HTML | ~390 |
 
 ### Middle East & Africa
 
@@ -245,11 +238,11 @@ cd dashboard && npm install && npm run dev
 | ZA FIC | South Africa — Financial Intelligence Centre | XML | ~800 |
 | KE FRC | Kenya — Financial Reporting Centre domestic sanctions list (Prevention of Terrorism Act), with national ID and passport numbers | XLSX | ~13 |
 | NG NIGSAC | Nigeria — Nigeria Sanctions Committee list of individuals and entities designated under the Terrorism (Prevention and Prohibition) Act 2022 | HTML | ~70 |
-| ID DTTOT | Indonesia — PPATK list of suspected terrorists and terrorist organisations (DTTOT): domestic designations and republished UN listings | XLSX | ~530 |
 | TN CNLCT | Tunisia — National Counter-Terrorism Commission national list of persons linked to terrorist crimes (Arabic) | XLSX | ~165 |
-| TH AMLO | Thailand — Anti-Money Laundering Office list of persons designated under section 7 of the Counter-Terrorism and Proliferation Financing Act | HTML | ~390 |
 | SA PCCT | Saudi Arabia — Presidency of State Security local terrorism list of individuals, entities and vessels, with documents, IMO numbers and the organisation each is linked to | XLSX | ~330 |
 | IQ AML | Iraq — Anti-Money Laundering and Counter-Terrorism Financing Office list of persons whose funds are frozen, names in Arabic, with the freezing decision | JSON (API) | ~6,000 |
+| Kenya Senate Members | Parliament of Kenya — senators from the paged senator list, with county, party and elected/nominated status (politically exposed persons; not on the public site) | HTML | ~67 |
+| Kenya National Assembly Members | Parliament of Kenya — sitting members of the National Assembly from the paged member list, with constituency, county and party (politically exposed persons; not on the public site) | HTML | ~350 |
 
 ### Latin America
 
@@ -261,6 +254,13 @@ cd dashboard && npm install && npm run dev
 | BR TCU Inidoneos | Brazil — Federal Court of Accounts (TCU) firms and people declared unfit to bid in federal tenders, with CPF or CNPJ, town, case, ruling and end date | CSV | ~120 |
 | BR TCU Inabilitados | Brazil — Federal Court of Accounts (TCU) people barred from positions of trust in the federal administration, with CPF, town, case, ruling and end date | CSV | ~600 |
 | AR RePET | Argentina — Ministry of Justice terrorism registry (RePET) | JSON | ~700 |
+| Brazil Chamber of Deputies Members | Câmara dos Deputados — federal deputies in office from the open data API, with CPF and date of birth (politically exposed persons; not on the public site) | JSON | ~510 |
+| Chile Chamber of Deputies Members | Cámara de Diputadas y Diputados — deputies of the current period from the open data web service, with date of birth (politically exposed persons; not on the public site) | XML | ~155 |
+| Brazil Federal Senate Members | Senado Federal — senators in office from the open data API, with date and place of birth (politically exposed persons; not on the public site) | JSON | ~81 |
+| Argentina National Senate Members | Senado de la Nación — senators in office from the open data export, with province, bloc and term (politically exposed persons; not on the public site) | JSON | ~72 |
+| Bolivia Chamber of Deputies Members | Cámara de Diputados — the 130 deputies and their alternates from the deputies page, with party and constituency (politically exposed persons; not on the public site) | HTML | ~260 |
+| Colombia Senate Members | Senado de la República — sitting senators from the senator directory page, with party (politically exposed persons; not on the public site) | HTML | ~108 |
+| BR PEP | Comptroller General of Brazil — monthly list of politically exposed persons from the Portal da Transparência, including those within five years of leaving office (politically exposed persons; not on the public site) | CSV (ZIP) | ~106,000 |
 
 ### Not Yet Available
 
@@ -346,22 +346,22 @@ The published snapshot also resolves entities across lists: records of the same 
 
 ## Performance and accuracy
 
-The [Benchmark workflow](.github/workflows/benchmark.yml) fetches every list live and measures Sieve on it. The latest published run, on 18 December 2026 on a 4-vCPU GitHub runner against 567,506 records and 770,032 names from 62 lists (13 more, the EU lists among them, failed to download that day):
+The [Benchmark workflow](.github/workflows/benchmark.yml) fetches every list live and measures Sieve on it. The latest published run, on the evening of 18 December 2026 on a 4-vCPU GitHub runner against 731,136 records and 936,472 names from 103 lists (13 more, the EU lists among them, failed to download that day):
 
 | Measure | Result |
 |---------|--------|
-| Index build and memory | 11.6 s to build the name cache and trigram index; 2,620 MB of heap |
-| Latency, one thread | p50 57 ms, p95 165 ms, p99 261 ms |
-| Throughput, in process | about 33 screenings/s at 4 threads (2.8 million a day) |
-| Throughput over HTTP (Vert.x server) | about 22 requests/s from 4 clients, p50 149 ms; 9.4 GB resident with every list loaded |
-| Same entity found on another list (2,000 pairs tied by a shared identifier) | 81.0% at threshold 0.80; 45.5% when the two lists spell the name differently (the EU lists, a large source of these pairs, were missing) |
-| Spelling variants found (typos, transliteration, word order) | 98.1% at 0.80 |
-| Unlisted names that raise an alert, name only | 99.3% at 0.80, 75.1% at 0.90, 25.6% at 0.95 |
-| … screened as a person | 87.9% at 0.80, 59.4% at 0.90, 20.0% at 0.95 |
-| … as a person, with date of birth and country | 76.4% at 0.80, 31.1% at 0.90, 5.4% at 0.95 |
-| Listed people found with their own date of birth and nationality | 99.5% at 0.80 (99.4% by name only) |
+| Index build and memory | 10.2 s to build the name cache and trigram index; 2,974 MB of heap |
+| Latency, one thread | p50 56 ms, p95 167 ms, p99 244 ms |
+| Throughput, in process | about 35 screenings/s at 4 threads (3 million a day) |
+| Throughput over HTTP (Vert.x server) | about 15 requests/s from 4 clients (p50 209 ms), 25 from 16; 10.6 GB resident with every list loaded |
+| Same entity found on another list (2,000 pairs tied by a shared identifier) | 80.4% at threshold 0.80; 44.1% when the two lists spell the name differently (the EU lists, a large source of these pairs, were missing) |
+| Spelling variants found (typos, transliteration, word order) | 98.2% at 0.80 |
+| Unlisted names that raise an alert, name only | 99.4% at 0.80, 77.1% at 0.90, 27.8% at 0.95 |
+| … screened as a person | 88.6% at 0.80, 61.6% at 0.90, 22.1% at 0.95 |
+| … as a person, with date of birth and country | 77.0% at 0.80, 32.1% at 0.90, 5.3% at 0.95 |
+| Listed people found with their own date of birth and nationality | 100.0% at 0.80 (99.9% by name only) |
 
-Name-only screening of common names against this many records almost always finds a similar listed name at 0.80, and 10.9% of the unlisted test names are exact namesakes of a listed person. With nearly twice the records of the 30 November run, false alerts rose (name only at 0.90 from 71.4% to 75.1%; as a person with date of birth and country from 19.4% to 31.1%), most likely because the two largest new lists, US SAM.gov exclusions and Poland's wanted list, give no date of birth or nationality to clear a hit; listed people and spelling variants are still found as before. Method, every table, limits of the evaluation and earlier runs are in [docs/performance/benchmarks.rst](docs/performance/benchmarks.rst); [sieve-benchmark](sieve-benchmark/README.md) reproduces them.
+Name-only screening of common names against this many records almost always finds a similar listed name at 0.80, and 11.5% of the unlisted test names are exact namesakes of a listed person. With two and a half times the records of the 30 November run, false alerts rose (name only at 0.90 from 71.4% to 77.1%; as a person with date of birth and country from 19.4% to 32.1%), most likely because the two largest new lists, US SAM.gov exclusions and Poland's wanted list, give no date of birth or nationality to clear a hit; listed people and spelling variants are still found as before. Method, every table, limits of the evaluation and earlier runs are in [docs/performance/benchmarks.rst](docs/performance/benchmarks.rst); [sieve-benchmark](sieve-benchmark/README.md) reproduces them.
 
 ## Interfaces
 
