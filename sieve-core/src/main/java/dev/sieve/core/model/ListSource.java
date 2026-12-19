@@ -467,7 +467,13 @@ public enum ListSource {
      * Enforcement actions of the U.S. Office of the Comptroller of the Currency against banks and
      * their affiliated people and companies.
      */
-    US_OCC_ENFORCEMENT("US OCC Enforcement Actions");
+    US_OCC_ENFORCEMENT("US OCC Enforcement Actions"),
+
+    /**
+     * Enforcement actions of the U.S. Federal Reserve Board against banking organisations and the
+     * people affiliated with them.
+     */
+    US_FED_ENFORCEMENT("US Federal Reserve Enforcement Actions");
 
     private final String displayName;
 
