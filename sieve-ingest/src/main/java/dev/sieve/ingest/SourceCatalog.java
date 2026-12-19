@@ -880,6 +880,13 @@ public final class SourceCatalog {
                 "IP",
                 Format.JSON,
                 "https://www.interpol.int/How-we-work/Notices/View-Red-Notices");
+        put(
+                map,
+                ListSource.US_PA_MEDICHECK,
+                "Pennsylvania Department of Human Services",
+                "US",
+                Format.CSV,
+                "https://www.pa.gov/agencies/dhs/report-fraud/medicheck-list");
         return Collections.unmodifiableMap(map);
     }
 
@@ -1117,6 +1124,7 @@ public final class SourceCatalog {
             case US_OCC_ENFORCEMENT ->
                     usGovernment("U.S. Office of the Comptroller of the Currency");
             case INTERPOL_RED -> unclear();
+            case US_PA_MEDICHECK -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1699,6 +1707,11 @@ public final class SourceCatalog {
                             + " police worldwide to locate and provisionally arrest pending extradition,"
                             + " with name, date of birth and nationalities. Only the notices INTERPOL"
                             + " makes public are listed, and a Red Notice is not an arrest warrant.";
+            case US_PA_MEDICHECK ->
+                    "People and businesses the Pennsylvania Department of Human Services has precluded from "
+                            + "its Medical Assistance (Medicaid) program, for example after fraud, abuse or the loss of "
+                            + "a licence, with licence number, NPI, the business they worked for and the dates of the "
+                            + "preclusion.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "
