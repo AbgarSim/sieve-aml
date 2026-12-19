@@ -478,14 +478,26 @@ public enum ListSource {
     /** INTERPOL Red Notices: the public extracts of people wanted for extradition. */
     INTERPOL_RED("INTERPOL Red Notices"),
 
-    /** Pennsylvania Department of Human Services Medicheck list of providers precluded from the Medical Assistance program. */
+    /**
+     * Pennsylvania Department of Human Services Medicheck list of providers precluded from the
+     * Medical Assistance program.
+     */
     US_PA_MEDICHECK("US Pennsylvania Medicheck List"),
 
-    /** Arkansas Department of Human Services list of people and facilities excluded from doing business with the department, Medicaid included. */
+    /**
+     * Arkansas Department of Human Services list of people and facilities excluded from doing
+     * business with the department, Medicaid included.
+     */
     US_AR_MEDICAID_EXCLUSIONS("US Arkansas Excluded Provider List"),
 
     /** Members of the Lok Sabha, the lower house of the Parliament of India. */
-    IN_LOK_SABHA("India Lok Sabha Members");
+    IN_LOK_SABHA("India Lok Sabha Members"),
+
+    /**
+     * New York State Office of the Medicaid Inspector General list of people and businesses
+     * excluded from New York Medicaid.
+     */
+    US_NY_OMIG_EXCLUSIONS("US New York OMIG Exclusions");
 
     private final String displayName;
 

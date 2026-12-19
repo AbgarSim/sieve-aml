@@ -1,9 +1,6 @@
 package dev.sieve.ingest;
 
 import dev.sieve.core.model.ListSource;
-import dev.sieve.ingest.inloksabha.InLokSabhaProvider;
-import dev.sieve.ingest.usmedicaid.UsArMedicaidExclusionsProvider;
-import dev.sieve.ingest.usmedicaid.UsPaMedicheckProvider;
 import dev.sieve.ingest.ar.ArRepetProvider;
 import dev.sieve.ingest.arsenado.ArSenadoProvider;
 import dev.sieve.ingest.au.AuDfatProvider;
@@ -56,6 +53,7 @@ import dev.sieve.ingest.il.IlWmdTerrorProvider;
 import dev.sieve.ingest.in.InMhaOrgProvider;
 import dev.sieve.ingest.in.InMhaProvider;
 import dev.sieve.ingest.in.InNseDebarredProvider;
+import dev.sieve.ingest.inloksabha.InLokSabhaProvider;
 import dev.sieve.ingest.interpol.InterpolRedNoticesProvider;
 import dev.sieve.ingest.iq.IqAmlProvider;
 import dev.sieve.ingest.isalthingi.IsAlthingiProvider;
@@ -113,6 +111,9 @@ import dev.sieve.ingest.usfbi.FbiWantedProvider;
 import dev.sieve.ingest.usfed.UsFedEnforcementProvider;
 import dev.sieve.ingest.ushhs.HhsOigLeieProvider;
 import dev.sieve.ingest.usleg.UsStateLegislatorsProvider;
+import dev.sieve.ingest.usmedicaid.UsArMedicaidExclusionsProvider;
+import dev.sieve.ingest.usmedicaid.UsNyOmigExclusionsProvider;
+import dev.sieve.ingest.usmedicaid.UsPaMedicheckProvider;
 import dev.sieve.ingest.usocc.UsOccEnforcementProvider;
 import dev.sieve.ingest.ussam.SamExclusionsProvider;
 import dev.sieve.ingest.usstate.UsStateFtoProvider;
@@ -267,7 +268,8 @@ public final class ProviderRegistry {
                 new InterpolRedNoticesProvider(),
                 new UsPaMedicheckProvider(),
                 new UsArMedicaidExclusionsProvider(),
-                new InLokSabhaProvider());
+                new InLokSabhaProvider(),
+                new UsNyOmigExclusionsProvider());
     }
 
     /** Environment variable holding the UA NSDC API key. */

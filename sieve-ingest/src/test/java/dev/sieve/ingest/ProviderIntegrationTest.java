@@ -4,9 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.sieve.core.model.ListSource;
 import dev.sieve.core.model.SanctionedEntity;
-import dev.sieve.ingest.inloksabha.InLokSabhaProvider;
-import dev.sieve.ingest.usmedicaid.UsArMedicaidExclusionsProvider;
-import dev.sieve.ingest.usmedicaid.UsPaMedicheckProvider;
 import dev.sieve.ingest.ar.ArRepetProvider;
 import dev.sieve.ingest.arsenado.ArSenadoProvider;
 import dev.sieve.ingest.au.AuDfatProvider;
@@ -58,6 +55,7 @@ import dev.sieve.ingest.il.IlWmdTerrorProvider;
 import dev.sieve.ingest.in.InMhaOrgProvider;
 import dev.sieve.ingest.in.InMhaProvider;
 import dev.sieve.ingest.in.InNseDebarredProvider;
+import dev.sieve.ingest.inloksabha.InLokSabhaProvider;
 import dev.sieve.ingest.interpol.InterpolRedNoticesProvider;
 import dev.sieve.ingest.iq.IqAmlProvider;
 import dev.sieve.ingest.isalthingi.IsAlthingiProvider;
@@ -113,6 +111,9 @@ import dev.sieve.ingest.usfbi.FbiWantedProvider;
 import dev.sieve.ingest.usfed.UsFedEnforcementProvider;
 import dev.sieve.ingest.ushhs.HhsOigLeieProvider;
 import dev.sieve.ingest.usleg.UsStateLegislatorsProvider;
+import dev.sieve.ingest.usmedicaid.UsArMedicaidExclusionsProvider;
+import dev.sieve.ingest.usmedicaid.UsNyOmigExclusionsProvider;
+import dev.sieve.ingest.usmedicaid.UsPaMedicheckProvider;
 import dev.sieve.ingest.usocc.UsOccEnforcementProvider;
 import dev.sieve.ingest.ussam.SamExclusionsProvider;
 import dev.sieve.ingest.usstate.UsStateFtoProvider;
@@ -1452,5 +1453,15 @@ class ProviderIntegrationTest {
         log.info("India Lok Sabha Members: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(700);
         assertCommonInvariants(entities, ListSource.IN_LOK_SABHA);
+    }
+
+    @Test
+    void usNyOmigExclusions_shouldFetchAndParseEntities() throws Exception {
+        var provider = new UsNyOmigExclusionsProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("US New York OMIG Exclusions: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(7000);
+        assertCommonInvariants(entities, ListSource.US_NY_OMIG_EXCLUSIONS);
     }
 }
