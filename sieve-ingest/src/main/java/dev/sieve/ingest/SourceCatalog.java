@@ -887,6 +887,13 @@ public final class SourceCatalog {
                 "US",
                 Format.CSV,
                 "https://www.pa.gov/agencies/dhs/report-fraud/medicheck-list");
+        put(
+                map,
+                ListSource.US_AR_MEDICAID_EXCLUSIONS,
+                "Arkansas Department of Human Services",
+                "US",
+                Format.CSV,
+                "https://dhs.arkansas.gov/dhs/portal/Exclusions/PublicSearch/");
         return Collections.unmodifiableMap(map);
     }
 
@@ -1125,6 +1132,7 @@ public final class SourceCatalog {
                     usGovernment("U.S. Office of the Comptroller of the Currency");
             case INTERPOL_RED -> unclear();
             case US_PA_MEDICHECK -> unclear();
+            case US_AR_MEDICAID_EXCLUSIONS -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1712,6 +1720,10 @@ public final class SourceCatalog {
                             + "its Medical Assistance (Medicaid) program, for example after fraud, abuse or the loss of "
                             + "a licence, with licence number, NPI, the business they worked for and the dates of the "
                             + "preclusion.";
+            case US_AR_MEDICAID_EXCLUSIONS ->
+                    "People and facilities the Arkansas Department of Human Services has excluded from doing "
+                            + "business with it, Medicaid and the child nutrition programs included, with the excluding "
+                            + "division, the facility and its city.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "
