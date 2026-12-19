@@ -90,6 +90,16 @@ class UsArMedicaidExclusionsProviderTest {
     }
 
     @Test
+    void shouldSkipNamesWithoutLetters() throws Exception {
+        String csv =
+                "\"Division\",\"Facility Name\",\"Provider Name\",\"City\",\"State\",\"Zip\"\n"
+                        + "\"OIG\",\"Example Care LLC\",\" , \",\"Conway\",\"AR\",\"72032\"\n";
+        assertThat(PROVIDER.parseResponse(csv.getBytes(StandardCharsets.UTF_8)))
+                .extracting(e -> e.primaryName().fullName())
+                .containsExactly("Example Care LLC");
+    }
+
+    @Test
     void shouldFailOnEmptyFile() {
         assertThatThrownBy(
                         () ->

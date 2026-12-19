@@ -91,7 +91,14 @@ public final class UsArMedicaidExclusionsProvider extends AbstractListProvider {
         }
         Map<String, Subject> subjects = new LinkedHashMap<>();
         for (List<String> row : rows.subList(1, rows.size())) {
-            String person = clean(CsvRows.field(row, provider));
+            String listed = clean(CsvRows.field(row, provider));
+            String person =
+                    listed != null
+                                    && UsPaMedicheckProvider.turnRound(listed)
+                                            .chars()
+                                            .anyMatch(Character::isLetter)
+                            ? listed
+                            : null;
             String place = clean(CsvRows.field(row, facility));
             Address address =
                     address(
@@ -237,7 +244,7 @@ public final class UsArMedicaidExclusionsProvider extends AbstractListProvider {
             return null;
         }
         String c = s.replaceAll("\\s+", " ").replaceAll("\\s+,", ",").strip();
-        return c.isEmpty() ? null : c;
+        return c.chars().anyMatch(Character::isLetterOrDigit) ? c : null;
     }
 
     private static String nullToEmpty(String s) {

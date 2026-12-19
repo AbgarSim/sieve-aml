@@ -17,7 +17,7 @@ jobs:
           cache: maven
       - name: Probe
         continue-on-error: true
-        run: pip install -q openpyxl && python3 .github/probe.py
+        run: python3 .github/probe.py
       - name: Live
         continue-on-error: true
         run: >
