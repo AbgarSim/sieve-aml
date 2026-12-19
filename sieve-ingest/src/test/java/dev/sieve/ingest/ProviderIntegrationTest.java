@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.sieve.core.model.ListSource;
 import dev.sieve.core.model.SanctionedEntity;
+import dev.sieve.ingest.usmedicaid.UsPaMedicheckProvider;
 import dev.sieve.ingest.ar.ArRepetProvider;
 import dev.sieve.ingest.arsenado.ArSenadoProvider;
 import dev.sieve.ingest.au.AuDfatProvider;
@@ -1419,5 +1420,15 @@ class ProviderIntegrationTest {
         log.info("INTERPOL Red Notices: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(5000);
         assertCommonInvariants(entities, ListSource.INTERPOL_RED);
+    }
+
+    @Test
+    void usPaMedicheck_shouldFetchAndParseEntities() throws Exception {
+        var provider = new UsPaMedicheckProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("US Pennsylvania Medicheck List: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(5000);
+        assertCommonInvariants(entities, ListSource.US_PA_MEDICHECK);
     }
 }

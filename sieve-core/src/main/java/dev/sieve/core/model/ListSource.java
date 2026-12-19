@@ -476,7 +476,10 @@ public enum ListSource {
     US_FED_ENFORCEMENT("US Federal Reserve Enforcement Actions"),
 
     /** INTERPOL Red Notices: the public extracts of people wanted for extradition. */
-    INTERPOL_RED("INTERPOL Red Notices");
+    INTERPOL_RED("INTERPOL Red Notices"),
+
+    /** Pennsylvania Department of Human Services Medicheck list of providers precluded from the Medical Assistance program. */
+    US_PA_MEDICHECK("US Pennsylvania Medicheck List");
 
     private final String displayName;
 
