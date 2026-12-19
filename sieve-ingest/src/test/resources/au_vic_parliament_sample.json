@@ -1,0 +1,219 @@
+{
+ "result": {
+  "totalMatching": 6,
+  "hits": [
+   {
+    "id": "1309e9a3-c74d-44bb-a1e2-704a5ba87b1e",
+    "title": "Natalie Adams",
+    "subtitle": "",
+    "house": "20",
+    "url": "/members/natalie-adams/",
+    "theme": {
+     "foreground": null,
+     "background": null,
+     "container": "bg-red-10",
+     "shade": null,
+     "accent": "text-red-100",
+     "backgroundImage": null
+    },
+    "image": {
+     "alt": "Natalie Adams",
+     "src": "/4af8b8/contentassets/c5e93fa5b3bb47419c5052f273d7639a/member-photo/1883.jpg?width=120&height=120&rmode=crop",
+     "preview": null,
+     "classes": "w-full lg:h-32 lg:w-32 object-cover rounded-full",
+     "srcSet": null,
+     "sizes": null,
+     "width": "120",
+     "height": "120",
+     "responsive": true,
+     "progressive": true
+    },
+    "memberships": [
+     {
+      "title": "Member for",
+      "details": [
+       "North-Eastern Metropolitan"
+      ]
+     },
+     {
+      "title": "House",
+      "details": [
+       "Legislative Council"
+      ]
+     },
+     {
+      "title": "Party",
+      "details": [
+       "One Nation Victoria"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "3254c473-0104-4fe0-aff7-1e6f921d8f3e",
+    "title": "Matthew Guy",
+    "subtitle": "",
+    "house": "10",
+    "url": "/members/matthew-guy/",
+    "theme": {
+     "foreground": null,
+     "background": null,
+     "container": "bg-green-10",
+     "shade": null,
+     "accent": "text-green",
+     "backgroundImage": null
+    },
+    "image": {
+     "alt": "Matthew Guy",
+     "src": "/4af825/contentassets/97b9395be251431bbee1f6b82bd31cf3/member-photo/51.jpg?width=120&height=120&rmode=crop",
+     "preview": null,
+     "classes": "w-full lg:h-32 lg:w-32 object-cover rounded-full",
+     "srcSet": null,
+     "sizes": null,
+     "width": "120",
+     "height": "120",
+     "responsive": true,
+     "progressive": true
+    },
+    "memberships": [
+     {
+      "title": "Member for",
+      "details": [
+       "Bulleen"
+      ]
+     },
+     {
+      "title": "House",
+      "details": [
+       "Legislative Assembly"
+      ]
+     },
+     {
+      "title": "Party",
+      "details": [
+       "Liberal Party"
+      ]
+     },
+     {
+      "title": "Ministry",
+      "details": [
+       "Minister for Transport",
+       "Minister for Ports and Freight",
+       "Minister for Local Government"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "f5f71b4f-50f7-448c-9035-abeb144aacb5",
+    "title": "Sarah Mansfield",
+    "subtitle": "",
+    "house": "20",
+    "url": "/members/sarah-mansfield/",
+    "theme": {
+     "foreground": null,
+     "background": null,
+     "container": "bg-red-10",
+     "shade": null,
+     "accent": "text-red-100",
+     "backgroundImage": null
+    },
+    "image": {
+     "alt": "Sarah Mansfield",
+     "src": "/4af88f/contentassets/2f10688cd8e44d59b4bc02969718df01/member-photo/1811.jpg?width=120&height=120&rmode=crop",
+     "preview": null,
+     "classes": "w-full lg:h-32 lg:w-32 object-cover rounded-full",
+     "srcSet": null,
+     "sizes": null,
+     "width": "120",
+     "height": "120",
+     "responsive": true,
+     "progressive": true
+    },
+    "memberships": [
+     {
+      "title": "Member for",
+      "details": [
+       "Western Victoria"
+      ]
+     },
+     {
+      "title": "House",
+      "details": [
+       "Legislative Council"
+      ]
+     },
+     {
+      "title": "Party",
+      "details": [
+       "The Australian Greens - Victoria"
+      ]
+     },
+     {
+      "title": "Ministry",
+      "details": [
+       "Shadow Minister for Health",
+       "Shadow Minister for Integrity and Anti-Corruption"
+      ]
+     },
+     {
+      "title": "Position",
+      "details": [
+       "Leader of the Opposition in the Legislative Council"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "143aea25-25e9-46f3-b4c9-429f02564ef0",
+    "title": "Matthew Kirwan",
+    "subtitle": "",
+    "house": "20",
+    "url": "/members/matthew-kirwan/",
+    "theme": {
+     "foreground": null,
+     "background": null,
+     "container": "bg-red-10",
+     "shade": null,
+     "accent": "text-red-100",
+     "backgroundImage": null
+    },
+    "image": null,
+    "memberships": [
+     {
+      "title": "Member for",
+      "details": [
+       "South-Eastern Metropolitan"
+      ]
+     },
+     {
+      "title": "House",
+      "details": [
+       "Legislative Council"
+      ]
+     },
+     {
+      "title": "Party",
+      "details": [
+       "The Australian Greens - Victoria"
+      ]
+     },
+     {
+      "title": "Ministry",
+      "details": [
+       "Shadow Minister for Local Government",
+       "Shadow Minister for Gambling Harm Reduction",
+       "Shadow Minister for Industry, Jobs and Manufacturing"
+      ]
+     }
+    ]
+   }
+  ],
+  "filters": [],
+  "suggestions": [],
+  "page": 1,
+  "pageSize": 4,
+  "sortType": 2
+ },
+ "error": null
+}

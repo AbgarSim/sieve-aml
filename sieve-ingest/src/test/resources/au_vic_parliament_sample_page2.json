@@ -1,0 +1,119 @@
+{
+ "result": {
+  "totalMatching": 6,
+  "hits": [
+   {
+    "id": "252145b4-5ad9-4d64-a7cd-1e8697c1f646",
+    "title": "Annabelle Cleeland",
+    "subtitle": "",
+    "house": "10",
+    "url": "/members/annabelle-cleeland/",
+    "theme": {
+     "foreground": null,
+     "background": null,
+     "container": "bg-green-10",
+     "shade": null,
+     "accent": "text-green",
+     "backgroundImage": null
+    },
+    "image": {
+     "alt": "Annabelle Cleeland",
+     "src": "/4af87b/contentassets/5d1e0c7f036848b4891f2023e5e6ae19/member-photo/1785.jpg?width=120&height=120&rmode=crop",
+     "preview": null,
+     "classes": "w-full lg:h-32 lg:w-32 object-cover rounded-full",
+     "srcSet": null,
+     "sizes": null,
+     "width": "120",
+     "height": "120",
+     "responsive": true,
+     "progressive": true
+    },
+    "memberships": [
+     {
+      "title": "Member for",
+      "details": [
+       "Euroa"
+      ]
+     },
+     {
+      "title": "House",
+      "details": [
+       "Legislative Assembly"
+      ]
+     },
+     {
+      "title": "Party",
+      "details": [
+       "The Nationals"
+      ]
+     },
+     {
+      "title": "Position",
+      "details": [
+       "Parliamentary Secretary for Regional Health"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "c49366df-f510-407a-9975-acfa98ea2dbe",
+    "title": "Phillip Pease",
+    "subtitle": "",
+    "house": "20",
+    "url": "/members/phillip-pease/",
+    "theme": {
+     "foreground": null,
+     "background": null,
+     "container": "bg-red-10",
+     "shade": null,
+     "accent": "text-red-100",
+     "backgroundImage": null
+    },
+    "image": {
+     "alt": "Phillip Pease",
+     "src": "/4af8c1/contentassets/ab0f29835ce84746a878cd1fe9015b2a/member-photo/1890.jpg?width=120&height=120&rmode=crop",
+     "preview": null,
+     "classes": "w-full lg:h-32 lg:w-32 object-cover rounded-full",
+     "srcSet": null,
+     "sizes": null,
+     "width": "120",
+     "height": "120",
+     "responsive": true,
+     "progressive": true
+    },
+    "memberships": [
+     {
+      "title": "Member for",
+      "details": [
+       "South-Eastern Metropolitan"
+      ]
+     },
+     {
+      "title": "House",
+      "details": [
+       "Legislative Council"
+      ]
+     },
+     {
+      "title": "Party",
+      "details": [
+       "Liberal Party"
+      ]
+     },
+     {
+      "title": "Position",
+      "details": [
+       "Government Whip in the Legislative Council"
+      ]
+     }
+    ]
+   }
+  ],
+  "filters": [],
+  "suggestions": [],
+  "page": 2,
+  "pageSize": 4,
+  "sortType": 2
+ },
+ "error": null
+}
