@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import dev.sieve.core.model.SanctionedEntity;
+import dev.sieve.ingest.ListMetadata;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -33,11 +34,19 @@ import org.slf4j.LoggerFactory;
  * #MAX_AGE} is not kept: the list then stays failed, so that a list that has stopped loading for
  * good is not shown as current forever. Records the previous snapshot left unpublished are not in
  * its shards, so they are not carried over.
+ *
+ * <p>{@link #prefetched(String)} reads a snapshot of a few lists that another machine fetched
+ * shortly before (the Blocked sources workflow on the project's own runner, whose address the
+ * publishers do not refuse). A failed list that loaded there within {@link #PREFETCH_MAX_AGE}
+ * counts as loaded tonight, with that machine's fetch time.
  */
 public final class CarryOver {
 
     /** How long a list's last copy is kept while it keeps failing. */
     static final Duration MAX_AGE = Duration.ofDays(14);
+
+    /** How old a copy fetched on another machine may be and still count as tonight's. */
+    static final Duration PREFETCH_MAX_AGE = Duration.ofHours(36);
 
     private static final Logger log = LoggerFactory.getLogger(CarryOver.class);
     private static final int MAX_SHARDS = 10_000;
@@ -50,13 +59,31 @@ public final class CarryOver {
     }
 
     private final PreviousFiles files;
+    private final boolean prefetch;
     private final ObjectMapper mapper =
             new ObjectMapper()
                     .registerModule(new JavaTimeModule())
                     .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 
     CarryOver(PreviousFiles files) {
+        this(files, false);
+    }
+
+    private CarryOver(PreviousFiles files, boolean prefetch) {
         this.files = Objects.requireNonNull(files, "files");
+        this.prefetch = prefetch;
+    }
+
+    /**
+     * Reads a snapshot of lists fetched on another machine shortly before tonight's run. A list
+     * that fails tonight and loaded there within {@link #PREFETCH_MAX_AGE} is taken from it as
+     * {@link FetchedSource.Status#LOADED}; lists it did not load stay failed.
+     *
+     * @param location a directory, or an http(s) URL of a snapshot's data directory
+     * @return the carry-over that takes recent loaded copies only
+     */
+    public static CarryOver prefetched(String location) {
+        return new CarryOver(from(location).files, true);
     }
 
     /**
@@ -140,13 +167,20 @@ public final class CarryOver {
                 row = r;
             }
         }
+        if (prefetch && row != null && !"LOADED".equals(row.path("status").asText())) {
+            log.info("List not loaded on the other machine either [source={}]", name);
+            return failed;
+        }
         Instant since = row == null ? null : lastLoaded(row, previous);
         if (since == null) {
             log.info("No earlier copy of a failed list [source={}]", name);
             return failed;
         }
-        if (Duration.between(since, now).compareTo(MAX_AGE) > 0) {
-            log.info("Last copy of a failed list too old to keep [source={}, since={}]", name, since);
+        if (Duration.between(since, now).compareTo(prefetch ? PREFETCH_MAX_AGE : MAX_AGE) > 0) {
+            log.info(
+                    "Last copy of a failed list too old to keep [source={}, since={}]",
+                    name,
+                    since);
             return failed;
         }
         List<SanctionedEntity> entities = new ArrayList<>();
@@ -165,11 +199,28 @@ public final class CarryOver {
                 entities.addAll(mapper.readValue(mapper.writeValueAsBytes(records), SHARD));
             }
         } catch (Exception e) {
-            log.warn("Last copy of a failed list unreadable [source={}, error={}]", name, e.toString());
+            log.warn(
+                    "Last copy of a failed list unreadable [source={}, error={}]",
+                    name,
+                    e.toString());
             return failed;
         }
         if (entities.isEmpty()) {
             return failed;
+        }
+        if (prefetch) {
+            log.info(
+                    "Took a list fetched on another machine [source={}, entities={}, at={}]",
+                    name,
+                    entities.size(),
+                    since);
+            return new FetchedSource(
+                    failed.source(),
+                    FetchedSource.Status.LOADED,
+                    entities,
+                    metadata(failed, row, since, entities.size()),
+                    failed.duration(),
+                    Optional.empty());
         }
         log.info(
                 "Kept the last copy of a failed list [source={}, entities={}, since={}]",
@@ -184,6 +235,29 @@ public final class CarryOver {
                 failed.duration(),
                 failed.error(),
                 Optional.of(since));
+    }
+
+    /** The other machine's fetch details, so that sources.json shows when the list was read. */
+    private static Optional<ListMetadata> metadata(
+            FetchedSource failed, JsonNode row, Instant at, int count) {
+        String uri = row.path("listUri").asText("");
+        if (uri.isEmpty()) {
+            return failed.metadata();
+        }
+        try {
+            return Optional.of(
+                    new ListMetadata(
+                            failed.source(),
+                            at,
+                            row.path("etag").isTextual() ? row.path("etag").asText() : null,
+                            row.path("contentHash").isTextual()
+                                    ? row.path("contentHash").asText()
+                                    : null,
+                            URI.create(uri),
+                            count));
+        } catch (IllegalArgumentException e) {
+            return failed.metadata();
+        }
     }
 
     /** When the list last really loaded: a loaded row's fetch time, or a stale row's own date. */
@@ -217,8 +291,8 @@ public final class CarryOver {
 
     /**
      * Removes the fields a published record adds to an entity ({@code firstSeen}, {@code
-     * linkedFrom}, a relation's {@code targetKey} and the like), keeping only the components of
-     * the record type, at every level.
+     * linkedFrom}, a relation's {@code targetKey} and the like), keeping only the components of the
+     * record type, at every level.
      */
     static void keepComponents(JsonNode node, java.lang.reflect.Type type) {
         Class<?> raw =
