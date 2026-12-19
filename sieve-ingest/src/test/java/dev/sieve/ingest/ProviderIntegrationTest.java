@@ -112,6 +112,7 @@ import dev.sieve.ingest.usfed.UsFedEnforcementProvider;
 import dev.sieve.ingest.ushhs.HhsOigLeieProvider;
 import dev.sieve.ingest.usleg.UsStateLegislatorsProvider;
 import dev.sieve.ingest.usmedicaid.UsArMedicaidExclusionsProvider;
+import dev.sieve.ingest.usmedicaid.UsKyMedicaidTerminationsProvider;
 import dev.sieve.ingest.usmedicaid.UsNyOmigExclusionsProvider;
 import dev.sieve.ingest.usmedicaid.UsPaMedicheckProvider;
 import dev.sieve.ingest.usocc.UsOccEnforcementProvider;
@@ -1463,5 +1464,15 @@ class ProviderIntegrationTest {
         log.info("US New York OMIG Exclusions: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(7000);
         assertCommonInvariants(entities, ListSource.US_NY_OMIG_EXCLUSIONS);
+    }
+
+    @Test
+    void usKyMedicaidTerminations_shouldFetchAndParseEntities() throws Exception {
+        var provider = new UsKyMedicaidTerminationsProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("US Kentucky Medicaid Terminations: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(300);
+        assertCommonInvariants(entities, ListSource.US_KY_MEDICAID_TERMINATIONS);
     }
 }

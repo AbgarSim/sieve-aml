@@ -908,6 +908,13 @@ public final class SourceCatalog {
                 "US",
                 Format.XLSX,
                 "https://omig.ny.gov/medicaid-fraud/medicaid-exclusions");
+        put(
+                map,
+                ListSource.US_KY_MEDICAID_TERMINATIONS,
+                "Kentucky Department for Medicaid Services",
+                "US",
+                Format.XLSX,
+                "https://chfs.ky.gov/agencies/dms/dpi/pe/Pages/terminated.aspx");
         return Collections.unmodifiableMap(map);
     }
 
@@ -1149,6 +1156,7 @@ public final class SourceCatalog {
             case US_AR_MEDICAID_EXCLUSIONS -> unclear();
             case IN_LOK_SABHA -> unclear();
             case US_NY_OMIG_EXCLUSIONS -> unclear();
+            case US_KY_MEDICAID_TERMINATIONS -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1748,6 +1756,10 @@ public final class SourceCatalog {
                     "People and businesses the New York State Office of the Medicaid Inspector General has "
                             + "excluded from the state's Medicaid program, with licence number, NPI, provider type and "
                             + "the date the exclusion took effect.";
+            case US_KY_MEDICAID_TERMINATIONS ->
+                    "People and practices the Kentucky Department for Medicaid Services has terminated from "
+                            + "or excluded in its Medicaid program, with NPI, licence number, effective date and "
+                            + "reason.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "
