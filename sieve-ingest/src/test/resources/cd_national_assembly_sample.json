@@ -1,0 +1,366 @@
+[
+ {
+  "id": 14603,
+  "date": "2026-03-10T11:24:34",
+  "date_gmt": "2026-03-10T10:24:34",
+  "guid": {
+   "rendered": "https://assembleenationale.cd/?post_type=deputes&#038;p=14603"
+  },
+  "modified": "2026-03-10T11:24:34",
+  "modified_gmt": "2026-03-10T10:24:34",
+  "slug": "muzito-khenza-randall",
+  "status": "publish",
+  "type": "deputes",
+  "link": "https://assembleenationale.cd/deputes/muzito-khenza-randall/",
+  "title": {
+   "rendered": "Muzito Khenza Randall"
+  },
+  "featured_media": 14604,
+  "template": "",
+  "legislature": [
+   192
+  ],
+  "role-comite": [
+   532
+  ],
+  "role-commission": [],
+  "role-groupe-parlementaire": [],
+  "mandats": [
+   197
+  ],
+  "fonctions": [
+   131
+  ],
+  "circonscriptions": [
+   400
+  ],
+  "provinces": [
+   238
+  ],
+  "class_list": [
+   "post-14603",
+   "deputes",
+   "type-deputes",
+   "status-publish",
+   "has-post-thumbnail",
+   "hentry",
+   "legislature-2024-2028",
+   "role-comite-membre",
+   "mandats-en-cours",
+   "fonctions-depute",
+   "circonscriptions-kikwit-ville",
+   "provinces-kwilu"
+  ],
+  "acf": [],
+  "yoast_head_json": {
+   "title": "Muzito Khenza Randall - Assemblée Nationale",
+   "robots": {
+    "index": "index",
+    "follow": "follow",
+    "max-snippet": "max-snippet:-1",
+    "max-image-preview": "max-image-preview:large",
+    "max-video-preview": "max-video-preview:-1"
+   },
+   "canonical": "https://assembleenationale.cd/deputes/muzito-khenza-randall/",
+   "og_locale": "fr_FR",
+   "og_type": "article",
+   "og_title": "Muzito Khenza Randall",
+   "og_url": "https://assembleenationale.cd/deputes/muzito-khenza-randall/",
+   "og_site_name": "Assemblée Nationale",
+   "og_image": [
+    {
+     "width": 334,
+     "height": 334,
+     "url": "https://assembleenationale.cd/wp-content/uploads/2026/03/97378.jpg",
+     "type": "image/jpeg"
+    }
+   ],
+   "twitter_card": "summary_large_image",
+   "twitter_misc": {
+    "Durée de lecture estimée": "1 minute"
+   }
+  }
+ },
+ {
+  "id": 14564,
+  "date": "2025-09-16T17:18:50",
+  "date_gmt": "2025-09-16T16:18:50",
+  "guid": {
+   "rendered": "https://assembleenationale.cd/?post_type=deputes&#038;p=14564"
+  },
+  "modified": "2026-02-06T15:27:52",
+  "modified_gmt": "2026-02-06T14:27:52",
+  "slug": "tshitende-miteyo-armand-2",
+  "status": "publish",
+  "type": "deputes",
+  "link": "https://assembleenationale.cd/deputes/tshitende-miteyo-armand-2/",
+  "title": {
+   "rendered": "Tshitende Miteyo Armand"
+  },
+  "featured_media": 0,
+  "template": "",
+  "legislature": [
+   192
+  ],
+  "role-comite": [],
+  "role-commission": [
+   221
+  ],
+  "role-groupe-parlementaire": [
+   462
+  ],
+  "mandats": [
+   197
+  ],
+  "fonctions": [
+   200
+  ],
+  "circonscriptions": [
+   298
+  ],
+  "provinces": [
+   194
+  ],
+  "class_list": [
+   "post-14564",
+   "deputes",
+   "type-deputes",
+   "status-publish",
+   "hentry",
+   "legislature-2024-2028",
+   "role-commission-membre",
+   "role-groupe-parlementaire-membre",
+   "mandats-en-cours",
+   "fonctions-suppleant",
+   "circonscriptions-ngandajika",
+   "provinces-lomami"
+  ],
+  "acf": [],
+  "yoast_head_json": {
+   "title": "Tshitende Miteyo Armand - Assemblée Nationale",
+   "robots": {
+    "index": "index",
+    "follow": "follow",
+    "max-snippet": "max-snippet:-1",
+    "max-image-preview": "max-image-preview:large",
+    "max-video-preview": "max-video-preview:-1"
+   },
+   "canonical": "https://assembleenationale.cd/deputes/tshitende-miteyo-armand-2/",
+   "og_locale": "fr_FR",
+   "og_type": "article",
+   "og_title": "Tshitende Miteyo Armand",
+   "og_url": "https://assembleenationale.cd/deputes/tshitende-miteyo-armand-2/",
+   "og_site_name": "Assemblée Nationale",
+   "article_modified_time": "2026-02-06T14:27:52+00:00",
+   "twitter_card": "summary_large_image"
+  }
+ },
+ {
+  "id": 14561,
+  "date": "2025-09-16T16:22:18",
+  "date_gmt": "2025-09-16T15:22:18",
+  "guid": {
+   "rendered": "https://assembleenationale.cd/?post_type=deputes&#038;p=14561"
+  },
+  "modified": "2025-09-16T16:23:09",
+  "modified_gmt": "2025-09-16T15:23:09",
+  "slug": "nsele-zinga-julhy-2",
+  "status": "publish",
+  "type": "deputes",
+  "link": "https://assembleenationale.cd/deputes/nsele-zinga-julhy-2/",
+  "title": {
+   "rendered": "N&rsquo;Sele Zinga Julhy"
+  },
+  "featured_media": 0,
+  "template": "",
+  "legislature": [
+   192
+  ],
+  "role-comite": [],
+  "role-commission": [
+   221
+  ],
+  "role-groupe-parlementaire": [
+   462
+  ],
+  "mandats": [
+   197
+  ],
+  "fonctions": [
+   200
+  ],
+  "circonscriptions": [
+   438
+  ],
+  "provinces": [
+   320
+  ],
+  "class_list": [
+   "post-14561",
+   "deputes",
+   "type-deputes",
+   "status-publish",
+   "hentry",
+   "legislature-2024-2028",
+   "role-commission-membre",
+   "role-groupe-parlementaire-membre",
+   "mandats-en-cours",
+   "fonctions-suppleant",
+   "circonscriptions-inongo",
+   "provinces-mai-ndombe"
+  ],
+  "acf": [],
+  "yoast_head_json": {
+   "title": "N'Sele Zinga Julhy - Assemblée Nationale",
+   "robots": {
+    "index": "index",
+    "follow": "follow",
+    "max-snippet": "max-snippet:-1",
+    "max-image-preview": "max-image-preview:large",
+    "max-video-preview": "max-video-preview:-1"
+   },
+   "canonical": "https://assembleenationale.cd/deputes/nsele-zinga-julhy-2/",
+   "og_locale": "fr_FR",
+   "og_type": "article",
+   "og_title": "N'Sele Zinga Julhy",
+   "og_url": "https://assembleenationale.cd/deputes/nsele-zinga-julhy-2/",
+   "og_site_name": "Assemblée Nationale",
+   "article_modified_time": "2025-09-16T15:23:09+00:00",
+   "twitter_card": "summary_large_image"
+  }
+ },
+ {
+  "id": 14558,
+  "date": "2025-09-16T15:59:10",
+  "date_gmt": "2025-09-16T14:59:10",
+  "guid": {
+   "rendered": "https://assembleenationale.cd/?post_type=deputes&#038;p=14558"
+  },
+  "modified": "2025-09-16T15:59:10",
+  "modified_gmt": "2025-09-16T14:59:10",
+  "slug": "kitenge-mayamba-papy",
+  "status": "publish",
+  "type": "deputes",
+  "link": "https://assembleenationale.cd/deputes/kitenge-mayamba-papy/",
+  "title": {
+   "rendered": "Kitenge Mayamba Papy"
+  },
+  "featured_media": 0,
+  "template": "",
+  "legislature": [],
+  "role-comite": [],
+  "role-commission": [],
+  "role-groupe-parlementaire": [],
+  "mandats": [],
+  "fonctions": [
+   200
+  ],
+  "circonscriptions": [
+   271
+  ],
+  "provinces": [
+   170
+  ],
+  "class_list": [
+   "post-14558",
+   "deputes",
+   "type-deputes",
+   "status-publish",
+   "hentry",
+   "fonctions-suppleant",
+   "circonscriptions-lukunga",
+   "provinces-kinshasa"
+  ],
+  "acf": [],
+  "yoast_head_json": {
+   "title": "Kitenge Mayamba Papy - Assemblée Nationale",
+   "robots": {
+    "index": "index",
+    "follow": "follow",
+    "max-snippet": "max-snippet:-1",
+    "max-image-preview": "max-image-preview:large",
+    "max-video-preview": "max-video-preview:-1"
+   },
+   "canonical": "https://assembleenationale.cd/deputes/kitenge-mayamba-papy/",
+   "og_locale": "fr_FR",
+   "og_type": "article",
+   "og_title": "Kitenge Mayamba Papy",
+   "og_url": "https://assembleenationale.cd/deputes/kitenge-mayamba-papy/",
+   "og_site_name": "Assemblée Nationale",
+   "twitter_card": "summary_large_image"
+  }
+ },
+ {
+  "id": 14546,
+  "date": "2025-09-12T16:25:50",
+  "date_gmt": "2025-09-12T15:25:50",
+  "guid": {
+   "rendered": "https://assembleenationale.cd/?post_type=deputes&#038;p=14546"
+  },
+  "modified": "2025-09-12T16:25:50",
+  "modified_gmt": "2025-09-12T15:25:50",
+  "slug": "mbodina-iribi-pierre-celestin-2",
+  "status": "publish",
+  "type": "deputes",
+  "link": "https://assembleenationale.cd/deputes/mbodina-iribi-pierre-celestin-2/",
+  "title": {
+   "rendered": "Mbodina Iribi Pierre Celestin"
+  },
+  "featured_media": 0,
+  "template": "",
+  "legislature": [
+   192
+  ],
+  "role-comite": [],
+  "role-commission": [
+   221
+  ],
+  "role-groupe-parlementaire": [
+   531
+  ],
+  "mandats": [
+   197
+  ],
+  "fonctions": [
+   131
+  ],
+  "circonscriptions": [
+   314
+  ],
+  "provinces": [
+   119
+  ],
+  "class_list": [
+   "post-14546",
+   "deputes",
+   "type-deputes",
+   "status-publish",
+   "hentry",
+   "legislature-2024-2028",
+   "role-commission-membre",
+   "role-groupe-parlementaire-rapporteur",
+   "mandats-en-cours",
+   "fonctions-depute",
+   "circonscriptions-irumu",
+   "provinces-ituri"
+  ],
+  "acf": [],
+  "yoast_head_json": {
+   "title": "Mbodina Iribi Pierre Celestin - Assemblée Nationale",
+   "robots": {
+    "index": "index",
+    "follow": "follow",
+    "max-snippet": "max-snippet:-1",
+    "max-image-preview": "max-image-preview:large",
+    "max-video-preview": "max-video-preview:-1"
+   },
+   "canonical": "https://assembleenationale.cd/deputes/mbodina-iribi-pierre-celestin-2/",
+   "og_locale": "fr_FR",
+   "og_type": "article",
+   "og_title": "Mbodina Iribi Pierre Celestin",
+   "og_url": "https://assembleenationale.cd/deputes/mbodina-iribi-pierre-celestin-2/",
+   "og_site_name": "Assemblée Nationale",
+   "twitter_card": "summary_large_image"
+  }
+ }
+]

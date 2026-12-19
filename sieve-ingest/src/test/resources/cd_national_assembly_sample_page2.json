@@ -1,0 +1,368 @@
+[
+ {
+  "id": 13889,
+  "date": "2025-09-04T15:07:17",
+  "date_gmt": "2025-09-04T14:07:17",
+  "guid": {
+   "rendered": "https://assembleenationale.cd/?post_type=deputes&#038;p=13889"
+  },
+  "modified": "2025-09-04T15:07:17",
+  "modified_gmt": "2025-09-04T14:07:17",
+  "slug": "masangu-bitota-beatrice",
+  "status": "publish",
+  "type": "deputes",
+  "link": "https://assembleenationale.cd/deputes/masangu-bitota-beatrice/",
+  "title": {
+   "rendered": "Masangu Bitota Béatrice"
+  },
+  "featured_media": 0,
+  "template": "",
+  "legislature": [
+   192
+  ],
+  "role-comite": [],
+  "role-commission": [
+   221
+  ],
+  "role-groupe-parlementaire": [
+   462
+  ],
+  "mandats": [
+   197
+  ],
+  "fonctions": [
+   200
+  ],
+  "circonscriptions": [
+   300
+  ],
+  "provinces": [
+   190
+  ],
+  "class_list": [
+   "post-13889",
+   "deputes",
+   "type-deputes",
+   "status-publish",
+   "hentry",
+   "legislature-2024-2028",
+   "role-commission-membre",
+   "role-groupe-parlementaire-membre",
+   "mandats-en-cours",
+   "fonctions-suppleant",
+   "circonscriptions-likasi-ville",
+   "provinces-haut-katanga"
+  ],
+  "acf": [],
+  "yoast_head_json": {
+   "title": "Masangu Bitota Béatrice - Assemblée Nationale",
+   "robots": {
+    "index": "index",
+    "follow": "follow",
+    "max-snippet": "max-snippet:-1",
+    "max-image-preview": "max-image-preview:large",
+    "max-video-preview": "max-video-preview:-1"
+   },
+   "canonical": "https://assembleenationale.cd/deputes/masangu-bitota-beatrice/",
+   "og_locale": "fr_FR",
+   "og_type": "article",
+   "og_title": "Masangu Bitota Béatrice",
+   "og_url": "https://assembleenationale.cd/deputes/masangu-bitota-beatrice/",
+   "og_site_name": "Assemblée Nationale",
+   "twitter_card": "summary_large_image"
+  }
+ },
+ {
+  "id": 13870,
+  "date": "2025-09-03T17:16:40",
+  "date_gmt": "2025-09-03T16:16:40",
+  "guid": {
+   "rendered": "https://assembleenationale.cd/deputes/crispin-mbindule/"
+  },
+  "modified": "2025-09-03T17:26:08",
+  "modified_gmt": "2025-09-03T16:26:08",
+  "slug": "crispin-mbindule",
+  "status": "publish",
+  "type": "deputes",
+  "link": "https://assembleenationale.cd/deputes/crispin-mbindule/",
+  "title": {
+   "rendered": "Mbindule Mitono Crispin"
+  },
+  "featured_media": 13878,
+  "template": "",
+  "legislature": [
+   192
+  ],
+  "role-comite": [],
+  "role-commission": [
+   221
+  ],
+  "role-groupe-parlementaire": [
+   461
+  ],
+  "mandats": [
+   197
+  ],
+  "fonctions": [
+   131
+  ],
+  "circonscriptions": [
+   412
+  ],
+  "provinces": [
+   166
+  ],
+  "class_list": [
+   "post-13870",
+   "deputes",
+   "type-deputes",
+   "status-publish",
+   "has-post-thumbnail",
+   "hentry",
+   "legislature-2024-2028",
+   "role-commission-membre",
+   "role-groupe-parlementaire-president",
+   "mandats-en-cours",
+   "fonctions-depute",
+   "circonscriptions-butembo-ville",
+   "provinces-nord-kivu"
+  ],
+  "acf": [],
+  "yoast_head_json": {
+   "title": "Mbindule Mitono Crispin - Assemblée Nationale",
+   "robots": {
+    "index": "index",
+    "follow": "follow",
+    "max-snippet": "max-snippet:-1",
+    "max-image-preview": "max-image-preview:large",
+    "max-video-preview": "max-video-preview:-1"
+   },
+   "canonical": "https://assembleenationale.cd/deputes/crispin-mbindule/",
+   "og_locale": "fr_FR",
+   "og_type": "article",
+   "og_title": "Mbindule Mitono Crispin",
+   "og_url": "https://assembleenationale.cd/deputes/crispin-mbindule/",
+   "og_site_name": "Assemblée Nationale",
+   "article_modified_time": "2025-09-03T16:26:08+00:00",
+   "og_image": [
+    {
+     "width": 400,
+     "height": 400,
+     "url": "https://assembleenationale.cd/wp-content/uploads/2025/09/CRISPIN_MBINDULE.png",
+     "type": "image/png"
+    }
+   ],
+   "twitter_card": "summary_large_image"
+  }
+ },
+ {
+  "id": 13833,
+  "date": "2025-09-03T15:50:01",
+  "date_gmt": "2025-09-03T14:50:01",
+  "guid": {
+   "rendered": "https://assembleenationale.cd/?post_type=deputes&#038;p=13833"
+  },
+  "modified": "2025-09-03T15:50:42",
+  "modified_gmt": "2025-09-03T14:50:42",
+  "slug": "colin-efoya-bokeko-jacques",
+  "status": "publish",
+  "type": "deputes",
+  "link": "https://assembleenationale.cd/deputes/colin-efoya-bokeko-jacques/",
+  "title": {
+   "rendered": "Colin Efoya Bokeko Jacques"
+  },
+  "featured_media": 0,
+  "template": "",
+  "legislature": [
+   192
+  ],
+  "role-comite": [],
+  "role-commission": [
+   221
+  ],
+  "role-groupe-parlementaire": [
+   462
+  ],
+  "mandats": [
+   197
+  ],
+  "fonctions": [
+   200
+  ],
+  "circonscriptions": [
+   464
+  ],
+  "provinces": [
+   169
+  ],
+  "class_list": [
+   "post-13833",
+   "deputes",
+   "type-deputes",
+   "status-publish",
+   "hentry",
+   "legislature-2024-2028",
+   "role-commission-membre",
+   "role-groupe-parlementaire-membre",
+   "mandats-en-cours",
+   "fonctions-suppleant",
+   "circonscriptions-bokungu",
+   "provinces-tshuapa"
+  ],
+  "acf": [],
+  "yoast_head_json": {
+   "title": "Colin Efoya Bokeko Jacques - Assemblée Nationale",
+   "robots": {
+    "index": "index",
+    "follow": "follow",
+    "max-snippet": "max-snippet:-1",
+    "max-image-preview": "max-image-preview:large",
+    "max-video-preview": "max-video-preview:-1"
+   },
+   "canonical": "https://assembleenationale.cd/deputes/colin-efoya-bokeko-jacques/",
+   "og_locale": "fr_FR",
+   "og_type": "article",
+   "og_title": "Colin Efoya Bokeko Jacques",
+   "og_url": "https://assembleenationale.cd/deputes/colin-efoya-bokeko-jacques/",
+   "og_site_name": "Assemblée Nationale",
+   "article_modified_time": "2025-09-03T14:50:42+00:00",
+   "twitter_card": "summary_large_image"
+  }
+ },
+ {
+  "id": 13831,
+  "date": "2025-09-03T14:08:56",
+  "date_gmt": "2025-09-03T13:08:56",
+  "guid": {
+   "rendered": "https://assembleenationale.cd/?post_type=deputes&#038;p=13831"
+  },
+  "modified": "2025-09-03T14:12:19",
+  "modified_gmt": "2025-09-03T13:12:19",
+  "slug": "tukotu-walanga-richard-2",
+  "status": "publish",
+  "type": "deputes",
+  "link": "https://assembleenationale.cd/deputes/tukotu-walanga-richard-2/",
+  "title": {
+   "rendered": "Tukotu Walanga Richard"
+  },
+  "featured_media": 0,
+  "template": "",
+  "legislature": [
+   192
+  ],
+  "role-comite": [],
+  "role-commission": [],
+  "role-groupe-parlementaire": [],
+  "mandats": [
+   197
+  ],
+  "fonctions": [
+   200
+  ],
+  "circonscriptions": [
+   167
+  ],
+  "provinces": [
+   133
+  ],
+  "class_list": [
+   "post-13831",
+   "deputes",
+   "type-deputes",
+   "status-publish",
+   "hentry",
+   "legislature-2024-2028",
+   "mandats-en-cours",
+   "fonctions-suppleant",
+   "circonscriptions-niangara",
+   "provinces-haut-uele"
+  ],
+  "acf": [],
+  "yoast_head_json": {
+   "title": "Tukotu Walanga Richard - Assemblée Nationale",
+   "robots": {
+    "index": "index",
+    "follow": "follow",
+    "max-snippet": "max-snippet:-1",
+    "max-image-preview": "max-image-preview:large",
+    "max-video-preview": "max-video-preview:-1"
+   },
+   "canonical": "https://assembleenationale.cd/deputes/tukotu-walanga-richard-2/",
+   "og_locale": "fr_FR",
+   "og_type": "article",
+   "og_title": "Tukotu Walanga Richard",
+   "og_url": "https://assembleenationale.cd/deputes/tukotu-walanga-richard-2/",
+   "og_site_name": "Assemblée Nationale",
+   "article_modified_time": "2025-09-03T13:12:19+00:00",
+   "twitter_card": "summary_large_image"
+  }
+ },
+ {
+  "id": 13830,
+  "date": "2025-09-03T13:20:02",
+  "date_gmt": "2025-09-03T12:20:02",
+  "guid": {
+   "rendered": "https://assembleenationale.cd/?post_type=deputes&#038;p=13830"
+  },
+  "modified": "2025-09-03T13:22:28",
+  "modified_gmt": "2025-09-03T12:22:28",
+  "slug": "ngalamulume-muayila-hippolite",
+  "status": "publish",
+  "type": "deputes",
+  "link": "https://assembleenationale.cd/deputes/ngalamulume-muayila-hippolite/",
+  "title": {
+   "rendered": "Ngalamulume Muayila Hippolite"
+  },
+  "featured_media": 0,
+  "template": "",
+  "legislature": [
+   192
+  ],
+  "role-comite": [],
+  "role-commission": [],
+  "role-groupe-parlementaire": [],
+  "mandats": [
+   197
+  ],
+  "fonctions": [
+   200
+  ],
+  "circonscriptions": [
+   288
+  ],
+  "provinces": [
+   147
+  ],
+  "class_list": [
+   "post-13830",
+   "deputes",
+   "type-deputes",
+   "status-publish",
+   "hentry",
+   "legislature-2024-2028",
+   "mandats-en-cours",
+   "fonctions-suppleant",
+   "circonscriptions-tshikapa",
+   "provinces-kasai"
+  ],
+  "acf": [],
+  "yoast_head_json": {
+   "title": "Ngalamulume Muayila Hippolite - Assemblée Nationale",
+   "robots": {
+    "index": "index",
+    "follow": "follow",
+    "max-snippet": "max-snippet:-1",
+    "max-image-preview": "max-image-preview:large",
+    "max-video-preview": "max-video-preview:-1"
+   },
+   "canonical": "https://assembleenationale.cd/deputes/ngalamulume-muayila-hippolite/",
+   "og_locale": "fr_FR",
+   "og_type": "article",
+   "og_title": "Ngalamulume Muayila Hippolite",
+   "og_url": "https://assembleenationale.cd/deputes/ngalamulume-muayila-hippolite/",
+   "og_site_name": "Assemblée Nationale",
+   "article_modified_time": "2025-09-03T12:22:28+00:00",
+   "twitter_card": "summary_large_image"
+  }
+ }
+]
