@@ -108,6 +108,7 @@ import dev.sieve.ingest.usdhs.UsUflpaEntityListProvider;
 import dev.sieve.ingest.usfbi.FbiWantedProvider;
 import dev.sieve.ingest.ushhs.HhsOigLeieProvider;
 import dev.sieve.ingest.usleg.UsStateLegislatorsProvider;
+import dev.sieve.ingest.usocc.UsOccEnforcementProvider;
 import dev.sieve.ingest.ussam.SamExclusionsProvider;
 import dev.sieve.ingest.usstate.UsStateFtoProvider;
 import dev.sieve.ingest.usstate.UsStateTelProvider;
@@ -1386,5 +1387,15 @@ class ProviderIntegrationTest {
         log.info("Bolivia Chamber of Deputies Members: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(220);
         assertCommonInvariants(entities, ListSource.BO_DIPUTADOS);
+    }
+
+    @Test
+    void usOccEnforcement_shouldFetchAndParseEntities() throws Exception {
+        var provider = new UsOccEnforcementProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("US OCC Enforcement Actions: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(3500);
+        assertCommonInvariants(entities, ListSource.US_OCC_ENFORCEMENT);
     }
 }

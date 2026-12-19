@@ -859,6 +859,13 @@ public final class SourceCatalog {
                 "BO",
                 Format.HTML,
                 "https://diputados.gob.bo/diputados/");
+        put(
+                map,
+                ListSource.US_OCC_ENFORCEMENT,
+                "U.S. Office of the Comptroller of the Currency (OCC)",
+                "US",
+                Format.JSON,
+                "https://apps.occ.gov/EASearch/");
         return Collections.unmodifiableMap(map);
     }
 
@@ -1091,6 +1098,8 @@ public final class SourceCatalog {
             case IT_SENATO -> unclear();
             case CO_SENADO -> unclear();
             case BO_DIPUTADOS -> unclear();
+            case US_OCC_ENFORCEMENT ->
+                    usGovernment("U.S. Office of the Comptroller of the Currency");
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -1656,6 +1665,12 @@ public final class SourceCatalog {
                             + "from the Chamber's deputies page, with party, department, seat type and board "
                             + "office; loaded as politically exposed persons, so not published on the public "
                             + "site.";
+            case US_OCC_ENFORCEMENT ->
+                    "Enforcement actions the U.S. Office of the Comptroller of the Currency has taken against "
+                            + "national banks, federal savings associations and the people and companies affiliated "
+                            + "with them: cease-and-desist orders, formal agreements, civil money penalties, "
+                            + "prohibition and removal orders. Each record lists its actions with dates, penalties and "
+                            + "whether they were terminated.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "
