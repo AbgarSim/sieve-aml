@@ -1,0 +1,105 @@
+name: Blocked sources
+
+# Fetches the lists whose publishers refuse GitHub's cloud runners, on the project's own
+# self-hosted runner (label sieve-fetch), and keeps the result as the blocked-sources artifact.
+# The nightly Dashboard run takes a list from the newest such artifact when its own fetch of
+# that list fails, if the copy is under 36 hours old; otherwise the last published copy is kept,
+# marked stale, as before. The runner only needs to be online at some point each day.
+#
+# The repository is public, so this job must never run code from a pull request on the runner:
+# it has no pull_request trigger, runs only on main, checks out nothing on the runner (the CLI
+# is built on a GitHub runner and handed over as an artifact), and the runner's job-started
+# hook (.github/self-hosted-runner/job-started.sh) refuses any other workflow, event or branch.
+# Setup steps: .github/self-hosted-runner/README.md.
+
+on:
+  schedule:
+    # Two hours before the nightly Dashboard run's cron. A run that waits for the runner is
+    # queued for up to 24 hours and then dropped.
+    - cron: '0 1 * * *'
+  workflow_dispatch:
+    inputs:
+      sources:
+        description: 'Comma-separated list sources to fetch (empty for the default set)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: blocked-sources
+  cancel-in-progress: false
+
+env:
+  # Lists that fail on GitHub's runners on most nights (sources.json of 19 Dec 2026) or on some
+  # nights (QA_NCTC, TW_SHTC, US_HHS_LEIE). The repository variable SIEVE_SELF_HOSTED_SOURCES
+  # replaces this set without a code change.
+  DEFAULT_SOURCES: EU_CONSOLIDATED,EU_TRAVEL_BANS,EU_JOURNAL,FR_TRESOR,BE_FOD,ZA_FIC,GLEIF_SANCTION_LINKED,US_STATE_FTO,US_STATE_TEL,JP_METI_EUL,QA_NCTC,TW_SHTC,US_HHS_LEIE
+
+jobs:
+  build:
+    if: ${{ github.repository == 'AbgarSim/sieve-aml' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Build CLI
+        run: mvn -B -ntp -q package -pl sieve-cli -am -DskipTests
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sieve-cli
+          path: |
+            sieve-cli/target/sieve-cli-0.1.0-SNAPSHOT.jar
+            sieve-cli/target/lib/
+          retention-days: 1
+
+  fetch:
+    needs: build
+    if: ${{ github.repository == 'AbgarSim/sieve-aml' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+    runs-on: [self-hosted, sieve-fetch]
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sieve-cli
+          path: cli
+      - name: Fetch the blocked lists
+        env:
+          SOURCES: ${{ github.event.inputs.sources || vars.SIEVE_SELF_HOSTED_SOURCES || env.DEFAULT_SOURCES }}
+        run: |
+          rm -rf blocked
+          java -Xmx4g -jar cli/sieve-cli-0.1.0-SNAPSHOT.jar snapshot --out blocked \
+            --source "$SOURCES" --no-wikidata --no-news --no-enforcement
+      - name: Summarize
+        if: always()
+        run: |
+          if [ -f blocked/sources.json ]; then
+            {
+              echo '| Source | Status | Entities | Fetch ms |'
+              echo '| --- | --- | ---: | ---: |'
+              jq -r '.sources[] | select(.status != "SKIPPED") | "| \(.source) | \(.status) | \(.entities // 0) | \(.fetchMs // "") |"' blocked/sources.json
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: blocked-sources
+          path: |
+            blocked/sources.json
+            blocked/entities/
+          retention-days: 3
+      - name: Clean up
+        if: always()
+        run: rm -rf blocked cli

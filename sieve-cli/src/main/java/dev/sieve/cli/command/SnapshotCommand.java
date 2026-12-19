@@ -95,6 +95,14 @@ public class SnapshotCommand implements Callable<Integer> {
                             + " marked STALE, for up to 14 days")
     private String carryOverFrom;
 
+    @Option(
+            names = "--prefetched-from",
+            description =
+                    "A snapshot of a few lists fetched on another machine shortly before, as a"
+                            + " directory or a data URL. A list that fails tonight and loaded there"
+                            + " in the last 36 hours is taken from it as loaded")
+    private String prefetchedFrom;
+
     @Override
     public Integer call() throws Exception {
         Set<ListSource> only = EnumSet.noneOf(ListSource.class);
@@ -107,6 +115,9 @@ public class SnapshotCommand implements Callable<Integer> {
                 new SnapshotFetcher(
                         providers, source -> source == ListSource.UA_NSDC && nsdcKeyMissing);
         List<FetchedSource> fetched = fetcher.fetch(only);
+        if (prefetchedFrom != null && !prefetchedFrom.isBlank()) {
+            fetched = CarryOver.prefetched(prefetchedFrom).apply(fetched, Instant.now());
+        }
         if (!noWikidata) {
             fetched = WikidataStep.addTo(fetched, new WikidataLinks());
         }

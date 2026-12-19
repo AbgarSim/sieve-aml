@@ -717,6 +717,84 @@ class SnapshotWriterTest {
         assertThat(kept.get(0).status()).isEqualTo(FetchedSource.Status.FAILED);
     }
 
+    @Test
+    void shouldTakeListFetchedOnOtherMachineWhenItFailsTonight(@TempDir Path tonight)
+            throws IOException {
+        SanctionedEntity ivan = entity("1", ListSource.OFAC_SDN, "Ivan Petrov", "Russia");
+        write(List.of(loaded(ListSource.OFAC_SDN, ivan)), NOW);
+
+        Instant later = NOW.plus(Duration.ofHours(6));
+        List<FetchedSource> taken =
+                CarryOver.prefetched(out.toString())
+                        .apply(
+                                List.of(failed(ListSource.OFAC_SDN), failed(ListSource.UK_HMT)),
+                                later);
+
+        assertThat(taken.get(0).status()).isEqualTo(FetchedSource.Status.LOADED);
+        assertThat(taken.get(0).entities())
+                .extracting(e -> e.primaryName().fullName())
+                .containsExactly("Ivan Petrov");
+        assertThat(taken.get(0).error()).isEmpty();
+        assertThat(taken.get(0).staleSince()).isEmpty();
+        assertThat(taken.get(1).status()).isEqualTo(FetchedSource.Status.FAILED);
+
+        new SnapshotWriter(
+                        CountryNormalizer.standard(),
+                        new SimilarityDeduplicator(),
+                        2,
+                        Clock.fixed(later, ZoneOffset.UTC))
+                .write(taken, tonight, Optional.empty());
+        JsonNode ofac =
+                row(
+                        mapper.readTree(tonight.resolve("sources.json").toFile()).get("sources"),
+                        "OFAC_SDN");
+        assertThat(ofac.get("status").asText()).isEqualTo("LOADED");
+        assertThat(ofac.get("entities").asInt()).isEqualTo(1);
+    }
+
+    @Test
+    void shouldNotTakeOtherMachinesCopyWhenOlderThanPrefetchMaxAge() throws IOException {
+        write(
+                List.of(
+                        loaded(
+                                ListSource.OFAC_SDN,
+                                entity("1", ListSource.OFAC_SDN, "Ivan Petrov", "RU"))),
+                NOW);
+
+        List<FetchedSource> taken =
+                CarryOver.prefetched(out.toString())
+                        .apply(
+                                List.of(failed(ListSource.OFAC_SDN)),
+                                NOW.plus(CarryOver.PREFETCH_MAX_AGE).plus(Duration.ofHours(1)));
+
+        assertThat(taken.get(0).status()).isEqualTo(FetchedSource.Status.FAILED);
+    }
+
+    @Test
+    void shouldNotTakeOtherMachinesStaleCopyAsLoaded(@TempDir Path other) throws IOException {
+        write(
+                List.of(
+                        loaded(
+                                ListSource.OFAC_SDN,
+                                entity("1", ListSource.OFAC_SDN, "Ivan Petrov", "RU"))),
+                NOW);
+        List<FetchedSource> stale =
+                CarryOver.from(out.toString())
+                        .apply(List.of(failed(ListSource.OFAC_SDN)), NOW.plusSeconds(3600));
+        new SnapshotWriter(
+                        CountryNormalizer.standard(),
+                        new SimilarityDeduplicator(),
+                        2,
+                        Clock.fixed(NOW.plusSeconds(3600), ZoneOffset.UTC))
+                .write(stale, other, Optional.empty());
+
+        List<FetchedSource> taken =
+                CarryOver.prefetched(other.toString())
+                        .apply(List.of(failed(ListSource.OFAC_SDN)), NOW.plusSeconds(7200));
+
+        assertThat(taken.get(0).status()).isEqualTo(FetchedSource.Status.FAILED);
+    }
+
     private static FetchedSource failed(ListSource source) {
         return new FetchedSource(
                 source,
