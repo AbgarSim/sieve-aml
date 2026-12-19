@@ -1,0 +1,19 @@
+name: probe
+on:
+  push:
+    branches: [claude/project-thread-f77eiq]
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probe
+        run: |
+          while read n u; do
+            code=$(curl -s -L -o body -m 30 -A "Mozilla/5.0 (compatible; sieve-aml)" -w '%{http_code} %{size_download} %{content_type}' "$u")
+            echo "== $n $code"
+            head -c 400 body | tr '\n\r' '  '; echo
+          done < .github/probe-urls.txt
