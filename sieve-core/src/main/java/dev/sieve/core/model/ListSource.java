@@ -837,7 +837,118 @@ public enum ListSource {
      * Members of Tunisia's National Council of Regions and Districts, the upper chamber of
      * parliament (politically exposed persons)
      */
-    TN_CNRD("Tunisia National Council of Regions and Districts Members");
+    TN_CNRD("Tunisia National Council of Regions and Districts Members"),
+
+    /** Members of the Senate of the Republic of Poland, from the Senate's list of senators */
+    PL_SENATE("Poland Senate Members"),
+
+    /**
+     * Members of the Dutch Senate (Eerste Kamer der Staten-Generaal), from the Senate's page of all
+     * members
+     */
+    NL_SENATE("Netherlands Senate Members"),
+
+    /** Members and deputy members of the German Bundesrat, from the Bundesrat's members page */
+    DE_BUNDESRAT("German Bundesrat Members"),
+
+    /**
+     * Members and deputy members of the Landtag of the Principality of Liechtenstein, from the
+     * Landtag's members page
+     */
+    LI_LANDTAG("Liechtenstein Landtag Members"),
+
+    /**
+     * Members of San Marino's Great and General Council (Consiglio Grande e Generale), from the
+     * Council's list of members
+     */
+    SM_CONSIGLIO_GRANDE_E_GENERALE("San Marino Great and General Council Members"),
+
+    /**
+     * Members of Andorra's parliament, the General Council (Consell General), from the Council's
+     * page of current councillors
+     */
+    AD_CONSELL_GENERAL("Andorra General Council Members"),
+
+    /**
+     * Members of the Council of the Republic of the National Assembly of Belarus, from the
+     * Council's English list of senators
+     */
+    BY_COUNCIL_OF_THE_REPUBLIC("Belarus Council of the Republic Members"),
+
+    /**
+     * Members of the Federation Council of the Russian Federation, from the Council's English
+     * members page
+     */
+    RU_FEDERATION_COUNCIL("Russia Federation Council Members"),
+
+    /** Deputies of Azerbaijan's parliament, the Milli Məclis (politically exposed persons) */
+    AZ_MILLI_MAJLIS("Azerbaijan Milli Majlis Deputies"),
+
+    /** Deputies of Turkmenistan's parliament, the Mejlis (politically exposed persons) */
+    TM_MEJLIS("Turkmenistan Mejlis Deputies"),
+
+    /**
+     * Members of the Majlisi milli, the upper chamber of Tajikistan's parliament (politically
+     * exposed persons)
+     */
+    TJ_MAJLISI_MILLI("Tajikistan Majlisi Milli Members"),
+
+    /**
+     * Members of Rwanda's parliament, the Senate and the Chamber of Deputies (politically exposed
+     * persons)
+     */
+    RW_PARLIAMENT("Rwanda Parliament Members"),
+
+    /** Members of the Parliament of Ghana (politically exposed persons) */
+    GH_PARLIAMENT("Ghana Parliament Members"),
+
+    /** Members of the Parliament of Sri Lanka (politically exposed persons) */
+    LK_PARLIAMENT("Sri Lanka Parliament Members"),
+
+    /** Members of Ethiopia's House of Peoples' Representatives (politically exposed persons) */
+    ET_HOPR("Ethiopia House of Peoples' Representatives Members"),
+
+    /**
+     * Members of the Parliament of Trinidad and Tobago, House of Representatives and Senate
+     * (politically exposed persons)
+     */
+    TT_PARLIAMENT("Trinidad and Tobago Parliament Members"),
+
+    /** Members of the Senate of Côte d'Ivoire (politically exposed persons) */
+    CI_SENATE("Côte d'Ivoire Senate Members"),
+
+    /** Members of the Senate of Chad (politically exposed persons) */
+    TD_SENATE("Chad Senate Members"),
+
+    /** Members of the National Parliament of Timor-Leste (politically exposed persons) */
+    TL_PARLAMENTO_NACIONAL("Timor-Leste National Parliament Members"),
+
+    /** Members of the National Parliament of Solomon Islands (politically exposed persons) */
+    SB_NATIONAL_PARLIAMENT("Solomon Islands National Parliament Members"),
+
+    /** Members of Qatar's Shura Council (politically exposed persons) */
+    QA_SHURA_COUNCIL("Qatar Shura Council Members"),
+
+    /** Members of the Parliament of the Cayman Islands (politically exposed persons) */
+    KY_PARLIAMENT("Cayman Islands Parliament Members"),
+
+    /**
+     * Members of the Legislative Assembly of the Macao Special Administrative Region (politically
+     * exposed persons)
+     */
+    MO_LEGISLATIVE_ASSEMBLY("Macao Legislative Assembly Members"),
+
+    /** Members of the Niue Assembly and its Speaker (politically exposed persons) */
+    NU_ASSEMBLY("Niue Assembly Members"),
+
+    /**
+     * Members of the Parliament of Vanuatu, current and former since 1980 (politically exposed
+     * persons)
+     */
+    VU_PARLIAMENT("Vanuatu Parliament Members"),
+
+    /** Members of the National Assembly of Cameroon (politically exposed persons) */
+    CM_NATIONAL_ASSEMBLY("Cameroon National Assembly Members");
 
     private final String displayName;
 

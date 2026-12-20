@@ -33,7 +33,7 @@
   <br><sub>The <a href="https://sieveaml.org/">Sanctions watch</a>, pictured every night from the live data.</sub>
 </p>
 
-Sieve fetches sanctions, export-control, debarment, wanted-person and politically exposed person (PEP) lists from 198 official sources, turns them into one entity model with relations and provenance, and screens names, crypto wallets, customers and payment messages against them. It runs as a CLI, two REST servers, an MCP server for AI assistants and a public site, **[sieveaml.org](https://sieveaml.org/)**, rebuilt from the lists every night. MIT licensed.
+Sieve fetches sanctions, export-control, debarment, wanted-person and politically exposed person (PEP) lists from 224 official sources, turns them into one entity model with relations and provenance, and screens names, crypto wallets, customers and payment messages against them. It runs as a CLI, two REST servers, an MCP server for AI assistants and a public site, **[sieveaml.org](https://sieveaml.org/)**, rebuilt from the lists every night. MIT licensed.
 
 ## Why Sieve
 
@@ -102,16 +102,16 @@ cd dashboard && npm install && npm run dev
 
 ## Data sources
 
-**198 list sources**: sanctions, terrorism, wanted, debarment and regulatory lists from national governments and agencies, the United Nations, INTERPOL's public Red Notices, the European Union (Europol's most wanted and two ESMA registers among them), the World Bank, the Inter-American, Asian and African Development Banks and the EBRD; politically exposed persons from 57 parliaments and legislatures (the European Parliament, the US Congress and the 50 US state legislatures among them), Wikidata, the CIA's directory of world leaders, France's register of elected officials and Brazil's PEP list; GLEIF for state-owned and sanction-linked companies; and the UK company register for companies that listed parties control; ships banned or detained under three port State control agreements. 171 are fetched every night; Ukraine's NSDC list waits on an API key. Each source's licence is checked before its records go into the [nightly downloads](https://sieveaml.org/#/downloads).
+**224 list sources**: sanctions, terrorism, wanted, debarment and regulatory lists from national governments and agencies, the United Nations, INTERPOL's public Red Notices, the European Union (Europol's most wanted and two ESMA registers among them), the World Bank, the Inter-American, Asian and African Development Banks and the EBRD; politically exposed persons from 57 parliaments and legislatures (the European Parliament, the US Congress and the 50 US state legislatures among them), Wikidata, the CIA's directory of world leaders, France's register of elected officials and Brazil's PEP list; GLEIF for state-owned and sanction-linked companies; and the UK company register for companies that listed parties control; ships banned or detained under three port State control agreements. 171 are fetched every night; Ukraine's NSDC list waits on an API key. Each source's licence is checked before its records go into the [nightly downloads](https://sieveaml.org/#/downloads).
 
 | Region | Lists | Includes |
 |--------|------:|----------|
 | International | 9 | UN Security Council consolidated list, INTERPOL Red Notices, Asian Development Bank sanctions, African Development Bank debarments and EBRD ineligible entities (all four fetched on the project's own runner), Inter-American Development Bank sanctions with the World Bank, ADB, AfDB and EBRD debarments it enforces, ships banned from the ports of the Paris MoU region and ships detained in the Tokyo and Black Sea MoU regions over the last twelve months (all three fetched on the project's own runner) |
 | North America | 39 | OFAC SDN and Non-SDN, US Consolidated Screening List, BIS Entity and Military End-User lists, UFLPA Entity List, CBP forced-labor Withhold Release Orders and Findings, HHS-OIG, SAM.gov, Pennsylvania, New York, Kentucky, Maryland, Montana, Vermont, Washington, Missouri, Michigan and Arkansas Medicaid exclusions, OCC and Federal Reserve enforcement actions, SEC PAUSE alerts and parties to SEC distributions to harmed investors, State Department terrorist lists, Cuba Restricted and Prohibited Accommodations lists and anti-kleptocracy visa restrictions, FBI wanted, US Congress and state legislators, OPM PLUM data on federal policy positions, Canada's sanctions, terrorist list, House of Commons and Senate, District of Columbia excluded parties, FDA disqualified clinical investigators, BIS antiboycott cases, FinCEN special measures |
-| Europe and global registries | 74 | EU consolidated, Official Journal, Sanctions Map and travel bans, ESMA sanctions and trading suspensions registers, UK, Switzerland, France, Belgium, Czech Republic, Poland, Latvia, Ukraine (GUR War and Sanctions, SFMS terrorist list), Monaco, Moldova, Netherlands (including the police most wanted list), Slovenia (KPK business restrictions), Germany (BKA wanted persons), Lithuania, Estonia (Government sanctions), Europol most wanted, World Bank debarment, the European Parliament and 33 national and regional parliaments, French elected officials, Wikidata PEPs, CIA world leaders, GLEIF, Norges Bank's exclusions from the Government Pension Fund Global, Albania (Kuvendi), Montenegro (Skupština) |
-| Asia-Pacific | 32 | Australia (including both houses of Parliament), New Zealand (including Parliament), Japan (including both houses of the Diet), Taiwan (including the Legislative Yuan), India (including the Lok Sabha), Indonesia, the Philippines (Senate), Thailand, Malaysia (Bank Negara Malaysia alert list, Securities Commission investor alert list and Audit Oversight Board sanctions), the Philippines' GPPB procurement blacklist, Mongolia (State Great Khural), Kyrgyzstan (Jogorku Kenesh), Uzbekistan (Senate), Uzbekistan (Legislative Chamber), Bhutan (National Council), Australia (including the Parliament of Victoria), Pakistan's Senate, Kiribati's parliament |
-| Middle East & Africa | 21 | Israel (including crypto seizures), Turkey (including the Grand National Assembly), Qatar, South Africa (including both houses of Parliament), Saudi Arabia, Iraq, Kenya (including both houses of Parliament), Nigeria, Tunisia, Egypt, Madagascar (National Assembly), DR Congo (National Assembly), Morocco (House of Representatives), Benin's National Assembly, Tunisia's National Council of Regions and Districts |
-| Latin America | 22 | Argentina terrorism registry, Senate and Chamber of Deputies, Brazil slave labour register, debarment register (CEIS), Clean Company Act register (CNEP), TCU lists of firms unfit to bid and of people barred from office, Central Bank registers of people barred from bank boards and of prohibited auditors, PEP list, Chamber of Deputies and Senate, Chile's and Bolivia's chambers of deputies, Colombia's Senate and Chamber of Representatives, Paraguay's Congress, Honduras's National Congress, Peru's Congress, Nicaragua's National Assembly, Suriname's National Assembly |
+| Europe and global registries | 83 | EU consolidated, Official Journal, Sanctions Map and travel bans, ESMA sanctions and trading suspensions registers, UK, Switzerland, France, Belgium, Czech Republic, Poland (including the Senate), Latvia, Ukraine (GUR War and Sanctions, SFMS terrorist list), Monaco, Moldova, Netherlands (including the police most wanted list), Slovenia (KPK business restrictions), Germany (BKA wanted persons), Lithuania, Estonia (Government sanctions), Europol most wanted, World Bank debarment, the European Parliament and 33 national and regional parliaments, French elected officials, Wikidata PEPs, CIA world leaders, GLEIF, Norges Bank's exclusions from the Government Pension Fund Global, Albania (Kuvendi), Montenegro (Skupština), Netherlands (including the Senate), Germany (including the Bundesrat), Liechtenstein (Landtag), San Marino (Great and General Council), Andorra (General Council), Belarus (Council of the Republic), Russia (Federation Council), Azerbaijan (Milli Məclis) |
+| Asia-Pacific | 40 | Australia (including both houses of Parliament), New Zealand (including Parliament), Japan (including both houses of the Diet), Taiwan (including the Legislative Yuan), India (including the Lok Sabha), Indonesia, the Philippines (Senate), Thailand, Malaysia (Bank Negara Malaysia alert list, Securities Commission investor alert list and Audit Oversight Board sanctions), the Philippines' GPPB procurement blacklist, Mongolia (State Great Khural), Kyrgyzstan (Jogorku Kenesh), Uzbekistan (Senate), Uzbekistan (Legislative Chamber), Bhutan (National Council), Australia (including the Parliament of Victoria), Pakistan's Senate, Kiribati's parliament, Turkmenistan (Mejlis), Tajikistan (Majlisi milli), Sri Lanka (Parliament), Timor-Leste (National Parliament), Solomon Islands (National Parliament), Macao (Legislative Assembly), Niue (Niue Assembly), Vanuatu (Parliament) |
+| Middle East & Africa | 28 | Israel (including crypto seizures), Turkey (including the Grand National Assembly), Qatar (including the Shura Council), South Africa (including both houses of Parliament), Saudi Arabia, Iraq, Kenya (including both houses of Parliament), Nigeria, Tunisia, Egypt, Madagascar (National Assembly), DR Congo (National Assembly), Morocco (House of Representatives), Benin's National Assembly, Tunisia's National Council of Regions and Districts, Rwanda (both chambers of Parliament), Ghana (Parliament), Ethiopia (House of Peoples' Representatives), Côte d'Ivoire (Senate), Chad (Senate), Cameroon (National Assembly) |
+| Latin America | 24 | Argentina terrorism registry, Senate and Chamber of Deputies, Brazil slave labour register, debarment register (CEIS), Clean Company Act register (CNEP), TCU lists of firms unfit to bid and of people barred from office, Central Bank registers of people barred from bank boards and of prohibited auditors, PEP list, Chamber of Deputies and Senate, Chile's and Bolivia's chambers of deputies, Colombia's Senate and Chamber of Representatives, Paraguay's Congress, Honduras's National Congress, Peru's Congress, Nicaragua's National Assembly, Suriname's National Assembly, Trinidad and Tobago (Parliament), Cayman Islands (Parliament) |
 
 <details>
 <summary><b>Every list, with its publisher, format and size</b></summary>
@@ -252,6 +252,15 @@ cd dashboard && npm install && npm run dev
 | Norway NBIM Excluded Companies | Norges Bank Investment Management — companies excluded from or under observation in the Government Pension Fund Global, with criterion, decision and date | HTML | ~200 |
 | Albania Kuvendi Members | Kuvendi i Shqipërisë — current deputies from the Kuvendi's members API, with date and place of birth and party (politically exposed persons; not on the public site) | JSON | ~140 |
 | Montenegro Parliament Members | Skupština Crne Gore — members of the current convocation (and those whose term ended) from the Parliament's API, with electoral list, party and date of birth (politically exposed persons; not on the public site) | JSON | ~122 |
+| Poland Senate Members | Senate of the Republic of Poland — senators of the current term from the list of senators (politically exposed persons; not on the public site) | HTML | ~103 |
+| Netherlands Senate Members | Eerste Kamer der Staten-Generaal — senators with date of birth and group (politically exposed persons; not on the public site) | HTML | ~75 |
+| German Bundesrat Members | Bundesrat — members and deputy members with state, government offices and party (politically exposed persons; not on the public site) | HTML | ~181 |
+| Liechtenstein Landtag Members | Landtag des Fürstentum Liechtensteins — members and deputies with district and party (politically exposed persons; not on the public site) | HTML | ~34 |
+| San Marino Great and General Council Members | Consiglio Grande e Generale — councillors and the Captains Regent with group (politically exposed persons; not on the public site) | HTML | ~60 |
+| Andorra General Council Members | Consell General d'Andorra — the 28 councillors with office (politically exposed persons; not on the public site) | HTML | ~28 |
+| Belarus Council of the Republic Members | Council of the Republic of the National Assembly of Belarus — senators with committee posts and region (politically exposed persons; not on the public site) | HTML | ~57 |
+| Russia Federation Council Members | Federation Council of the Russian Federation — senators with the region they represent (politically exposed persons; not on the public site) | HTML | ~177 |
+| Azerbaijan Milli Majlis Deputies | Milli Məclis of Azerbaijan — deputies from the parliament's list, with electoral district (politically exposed persons; not on the public site) | HTML | ~124 |
 
 ### Asia-Pacific
 
@@ -286,6 +295,14 @@ cd dashboard && npm install && npm run dev
 | Parliament of Victoria Members | Parliament of Victoria — current members of the Legislative Assembly and Legislative Council from the member search API, with electorate, party and ministries (politically exposed persons; not on the public site) | JSON | ~128 |
 | Pakistan Senate Members | Senate of Pakistan — sitting senators from the current members page, with tenure, party, province and office (politically exposed persons; not on the public site) | HTML | ~95 |
 | Kiribati Maneaba ni Maungatabu Members | Maneaba ni Maungatabu — current members from the parliament's site, with constituency and party (politically exposed persons; not on the public site) | HTML | ~45 |
+| Turkmenistan Mejlis Deputies | Mejlis of Turkmenistan — deputies of the current convocation, with region and electoral district (politically exposed persons; not on the public site) | HTML | ~124 |
+| Tajikistan Majlisi Milli Members | Majlisi milli of the Majlisi Olii — members of the upper chamber, seventh convocation, with the chair and deputy chairs (politically exposed persons; not on the public site) | HTML | ~31 |
+| Sri Lanka Parliament Members | Parliament of Sri Lanka — members from the directory, with office, party and district (politically exposed persons; not on the public site) | HTML | ~225 |
+| Timor-Leste National Parliament Members | Parlamento Nacional de Timor-Leste — the 65 members of the VI legislature with party (politically exposed persons; not on the public site) | HTML | ~65 |
+| Solomon Islands National Parliament Members | National Parliament of Solomon Islands — members of the 2024-2028 Parliament with constituency (politically exposed persons; not on the public site) | HTML | ~49 |
+| Macao Legislative Assembly Members | Assembleia Legislativa de Macau — the 33 deputies of the 8th Legislative Assembly, with how they took their seat and their Chinese names (politically exposed persons; not on the public site) | HTML | ~33 |
+| Niue Assembly Members | Government of Niue — the 20 members of the Niue Assembly with village constituency or common roll, and the Speaker (politically exposed persons; not on the public site) | HTML | ~21 |
+| Vanuatu Parliament Members | Parliament of the Republic of Vanuatu — current and former members of all 14 legislatures since 1980, with the legislatures each sat in (politically exposed persons; not on the public site) | HTML | ~322 |
 
 ### Middle East & Africa
 
@@ -311,6 +328,13 @@ cd dashboard && npm install && npm run dev
 | Morocco House of Representatives Members | data.gov.ma — deputies of the Chambre des Représentants from the open data workbook, with constituency, party, gender and group (politically exposed persons; not on the public site) | XLSX | ~394 |
 | Benin National Assembly Deputies | Assemblée Nationale du Bénin — deputies from the list of deputies page, names only (politically exposed persons; not on the public site) | HTML | ~109 |
 | Tunisia National Council of Regions and Districts Members | المجلس الوطني للجهات والأقاليم — members from the Council's list of members, with governorate and district, in Arabic (politically exposed persons; not on the public site) | HTML | ~77 |
+| Rwanda Parliament Members | Parliament of Rwanda — senators and deputies from the member page, with chamber and position (politically exposed persons; not on the public site) | HTML | ~106 |
+| Ghana Parliament Members | Parliament of Ghana — members from the member list, with constituency and party (politically exposed persons; not on the public site) | HTML | ~270 |
+| Ethiopia House of Peoples' Representatives Members | House of Peoples' Representatives — members from the House's member list, current and former, with party, region and constituency, in Amharic (politically exposed persons; not on the public site) | HTML | ~3,100 |
+| Côte d'Ivoire Senate Members | Sénat de Côte d'Ivoire — the President and senators of the second legislature (politically exposed persons; not on the public site) | HTML | ~97 |
+| Chad Senate Members | Sénat de la République du Tchad — the 69 senators with sex, date and place of birth (politically exposed persons; not on the public site) | HTML | ~69 |
+| Qatar Shura Council Members | Shura Council — the Speaker, Deputy Speaker and members of the current session (politically exposed persons; not on the public site) | HTML | ~49 |
+| Cameroon National Assembly Members | National Assembly of Cameroon — members of the 10th legislature with party, region and committee (politically exposed persons; not on the public site) | HTML | ~178 |
 
 ### Latin America
 
@@ -342,6 +366,8 @@ cd dashboard && npm install && npm run dev
 | Peru Congress Members | Congreso de la República del Perú — members of the 2021-2026 period from the members page, with parliamentary group (politically exposed persons; not on the public site) | HTML | ~140 |
 | Nicaragua National Assembly Deputies | Asamblea Nacional — deputies in office from the legislative information system, names only (politically exposed persons; not on the public site) | HTML | ~90 |
 | Suriname National Assembly Members | De Nationale Assemblée — the 51 members of the 2025-2030 term from the members page, with function, faction and party (politically exposed persons; not on the public site) | HTML | ~51 |
+| Trinidad and Tobago Parliament Members | Parliament of the Republic of Trinidad and Tobago — representatives and senators of the current Parliament, including temporary senators, with party and constituency (politically exposed persons; not on the public site) | HTML | ~96 |
+| Cayman Islands Parliament Members | Parliament of the Cayman Islands — the Speaker, the 19 elected members and the ex-officio members of the 2025-2029 term, with office and constituency (politically exposed persons; not on the public site) | HTML | ~22 |
 
 ### Not Yet Available
 
@@ -360,7 +386,7 @@ How data moves through Sieve:
 
 ```mermaid
 flowchart LR
-    SRC["198 publishers<br/>XML · JSON · CSV · XLSX · ODS · HTML · PDF · SPARQL"] -->|"providers fetch in parallel<br/>(virtual threads)"| ING["sieve-ingest<br/>parse · stable ids · relations<br/>country and name normalisation"]
+    SRC["224 publishers<br/>XML · JSON · CSV · XLSX · ODS · HTML · PDF · SPARQL"] -->|"providers fetch in parallel<br/>(virtual threads)"| ING["sieve-ingest<br/>parse · stable ids · relations<br/>country and name normalisation"]
     ING -->|"replace a list on refresh<br/>stamp first/last seen"| IDX[("Entity index<br/>in memory")]
     ING -->|Spring Boot server| PG[("PostgreSQL<br/>system of record<br/>removed-entity history")]
     PG -->|load at startup| IDX
@@ -624,7 +650,7 @@ docker compose up sieve-server
 
 | Area | State |
 |------|-------|
-| Data coverage | 198 list sources, 197 fetched nightly (Ukraine's NSDC list waits on an API key); roadmap Phase 1 complete |
+| Data coverage | 224 list sources, 223 fetched nightly (Ukraine's NSDC list waits on an API key); roadmap Phase 1 complete |
 | Matching | Exact, Jaro-Winkler, Double Metaphone and token engines on one transliterating name key; date of birth, country, identifiers, address and gender weighed into the score; wallet addresses matched exactly; cross-list entity resolution in the published snapshot |
 | Screening | Names, crypto wallets, customers with their owners and directors (onboarding), ISO 20022 and SWIFT MT103 payment messages, and a daily rescreen of a customer file |
 | Storage | In memory (Vert.x server, CLI); PostgreSQL system of record with first-seen and last-seen per value and a hash-chained screening audit trail (Spring Boot server) |
