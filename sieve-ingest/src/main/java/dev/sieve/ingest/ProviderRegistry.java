@@ -94,6 +94,7 @@ import dev.sieve.ingest.mtparl.MtParliamentProvider;
 import dev.sieve.ingest.my.MyBnmAlertProvider;
 import dev.sieve.ingest.my.MyScAobSanctionsProvider;
 import dev.sieve.ingest.my.MyScInvestorAlertProvider;
+import dev.sieve.ingest.nbim.NoNbimExclusionsProvider;
 import dev.sieve.ingest.ng.NgNigsacProvider;
 import dev.sieve.ingest.niassembly.NiAssemblyProvider;
 import dev.sieve.ingest.nl.NlTerrorismProvider;
@@ -106,6 +107,7 @@ import dev.sieve.ingest.nzparliament.NzParliamentProvider;
 import dev.sieve.ingest.ofac.OfacNonSdnProvider;
 import dev.sieve.ingest.ofac.OfacSdnProvider;
 import dev.sieve.ingest.parismou.ParisMouBannedProvider;
+import dev.sieve.ingest.phgppb.PhGppbBlacklistProvider;
 import dev.sieve.ingest.phsenate.PhSenateProvider;
 import dev.sieve.ingest.pl.PlGiifProvider;
 import dev.sieve.ingest.pl.PlMswiaProvider;
@@ -140,9 +142,12 @@ import dev.sieve.ingest.ukpsc.UkPscLinkedProvider;
 import dev.sieve.ingest.un.UnConsolidatedProvider;
 import dev.sieve.ingest.uscbp.UsCbpWroProvider;
 import dev.sieve.ingest.uscongress.UsCongressProvider;
+import dev.sieve.ingest.usdc.UsDcExcludedPartiesProvider;
 import dev.sieve.ingest.usdhs.UsUflpaEntityListProvider;
 import dev.sieve.ingest.usfbi.FbiWantedProvider;
+import dev.sieve.ingest.usfda.UsFdaDisqualifiedInvestigatorsProvider;
 import dev.sieve.ingest.usfed.UsFedEnforcementProvider;
+import dev.sieve.ingest.usfincen.UsFincenSpecialMeasuresProvider;
 import dev.sieve.ingest.ushhs.HhsOigLeieProvider;
 import dev.sieve.ingest.usleg.UsStateLegislatorsProvider;
 import dev.sieve.ingest.usmedicaid.UsArMedicaidExclusionsProvider;
@@ -164,6 +169,7 @@ import dev.sieve.ingest.usstate.UsStateCubaProvider;
 import dev.sieve.ingest.usstate.UsStateFtoProvider;
 import dev.sieve.ingest.usstate.UsStateKleptoProvider;
 import dev.sieve.ingest.usstate.UsStateTelProvider;
+import dev.sieve.ingest.ustrade.BisAntiboycottProvider;
 import dev.sieve.ingest.ustrade.BisEntityListProvider;
 import dev.sieve.ingest.ustrade.BisMilitaryEndUserProvider;
 import dev.sieve.ingest.ustrade.UsTradeCslProvider;
@@ -364,7 +370,13 @@ public final class ProviderRegistry {
                 new AtNationalratProvider(),
                 new TrTbmmProvider(),
                 new CoCamaraProvider(),
-                new CaSenateProvider());
+                new CaSenateProvider(),
+                new PhGppbBlacklistProvider(),
+                new UsDcExcludedPartiesProvider(),
+                new UsFdaDisqualifiedInvestigatorsProvider(),
+                new BisAntiboycottProvider(),
+                new NoNbimExclusionsProvider(),
+                new UsFincenSpecialMeasuresProvider());
     }
 
     /** Environment variable holding the UA NSDC API key. */

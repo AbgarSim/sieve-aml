@@ -33,7 +33,7 @@
   <br><sub>The <a href="https://sieveaml.org/">Sanctions watch</a>, pictured every night from the live data.</sub>
 </p>
 
-Sieve fetches sanctions, export-control, debarment, wanted-person and politically exposed person (PEP) lists from 172 official sources, turns them into one entity model with relations and provenance, and screens names, crypto wallets, customers and payment messages against them. It runs as a CLI, two REST servers, an MCP server for AI assistants and a public site, **[sieveaml.org](https://sieveaml.org/)**, rebuilt from the lists every night. MIT licensed.
+Sieve fetches sanctions, export-control, debarment, wanted-person and politically exposed person (PEP) lists from 178 official sources, turns them into one entity model with relations and provenance, and screens names, crypto wallets, customers and payment messages against them. It runs as a CLI, two REST servers, an MCP server for AI assistants and a public site, **[sieveaml.org](https://sieveaml.org/)**, rebuilt from the lists every night. MIT licensed.
 
 ## Why Sieve
 
@@ -102,14 +102,14 @@ cd dashboard && npm install && npm run dev
 
 ## Data sources
 
-**172 list sources**: sanctions, terrorism, wanted, debarment and regulatory lists from national governments and agencies, the United Nations, INTERPOL's public Red Notices, the European Union (Europol's most wanted and two ESMA registers among them), the World Bank, the Inter-American, Asian and African Development Banks and the EBRD; politically exposed persons from 57 parliaments and legislatures (the European Parliament, the US Congress and the 50 US state legislatures among them), Wikidata, the CIA's directory of world leaders, France's register of elected officials and Brazil's PEP list; GLEIF for state-owned and sanction-linked companies; and the UK company register for companies that listed parties control; ships banned or detained under three port State control agreements. 171 are fetched every night; Ukraine's NSDC list waits on an API key. Each source's licence is checked before its records go into the [nightly downloads](https://sieveaml.org/#/downloads).
+**178 list sources**: sanctions, terrorism, wanted, debarment and regulatory lists from national governments and agencies, the United Nations, INTERPOL's public Red Notices, the European Union (Europol's most wanted and two ESMA registers among them), the World Bank, the Inter-American, Asian and African Development Banks and the EBRD; politically exposed persons from 57 parliaments and legislatures (the European Parliament, the US Congress and the 50 US state legislatures among them), Wikidata, the CIA's directory of world leaders, France's register of elected officials and Brazil's PEP list; GLEIF for state-owned and sanction-linked companies; and the UK company register for companies that listed parties control; ships banned or detained under three port State control agreements. 171 are fetched every night; Ukraine's NSDC list waits on an API key. Each source's licence is checked before its records go into the [nightly downloads](https://sieveaml.org/#/downloads).
 
 | Region | Lists | Includes |
 |--------|------:|----------|
 | International | 9 | UN Security Council consolidated list, INTERPOL Red Notices, Asian Development Bank sanctions, African Development Bank debarments and EBRD ineligible entities (all four fetched on the project's own runner), Inter-American Development Bank sanctions with the World Bank, ADB, AfDB and EBRD debarments it enforces, ships banned from the ports of the Paris MoU region and ships detained in the Tokyo and Black Sea MoU regions over the last twelve months (all three fetched on the project's own runner) |
-| North America | 35 | OFAC SDN and Non-SDN, US Consolidated Screening List, BIS Entity and Military End-User lists, UFLPA Entity List, CBP forced-labor Withhold Release Orders and Findings, HHS-OIG, SAM.gov, Pennsylvania, New York, Kentucky, Maryland, Montana, Vermont, Washington, Missouri, Michigan and Arkansas Medicaid exclusions, OCC and Federal Reserve enforcement actions, SEC PAUSE alerts and parties to SEC distributions to harmed investors, State Department terrorist lists, Cuba Restricted and Prohibited Accommodations lists and anti-kleptocracy visa restrictions, FBI wanted, US Congress and state legislators, OPM PLUM data on federal policy positions, Canada's sanctions, terrorist list, House of Commons and Senate |
-| Europe and global registries | 71 | EU consolidated, Official Journal, Sanctions Map and travel bans, ESMA sanctions and trading suspensions registers, UK, Switzerland, France, Belgium, Czech Republic, Poland, Latvia, Ukraine (GUR War and Sanctions, SFMS terrorist list), Monaco, Moldova, Netherlands (including the police most wanted list), Slovenia (KPK business restrictions), Germany (BKA wanted persons), Lithuania, Estonia (Government sanctions), Europol most wanted, World Bank debarment, the European Parliament and 33 national and regional parliaments, French elected officials, Wikidata PEPs, CIA world leaders, GLEIF |
-| Asia-Pacific | 23 | Australia (including both houses of Parliament), New Zealand (including Parliament), Japan (including both houses of the Diet), Taiwan (including the Legislative Yuan), India (including the Lok Sabha), Indonesia, the Philippines (Senate), Thailand, Malaysia (Bank Negara Malaysia alert list, Securities Commission investor alert list and Audit Oversight Board sanctions) |
+| North America | 39 | OFAC SDN and Non-SDN, US Consolidated Screening List, BIS Entity and Military End-User lists, UFLPA Entity List, CBP forced-labor Withhold Release Orders and Findings, HHS-OIG, SAM.gov, Pennsylvania, New York, Kentucky, Maryland, Montana, Vermont, Washington, Missouri, Michigan and Arkansas Medicaid exclusions, OCC and Federal Reserve enforcement actions, SEC PAUSE alerts and parties to SEC distributions to harmed investors, State Department terrorist lists, Cuba Restricted and Prohibited Accommodations lists and anti-kleptocracy visa restrictions, FBI wanted, US Congress and state legislators, OPM PLUM data on federal policy positions, Canada's sanctions, terrorist list, House of Commons and Senate, District of Columbia excluded parties, FDA disqualified clinical investigators, BIS antiboycott cases, FinCEN special measures |
+| Europe and global registries | 72 | EU consolidated, Official Journal, Sanctions Map and travel bans, ESMA sanctions and trading suspensions registers, UK, Switzerland, France, Belgium, Czech Republic, Poland, Latvia, Ukraine (GUR War and Sanctions, SFMS terrorist list), Monaco, Moldova, Netherlands (including the police most wanted list), Slovenia (KPK business restrictions), Germany (BKA wanted persons), Lithuania, Estonia (Government sanctions), Europol most wanted, World Bank debarment, the European Parliament and 33 national and regional parliaments, French elected officials, Wikidata PEPs, CIA world leaders, GLEIF, Norges Bank's exclusions from the Government Pension Fund Global |
+| Asia-Pacific | 24 | Australia (including both houses of Parliament), New Zealand (including Parliament), Japan (including both houses of the Diet), Taiwan (including the Legislative Yuan), India (including the Lok Sabha), Indonesia, the Philippines (Senate), Thailand, Malaysia (Bank Negara Malaysia alert list, Securities Commission investor alert list and Audit Oversight Board sanctions), the Philippines' GPPB procurement blacklist |
 | Middle East & Africa | 16 | Israel (including crypto seizures), Turkey (including the Grand National Assembly), Qatar, South Africa (including both houses of Parliament), Saudi Arabia, Iraq, Kenya (including both houses of Parliament), Nigeria, Tunisia, Egypt |
 | Latin America | 17 | Argentina terrorism registry, Senate and Chamber of Deputies, Brazil slave labour register, debarment register (CEIS), Clean Company Act register (CNEP), TCU lists of firms unfit to bid and of people barred from office, Central Bank registers of people barred from bank boards and of prohibited auditors, PEP list, Chamber of Deputies and Senate, Chile's and Bolivia's chambers of deputies, Colombia's Senate and Chamber of Representatives |
 
@@ -169,6 +169,10 @@ cd dashboard && npm install && npm run dev
 | US State Legislators | Open States — current members of the 50 state legislatures, DC and Puerto Rico, one CSV file per state (politically exposed persons; not on the public site) | CSV | ~7,400 |
 | US Congress Members | congress-legislators project — current members of the US Senate and House of Representatives, with Bioguide id (politically exposed persons; not on the public site) | JSON | ~540 |
 | US PLUM Policy and Supporting Positions | US Office of Personnel Management — people in filled policy and supporting positions of the federal executive branch (5 U.S.C. 3330f), with agency, position, appointment type and pay (politically exposed persons; not on the public site) | CSV | ~6,900 |
+| US DC Excluded Parties List | DC Office of Contracting and Procurement — individuals and companies suspended or debarred from District contracts, with address, dates, agency and reason | HTML | ~26 |
+| US FDA Disqualified Clinical Investigators | U.S. Food and Drug Administration — clinical investigators disqualified or restricted from receiving investigational products, with FDA center, city, state, status and date | HTML | ~181 |
+| US BIS Antiboycott Violations | U.S. Commerce Dept — Bureau of Industry and Security: companies in Office of Antiboycott Compliance cases, with case id, order date and the order | HTML | ~100 |
+| US FinCEN Special Measures | U.S. Treasury FinCEN — jurisdictions, financial institutions and transaction classes of primary money laundering concern under special measures, with finding and rule dates | HTML | ~22 |
 
 ### Europe and global registries
 
@@ -245,6 +249,7 @@ cd dashboard && npm install && npm run dev
 | LT Entry Bans | Lithuania — Migration Department list of foreigners banned from entering, with citizenship, date of birth, ban end date and legal basis (Magnitsky-type bans under Art. 133(4) of the Aliens Law) | JSON | ~285 |
 | EE Government Sanctions | Estonia — Ministry of Foreign Affairs lists of people designated under the national sanctions of the Government of the Republic: entry bans over the situation in Belarus and for human rights, and an asset freeze and entry ban over Russia's actions in Ukraine, with Cyrillic and other spellings and the designating directive; fetched on the project's own runner | HTML | ~440 |
 | SI KPK Business Restrictions | Slovenia — Commission for the Prevention of Corruption, companies, sole traders and farm holdings that public bodies may not do business with because an official has a stake in them (Art. 35 ZIntPK), with registration numbers and restricting bodies; restrictions in force only | JSON | ~4,650 |
+| Norway NBIM Excluded Companies | Norges Bank Investment Management — companies excluded from or under observation in the Government Pension Fund Global, with criterion, decision and date | HTML | ~200 |
 
 ### Asia-Pacific
 
@@ -270,6 +275,7 @@ cd dashboard && npm install && npm run dev
 | MY BNM Financial Consumer Alert List | Malaysia — Bank Negara Malaysia alert list of companies, schemes, websites and accounts that may falsely claim to be authorised by the bank, with the websites and accounts each uses; collecting agents become linked records | JSON | ~630 |
 | MY SC Investor Alert List | Malaysia — Securities Commission list of unauthorised entities, individuals, websites and products investors are warned not to deal with, including potential clones of licensed firms, with the websites, accounts and bank accounts each uses and what each did; fetched on the project's own runner | HTML (embedded JSON) | ~2,000 |
 | MY SC AOB Sanctions | Malaysia — Securities Commission Audit Oversight Board sanctions on audit firms and individual auditors (reprimands, monetary penalties, prohibitions from auditing public interest entities), with the nature of the misconduct, the action taken and its date; fetched on the project's own runner | HTML | ~64 |
+| Philippines GPPB Blacklist | Government Procurement Policy Board — contractors blacklisted from public procurement, with PhilGEPS number, procuring entity, project, offences and blacklisting period | JSON | ~110 |
 
 ### Middle East & Africa
 
@@ -334,7 +340,7 @@ How data moves through Sieve:
 
 ```mermaid
 flowchart LR
-    SRC["172 publishers<br/>XML · JSON · CSV · XLSX · ODS · HTML · PDF · SPARQL"] -->|"providers fetch in parallel<br/>(virtual threads)"| ING["sieve-ingest<br/>parse · stable ids · relations<br/>country and name normalisation"]
+    SRC["178 publishers<br/>XML · JSON · CSV · XLSX · ODS · HTML · PDF · SPARQL"] -->|"providers fetch in parallel<br/>(virtual threads)"| ING["sieve-ingest<br/>parse · stable ids · relations<br/>country and name normalisation"]
     ING -->|"replace a list on refresh<br/>stamp first/last seen"| IDX[("Entity index<br/>in memory")]
     ING -->|Spring Boot server| PG[("PostgreSQL<br/>system of record<br/>removed-entity history")]
     PG -->|load at startup| IDX
@@ -598,7 +604,7 @@ docker compose up sieve-server
 
 | Area | State |
 |------|-------|
-| Data coverage | 172 list sources, 171 fetched nightly (Ukraine's NSDC list waits on an API key); roadmap Phase 1 complete |
+| Data coverage | 178 list sources, 177 fetched nightly (Ukraine's NSDC list waits on an API key); roadmap Phase 1 complete |
 | Matching | Exact, Jaro-Winkler, Double Metaphone and token engines on one transliterating name key; date of birth, country, identifiers, address and gender weighed into the score; wallet addresses matched exactly; cross-list entity resolution in the published snapshot |
 | Screening | Names, crypto wallets, customers with their owners and directors (onboarding), ISO 20022 and SWIFT MT103 payment messages, and a daily rescreen of a customer file |
 | Storage | In memory (Vert.x server, CLI); PostgreSQL system of record with first-seen and last-seen per value and a hash-chained screening audit trail (Spring Boot server) |
