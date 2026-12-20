@@ -1,0 +1,35 @@
+{
+  "data": {
+    "measures": {
+      "data": [
+        {
+          "lists": {
+            "data": [
+              {
+                "members": {
+                  "data": [
+                    {
+                      "name": "Alexei Petrov (alias Alexey Petrov)",
+                      "type": "P",
+                      "creation_date": "2022-03-01"
+                    },
+                    {
+                      "name": "Example Trading LLC",
+                      "type": "E",
+                      "creation_date": "2022-03-02"
+                    },
+                    {
+                      "name": "Existing FSF Entry",
+                      "type": "P",
+                      "FSD_ID": "EU.1234"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
