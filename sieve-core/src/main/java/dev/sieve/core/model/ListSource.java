@@ -601,6 +601,135 @@ public enum ListSource {
     US_MO_MEDICAID_SANCTIONS("US Missouri Medicaid Sanctions"),
 
     /**
+     * Michigan Department of Health and Human Services Sanctioned Provider List: providers whose
+     * sanction bars Medicaid from paying for services they render, order or prescribe.
+     */
+    US_MI_MEDICAID_SANCTIONS("US Michigan Sanctioned Provider List"),
+
+    /**
+     * US Office of Personnel Management PLUM data: the people holding policy and supporting
+     * positions in the federal executive branch (5 U.S.C. 3330f), as politically exposed persons.
+     */
+    US_PLUM_BOOK("US PLUM Policy and Supporting Positions"),
+
+    /** Sitting members of Spain's Congress of Deputies (politically exposed persons). */
+    ES_CONGRESO("Spain Congress of Deputies Members"),
+
+    /** Sitting members of Spain's Senate (politically exposed persons). */
+    ES_SENADO("Spain Senate Members"),
+
+    /** Sitting members of Romania's Chamber of Deputies (politically exposed persons). */
+    RO_CDEP("Romania Chamber of Deputies Members"),
+
+    /** Sitting members of Latvia's Saeima (politically exposed persons). */
+    LV_SAEIMA("Latvia Saeima Members"),
+
+    /** Sitting members of the Hellenic Parliament (politically exposed persons). */
+    GR_PARLIAMENT("Hellenic Parliament Members"),
+
+    /** Sitting members of Finland's Eduskunta (politically exposed persons). */
+    FI_EDUSKUNTA("Finland Eduskunta Members"),
+
+    /** Members of the Parliament of Malta (politically exposed persons). */
+    MT_PARLAMENT("Malta Parliament Members"),
+
+    /** Members of the House of Representatives of Cyprus (politically exposed persons). */
+    CY_PARLIAMENT("Cyprus House of Representatives Members"),
+
+    /** Deputies of Slovenia's National Assembly (politically exposed persons). */
+    SI_DZ("Slovenia National Assembly Members"),
+
+    /**
+     * Members of South Africa's National Assembly and National Council of Provinces (politically
+     * exposed persons).
+     */
+    ZA_PARLIAMENT("South Africa Parliament Members"),
+
+    /** Members of Argentina's Chamber of Deputies (politically exposed persons). */
+    AR_DIPUTADOS("Argentina Chamber of Deputies Members"),
+
+    /** Members of the New Zealand House of Representatives (politically exposed persons). */
+    NZ_PARLIAMENT("New Zealand Parliament Members"),
+
+    /** Members of Australia's House of Representatives and Senate (politically exposed persons). */
+    AU_PARLIAMENT("Australia Parliament Members"),
+
+    /** Members of the Senate of the Philippines (politically exposed persons). */
+    PH_SENATE("Philippines Senate Members"),
+
+    /**
+     * European Bank for Reconstruction and Development ineligible entities: firms and individuals
+     * debarred by the EBRD, with the debarments of other development banks it enforces.
+     */
+    EBRD_INELIGIBLE("EBRD Ineligible Entities"),
+
+    /**
+     * Securities Commission Malaysia Investor Alert List: unauthorised entities, individuals,
+     * websites and products that investors are warned not to deal with.
+     */
+    MY_SC_INVESTOR_ALERT("MY SC Investor Alert List"),
+
+    /**
+     * Audit Oversight Board of the Securities Commission Malaysia: sanctions on audit firms and
+     * individual auditors.
+     */
+    MY_SC_AOB("MY SC AOB Sanctions"),
+
+    /**
+     * Estonia's national sanctions: people designated by the Minister of Foreign Affairs under the
+     * sanctions of the Government of the Republic (International Sanctions Act, section 27).
+     */
+    EE_INTERNATIONAL_SANCTIONS("EE Government Sanctions"),
+
+    /**
+     * U.S. Customs and Border Protection Withhold Release Orders and Findings: producers, prisons
+     * and fishing vessels whose goods are held at the border as made with forced labor.
+     */
+    US_CBP_WRO("US CBP Withhold Release Orders and Findings"),
+
+    /**
+     * Paris Memorandum of Understanding on Port State Control: ships currently refused access to
+     * the ports and anchorages of the Paris MoU region.
+     */
+    PARIS_MOU_BANNED("Paris MoU Banned Ships"),
+
+    /**
+     * Tokyo MoU on Port State Control in the Asia-Pacific Region: ships detained in the ports of
+     * its member Authorities over the last twelve months.
+     */
+    TOKYO_MOU_DETENTION("Tokyo MoU Detention List"),
+
+    /**
+     * Black Sea MoU on Port State Control: ships detained in the ports of its member States over
+     * the last twelve months.
+     */
+    BLACK_SEA_MOU_DETENTION("Black Sea MoU Detention List"),
+
+    /**
+     * Members of Austria's Nationalrat, from the Austrian Parliament's filter API (politically
+     * exposed persons).
+     */
+    AT_NATIONALRAT("Austria Nationalrat Members"),
+
+    /**
+     * Members of the Grand National Assembly of Türkiye (TBMM), from the Assembly's list of
+     * deputies (politically exposed persons).
+     */
+    TR_TBMM("Türkiye Grand National Assembly Members"),
+
+    /**
+     * Members of Colombia's Chamber of Representatives, from the Chamber's representatives page
+     * (politically exposed persons).
+     */
+    CO_CAMARA("Colombia Chamber of Representatives Members"),
+
+    /**
+     * Members of the Senate of Canada, from the Senate's list of senators (politically exposed
+     * persons).
+     */
+    CA_SENATE("Canada Senate Members"),
+
+    /**
      * Contractors blacklisted from Philippine public procurement, from the Government Procurement
      * Policy Board's consolidated blacklist
      */
