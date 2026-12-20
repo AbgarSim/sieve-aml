@@ -6,6 +6,7 @@ import dev.sieve.core.model.ListSource;
 import dev.sieve.core.model.SanctionedEntity;
 import dev.sieve.ingest.adb.AdbSanctionsProvider;
 import dev.sieve.ingest.afdb.AfdbDebarredProvider;
+import dev.sieve.ingest.alkuvendi.AlKuvendiProvider;
 import dev.sieve.ingest.ar.ArRepetProvider;
 import dev.sieve.ingest.ardiputados.ArDiputadosProvider;
 import dev.sieve.ingest.arsenado.ArSenadoProvider;
@@ -14,10 +15,12 @@ import dev.sieve.ingest.au.AuDfatProvider;
 import dev.sieve.ingest.au.AuListedTerroristsProvider;
 import dev.sieve.ingest.au.AuSanctionedSponsorsProvider;
 import dev.sieve.ingest.auparliament.AuParliamentProvider;
+import dev.sieve.ingest.auvicparl.AuVicParliamentProvider;
 import dev.sieve.ingest.baparl.BaParliamentaryAssemblyProvider;
 import dev.sieve.ingest.be.BeFodProvider;
 import dev.sieve.ingest.bechamber.BeChamberProvider;
 import dev.sieve.ingest.bgparl.BgNationalAssemblyProvider;
+import dev.sieve.ingest.bjassemblee.BjNationalAssemblyProvider;
 import dev.sieve.ingest.bodiputados.BoDiputadosProvider;
 import dev.sieve.ingest.br.BrBcbProvider;
 import dev.sieve.ingest.br.BrCeisProvider;
@@ -28,10 +31,12 @@ import dev.sieve.ingest.br.BrTcuProvider;
 import dev.sieve.ingest.brcamara.BrCamaraProvider;
 import dev.sieve.ingest.brsenado.BrSenadoProvider;
 import dev.sieve.ingest.bsmou.BlackSeaMouDetentionProvider;
+import dev.sieve.ingest.btnc.BtNationalCouncilProvider;
 import dev.sieve.ingest.ca.CaListedTerroristsProvider;
 import dev.sieve.ingest.ca.CanadaConsolidatedProvider;
 import dev.sieve.ingest.cacommons.CaHouseOfCommonsProvider;
 import dev.sieve.ingest.casenate.CaSenateProvider;
+import dev.sieve.ingest.cdassembly.CdNationalAssemblyProvider;
 import dev.sieve.ingest.ch.ChFinmaWarningListProvider;
 import dev.sieve.ingest.ch.ChSecoProvider;
 import dev.sieve.ingest.chparl.ChParliamentProvider;
@@ -65,6 +70,7 @@ import dev.sieve.ingest.fr.FrTresorProvider;
 import dev.sieve.ingest.gleif.GleifSanctionLinkedProvider;
 import dev.sieve.ingest.gleif.GleifStateOwnedProvider;
 import dev.sieve.ingest.grparl.GrParliamentProvider;
+import dev.sieve.ingest.hncongreso.HnCongresoProvider;
 import dev.sieve.ingest.hrsabor.HrSaborProvider;
 import dev.sieve.ingest.id.IdDttotProvider;
 import dev.sieve.ingest.idb.IdbSanctionsProvider;
@@ -85,19 +91,26 @@ import dev.sieve.ingest.jpshugiin.JpShugiinProvider;
 import dev.sieve.ingest.ke.KeFrcProvider;
 import dev.sieve.ingest.kenaassembly.KeNationalAssemblyProvider;
 import dev.sieve.ingest.kesenate.KeSenateProvider;
+import dev.sieve.ingest.kgkenesh.KgJogorkuKeneshProvider;
+import dev.sieve.ingest.kimaneaba.KiManeabaProvider;
 import dev.sieve.ingest.lt.LtEntryBanProvider;
 import dev.sieve.ingest.ltseimas.LtSeimasProvider;
 import dev.sieve.ingest.luchd.LuChamberProvider;
 import dev.sieve.ingest.lv.LvFiuProvider;
 import dev.sieve.ingest.lvsaeima.LvSaeimaProvider;
+import dev.sieve.ingest.machambre.MaHouseOfRepresentativesProvider;
 import dev.sieve.ingest.mc.McFundFreezingProvider;
 import dev.sieve.ingest.md.MdTerrorProvider;
+import dev.sieve.ingest.meskupstina.MeSkupstinaProvider;
+import dev.sieve.ingest.mgassembly.MgNationalAssemblyProvider;
+import dev.sieve.ingest.mnkhural.MnStateGreatKhuralProvider;
 import dev.sieve.ingest.mtparl.MtParliamentProvider;
 import dev.sieve.ingest.my.MyBnmAlertProvider;
 import dev.sieve.ingest.my.MyScAobSanctionsProvider;
 import dev.sieve.ingest.my.MyScInvestorAlertProvider;
 import dev.sieve.ingest.nbim.NoNbimExclusionsProvider;
 import dev.sieve.ingest.ng.NgNigsacProvider;
+import dev.sieve.ingest.niasamblea.NiAsambleaNacionalProvider;
 import dev.sieve.ingest.niassembly.NiAssemblyProvider;
 import dev.sieve.ingest.nl.NlTerrorismProvider;
 import dev.sieve.ingest.nlpolitie.NlMostWantedProvider;
@@ -109,12 +122,15 @@ import dev.sieve.ingest.nzparliament.NzParliamentProvider;
 import dev.sieve.ingest.ofac.OfacNonSdnProvider;
 import dev.sieve.ingest.ofac.OfacSdnProvider;
 import dev.sieve.ingest.parismou.ParisMouBannedProvider;
+import dev.sieve.ingest.pecongreso.PeCongresoProvider;
 import dev.sieve.ingest.phgppb.PhGppbBlacklistProvider;
 import dev.sieve.ingest.phsenate.PhSenateProvider;
+import dev.sieve.ingest.pksenate.PkSenateProvider;
 import dev.sieve.ingest.pl.PlGiifProvider;
 import dev.sieve.ingest.pl.PlMswiaProvider;
 import dev.sieve.ingest.pl.PlPoliceWantedProvider;
 import dev.sieve.ingest.plsejm.PlSejmProvider;
+import dev.sieve.ingest.pycongreso.PyCongresoProvider;
 import dev.sieve.ingest.qa.QaNctcProvider;
 import dev.sieve.ingest.rocdep.RoCdepProvider;
 import dev.sieve.ingest.rosenat.RoSenatProvider;
@@ -124,8 +140,10 @@ import dev.sieve.ingest.scotparl.ScottishParliamentProvider;
 import dev.sieve.ingest.seriksdag.SeRiksdagProvider;
 import dev.sieve.ingest.si.SiBusinessRestrictionsProvider;
 import dev.sieve.ingest.sidz.SiNationalAssemblyProvider;
+import dev.sieve.ingest.srdna.SrNationalAssemblyProvider;
 import dev.sieve.ingest.th.ThAmloProvider;
 import dev.sieve.ingest.tn.TnCnlctProvider;
+import dev.sieve.ingest.tncnrd.TnCnrdProvider;
 import dev.sieve.ingest.tokyomou.TokyoMouDetentionProvider;
 import dev.sieve.ingest.tr.TrMasakProvider;
 import dev.sieve.ingest.tr.TrSpkTradingBansProvider;
@@ -173,6 +191,8 @@ import dev.sieve.ingest.ustrade.BisAntiboycottProvider;
 import dev.sieve.ingest.ustrade.BisEntityListProvider;
 import dev.sieve.ingest.ustrade.BisMilitaryEndUserProvider;
 import dev.sieve.ingest.ustrade.UsTradeCslProvider;
+import dev.sieve.ingest.uzoliymajlis.UzLegislativeChamberProvider;
+import dev.sieve.ingest.uzsenat.UzSenateProvider;
 import dev.sieve.ingest.wikidata.WikidataPepProvider;
 import dev.sieve.ingest.worldbank.WorldBankDebarredProvider;
 import dev.sieve.ingest.za.ZaFicProvider;
@@ -2061,5 +2081,207 @@ class ProviderIntegrationTest {
         log.info("US FinCEN Special Measures: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(15);
         assertCommonInvariants(entities, ListSource.US_FINCEN_SPECIAL_MEASURES);
+    }
+
+    @Test
+    void pyCongreso_shouldFetchAndParseEntities() throws Exception {
+        var provider = new PyCongresoProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("Paraguay Congress Members: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(700);
+        assertCommonInvariants(entities, ListSource.PY_CONGRESO);
+    }
+
+    @Test
+    void hnCongreso_shouldFetchAndParseEntities() throws Exception {
+        var provider = new HnCongresoProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("Honduras National Congress Deputies: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(180);
+        assertCommonInvariants(entities, ListSource.HN_CONGRESO);
+    }
+
+    @Test
+    void mnStateGreatKhural_shouldFetchAndParseEntities() throws Exception {
+        var provider = new MnStateGreatKhuralProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("Mongolia State Great Khural Members: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(88);
+        assertCommonInvariants(entities, ListSource.MN_STATE_GREAT_KHURAL);
+    }
+
+    @Test
+    void kgJogorkuKenesh_shouldFetchAndParseEntities() throws Exception {
+        var provider = new KgJogorkuKeneshProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("Kyrgyzstan Jogorku Kenesh Deputies: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(63);
+        assertCommonInvariants(entities, ListSource.KG_JOGORKU_KENESH);
+    }
+
+    @Test
+    void uzSenate_shouldFetchAndParseEntities() throws Exception {
+        var provider = new UzSenateProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("Uzbekistan Senate Members: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(42);
+        assertCommonInvariants(entities, ListSource.UZ_SENATE);
+    }
+
+    @Test
+    void alKuvendi_shouldFetchAndParseEntities() throws Exception {
+        var provider = new AlKuvendiProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("Albania Kuvendi Members: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(98);
+        assertCommonInvariants(entities, ListSource.AL_KUVENDI);
+    }
+
+    @Test
+    void meSkupstina_shouldFetchAndParseEntities() throws Exception {
+        var provider = new MeSkupstinaProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("Montenegro Parliament Members: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(85);
+        assertCommonInvariants(entities, ListSource.ME_SKUPSTINA);
+    }
+
+    @Test
+    void uzLegislativeChamber_shouldFetchAndParseEntities() throws Exception {
+        var provider = new UzLegislativeChamberProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("Uzbekistan Legislative Chamber Members: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(100);
+        assertCommonInvariants(entities, ListSource.UZ_LEGISLATIVE_CHAMBER);
+    }
+
+    @Test
+    void btNationalCouncil_shouldFetchAndParseEntities() throws Exception {
+        var provider = new BtNationalCouncilProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("Bhutan National Council Members: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(20);
+        assertCommonInvariants(entities, ListSource.BT_NATIONAL_COUNCIL);
+    }
+
+    @Test
+    void mgNationalAssembly_shouldFetchAndParseEntities() throws Exception {
+        var provider = new MgNationalAssemblyProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("Madagascar National Assembly Members: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(120);
+        assertCommonInvariants(entities, ListSource.MG_NATIONAL_ASSEMBLY);
+    }
+
+    @Test
+    void cdNationalAssembly_shouldFetchAndParseEntities() throws Exception {
+        var provider = new CdNationalAssemblyProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("DR Congo National Assembly Members: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(390);
+        assertCommonInvariants(entities, ListSource.CD_NATIONAL_ASSEMBLY);
+    }
+
+    @Test
+    void maHouseOfRepresentatives_shouldFetchAndParseEntities() throws Exception {
+        var provider = new MaHouseOfRepresentativesProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("Morocco House of Representatives Members: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(275);
+        assertCommonInvariants(entities, ListSource.MA_HOUSE_OF_REPRESENTATIVES);
+    }
+
+    @Test
+    void auVicParliament_shouldFetchAndParseEntities() throws Exception {
+        var provider = new AuVicParliamentProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("Parliament of Victoria Members: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(90);
+        assertCommonInvariants(entities, ListSource.AU_VIC_PARLIAMENT);
+    }
+
+    @Test
+    void peCongreso_shouldFetchAndParseEntities() throws Exception {
+        var provider = new PeCongresoProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("Peru Congress Members: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(98);
+        assertCommonInvariants(entities, ListSource.PE_CONGRESO);
+    }
+
+    @Test
+    void pkSenate_shouldFetchAndParseEntities() throws Exception {
+        var provider = new PkSenateProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("Pakistan Senate Members: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(66);
+        assertCommonInvariants(entities, ListSource.PK_SENATE);
+    }
+
+    @Test
+    void niAsambleaNacional_shouldFetchAndParseEntities() throws Exception {
+        var provider = new NiAsambleaNacionalProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("Nicaragua National Assembly Deputies: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(63);
+        assertCommonInvariants(entities, ListSource.NI_ASAMBLEA_NACIONAL);
+    }
+
+    @Test
+    void bjNationalAssembly_shouldFetchAndParseEntities() throws Exception {
+        var provider = new BjNationalAssemblyProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("Benin National Assembly Deputies: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(76);
+        assertCommonInvariants(entities, ListSource.BJ_NATIONAL_ASSEMBLY);
+    }
+
+    @Test
+    void srNationalAssembly_shouldFetchAndParseEntities() throws Exception {
+        var provider = new SrNationalAssemblyProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("Suriname National Assembly Members: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(36);
+        assertCommonInvariants(entities, ListSource.SR_NATIONAL_ASSEMBLY);
+    }
+
+    @Test
+    void kiManeaba_shouldFetchAndParseEntities() throws Exception {
+        var provider = new KiManeabaProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info("Kiribati Maneaba ni Maungatabu Members: fetched {} entities", entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(31);
+        assertCommonInvariants(entities, ListSource.KI_MANEABA);
+    }
+
+    @Test
+    void tnCnrd_shouldFetchAndParseEntities() throws Exception {
+        var provider = new TnCnrdProvider();
+        List<SanctionedEntity> entities = provider.fetch();
+
+        log.info(
+                "Tunisia National Council of Regions and Districts Members: fetched {} entities",
+                entities.size());
+        assertThat(entities).hasSizeGreaterThanOrEqualTo(54);
+        assertCommonInvariants(entities, ListSource.TN_CNRD);
     }
 }
