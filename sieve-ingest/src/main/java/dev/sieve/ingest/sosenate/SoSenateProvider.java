@@ -14,6 +14,8 @@ import dev.sieve.core.model.ScriptType;
 import dev.sieve.ingest.AbstractListProvider;
 import dev.sieve.ingest.HtmlTables;
 import dev.sieve.ingest.StableIds;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.nio.charset.StandardCharsets;
@@ -32,6 +34,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.zip.GZIPInputStream;
 
 /**
  * Fetches the senators of the Upper House of the Federal Parliament of Somalia from the Senate's
@@ -81,7 +84,27 @@ public final class SoSenateProvider extends AbstractListProvider {
 
     @Override
     protected List<SanctionedEntity> parseResponse(byte[] body) throws ListIngestionException {
-        return parse(new String(body, StandardCharsets.UTF_8));
+        return parse(new String(gunzipIfNeeded(body), StandardCharsets.UTF_8));
+    }
+
+    /**
+     * Returns the body unpacked when the site sent it gzip-compressed: the Senate's server
+     * compresses every answer, even to clients that did not ask for it.
+     *
+     * @param body the response body
+     * @return the plain body
+     * @throws ListIngestionException when the compressed body cannot be read
+     */
+    static byte[] gunzipIfNeeded(byte[] body) throws ListIngestionException {
+        if (body.length < 2 || (body[0] & 0xff) != 0x1f || (body[1] & 0xff) != 0x8b) {
+            return body;
+        }
+        try (var in = new GZIPInputStream(new ByteArrayInputStream(body))) {
+            return in.readAllBytes();
+        } catch (IOException e) {
+            throw new ListIngestionException(
+                    "Somalia Senate page could not be unpacked", ListSource.SO_SENATE, e);
+        }
     }
 
     /**

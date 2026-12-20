@@ -7,11 +7,13 @@ import dev.sieve.core.ListIngestionException;
 import dev.sieve.core.model.NameType;
 import dev.sieve.core.model.RiskTopic;
 import dev.sieve.core.model.SanctionedEntity;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.zip.GZIPOutputStream;
 import org.junit.jupiter.api.Test;
 
 class SoSenateProviderTest {
@@ -102,5 +104,17 @@ class SoSenateProviderTest {
     void shouldFailWhenThePageListsNoSenators() {
         assertThatThrownBy(() -> SoSenateProvider.parse("<html><body></body></html>"))
                 .isInstanceOf(ListIngestionException.class);
+    }
+
+    @Test
+    void shouldUnpackThePageWhenTheServerSendsItGzipped() throws Exception {
+        byte[] plain = sample().getBytes(StandardCharsets.UTF_8);
+        var out = new ByteArrayOutputStream();
+        try (var gz = new GZIPOutputStream(out)) {
+            gz.write(plain);
+        }
+
+        assertThat(SoSenateProvider.gunzipIfNeeded(out.toByteArray())).isEqualTo(plain);
+        assertThat(SoSenateProvider.gunzipIfNeeded(plain)).isSameAs(plain);
     }
 }
