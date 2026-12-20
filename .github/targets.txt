@@ -1,3 +1,4 @@
-ae_xlsx	https://www.uaeiec.gov.ae/API/Upload/DownloadFile?FileID=0433bfdb-8a3d-44db-9015-90cbbf48f6f6
-fr_hatvp	https://www.hatvp.fr/livraison/opendata/liste.csv
-cn_npc_bj	http://www.npc.gov.cn/npc/c191/dbmd/dbmd14/bjdbtmd14/
+so	https://senate.gov.so/the-senators/
+vn	https://dbqh.quochoi.vn/XV/Daibieu.aspx
+ge	https://matsne.gov.ge/ka/document/view/4234552?publication=0
+lt	https://governance.lt/apie-imones/atviri-duomenys/

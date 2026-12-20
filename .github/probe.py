@@ -1,10 +1,10 @@
-import subprocess,base64,gzip
+import subprocess,re
 for line in open('.github/targets.txt'):
     name,u=line.rstrip('\n').split('\t')
-    r=subprocess.run(['curl','-sL','-m','90','-A','Mozilla/5.0 (compatible; sieve-aml)','-o','/tmp/b','-w','%{http_code} %{size_download} %{content_type}',u],capture_output=True,text=True)
+    r=subprocess.run(['curl','-sL','-m','60','-D','/tmp/h','-o','/tmp/b','-w','%{http_code} %{size_download}',u],capture_output=True,text=True)
     print('==',name,r.stdout,flush=True)
-    try: b=open('/tmp/b','rb').read()[:1500000]
-    except OSError: continue
-    if r.stdout.startswith('200'):
-        z=base64.b64encode(gzip.compress(b)).decode()
-        for i in range(0,len(z),8000): print('B64',name,z[i:i+8000])
+    print(open('/tmp/h',errors='replace').read()[-700:])
+    b=open('/tmp/b','rb').read(); print(repr(b[:300]))
+    t=b.decode('utf-8','replace')
+    print('xlsx links',re.findall(r'href="[^"]*\.xlsx[^"]*"',t)[:8])
+    print('counts', t.count('daibieu/'), t.count('senators'), len(t))
