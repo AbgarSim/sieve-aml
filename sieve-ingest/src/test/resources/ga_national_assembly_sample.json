@@ -1,0 +1,186 @@
+[
+ {
+  "id": 2460,
+  "date": "2026-02-24T16:37:50",
+  "modified": "2026-02-24T17:24:16",
+  "slug": "kassa-moussavou-fychou-chanelle",
+  "status": "publish",
+  "type": "depute",
+  "link": "http://www.assemblee-nationale.ga/depute/kassa-moussavou-fychou-chanelle/",
+  "title": {
+   "rendered": "KASSA MOUSSAVOU Fychou Chanelle"
+  },
+  "featured_media": 2468,
+  "legislatures": [
+   30
+  ],
+  "class_list": [
+   "post-2460",
+   "depute",
+   "type-depute",
+   "status-publish",
+   "has-post-thumbnail",
+   "hentry",
+   "legislatures-14eme-legislature"
+  ],
+  "uagb_featured_image_src": {
+   "full": [
+    "http://www.assemblee-nationale.ga/wp-content/uploads/2026/02/IMG_4715-scaled.jpg",
+    1707,
+    2560,
+    false
+   ],
+   "medium": [
+    "http://www.assemblee-nationale.ga/wp-content/uploads/2026/02/IMG_4715-200x300.jpg",
+    200,
+    300,
+    true
+   ]
+  }
+ },
+ {
+  "id": 2452,
+  "date": "2026-02-24T16:37:48",
+  "modified": "2026-03-23T11:08:27",
+  "slug": "nnang-ntseme-alexis",
+  "status": "publish",
+  "type": "depute",
+  "link": "http://www.assemblee-nationale.ga/depute/nnang-ntseme-alexis/",
+  "title": {
+   "rendered": "N&rsquo;NANG NTSEME Alexis"
+  },
+  "featured_media": 2839,
+  "legislatures": [
+   30
+  ],
+  "class_list": [
+   "post-2452",
+   "depute",
+   "type-depute",
+   "status-publish",
+   "has-post-thumbnail",
+   "hentry",
+   "legislatures-14eme-legislature"
+  ],
+  "uagb_featured_image_src": {
+   "full": [
+    "http://www.assemblee-nationale.ga/wp-content/uploads/2026/02/IMG_4875-scaled-e1774264016747.jpg",
+    707,
+    1060,
+    false
+   ],
+   "medium": [
+    "http://www.assemblee-nationale.ga/wp-content/uploads/2026/02/IMG_4875-200x300.jpg",
+    200,
+    300,
+    true
+   ]
+  }
+ },
+ {
+  "id": 2438,
+  "date": "2026-02-24T16:37:44",
+  "modified": "2026-03-23T12:03:47",
+  "slug": "polo-ep-pandzou-odette-2",
+  "status": "publish",
+  "type": "depute",
+  "link": "http://www.assemblee-nationale.ga/depute/polo-ep-pandzou-odette-2/",
+  "title": {
+   "rendered": "POLO ép. PANDZOU Odette"
+  },
+  "featured_media": 2875,
+  "legislatures": [
+   30
+  ],
+  "class_list": [
+   "post-2438",
+   "depute",
+   "type-depute",
+   "status-publish",
+   "has-post-thumbnail",
+   "hentry",
+   "legislatures-14eme-legislature"
+  ],
+  "uagb_featured_image_src": {
+   "full": [
+    "http://www.assemblee-nationale.ga/wp-content/uploads/2026/02/IMG_5778-scaled-e1774267417253.jpg",
+    707,
+    1060,
+    false
+   ],
+   "medium": [
+    "http://www.assemblee-nationale.ga/wp-content/uploads/2026/02/IMG_5778-200x300.jpg",
+    200,
+    300,
+    true
+   ]
+  }
+ },
+ {
+  "id": 2424,
+  "date": "2026-02-24T16:37:41",
+  "modified": "2026-02-24T16:46:04",
+  "slug": "ngoussi-mayangah-fernand",
+  "status": "publish",
+  "type": "depute",
+  "link": "http://www.assemblee-nationale.ga/depute/ngoussi-mayangah-fernand/",
+  "title": {
+   "rendered": "NGOUSSI MAYANGAH Fernand"
+  },
+  "featured_media": 0,
+  "legislatures": [
+   30
+  ],
+  "class_list": [
+   "post-2424",
+   "depute",
+   "type-depute",
+   "status-publish",
+   "hentry",
+   "legislatures-14eme-legislature"
+  ],
+  "uagb_featured_image_src": {
+   "full": false,
+   "medium": false
+  }
+ },
+ {
+  "id": 2417,
+  "date": "2026-02-24T16:37:40",
+  "modified": "2026-02-25T15:00:41",
+  "slug": "mouelet-eric-danny",
+  "status": "publish",
+  "type": "depute",
+  "link": "http://www.assemblee-nationale.ga/depute/mouelet-eric-danny/",
+  "title": {
+   "rendered": "MOUELET Eric Danny"
+  },
+  "featured_media": 2547,
+  "legislatures": [
+   30
+  ],
+  "class_list": [
+   "post-2417",
+   "depute",
+   "type-depute",
+   "status-publish",
+   "has-post-thumbnail",
+   "hentry",
+   "legislatures-14eme-legislature"
+  ],
+  "uagb_featured_image_src": {
+   "full": [
+    "http://www.assemblee-nationale.ga/wp-content/uploads/2026/02/WhatsApp-Image-2026-01-12-at-18.03.39-e1772031628764.jpeg",
+    280,
+    454,
+    false
+   ],
+   "medium": [
+    "http://www.assemblee-nationale.ga/wp-content/uploads/2026/02/WhatsApp-Image-2026-01-12-at-18.03.39-e1772031628764-185x300.jpeg",
+    185,
+    300,
+    true
+   ]
+  }
+ }
+]

@@ -1,0 +1,69 @@
+[
+ {
+  "id": 2356,
+  "date": "2026-02-24T16:37:28",
+  "modified": "2026-02-24T16:39:28",
+  "slug": "akinikoussou-daisy-leance-alexis-brandy",
+  "status": "publish",
+  "type": "depute",
+  "link": "http://www.assemblee-nationale.ga/depute/akinikoussou-daisy-leance-alexis-brandy/",
+  "title": {
+   "rendered": "AKINIKOUSSOU Daisy Léance Alexis Brandy"
+  },
+  "featured_media": 0,
+  "legislatures": [
+   30
+  ],
+  "class_list": [
+   "post-2356",
+   "depute",
+   "type-depute",
+   "status-publish",
+   "hentry",
+   "legislatures-14eme-legislature"
+  ],
+  "uagb_featured_image_src": {
+   "full": false,
+   "medium": false
+  }
+ },
+ {
+  "id": 2445,
+  "date": "2026-02-24T16:37:45",
+  "modified": "2026-03-23T11:16:36",
+  "slug": "ndong-obiang-gervais",
+  "status": "publish",
+  "type": "depute",
+  "link": "http://www.assemblee-nationale.ga/depute/ndong-obiang-gervais/",
+  "title": {
+   "rendered": "NDONG OBIANG Gervais"
+  },
+  "featured_media": 2842,
+  "legislatures": [
+   30
+  ],
+  "class_list": [
+   "post-2445",
+   "depute",
+   "type-depute",
+   "status-publish",
+   "has-post-thumbnail",
+   "hentry",
+   "legislatures-14eme-legislature"
+  ],
+  "uagb_featured_image_src": {
+   "full": [
+    "http://www.assemblee-nationale.ga/wp-content/uploads/2026/02/IMG_7953-scaled-e1774264586189.jpg",
+    1468,
+    1830,
+    false
+   ],
+   "medium": [
+    "http://www.assemblee-nationale.ga/wp-content/uploads/2026/02/IMG_7953-scaled-e1774264586189-241x300.jpg",
+    241,
+    300,
+    true
+   ]
+  }
+ }
+]

@@ -1895,6 +1895,223 @@ public final class SourceCatalog {
                 "CM",
                 Format.HTML,
                 "https://www.assnat.cm/index.php/en/members/10th-legislative");
+        put(
+                map,
+                ListSource.GG_DISQUALIFIED_DIRECTORS,
+                "Guernsey Registry",
+                "GG",
+                Format.HTML,
+                "https://www.guernseyregistry.com/article/4036/Disqualified-Directors");
+        put(
+                map,
+                ListSource.HK_ICAC_WANTED,
+                "Independent Commission Against Corruption (ICAC), Hong Kong",
+                "HK",
+                Format.HTML,
+                "https://www.icac.org.hk/en/rc/wanted/index.html");
+        put(
+                map,
+                ListSource.UK_NCA_MOST_WANTED,
+                "National Crime Agency (NCA)",
+                "GB",
+                Format.HTML,
+                "https://www.nationalcrimeagency.gov.uk/most-wanted");
+        put(
+                map,
+                ListSource.US_SECRET_SERVICE_WANTED,
+                "U.S. Secret Service",
+                "US",
+                Format.HTML,
+                "https://www.secretservice.gov/investigations/mostwanted");
+        put(
+                map,
+                ListSource.US_ICE_MOST_WANTED,
+                "U.S. Immigration and Customs Enforcement (ICE)",
+                "US",
+                Format.HTML,
+                "https://www.ice.gov/most-wanted");
+        put(
+                map,
+                ListSource.US_FINCEN_ENFORCEMENT,
+                "Financial Crimes Enforcement Network (FinCEN)",
+                "US",
+                Format.HTML,
+                "https://www.fincen.gov/news/enforcement-actions");
+        put(
+                map,
+                ListSource.LU_CSSF_SANCTIONS,
+                "Commission de Surveillance du Secteur Financier (CSSF)",
+                "LU",
+                Format.HTML,
+                "https://www.cssf.lu/fr/publications-donnees/?content_type=1387%2C623%2C625");
+        put(
+                map,
+                ListSource.US_CFTC_ENFORCEMENT,
+                "U.S. Commodity Futures Trading Commission (CFTC)",
+                "US",
+                Format.HTML,
+                "https://www.cftc.gov/LawRegulation/EnforcementActions/index.htm");
+        put(
+                map,
+                ListSource.YE_HOUSE_OF_REPRESENTATIVES,
+                "House of Representatives of Yemen (مجلس النواب)",
+                "YE",
+                Format.JSON,
+                "https://parliament-ye.com/");
+        put(
+                map,
+                ListSource.HK_PRINCIPAL_OFFICIALS,
+                "GovHK",
+                "HK",
+                Format.HTML,
+                "https://www.gov.hk/en/about/govdirectory/po/index.htm");
+        put(
+                map,
+                ListSource.UK_INVESTMENT_BANS,
+                "Foreign, Commonwealth & Development Office and Office of Financial Sanctions Implementation",
+                "GB",
+                Format.HTML,
+                "https://www.gov.uk/guidance/russia-list-of-persons-named-in-relation-to-financial-and-investment-restrictions");
+        put(
+                map,
+                ListSource.LI_POSTING_VIOLATIONS,
+                "Amt für Volkswirtschaft (Office of Economic Affairs), Liechtenstein",
+                "LI",
+                Format.PDF,
+                "https://www.llv.li/serviceportal2/amtsstellen/amt-fuer-volkswirtschaft/wirtschaft/entsendegesetz/uebertretungen.pdf");
+        put(
+                map,
+                ListSource.BE_FLEMISH_PARLIAMENT,
+                "Vlaams Parlement",
+                "BE",
+                Format.XML,
+                "http://ws.vlpar.be/e/opendata/vv/huidige/perkieskring");
+        put(
+                map,
+                ListSource.SO_SENATE,
+                "Aqalka Sare ee Baarlamaanka Federaalka Soomaaliya (Upper House of the Federal Parliament of Somalia)",
+                "SO",
+                Format.HTML,
+                "https://senate.gov.so/the-senators/");
+        put(
+                map,
+                ListSource.BF_LEGISLATIVE_ASSEMBLY,
+                "Assemblée législative du peuple du Burkina Faso",
+                "BF",
+                Format.HTML,
+                "https://www.assembleenationale.bf/depute/depute");
+        put(
+                map,
+                ListSource.AZ_DOMESTIC_SANCTIONS,
+                "State Security Service of the Republic of Azerbaijan (Targeted Financial Sanctions)",
+                "AZ",
+                Format.XML,
+                "https://hms.gov.az/en/olkedaxili-siyahi");
+        put(
+                map,
+                ListSource.CZ_NATIONAL_SANCTIONS,
+                "Ministry of Foreign Affairs of the Czech Republic",
+                "CZ",
+                Format.CSV,
+                "https://mzv.gov.cz/jnp/cz/o_ministerstvu/otevrena_data/index_5.html");
+        put(
+                map,
+                ListSource.HK_CEDB_SANCTIONS,
+                "Commerce and Economic Development Bureau (CEDB), Hong Kong",
+                "HK",
+                Format.XML,
+                "https://data.gov.hk/en-data/dataset/hk-cedb-cedb_hq-tfslists");
+        put(
+                map,
+                ListSource.US_BIS_REQUESTERS,
+                "U.S. Department of Commerce, Bureau of Industry and Security",
+                "US",
+                Format.CSV,
+                "https://www.bis.gov/about-bis/bis-leadership-and-offices/OAC");
+        put(
+                map,
+                ListSource.DK_PEP_LIST,
+                "Finanstilsynet (Danish Financial Supervisory Authority)",
+                "DK",
+                Format.XLSX,
+                "https://www.finanstilsynet.dk/lovgivning/pep-listen");
+        put(
+                map,
+                ListSource.LT_SOE_MANAGERS,
+                "Valdymo koordinavimo centras (Governance Coordination Centre)",
+                "LT",
+                Format.XLSX,
+                "https://governance.lt/apie-imones/atviri-duomenys/");
+        put(
+                map,
+                ListSource.LU_MAYORS_ALDERMEN,
+                "Ministère des Affaires intérieures (Luxembourg)",
+                "LU",
+                Format.CSV,
+                "https://data.public.lu/en/datasets/college-des-bourgmestre-et-echevins-depuis-les-elections-communales-2023/");
+        put(
+                map,
+                ListSource.GA_SENATE,
+                "Sénat de la République Gabonaise",
+                "GA",
+                Format.JSON,
+                "https://senat.ga/");
+        put(
+                map,
+                ListSource.GA_NATIONAL_ASSEMBLY,
+                "Assemblée Nationale du Gabon",
+                "GA",
+                Format.JSON,
+                "https://www.assemblee-nationale.ga/");
+        put(
+                map,
+                ListSource.CM_SENATE,
+                "Sénat du Cameroun",
+                "CM",
+                Format.HTML,
+                "https://senat.cm/?page_id=869");
+        put(
+                map,
+                ListSource.KY_GRAND_COURT_JUDGES,
+                "Cayman Islands Law Courts (Judicial Administration)",
+                "KY",
+                Format.HTML,
+                "https://judicial.ky/grand-court-judges/");
+        put(
+                map,
+                ListSource.KE_HIGH_COURT_JUDGES,
+                "The Judiciary of Kenya",
+                "KE",
+                Format.HTML,
+                "https://judiciary.go.ke/high-court-judges/");
+        put(
+                map,
+                ListSource.US_SC_MEDICAID_EXCLUSIONS,
+                "South Carolina Department of Health and Human Services (SCDHHS)",
+                "US",
+                Format.XLSX,
+                "https://www.scdhhs.gov/fraud");
+        put(
+                map,
+                ListSource.US_ND_MEDICAID_EXCLUSIONS,
+                "North Dakota Health and Human Services",
+                "US",
+                Format.XLSX,
+                "https://www.hhs.nd.gov/healthcare/medicaid/provider/compliance/fraud-and-abuse");
+        put(
+                map,
+                ListSource.US_IN_MEDICAID_TERMINATIONS,
+                "Indiana Family and Social Services Administration, Office of Medicaid Policy and Planning (OMPP)",
+                "US",
+                Format.XLSX,
+                "https://www.in.gov/fssa/ompp/provider-information/termination-of-provider-participation-in-medicaid-and-chip/");
+        put(
+                map,
+                ListSource.US_WY_MEDICAID_EXCLUSIONS,
+                "Wyoming Department of Health",
+                "US",
+                Format.PDF,
+                "https://health.wyo.gov/healthcarefin/medicaid/");
         return Collections.unmodifiableMap(map);
     }
 
@@ -2291,6 +2508,46 @@ public final class SourceCatalog {
             case MO_LEGISLATIVE_ASSEMBLY -> unclear();
             case VU_PARLIAMENT -> unclear();
             case CM_NATIONAL_ASSEMBLY -> unclear();
+            case GG_DISQUALIFIED_DIRECTORS -> unclear();
+            case HK_ICAC_WANTED -> unclear();
+            case UK_NCA_MOST_WANTED -> unclear();
+            case LU_CSSF_SANCTIONS -> unclear();
+            case YE_HOUSE_OF_REPRESENTATIVES -> unclear();
+            case HK_PRINCIPAL_OFFICIALS -> unclear();
+            case LI_POSTING_VIOLATIONS -> unclear();
+            case BE_FLEMISH_PARLIAMENT -> unclear();
+            case SO_SENATE -> unclear();
+            case BF_LEGISLATIVE_ASSEMBLY -> unclear();
+            case AZ_DOMESTIC_SANCTIONS -> unclear();
+            case CZ_NATIONAL_SANCTIONS -> unclear();
+            case HK_CEDB_SANCTIONS -> unclear();
+            case DK_PEP_LIST -> unclear();
+            case LT_SOE_MANAGERS -> unclear();
+            case GA_SENATE -> unclear();
+            case GA_NATIONAL_ASSEMBLY -> unclear();
+            case CM_SENATE -> unclear();
+            case KY_GRAND_COURT_JUDGES -> unclear();
+            case KE_HIGH_COURT_JUDGES -> unclear();
+            case US_SC_MEDICAID_EXCLUSIONS -> unclear();
+            case US_ND_MEDICAID_EXCLUSIONS -> unclear();
+            case US_IN_MEDICAID_TERMINATIONS -> unclear();
+            case US_WY_MEDICAID_EXCLUSIONS -> unclear();
+            case LU_MAYORS_ALDERMEN ->
+                    open(
+                            "CC0 1.0",
+                            "https://creativecommons.org/publicdomain/zero/1.0/",
+                            "Collège des bourgmestre et échevins, Ministère des Affaires intérieures, data.public.lu, dedicated to the public domain (CC0).");
+            case US_BIS_REQUESTERS ->
+                    usGovernment("U.S. Department of Commerce, Bureau of Industry and Security");
+            case UK_INVESTMENT_BANS ->
+                    open(
+                            "Open Government Licence v3.0",
+                            "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+                            "Contains public sector information licensed under the Open Government Licence v3.0. Source: FCDO and OFSI, Russia: list of persons named in relation to financial and investment restrictions, GOV.UK.");
+            case US_CFTC_ENFORCEMENT -> usGovernment("U.S. Commodity Futures Trading Commission");
+            case US_FINCEN_ENFORCEMENT -> usGovernment("U.S. Financial Crimes Enforcement Network");
+            case US_ICE_MOST_WANTED -> usGovernment("U.S. Immigration and Customs Enforcement");
+            case US_SECRET_SERVICE_WANTED -> usGovernment("U.S. Secret Service");
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -3542,6 +3799,140 @@ public final class SourceCatalog {
                     "Members of the 10th legislature of the National Assembly of Cameroon, from the "
                             + "Assembly's paged list of members, with party and region and committee; loaded as "
                             + "politically exposed persons, so not published on the public site.";
+            case GG_DISQUALIFIED_DIRECTORS ->
+                    "Company directors disqualified by the Royal Court of Guernsey on the application of the "
+                            + "Guernsey Financial Services Commission or the Registrar of Companies, from the Guernsey "
+                            + "Registry's table, with the date, period and end of each disqualification.";
+            case HK_ICAC_WANTED ->
+                    "People on the main wanted list of Hong Kong's Independent Commission Against Corruption, "
+                            + "with English names as aliases, photos and a link to each case page.";
+            case UK_NCA_MOST_WANTED ->
+                    "People on the UK National Crime Agency's most wanted list, with what each is wanted for, "
+                            + "a photo and a link to the person's page.";
+            case US_SECRET_SERVICE_WANTED ->
+                    "Fugitives on the U.S. Secret Service's most wanted list, with any reward offered, a "
+                            + "photo and a link to each fugitive's page.";
+            case US_ICE_MOST_WANTED ->
+                    "Active fugitives on U.S. Immigration and Customs Enforcement's most wanted list, with "
+                            + "the charges they are wanted for, whether a reward is offered, a photo and a link to each "
+                            + "fugitive's page.";
+            case US_FINCEN_ENFORCEMENT ->
+                    "Banks, casinos, money services businesses and other financial institutions, and the "
+                            + "people who ran them, that the U.S. Financial Crimes Enforcement Network has penalised "
+                            + "under the Bank Secrecy Act since 1999, one record per subject with each action's date, "
+                            + "matter number and order.";
+            case LU_CSSF_SANCTIONS ->
+                    "Companies named in the administrative sanctions and measures published by Luxembourg's "
+                            + "financial regulator, the Commission de Surveillance du Secteur Financier, one record per "
+                            + "company with each publication; publications against unnamed persons are left out.";
+            case US_CFTC_ENFORCEMENT ->
+                    "People and companies named in the case documents of the U.S. Commodity Futures Trading "
+                            + "Commission's enforcement actions (complaints, consent and administrative orders, "
+                            + "judgments), one record per party with each document's date, type, press release and "
+                            + "link.";
+            case YE_HOUSE_OF_REPRESENTATIVES ->
+                    "Members of Yemen's House of Representatives from the member posts on the House's "
+                            + "website, with political bloc, constituency, governorate, committee and photo; loaded as "
+                            + "politically exposed persons, so not published on the public site.";
+            case HK_PRINCIPAL_OFFICIALS ->
+                    "Principal Officials of the Hong Kong SAR (secretaries of departments and their deputies, "
+                            + "directors of bureaux, and heads of ICAC, police, audit, immigration and customs) from "
+                            + "the GovHK directory page; loaded as politically exposed persons, so not published on the "
+                            + "public site.";
+            case UK_INVESTMENT_BANS ->
+                    "Organisations subject to the sectoral financial and investment restrictions of the "
+                            + "Russia (Sanctions) (EU Exit) Regulations 2019 (Part 3 Chapter 2 and Schedule 2), such as "
+                            + "restrictions on dealing in their transferable securities or granting them loans, with "
+                            + "their historic group id and UK Sanctions List id.";
+            case LI_POSTING_VIOLATIONS ->
+                    "Businesses, and the natural persons responsible for them, with a legally binding "
+                            + "decision for violating Liechtenstein's Posting of Workers Act (Entsendegesetz), "
+                            + "published under its Art. 9, with the date the decision became binding, the business "
+                            + "address and the provision violated.";
+            case BE_FLEMISH_PARLIAMENT ->
+                    "Current members of the Flemish Parliament, from the Parliament's open data service "
+                            + "listing members by electoral district, with political group, district and community- "
+                            + "senator flag; loaded as politically exposed persons, so not published on the public "
+                            + "site.";
+            case SO_SENATE ->
+                    "Senators of the Upper House of the Federal Parliament of Somalia, from the Senate's page "
+                            + "of senators, with federal member state, leadership office and date of birth where "
+                            + "unambiguous; loaded as politically exposed persons, so not published on the public site.";
+            case BF_LEGISLATIVE_ASSEMBLY ->
+                    "Deputies of Burkina Faso's Legislative Assembly of the People, from the Assembly's list "
+                            + "of deputies, with the President's office marked; loaded as politically exposed persons, "
+                            + "so not published on the public site.";
+            case AZ_DOMESTIC_SANCTIONS ->
+                    "People on Azerbaijan's domestic targeted financial sanctions list, published by the "
+                            + "State Security Service as an XML file in the UN list's layout, with the name in Latin "
+                            + "capitals and in Azerbaijani and the date of birth.";
+            case CZ_NATIONAL_SANCTIONS ->
+                    "People and organisations on the Czech national sanctions list, kept by the Ministry of "
+                            + "Foreign Affairs under Act No. 1/2023 Coll. on restrictive measures, from its open-data "
+                            + "CSV; only entries in force are kept, with spellings in several scripts, date of birth, "
+                            + "nationality, the government resolution and the measures imposed.";
+            case HK_CEDB_SANCTIONS ->
+                    "People and entities subject to targeted financial sanctions in Hong Kong under "
+                            + "regulations made under the United Nations Sanctions Ordinance (Cap. 537), one XML file "
+                            + "per UN sanctions regime published by the Commerce and Economic Development Bureau on "
+                            + "DATA.GOV.HK, with aliases, addresses, dates and places of birth, documents and the UN "
+                            + "reference number.";
+            case US_BIS_REQUESTERS ->
+                    "Companies and other parties that U.S. persons have reported to the Bureau of Industry "
+                            + "and Security's Office of Antiboycott Compliance as having made a boycott-related "
+                            + "request, from its Requester List CSV, with the requester's country and the month listed.";
+            case DK_PEP_LIST ->
+                    "The list of politically exposed persons that Finanstilsynet keeps under the Danish "
+                            + "anti-money laundering act, current and former, with position and date of birth, plus "
+                            + "the Faroese and Greenlandic lists when they can be read; not published on the public "
+                            + "site.";
+            case LT_SOE_MANAGERS ->
+                    "Chief executives, board members, supervisory council members and executive board members "
+                            + "of Lithuania's state-owned enterprises, from the Governance Coordination Centre's open "
+                            + "data workbook, with company, company code, shareholding ministry, board position code "
+                            + "and term; loaded as politically exposed persons, so not published on the public site.";
+            case LU_MAYORS_ALDERMEN ->
+                    "Mayors and aldermen of Luxembourg's 100 communes since the 2023 communal elections, from "
+                            + "the Ministry of Home Affairs' open dataset, with commune, mandate, sex and mandate "
+                            + "dates, current and ended mandates; loaded as politically exposed persons, so not "
+                            + "published on the public site.";
+            case GA_SENATE ->
+                    "Senators of Gabon from the Senate website's API, those of the sixth legislature and of "
+                            + "the transition Senate, with office, date and place of birth, province, department, "
+                            + "party, parliamentary group and photo; loaded as politically exposed persons, so not "
+                            + "published on the public site.";
+            case GA_NATIONAL_ASSEMBLY ->
+                    "Deputies of the National Assembly of Gabon (14th legislature) from the Assembly "
+                            + "website's API, with photo; loaded as politically exposed persons, so not published on "
+                            + "the public site.";
+            case CM_SENATE ->
+                    "Senators of Cameroon from the Senate's page of senators, with office, committee seats "
+                            + "and photo, those who have died marked deceased; loaded as politically exposed persons, "
+                            + "so not published on the public site.";
+            case KY_GRAND_COURT_JUDGES ->
+                    "Sitting and former judges of the Grand Court of the Cayman Islands from the courts' page "
+                            + "of Grand Court judges, with photo; loaded as politically exposed persons, so not "
+                            + "published on the public site.";
+            case KE_HIGH_COURT_JUDGES ->
+                    "Judges of the High Court of Kenya, the Principal Judge included, from the Judiciary's "
+                            + "page of High Court judges, with photo; loaded as politically exposed persons, so not "
+                            + "published on the public site.";
+            case US_SC_MEDICAID_EXCLUSIONS ->
+                    "People and businesses the South Carolina Department of Health and Human Services lists "
+                            + "as excluded from or terminated for cause in the state's Medicaid program, with NPI, "
+                            + "city, state, last known profession or provider type, action and action date.";
+            case US_ND_MEDICAID_EXCLUSIONS ->
+                    "People and businesses North Dakota Health and Human Services has excluded from its "
+                            + "Medicaid program, including Qualified Service Providers, with NPI, licence number, city, "
+                            + "state, provider type, exclusion date and reason.";
+            case US_IN_MEDICAID_TERMINATIONS ->
+                    "People and businesses whose enrolment in Indiana Medicaid and CHIP the Office of "
+                            + "Medicaid Policy and Planning has terminated for cause, historical and current, with NPI, "
+                            + "service locations and termination date; OMPP notes it is not an ongoing exclusion list.";
+            case US_WY_MEDICAID_EXCLUSIONS ->
+                    "People and businesses the Wyoming Department of Health has excluded from Wyoming "
+                            + "Medicaid, from the monthly exclusion list PDF, with provider type, provider or licence "
+                            + "number, city, state and exclusion date.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "

@@ -22,10 +22,13 @@ import dev.sieve.ingest.autas.AuTasParliamentProvider;
 import dev.sieve.ingest.auvicparl.AuVicParliamentProvider;
 import dev.sieve.ingest.auwa.AuWaParliamentProvider;
 import dev.sieve.ingest.azmeclis.AzMilliMajlisProvider;
+import dev.sieve.ingest.aztfs.AzDomesticListProvider;
 import dev.sieve.ingest.baparl.BaParliamentaryAssemblyProvider;
 import dev.sieve.ingest.bdparl.BdParliamentProvider;
 import dev.sieve.ingest.be.BeFodProvider;
 import dev.sieve.ingest.bechamber.BeChamberProvider;
+import dev.sieve.ingest.beflemish.BeFlemishParliamentProvider;
+import dev.sieve.ingest.bfalp.BfLegislativeAssemblyProvider;
 import dev.sieve.ingest.bgparl.BgNationalAssemblyProvider;
 import dev.sieve.ingest.bhnuwab.BhNuwabProvider;
 import dev.sieve.ingest.bjassemblee.BjNationalAssemblyProvider;
@@ -55,16 +58,19 @@ import dev.sieve.ingest.ciawl.CiaWorldLeadersProvider;
 import dev.sieve.ingest.cisenat.CiSenateProvider;
 import dev.sieve.ingest.clcamara.ClCamaraProvider;
 import dev.sieve.ingest.cmassembly.CmNationalAssemblyProvider;
+import dev.sieve.ingest.cmsenat.CmSenateProvider;
 import dev.sieve.ingest.cocamara.CoCamaraProvider;
 import dev.sieve.ingest.cosenado.CoSenadoProvider;
 import dev.sieve.ingest.cyparl.CyParliamentProvider;
 import dev.sieve.ingest.cz.CzTerroristsProvider;
 import dev.sieve.ingest.czpsp.CzChamberOfDeputiesProvider;
+import dev.sieve.ingest.czsanctions.CzNationalSanctionsProvider;
 import dev.sieve.ingest.debfv.DeBfvBannedOrganisationsProvider;
 import dev.sieve.ingest.debka.BkaWantedProvider;
 import dev.sieve.ingest.debr.DeBundesratProvider;
 import dev.sieve.ingest.debt.DeBundestagProvider;
 import dev.sieve.ingest.dkft.DkFolketingProvider;
+import dev.sieve.ingest.dkpep.DkPepListProvider;
 import dev.sieve.ingest.dzcouncil.DzCouncilNationProvider;
 import dev.sieve.ingest.ebrd.EbrdIneligibleProvider;
 import dev.sieve.ingest.ee.EeInternationalSanctionsProvider;
@@ -85,11 +91,17 @@ import dev.sieve.ingest.europol.EuMostWantedProvider;
 import dev.sieve.ingest.fieduskunta.FiEduskuntaProvider;
 import dev.sieve.ingest.fr.FrElectedOfficialsProvider;
 import dev.sieve.ingest.fr.FrTresorProvider;
+import dev.sieve.ingest.gaassembly.GaNationalAssemblyProvider;
+import dev.sieve.ingest.gasenat.GaSenateProvider;
+import dev.sieve.ingest.ggdq.GgDisqualifiedDirectorsProvider;
 import dev.sieve.ingest.ghparl.GhParliamentProvider;
 import dev.sieve.ingest.gleif.GleifSanctionLinkedProvider;
 import dev.sieve.ingest.gleif.GleifStateOwnedProvider;
 import dev.sieve.ingest.grparl.GrParliamentProvider;
+import dev.sieve.ingest.hkicac.HkIcacWantedProvider;
 import dev.sieve.ingest.hklegco.HkLegcoProvider;
+import dev.sieve.ingest.hkpo.HkPrincipalOfficialsProvider;
+import dev.sieve.ingest.hktfs.HkCedbSanctionsProvider;
 import dev.sieve.ingest.hncongreso.HnCongresoProvider;
 import dev.sieve.ingest.hrsabor.HrSaborProvider;
 import dev.sieve.ingest.id.IdDttotProvider;
@@ -110,16 +122,22 @@ import dev.sieve.ingest.jp.JpMofProvider;
 import dev.sieve.ingest.jpsangiin.JpSangiinProvider;
 import dev.sieve.ingest.jpshugiin.JpShugiinProvider;
 import dev.sieve.ingest.ke.KeFrcProvider;
+import dev.sieve.ingest.kejudges.KeHighCourtJudgesProvider;
 import dev.sieve.ingest.kenaassembly.KeNationalAssemblyProvider;
 import dev.sieve.ingest.kesenate.KeSenateProvider;
 import dev.sieve.ingest.kgkenesh.KgJogorkuKeneshProvider;
 import dev.sieve.ingest.kimaneaba.KiManeabaProvider;
+import dev.sieve.ingest.kyjudges.KyGrandCourtJudgesProvider;
 import dev.sieve.ingest.kzkurultai.KzKurultaiProvider;
+import dev.sieve.ingest.lientsg.LiPostingViolationsProvider;
 import dev.sieve.ingest.lilandtag.LiLandtagProvider;
 import dev.sieve.ingest.lkparl.LkParliamentProvider;
 import dev.sieve.ingest.lt.LtEntryBanProvider;
 import dev.sieve.ingest.ltseimas.LtSeimasProvider;
+import dev.sieve.ingest.ltsoe.LtSoeManagersProvider;
 import dev.sieve.ingest.luchd.LuChamberProvider;
+import dev.sieve.ingest.lucolleges.LuMayorsAldermenProvider;
+import dev.sieve.ingest.lucssf.LuCssfSanctionsProvider;
 import dev.sieve.ingest.lv.LvFiuProvider;
 import dev.sieve.ingest.lvsaeima.LvSaeimaProvider;
 import dev.sieve.ingest.machambre.MaHouseOfRepresentativesProvider;
@@ -183,6 +201,7 @@ import dev.sieve.ingest.sgparl.SgParliamentProvider;
 import dev.sieve.ingest.si.SiBusinessRestrictionsProvider;
 import dev.sieve.ingest.sidz.SiNationalAssemblyProvider;
 import dev.sieve.ingest.smconsiglio.SmConsiglioProvider;
+import dev.sieve.ingest.sosenate.SoSenateProvider;
 import dev.sieve.ingest.srdna.SrNationalAssemblyProvider;
 import dev.sieve.ingest.tdsenat.TdSenateProvider;
 import dev.sieve.ingest.th.ThAmloProvider;
@@ -208,10 +227,14 @@ import dev.sieve.ingest.uarada.UaVerkhovnaRadaProvider;
 import dev.sieve.ingest.uk.UkHmtProvider;
 import dev.sieve.ingest.uk.UkProscribedProvider;
 import dev.sieve.ingest.ukdq.UkDisqualifiedDirectorsProvider;
+import dev.sieve.ingest.ukinvban.UkInvestmentBansProvider;
+import dev.sieve.ingest.uknca.UkNcaMostWantedProvider;
 import dev.sieve.ingest.ukparl.UkParliamentProvider;
 import dev.sieve.ingest.ukpsc.UkPscLinkedProvider;
 import dev.sieve.ingest.un.UnConsolidatedProvider;
+import dev.sieve.ingest.usbisoac.BisRequesterListProvider;
 import dev.sieve.ingest.uscbp.UsCbpWroProvider;
+import dev.sieve.ingest.uscftc.UsCftcEnforcementProvider;
 import dev.sieve.ingest.uscongress.UsCongressProvider;
 import dev.sieve.ingest.usdc.UsDcExcludedPartiesProvider;
 import dev.sieve.ingest.usdea.UsDeaFugitivesProvider;
@@ -221,10 +244,13 @@ import dev.sieve.ingest.usfda.UsFdaDisqualifiedInvestigatorsProvider;
 import dev.sieve.ingest.usfdic.UsFdicFailedBanksProvider;
 import dev.sieve.ingest.usfed.UsFedEnforcementProvider;
 import dev.sieve.ingest.usfincen.UsFincenSpecialMeasuresProvider;
+import dev.sieve.ingest.usfincenea.UsFincenEnforcementProvider;
 import dev.sieve.ingest.ushhs.HhsOigLeieProvider;
+import dev.sieve.ingest.usice.UsIceMostWantedProvider;
 import dev.sieve.ingest.usleg.UsStateLegislatorsProvider;
 import dev.sieve.ingest.usmedicaid.UsArMedicaidExclusionsProvider;
 import dev.sieve.ingest.usmedicaid.UsCoMedicaidTerminationsProvider;
+import dev.sieve.ingest.usmedicaid.UsInMedicaidTerminationsProvider;
 import dev.sieve.ingest.usmedicaid.UsKsMedicaidTerminationsProvider;
 import dev.sieve.ingest.usmedicaid.UsKyMedicaidTerminationsProvider;
 import dev.sieve.ingest.usmedicaid.UsMaMassHealthExclusionsProvider;
@@ -232,12 +258,15 @@ import dev.sieve.ingest.usmedicaid.UsMdSanctionedProvidersProvider;
 import dev.sieve.ingest.usmedicaid.UsMiMedicaidSanctionsProvider;
 import dev.sieve.ingest.usmedicaid.UsMoMedicaidSanctionsProvider;
 import dev.sieve.ingest.usmedicaid.UsMtMedicaidExclusionsProvider;
+import dev.sieve.ingest.usmedicaid.UsNdMedicaidExclusionsProvider;
 import dev.sieve.ingest.usmedicaid.UsNyOmigExclusionsProvider;
 import dev.sieve.ingest.usmedicaid.UsOhMedicaidExclusionsProvider;
 import dev.sieve.ingest.usmedicaid.UsPaMedicheckProvider;
+import dev.sieve.ingest.usmedicaid.UsScMedicaidExclusionsProvider;
 import dev.sieve.ingest.usmedicaid.UsTnTerminatedProvidersProvider;
 import dev.sieve.ingest.usmedicaid.UsVtMedicaidExclusionsProvider;
 import dev.sieve.ingest.usmedicaid.UsWaMedicaidTerminationsProvider;
+import dev.sieve.ingest.usmedicaid.UsWyMedicaidExclusionsProvider;
 import dev.sieve.ingest.usocc.UsOccEnforcementProvider;
 import dev.sieve.ingest.usori.UsOriAdminActionsProvider;
 import dev.sieve.ingest.usplum.UsPlumBookProvider;
@@ -245,6 +274,7 @@ import dev.sieve.ingest.ussam.SamExclusionsProvider;
 import dev.sieve.ingest.ussec.SecHarmedInvestorsProvider;
 import dev.sieve.ingest.ussec.SecLitigationReleasesProvider;
 import dev.sieve.ingest.ussec.SecPauseProvider;
+import dev.sieve.ingest.usss.UsSecretServiceWantedProvider;
 import dev.sieve.ingest.usstate.UsStateCubaProvider;
 import dev.sieve.ingest.usstate.UsStateFtoProvider;
 import dev.sieve.ingest.usstate.UsStateKleptoProvider;
@@ -260,6 +290,7 @@ import dev.sieve.ingest.uzsenat.UzSenateProvider;
 import dev.sieve.ingest.vuparl.VuParliamentProvider;
 import dev.sieve.ingest.wikidata.WikidataPepProvider;
 import dev.sieve.ingest.worldbank.WorldBankDebarredProvider;
+import dev.sieve.ingest.yeparl.YeHouseOfRepresentativesProvider;
 import dev.sieve.ingest.za.ZaFicProvider;
 import dev.sieve.ingest.zaparliament.ZaParliamentProvider;
 import dev.sieve.ingest.zmassembly.ZmNationalAssemblyProvider;
@@ -550,7 +581,38 @@ public final class ProviderRegistry {
                 new QaShuraCouncilProvider(),
                 new MoLegislativeAssemblyProvider(),
                 new VuParliamentProvider(),
-                new CmNationalAssemblyProvider());
+                new CmNationalAssemblyProvider(),
+                new GgDisqualifiedDirectorsProvider(),
+                new HkIcacWantedProvider(),
+                new UkNcaMostWantedProvider(),
+                new UsSecretServiceWantedProvider(),
+                new UsIceMostWantedProvider(),
+                new UsFincenEnforcementProvider(),
+                new LuCssfSanctionsProvider(),
+                new UsCftcEnforcementProvider(),
+                new YeHouseOfRepresentativesProvider(),
+                new HkPrincipalOfficialsProvider(),
+                new UkInvestmentBansProvider(),
+                new LiPostingViolationsProvider(),
+                new BeFlemishParliamentProvider(),
+                new SoSenateProvider(),
+                new BfLegislativeAssemblyProvider(),
+                new AzDomesticListProvider(),
+                new CzNationalSanctionsProvider(),
+                new HkCedbSanctionsProvider(),
+                new BisRequesterListProvider(),
+                new DkPepListProvider(),
+                new LtSoeManagersProvider(),
+                new LuMayorsAldermenProvider(),
+                new GaSenateProvider(),
+                new GaNationalAssemblyProvider(),
+                new CmSenateProvider(),
+                new KyGrandCourtJudgesProvider(),
+                new KeHighCourtJudgesProvider(),
+                new UsScMedicaidExclusionsProvider(),
+                new UsNdMedicaidExclusionsProvider(),
+                new UsInMedicaidTerminationsProvider(),
+                new UsWyMedicaidExclusionsProvider());
     }
 
     /** Environment variable holding the UA NSDC API key. */
