@@ -1,0 +1,27 @@
+{
+  "data": {
+    "measures": {
+      "data": [
+        {
+          "lists": {
+            "data": [
+              {
+                "members": {
+                  "data": [
+                    {
+                      "data": {
+                        "name": "Belarus Example Company",
+                        "type": "E",
+                        "creation_date": "2023-04-05"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
