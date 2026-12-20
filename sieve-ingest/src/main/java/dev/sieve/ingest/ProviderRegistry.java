@@ -48,17 +48,20 @@ import dev.sieve.ingest.bysovrep.ByCouncilOfTheRepublicProvider;
 import dev.sieve.ingest.ca.CaListedTerroristsProvider;
 import dev.sieve.ingest.ca.CanadaConsolidatedProvider;
 import dev.sieve.ingest.cacommons.CaHouseOfCommonsProvider;
+import dev.sieve.ingest.caprotocol.CaHeadsOfMissionProvider;
 import dev.sieve.ingest.casenate.CaSenateProvider;
 import dev.sieve.ingest.cdassembly.CdNationalAssemblyProvider;
 import dev.sieve.ingest.ch.ChFinmaRulingsProvider;
 import dev.sieve.ingest.ch.ChFinmaWarningListProvider;
 import dev.sieve.ingest.ch.ChSecoProvider;
 import dev.sieve.ingest.chparl.ChParliamentProvider;
+import dev.sieve.ingest.ciassembly.CiNationalAssemblyProvider;
 import dev.sieve.ingest.ciawl.CiaWorldLeadersProvider;
 import dev.sieve.ingest.cisenat.CiSenateProvider;
 import dev.sieve.ingest.clcamara.ClCamaraProvider;
 import dev.sieve.ingest.cmassembly.CmNationalAssemblyProvider;
 import dev.sieve.ingest.cmsenat.CmSenateProvider;
+import dev.sieve.ingest.cnnpc.CnNpcDeputiesProvider;
 import dev.sieve.ingest.cocamara.CoCamaraProvider;
 import dev.sieve.ingest.cosenado.CoSenadoProvider;
 import dev.sieve.ingest.cyparl.CyParliamentProvider;
@@ -89,6 +92,7 @@ import dev.sieve.ingest.eucor.EuCorMembersProvider;
 import dev.sieve.ingest.euparl.EuParliamentProvider;
 import dev.sieve.ingest.europol.EuMostWantedProvider;
 import dev.sieve.ingest.fieduskunta.FiEduskuntaProvider;
+import dev.sieve.ingest.fmcongress.FmCongressProvider;
 import dev.sieve.ingest.fr.FrElectedOfficialsProvider;
 import dev.sieve.ingest.fr.FrTresorProvider;
 import dev.sieve.ingest.gaassembly.GaNationalAssemblyProvider;
@@ -106,6 +110,7 @@ import dev.sieve.ingest.hncongreso.HnCongresoProvider;
 import dev.sieve.ingest.hrsabor.HrSaborProvider;
 import dev.sieve.ingest.id.IdDttotProvider;
 import dev.sieve.ingest.idb.IdbSanctionsProvider;
+import dev.sieve.ingest.iddpd.IdDpdProvider;
 import dev.sieve.ingest.ieoir.IeOireachtasProvider;
 import dev.sieve.ingest.il.IlCryptoSeizureProvider;
 import dev.sieve.ingest.il.IlWmdTerrorProvider;
@@ -122,17 +127,23 @@ import dev.sieve.ingest.jp.JpMofProvider;
 import dev.sieve.ingest.jpsangiin.JpSangiinProvider;
 import dev.sieve.ingest.jpshugiin.JpShugiinProvider;
 import dev.sieve.ingest.ke.KeFrcProvider;
+import dev.sieve.ingest.kejudges.KeCourtOfAppealJudgesProvider;
+import dev.sieve.ingest.kejudges.KeEmploymentLabourCourtJudgesProvider;
+import dev.sieve.ingest.kejudges.KeEnvironmentLandCourtJudgesProvider;
 import dev.sieve.ingest.kejudges.KeHighCourtJudgesProvider;
 import dev.sieve.ingest.kenaassembly.KeNationalAssemblyProvider;
 import dev.sieve.ingest.kesenate.KeSenateProvider;
 import dev.sieve.ingest.kgkenesh.KgJogorkuKeneshProvider;
 import dev.sieve.ingest.kimaneaba.KiManeabaProvider;
+import dev.sieve.ingest.kyjudges.KyCourtOfAppealJudgesProvider;
 import dev.sieve.ingest.kyjudges.KyGrandCourtJudgesProvider;
+import dev.sieve.ingest.kyjudges.KyMagistratesProvider;
 import dev.sieve.ingest.kzkurultai.KzKurultaiProvider;
 import dev.sieve.ingest.lientsg.LiPostingViolationsProvider;
 import dev.sieve.ingest.lilandtag.LiLandtagProvider;
 import dev.sieve.ingest.lkparl.LkParliamentProvider;
 import dev.sieve.ingest.lt.LtEntryBanProvider;
+import dev.sieve.ingest.ltlpt.LtIllegalGamblingProvider;
 import dev.sieve.ingest.ltseimas.LtSeimasProvider;
 import dev.sieve.ingest.ltsoe.LtSoeManagersProvider;
 import dev.sieve.ingest.luchd.LuChamberProvider;
@@ -189,6 +200,7 @@ import dev.sieve.ingest.qashura.QaShuraCouncilProvider;
 import dev.sieve.ingest.rocdep.RoCdepProvider;
 import dev.sieve.ingest.rosenat.RoSenatProvider;
 import dev.sieve.ingest.rsassembly.RsNationalAssemblyProvider;
+import dev.sieve.ingest.ruduma.RuStateDumaProvider;
 import dev.sieve.ingest.rusovfed.RuFederationCouncilProvider;
 import dev.sieve.ingest.rwparl.RwParliamentProvider;
 import dev.sieve.ingest.sa.SaPcctProvider;
@@ -201,6 +213,7 @@ import dev.sieve.ingest.sgparl.SgParliamentProvider;
 import dev.sieve.ingest.si.SiBusinessRestrictionsProvider;
 import dev.sieve.ingest.sidz.SiNationalAssemblyProvider;
 import dev.sieve.ingest.smconsiglio.SmConsiglioProvider;
+import dev.sieve.ingest.snassembly.SnNationalAssemblyProvider;
 import dev.sieve.ingest.sosenate.SoSenateProvider;
 import dev.sieve.ingest.srdna.SrNationalAssemblyProvider;
 import dev.sieve.ingest.tdsenat.TdSenateProvider;
@@ -250,6 +263,7 @@ import dev.sieve.ingest.usice.UsIceMostWantedProvider;
 import dev.sieve.ingest.usleg.UsStateLegislatorsProvider;
 import dev.sieve.ingest.usmedicaid.UsArMedicaidExclusionsProvider;
 import dev.sieve.ingest.usmedicaid.UsCoMedicaidTerminationsProvider;
+import dev.sieve.ingest.usmedicaid.UsDeSanctionedProvidersProvider;
 import dev.sieve.ingest.usmedicaid.UsInMedicaidTerminationsProvider;
 import dev.sieve.ingest.usmedicaid.UsKsMedicaidTerminationsProvider;
 import dev.sieve.ingest.usmedicaid.UsKyMedicaidTerminationsProvider;
@@ -259,6 +273,7 @@ import dev.sieve.ingest.usmedicaid.UsMiMedicaidSanctionsProvider;
 import dev.sieve.ingest.usmedicaid.UsMoMedicaidSanctionsProvider;
 import dev.sieve.ingest.usmedicaid.UsMtMedicaidExclusionsProvider;
 import dev.sieve.ingest.usmedicaid.UsNdMedicaidExclusionsProvider;
+import dev.sieve.ingest.usmedicaid.UsNeMedicaidExclusionsProvider;
 import dev.sieve.ingest.usmedicaid.UsNyOmigExclusionsProvider;
 import dev.sieve.ingest.usmedicaid.UsOhMedicaidExclusionsProvider;
 import dev.sieve.ingest.usmedicaid.UsPaMedicheckProvider;
@@ -612,7 +627,22 @@ public final class ProviderRegistry {
                 new UsScMedicaidExclusionsProvider(),
                 new UsNdMedicaidExclusionsProvider(),
                 new UsInMedicaidTerminationsProvider(),
-                new UsWyMedicaidExclusionsProvider());
+                new UsWyMedicaidExclusionsProvider(),
+                new RuStateDumaProvider(),
+                new IdDpdProvider(),
+                new SnNationalAssemblyProvider(),
+                new FmCongressProvider(),
+                new CiNationalAssemblyProvider(),
+                new KeCourtOfAppealJudgesProvider(),
+                new KeEnvironmentLandCourtJudgesProvider(),
+                new KeEmploymentLabourCourtJudgesProvider(),
+                new KyCourtOfAppealJudgesProvider(),
+                new KyMagistratesProvider(),
+                new CaHeadsOfMissionProvider(),
+                new CnNpcDeputiesProvider(),
+                new LtIllegalGamblingProvider(),
+                new UsNeMedicaidExclusionsProvider(),
+                new UsDeSanctionedProvidersProvider());
     }
 
     /** Environment variable holding the UA NSDC API key. */

@@ -2112,6 +2112,111 @@ public final class SourceCatalog {
                 "US",
                 Format.PDF,
                 "https://health.wyo.gov/healthcarefin/medicaid/");
+        put(
+                map,
+                ListSource.RU_STATE_DUMA,
+                "State Duma of the Federal Assembly of the Russian Federation",
+                "RU",
+                Format.JSON,
+                "http://duma.gov.ru/duma/deputies/");
+        put(
+                map,
+                ListSource.ID_DPD,
+                "Dewan Perwakilan Daerah Republik Indonesia",
+                "ID",
+                Format.JSON,
+                "https://www.dpd.go.id/");
+        put(
+                map,
+                ListSource.SN_NATIONAL_ASSEMBLY,
+                "Vie publique Sénégal",
+                "SN",
+                Format.JSON,
+                "https://www.vie-publique.sn/assemblee-nationale/deputes");
+        put(
+                map,
+                ListSource.FM_CONGRESS,
+                "Congress of the Federated States of Micronesia",
+                "FM",
+                Format.JSON,
+                "https://www.cfsm.gov.fm/24th-congress-members/");
+        put(
+                map,
+                ListSource.CI_NATIONAL_ASSEMBLY,
+                "Assemblée nationale de Côte d'Ivoire",
+                "CI",
+                Format.PDF,
+                "https://www.assnat.ci/");
+        put(
+                map,
+                ListSource.KE_COURT_OF_APPEAL_JUDGES,
+                "The Judiciary of Kenya",
+                "KE",
+                Format.HTML,
+                "https://judiciary.go.ke/court-of-appeal-judges/");
+        put(
+                map,
+                ListSource.KE_ENVIRONMENT_LAND_COURT_JUDGES,
+                "The Judiciary of Kenya",
+                "KE",
+                Format.HTML,
+                "https://judiciary.go.ke/environment-and-land-court-judges/");
+        put(
+                map,
+                ListSource.KE_EMPLOYMENT_LABOUR_COURT_JUDGES,
+                "The Judiciary of Kenya",
+                "KE",
+                Format.HTML,
+                "https://judiciary.go.ke/employment-and-labour-relations-court-judges/");
+        put(
+                map,
+                ListSource.KY_COURT_OF_APPEAL_JUDGES,
+                "Cayman Islands Law Courts (Judicial Administration)",
+                "KY",
+                Format.HTML,
+                "https://judicial.ky/court-of-appeal-judges/");
+        put(
+                map,
+                ListSource.KY_MAGISTRATES,
+                "Cayman Islands Law Courts (Judicial Administration)",
+                "KY",
+                Format.HTML,
+                "https://judicial.ky/magistrates/");
+        put(
+                map,
+                ListSource.CA_FOREIGN_HEADS_OF_MISSION,
+                "Global Affairs Canada (Office of Protocol of Canada)",
+                "CA",
+                Format.HTML,
+                "https://w05.international.gc.ca/protocol-protocole/Heads-Chefs.aspx");
+        put(
+                map,
+                ListSource.CN_NPC_DEPUTIES,
+                "National People's Congress of the People's Republic of China (中国人大网)",
+                "CN",
+                Format.HTML,
+                "http://www.npc.gov.cn/npc/c191/dbmd/dbmd14/");
+        put(
+                map,
+                ListSource.LT_ILLEGAL_GAMBLING,
+                "Lošimų priežiūros tarnyba (Gambling Supervisory Authority under the Ministry of Finance)",
+                "LT",
+                Format.HTML,
+                "https://blokuojama.lpt.lt/nelegalios-losimu-veiklos-vykdytoju-sarasas/");
+        put(
+                map,
+                ListSource.US_NE_MEDICAID_EXCLUSIONS,
+                "Nebraska Department of Health and Human Services",
+                "US",
+                Format.PDF,
+                "https://dhhs.ne.gov/Documents/Medicaid%20Excluded%20Providers.pdf");
+        put(
+                map,
+                ListSource.US_DE_SANCTIONED_PROVIDERS,
+                "Delaware Department of Health and Social Services (Delaware Medical Assistance Program)",
+                "US",
+                Format.PDF,
+                "https://medicaidpublications.dhss.delaware.gov/");
         return Collections.unmodifiableMap(map);
     }
 
@@ -2532,6 +2637,21 @@ public final class SourceCatalog {
             case US_ND_MEDICAID_EXCLUSIONS -> unclear();
             case US_IN_MEDICAID_TERMINATIONS -> unclear();
             case US_WY_MEDICAID_EXCLUSIONS -> unclear();
+            case RU_STATE_DUMA -> unclear();
+            case ID_DPD -> unclear();
+            case SN_NATIONAL_ASSEMBLY -> unclear();
+            case FM_CONGRESS -> unclear();
+            case CI_NATIONAL_ASSEMBLY -> unclear();
+            case KE_COURT_OF_APPEAL_JUDGES -> unclear();
+            case KE_ENVIRONMENT_LAND_COURT_JUDGES -> unclear();
+            case KE_EMPLOYMENT_LABOUR_COURT_JUDGES -> unclear();
+            case KY_COURT_OF_APPEAL_JUDGES -> unclear();
+            case KY_MAGISTRATES -> unclear();
+            case CA_FOREIGN_HEADS_OF_MISSION -> unclear();
+            case CN_NPC_DEPUTIES -> unclear();
+            case LT_ILLEGAL_GAMBLING -> unclear();
+            case US_NE_MEDICAID_EXCLUSIONS -> unclear();
+            case US_DE_SANCTIONED_PROVIDERS -> unclear();
             case LU_MAYORS_ALDERMEN ->
                     open(
                             "CC0 1.0",
@@ -3933,6 +4053,73 @@ public final class SourceCatalog {
                     "People and businesses the Wyoming Department of Health has excluded from Wyoming "
                             + "Medicaid, from the monthly exclusion list PDF, with provider type, provider or licence "
                             + "number, city, state and exclusion date.";
+            case RU_STATE_DUMA ->
+                    "Deputies of Russia's State Duma in the current convocation from the Duma's data file, "
+                            + "with the Duma's own description of how each was elected or the office held, faction, "
+                            + "region and committee and commission posts; loaded as politically exposed persons, so not "
+                            + "published on the public site.";
+            case ID_DPD ->
+                    "Current and former members of Indonesia's Regional Representative Council (Dewan "
+                            + "Perwakilan Daerah) since 2004 from the DPD's public member profile API, with date and "
+                            + "place of birth and each term served with the province represented; loaded as politically "
+                            + "exposed persons, so not published on the public site.";
+            case SN_NATIONAL_ASSEMBLY ->
+                    "Active deputies of Senegal's National Assembly from the Vie publique Sénégal portal, "
+                            + "with gender, date and place of birth, the electoral list and constituency each was "
+                            + "elected on, party or coalition and parliamentary group; loaded as politically exposed "
+                            + "persons, so not published on the public site.";
+            case FM_CONGRESS ->
+                    "Senators of the Congress of the Federated States of Micronesia from the members page of "
+                            + "the latest Congress on the Congress website, with office (Speaker, Vice Speaker, Floor "
+                            + "Leader) or state represented and photo; loaded as politically exposed persons, so not "
+                            + "published on the public site.";
+            case CI_NATIONAL_ASSEMBLY ->
+                    "Deputies of the National Assembly of Côte d'Ivoire from the Assembly's list of deputies "
+                            + "(PDF), with constituency and its communes, group or party, and date and place of birth; "
+                            + "loaded as politically exposed persons, so not published on the public site.";
+            case KE_COURT_OF_APPEAL_JUDGES ->
+                    "Judges of the Court of Appeal of Kenya, the President-Elect included, from the "
+                            + "Judiciary's page of Court of Appeal judges, with photo; loaded as politically exposed "
+                            + "persons, so not published on the public site.";
+            case KE_ENVIRONMENT_LAND_COURT_JUDGES ->
+                    "Judges of Kenya's Environment and Land Court, the Presiding Judge included, from the "
+                            + "Judiciary's page of Environment and Land Court judges, with photo; loaded as politically "
+                            + "exposed persons, so not published on the public site.";
+            case KE_EMPLOYMENT_LABOUR_COURT_JUDGES ->
+                    "Judges of Kenya's Employment and Labour Relations Court, the Principal Judge included, "
+                            + "from the Judiciary's page of the court's judges, with photo; loaded as politically "
+                            + "exposed persons, so not published on the public site.";
+            case KY_COURT_OF_APPEAL_JUDGES ->
+                    "Sitting and former judges of the Court of Appeal of the Cayman Islands from the courts' "
+                            + "page of Court of Appeal judges, with position and photo; loaded as politically exposed "
+                            + "persons, so not published on the public site.";
+            case KY_MAGISTRATES ->
+                    "Sitting and former magistrates of the Summary Court of the Cayman Islands from the "
+                            + "courts' page of magistrates, with position and photo; loaded as politically exposed "
+                            + "persons, so not published on the public site.";
+            case CA_FOREIGN_HEADS_OF_MISSION ->
+                    "Heads of the foreign diplomatic missions accredited to Canada (ambassadors, high "
+                            + "commissioners, chargés d'affaires) with title, mission and sending country, and their "
+                            + "spouses, from the Office of Protocol's page of heads of mission; loaded as politically "
+                            + "exposed persons and relatives, so not published on the public site.";
+            case CN_NPC_DEPUTIES ->
+                    "Deputies to the 14th National People's Congress of China, with delegation and, where the "
+                            + "page marks it, gender, from the NPC's index of delegations and each delegation's page; "
+                            + "names in Chinese script; loaded as politically exposed persons, so not published on the "
+                            + "public site.";
+            case LT_ILLEGAL_GAMBLING ->
+                    "Companies the Lithuanian Gambling Supervisory Authority lists as illegal gambling "
+                            + "operators, with the internet domains blocked by court ruling, the rulings and the other "
+                            + "companies named with them; domains with no named operator are listed under the domain.";
+            case US_NE_MEDICAID_EXCLUSIONS ->
+                    "People and organisations the Nebraska Department of Health and Human Services has "
+                            + "excluded or terminated from Nebraska Medicaid, from the excluded providers PDF, with "
+                            + "NPI, provider type, reason, sanction and sanction type, effective date and date added.";
+            case US_DE_SANCTIONED_PROVIDERS ->
+                    "People and businesses on the Delaware Medicaid Sanctioned Provider Report, sanctioned by "
+                            + "Delaware Medicaid, the HHS Office of Inspector General, Delaware licensing boards or "
+                            + "other states' Medicaid agencies, with NPI, licence and DEA numbers, effective and "
+                            + "reinstated dates and comments.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "
