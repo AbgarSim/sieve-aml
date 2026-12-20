@@ -1,0 +1,277 @@
+{
+ "content": [
+  {
+   "id": 403,
+   "status": true,
+   "email": "",
+   "committees": [
+    {
+     "id": 104,
+     "status": true,
+     "imageUrl": "",
+     "titleKg": "Конституциялык мыйзамдар, мамлекеттик түзүлүш, жергиликтүү өз алдынча башкаруу жана Жогорку Кеңештин Регламенти боюнча комитети",
+     "titleRu": "Комитет по конституционному законодательству, государственному устройству, местному самоуправлению и Регламенту Жогорку Кенеша КР",
+     "viewedFull": 0,
+     "viewedHalf": 0,
+     "viewed": 0,
+     "friendshipGroups": false
+    }
+   ],
+   "firstName": "Чынгыз",
+   "lastName": "Ажибаев",
+   "surname": "Ильяскожоевич",
+   "phone": "",
+   "imageUrl": "1766051716715.jpeg",
+   "factions": [
+    {
+     "id": 203,
+     "status": true,
+     "imageUrl": "1790163605941.jpeg",
+     "titleKg": "«Элдик» депутаттык тобу",
+     "titleRu": "Депутатская группа «Элдик»",
+     "viewedFull": 0,
+     "viewedHalf": 0,
+     "viewed": 0
+    }
+   ],
+   "slug": "chingiz-azhibaev",
+   "deputyCommittee": null,
+   "chairman": false,
+   "gender": "MALE",
+   "deputyChairman": false,
+   "firstDeputyChairman": false,
+   "fractionLeader": false,
+   "fractionLeaderAssistant": false,
+   "headParliamentaryGroup": false,
+   "deputyHeadParliamentaryGroup": false,
+   "facebook": "",
+   "youtube": "",
+   "instagram": "",
+   "twitter": "",
+   "telegram": "",
+   "constituencyRu": "№ 1 көп мандаттуу шайлоо округу ",
+   "constituencyKg": " многомандатный избирательный округ № 1"
+  },
+  {
+   "id": 404,
+   "status": true,
+   "email": "",
+   "committees": [
+    {
+     "id": 153,
+     "status": true,
+     "imageUrl": "",
+     "titleKg": "Финансы, бюджет, ишкердик жана атаандаштыкты өнүктүрүү боюнча комитети\r\n",
+     "titleRu": "Комитет по финансам, бюджету, предпринимательству и развитию конкуренции\r\n",
+     "viewedFull": 0,
+     "viewedHalf": 0,
+     "viewed": 0,
+     "friendshipGroups": false
+    }
+   ],
+   "firstName": "Айсаракан",
+   "lastName": "Абдибаева",
+   "surname": "Нышановна",
+   "phone": "",
+   "imageUrl": "1766052129681.jpeg",
+   "factions": [
+    {
+     "id": 302,
+     "status": true,
+     "imageUrl": "1780976705155.jpeg",
+     "titleKg": "«Ынтымак-Мекенчил» депутаттык тобу",
+     "titleRu": "Депутатская группа «Ынтымак - Мекенчил»",
+     "viewedFull": 0,
+     "viewedHalf": 0,
+     "viewed": 0
+    }
+   ],
+   "slug": "abdibaeva-aisarakan",
+   "deputyCommittee": null,
+   "chairman": false,
+   "gender": "FEMALE",
+   "deputyChairman": false,
+   "firstDeputyChairman": false,
+   "fractionLeader": false,
+   "fractionLeaderAssistant": false,
+   "headParliamentaryGroup": false,
+   "deputyHeadParliamentaryGroup": false,
+   "facebook": "",
+   "youtube": "",
+   "instagram": "",
+   "twitter": "",
+   "telegram": "",
+   "constituencyRu": "№ 15 көп мандаттуу шайлоо округу",
+   "constituencyKg": "многомандатный избирательный округ № 15"
+  },
+  {
+   "id": 417,
+   "status": true,
+   "email": "",
+   "committees": [
+    {
+     "id": 104,
+     "status": true,
+     "imageUrl": "",
+     "titleKg": "Конституциялык мыйзамдар, мамлекеттик түзүлүш, жергиликтүү өз алдынча башкаруу жана Жогорку Кеңештин Регламенти боюнча комитети",
+     "titleRu": "Комитет по конституционному законодательству, государственному устройству, местному самоуправлению и Регламенту Жогорку Кенеша КР",
+     "viewedFull": 0,
+     "viewedHalf": 0,
+     "viewed": 0,
+     "friendshipGroups": false
+    }
+   ],
+   "firstName": "Медербек",
+   "lastName": "Алиев",
+   "surname": "Кубанычевич",
+   "phone": "",
+   "imageUrl": "1766052505031.jpeg",
+   "factions": [
+    {
+     "id": 306,
+     "status": true,
+     "imageUrl": "1789645679102.png",
+     "titleKg": "«Эл үмүтү - Ата Журт» депутаттык тобу",
+     "titleRu": "Депутатская группа «Эл үмүтү - Ата Журт»",
+     "viewedFull": 0,
+     "viewedHalf": 0,
+     "viewed": 0
+    }
+   ],
+   "slug": "aliev-mederbek",
+   "deputyCommittee": null,
+   "chairman": false,
+   "gender": "MALE",
+   "deputyChairman": true,
+   "firstDeputyChairman": true,
+   "fractionLeader": false,
+   "fractionLeaderAssistant": false,
+   "headParliamentaryGroup": false,
+   "deputyHeadParliamentaryGroup": false,
+   "facebook": "",
+   "youtube": "",
+   "instagram": "",
+   "twitter": "",
+   "telegram": "",
+   "constituencyRu": "№ 19 көп мандаттуу шайлоо округу",
+   "constituencyKg": "многомандатный избирательный округ № 19"
+  },
+  {
+   "id": 414,
+   "status": true,
+   "email": "",
+   "committees": [
+    {
+     "id": 104,
+     "status": true,
+     "imageUrl": "",
+     "titleKg": "Конституциялык мыйзамдар, мамлекеттик түзүлүш, жергиликтүү өз алдынча башкаруу жана Жогорку Кеңештин Регламенти боюнча комитети",
+     "titleRu": "Комитет по конституционному законодательству, государственному устройству, местному самоуправлению и Регламенту Жогорку Кенеша КР",
+     "viewedFull": 0,
+     "viewedHalf": 0,
+     "viewed": 0,
+     "friendshipGroups": false
+    }
+   ],
+   "firstName": "Акылбек",
+   "lastName": "Түмөнбаев",
+   "surname": "Тогузбаевич",
+   "phone": "",
+   "imageUrl": "1766116052503.jpeg",
+   "factions": [
+    {
+     "id": 203,
+     "status": true,
+     "imageUrl": "1790163605941.jpeg",
+     "titleKg": "«Элдик» депутаттык тобу",
+     "titleRu": "Депутатская группа «Элдик»",
+     "viewedFull": 0,
+     "viewedHalf": 0,
+     "viewed": 0
+    }
+   ],
+   "slug": "tumonbaev-akilbek",
+   "deputyCommittee": null,
+   "chairman": false,
+   "gender": "MALE",
+   "deputyChairman": false,
+   "firstDeputyChairman": false,
+   "fractionLeader": false,
+   "fractionLeaderAssistant": false,
+   "headParliamentaryGroup": true,
+   "deputyHeadParliamentaryGroup": false,
+   "facebook": "",
+   "youtube": "",
+   "instagram": "",
+   "twitter": "",
+   "telegram": "",
+   "constituencyRu": "№ 27 көп мандаттуу шайлоо округу",
+   "constituencyKg": "многомандатный избирательный округ №27"
+  },
+  {
+   "id": 435,
+   "status": true,
+   "email": "",
+   "committees": [
+    {
+     "id": 106,
+     "status": true,
+     "imageUrl": "",
+     "titleKg": "Агрардык саясат, суу ресурстары, жер казынасын пайдалануу, экология жана айлана-чөйрөнү коргоо боюнча комитети",
+     "titleRu": "Комитет по аграрной политике, водным ресурсам, недропользованию, экологии и охране окружающей среды",
+     "viewedFull": 0,
+     "viewedHalf": 0,
+     "viewed": 0,
+     "friendshipGroups": false
+    }
+   ],
+   "firstName": "Азамат",
+   "lastName": "Исираилов",
+   "surname": "Алмазбекович",
+   "phone": "",
+   "imageUrl": "1766055440271.jpeg",
+   "factions": [
+    {
+     "id": 303,
+     "status": true,
+     "imageUrl": "1791276358387.jpeg",
+     "titleKg": "«Ала-Тоо» депутаттык тобу",
+     "titleRu": "Депутатская группа «Ала-Тоо»",
+     "viewedFull": 0,
+     "viewedHalf": 0,
+     "viewed": 0
+    }
+   ],
+   "slug": "isirailov-azamat",
+   "deputyCommittee": {
+    "106": {
+     "deputyId": 435,
+     "committeeId": 106,
+     "committeeChairman": false,
+     "committeeChairmanAssistant": true
+    }
+   },
+   "chairman": false,
+   "gender": "MALE",
+   "deputyChairman": false,
+   "firstDeputyChairman": false,
+   "fractionLeader": false,
+   "fractionLeaderAssistant": false,
+   "headParliamentaryGroup": false,
+   "deputyHeadParliamentaryGroup": true,
+   "facebook": "",
+   "youtube": "",
+   "instagram": "",
+   "twitter": "",
+   "telegram": "",
+   "constituencyRu": "№ 5 көп мандаттуу шайлоо округу",
+   "constituencyKg": "многомандатный избирательный округ № 5"
+  }
+ ],
+ "page": {
+  "size": 20,
+  "number": 0,
+  "totalElements": 90,
+  "totalPages": 5
+ }
+}

@@ -763,7 +763,81 @@ public enum ListSource {
      * Jurisdictions, institutions and transaction classes of primary money laundering concern under
      * FinCEN special measures
      */
-    US_FINCEN_SPECIAL_MEASURES("US FinCEN Special Measures");
+    US_FINCEN_SPECIAL_MEASURES("US FinCEN Special Measures"),
+
+    /**
+     * Members of Paraguay's Congress, deputies and senators of every legislative period since 1968
+     * (politically exposed persons)
+     */
+    PY_CONGRESO("Paraguay Congress Members"),
+
+    /**
+     * Deputies of Honduras's National Congress and their alternates (politically exposed persons)
+     */
+    HN_CONGRESO("Honduras National Congress Deputies"),
+
+    /** Members of Mongolia's parliament, the State Great Khural (politically exposed persons) */
+    MN_STATE_GREAT_KHURAL("Mongolia State Great Khural Members"),
+
+    /** Deputies of Kyrgyzstan's parliament, the Jogorku Kenesh (politically exposed persons) */
+    KG_JOGORKU_KENESH("Kyrgyzstan Jogorku Kenesh Deputies"),
+
+    /** Members of the Senate of the Oliy Majlis of Uzbekistan (politically exposed persons) */
+    UZ_SENATE("Uzbekistan Senate Members"),
+
+    /** Members of Albania's parliament, the Kuvendi */
+    AL_KUVENDI("Albania Kuvendi Members"),
+
+    /** Members of the Parliament of Montenegro (Skupština Crne Gore) */
+    ME_SKUPSTINA("Montenegro Parliament Members"),
+
+    /** Deputies of the Legislative Chamber of Uzbekistan's Oliy Majlis */
+    UZ_LEGISLATIVE_CHAMBER("Uzbekistan Legislative Chamber Members"),
+
+    /** Members of Bhutan's National Council, the upper house of Parliament */
+    BT_NATIONAL_COUNCIL("Bhutan National Council Members"),
+
+    /** Deputies of Madagascar's National Assembly */
+    MG_NATIONAL_ASSEMBLY("Madagascar National Assembly Members"),
+
+    /** Deputies of the National Assembly of the Democratic Republic of the Congo */
+    CD_NATIONAL_ASSEMBLY("DR Congo National Assembly Members"),
+
+    /** Members of Morocco's House of Representatives */
+    MA_HOUSE_OF_REPRESENTATIVES("Morocco House of Representatives Members"),
+
+    /** Members of the Parliament of Victoria (Australia) */
+    AU_VIC_PARLIAMENT("Parliament of Victoria Members"),
+
+    /**
+     * Members of the Congress of the Republic of Peru for the parliamentary period the Congress's
+     * members page shows by default (politically exposed persons)
+     */
+    PE_CONGRESO("Peru Congress Members"),
+
+    /** Members of the Senate of Pakistan (politically exposed persons) */
+    PK_SENATE("Pakistan Senate Members"),
+
+    /** Deputies in office of the National Assembly of Nicaragua (politically exposed persons) */
+    NI_ASAMBLEA_NACIONAL("Nicaragua National Assembly Deputies"),
+
+    /** Deputies of the National Assembly of Benin (politically exposed persons) */
+    BJ_NATIONAL_ASSEMBLY("Benin National Assembly Deputies"),
+
+    /**
+     * Members of the National Assembly of Suriname for the 2025-2030 term (politically exposed
+     * persons)
+     */
+    SR_NATIONAL_ASSEMBLY("Suriname National Assembly Members"),
+
+    /** Members of Kiribati's parliament, the Maneaba ni Maungatabu (politically exposed persons) */
+    KI_MANEABA("Kiribati Maneaba ni Maungatabu Members"),
+
+    /**
+     * Members of Tunisia's National Council of Regions and Districts, the upper chamber of
+     * parliament (politically exposed persons)
+     */
+    TN_CNRD("Tunisia National Council of Regions and Districts Members");
 
     private final String displayName;
 

@@ -1,0 +1,140 @@
+[
+ {
+  "id": 238,
+  "first_name": "Javlon",
+  "last_name": "Abdullayev",
+  "middle_name": "Murodjonovich",
+  "slug": "abdullayev-javlon-murodjonovich",
+  "image": "https://parliament.gov.uz/media/deputy/48.jpg",
+  "committee": {
+   "id": 21,
+   "title": "Innovatsion rivojlanish va axborot texnologiyalari masalalari qo‘mitasi",
+   "image": null,
+   "url": null,
+   "position": 4
+  },
+  "fraction": {
+   "id": 5,
+   "title": "O‘zbekiston Ekologik partiyasining fraksiyasi",
+   "image": "https://parliament.gov.uz/media/faction/%D0%BB%D0%BE%D0%B3%D0%BE_%D0%BF%D0%B0%D1%80%D1%82%D0%B8%D1%8F_1.png",
+   "url": "https://ecouz.uz/",
+   "position": 5
+  },
+  "okrug": null,
+  "work_place": "O‘zbekiston Respublikasi Oliy Majlisi Qonunchilik palatasi Innovatsion rivojlanish va axborot texnologiyalari masalalari qo‘mitasi raisining o‘rinbosari",
+  "deputy_assistant_phone": "",
+  "deputy_assistant": ""
+ },
+ {
+  "id": 116,
+  "first_name": "Oydin",
+  "last_name": "Abdullayeva",
+  "middle_name": "Utamuradovna",
+  "slug": "abdullayeva-oydin-utamuradovna",
+  "image": "https://parliament.gov.uz/media/deputy/41_KWcOeeD.jpg",
+  "committee": {
+   "id": 19,
+   "title": "Fan, ta’lim, madaniyat, sport va yoshlar masalalari qo‘mitasi",
+   "image": null,
+   "url": null,
+   "position": 8
+  },
+  "fraction": {
+   "id": 4,
+   "title": "O‘zbekiston «Adolat» sotsial-demokratik partiyasining fraksiyasi",
+   "image": "https://parliament.gov.uz/media/faction/IMG_20210812_142105_355_1.png",
+   "url": "http://www.adolat.uz",
+   "position": 3
+  },
+  "okrug": {
+   "id": 60,
+   "okrug_number": 72,
+   "title": "72 - Toshkent shahar saylov okrugi",
+   "region": {
+    "id": 13,
+    "title": "Toshkent shahri"
+   },
+   "district": [
+    {
+     "id": 173,
+     "title": "Chilonzor tumani"
+    },
+    {
+     "id": 176,
+     "title": "Sergeli tumani"
+    },
+    {
+     "id": 179,
+     "title": "Yakkasaroy tumani"
+    },
+    {
+     "id": 180,
+     "title": "Yangihayot tumani"
+    }
+   ]
+  },
+  "work_place": "O‘zbekiston Respublikasi Oliy Majlisi Qonunchilik palatasining Fan, ta’lim, madaniyat, sport va yoshlar masalalari qo‘mitasi raisi o'rinbosari",
+  "deputy_assistant_phone": "",
+  "deputy_assistant": ""
+ },
+ {
+  "id": 168,
+  "first_name": "Nuriddin",
+  "last_name": "Ismoilov",
+  "middle_name": "Mo'ydinxonovich",
+  "slug": "ismoilov-nuriddin-moydinxonovich",
+  "image": "https://parliament.gov.uz/media/deputy/47.jpg",
+  "committee": null,
+  "fraction": null,
+  "okrug": null,
+  "work_place": "O'zbekiston Respublikasi Oliy Majlisi Qonunchilik palatasining Spikeri",
+  "deputy_assistant_phone": null,
+  "deputy_assistant": null
+ },
+ {
+  "id": 274,
+  "first_name": "Jamol",
+  "last_name": "Achilov",
+  "middle_name": "Alisherovich",
+  "slug": "achilov-jamol-alisherovich",
+  "image": "https://parliament.gov.uz/media/deputy/238.jpg",
+  "committee": null,
+  "fraction": {
+   "id": 2,
+   "title": "O‘zbekiston Xalq demokratik partiyasining fraksiyasi",
+   "image": "https://parliament.gov.uz/media/faction/xdp_2.png",
+   "url": "http://www.xdp.uz",
+   "position": 4
+  },
+  "okrug": null,
+  "work_place": "O‘zbekiston Respublikasi Oliy Majlisi Qonunchilik palatasi Byudjet va iqtisodiy masalalar qo‘mitasi raisining o‘rinbosari",
+  "deputy_assistant_phone": "",
+  "deputy_assistant": ""
+ },
+ {
+  "id": 183,
+  "first_name": "Ilhom",
+  "last_name": "Abdullayev",
+  "middle_name": "Zoirovich",
+  "slug": "abdullayev-ilhom-zoirovich",
+  "image": "https://parliament.gov.uz/media/deputy/90_2.jpg",
+  "committee": {
+   "id": 21,
+   "title": "Innovatsion rivojlanish va axborot texnologiyalari masalalari qo‘mitasi",
+   "image": null,
+   "url": null,
+   "position": 4
+  },
+  "fraction": {
+   "id": 3,
+   "title": "O‘zbekiston «Milliy tiklanish» demokratik partiyasining fraksiyasi",
+   "image": "https://parliament.gov.uz/media/faction/-5235918077512758266_121_1.png",
+   "url": "http://www.mt.uz",
+   "position": 2
+  },
+  "okrug": null,
+  "work_place": "O‘zbekiston Respublikasi Oliy Majlisi Qonunchilik palatasining Innovatsion rivojlanish va axborot texnologiyalari masalalari qo‘mitasi raisi",
+  "deputy_assistant_phone": "",
+  "deputy_assistant": ""
+ }
+]

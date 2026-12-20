@@ -1,0 +1,132 @@
+{
+ "data": [
+  {
+   "id": 12,
+   "documentId": "v3cst6esdyzz6shjcnzgwi06",
+   "name": "Dasho Tashi Wangyel",
+   "dzongkhag": null,
+   "designation": "eminent-member",
+   "parliament": "parliament-1",
+   "start": "2008",
+   "end": "2013",
+   "description": null,
+   "createdAt": "2025-08-22T06:17:48.972Z",
+   "updatedAt": "2025-08-22T06:17:48.972Z",
+   "publishedAt": "2025-08-22T06:17:48.988Z",
+   "locale": "en"
+  },
+  {
+   "id": 59,
+   "documentId": "ox5zj4kkfw4a6z7od3ra8cyb",
+   "name": "Dasho Tashi Wangyel",
+   "dzongkhag": null,
+   "designation": "eminent-member",
+   "parliament": "parliament-2",
+   "start": "2013",
+   "end": "2018",
+   "description": null,
+   "createdAt": "2025-08-22T06:51:09.991Z",
+   "updatedAt": "2025-08-22T06:51:09.991Z",
+   "publishedAt": "2025-08-22T06:51:10.004Z",
+   "locale": "en"
+  },
+  {
+   "id": 115,
+   "documentId": "iwhxbbmlsv0ldmq1r60v73dl",
+   "name": "Dasho Tashi Wangyel",
+   "dzongkhag": null,
+   "designation": "eminent-member",
+   "parliament": "parliament-3",
+   "start": "2018",
+   "end": "2023",
+   "description": null,
+   "createdAt": "2025-08-22T08:47:20.788Z",
+   "updatedAt": "2025-08-22T08:47:20.788Z",
+   "publishedAt": "2025-08-22T08:47:20.798Z",
+   "locale": "en"
+  },
+  {
+   "id": 219,
+   "documentId": "aktjru0ec1zojjxvrrd8cn64",
+   "name": "H.E Sangay Dorji",
+   "dzongkhag": "Chhukha",
+   "designation": "chairperson",
+   "parliament": "parliament-4",
+   "start": "2023",
+   "end": "2028",
+   "description": null,
+   "createdAt": "2025-08-22T09:11:21.768Z",
+   "updatedAt": "2025-08-26T05:23:03.569Z",
+   "publishedAt": "2025-08-26T05:23:03.587Z",
+   "locale": "en"
+  },
+  {
+   "id": 244,
+   "documentId": "r1uq2onki8ag2f0qa2tvscqy",
+   "name": "H.E Namgay Penjore",
+   "dzongkhag": "Punakha",
+   "designation": "chairperson",
+   "parliament": "parliament-1",
+   "start": "2008",
+   "end": "2013",
+   "description": null,
+   "createdAt": "2025-08-22T06:07:24.205Z",
+   "updatedAt": "2025-08-26T05:38:58.601Z",
+   "publishedAt": "2025-08-26T05:38:58.630Z",
+   "locale": "en"
+  },
+  {
+   "id": 245,
+   "documentId": "pksx1331ogmyol5y43066m97",
+   "name": "H.E Tashi Dorji",
+   "dzongkhag": "Wangdue Phodrang",
+   "designation": "chairperson",
+   "parliament": "parliament-3",
+   "start": "2018",
+   "end": "2023",
+   "description": null,
+   "createdAt": "2025-08-22T08:43:13.694Z",
+   "updatedAt": "2025-08-26T05:39:17.948Z",
+   "publishedAt": "2025-08-26T05:39:17.967Z",
+   "locale": "en"
+  },
+  {
+   "id": 246,
+   "documentId": "uf3q4t9qx8c4y5qjbo5t744e",
+   "name": "Hon. Anand Rai",
+   "dzongkhag": "Sarpang",
+   "designation": "member",
+   "parliament": "parliament-3",
+   "start": "2018",
+   "end": "2023",
+   "description": null,
+   "createdAt": "2025-08-22T09:03:27.533Z",
+   "updatedAt": "2025-09-08T05:45:00.912Z",
+   "publishedAt": "2025-09-08T05:45:00.935Z",
+   "locale": "en"
+  },
+  {
+   "id": 257,
+   "documentId": "y79vt4t37x5y7bgxyujooilg",
+   "name": "Hon. Jigme Rinzin",
+   "dzongkhag": "Pema Gatshel",
+   "designation": "member",
+   "parliament": "parliament-2",
+   "start": "2013",
+   "end": "2018",
+   "description": null,
+   "createdAt": "2025-08-22T07:10:56.612Z",
+   "updatedAt": "2025-09-08T05:47:10.198Z",
+   "publishedAt": "2025-09-08T05:47:10.211Z",
+   "locale": "en"
+  }
+ ],
+ "meta": {
+  "pagination": {
+   "page": 1,
+   "pageSize": 8,
+   "pageCount": 2,
+   "total": 12
+  }
+ }
+}

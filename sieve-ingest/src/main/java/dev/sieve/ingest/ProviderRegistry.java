@@ -3,6 +3,7 @@ package dev.sieve.ingest;
 import dev.sieve.core.model.ListSource;
 import dev.sieve.ingest.adb.AdbSanctionsProvider;
 import dev.sieve.ingest.afdb.AfdbDebarredProvider;
+import dev.sieve.ingest.alkuvendi.AlKuvendiProvider;
 import dev.sieve.ingest.ar.ArRepetProvider;
 import dev.sieve.ingest.ardiputados.ArDiputadosProvider;
 import dev.sieve.ingest.arsenado.ArSenadoProvider;
@@ -11,10 +12,12 @@ import dev.sieve.ingest.au.AuDfatProvider;
 import dev.sieve.ingest.au.AuListedTerroristsProvider;
 import dev.sieve.ingest.au.AuSanctionedSponsorsProvider;
 import dev.sieve.ingest.auparliament.AuParliamentProvider;
+import dev.sieve.ingest.auvicparl.AuVicParliamentProvider;
 import dev.sieve.ingest.baparl.BaParliamentaryAssemblyProvider;
 import dev.sieve.ingest.be.BeFodProvider;
 import dev.sieve.ingest.bechamber.BeChamberProvider;
 import dev.sieve.ingest.bgparl.BgNationalAssemblyProvider;
+import dev.sieve.ingest.bjassemblee.BjNationalAssemblyProvider;
 import dev.sieve.ingest.bodiputados.BoDiputadosProvider;
 import dev.sieve.ingest.br.BrBcbProvider;
 import dev.sieve.ingest.br.BrCeisProvider;
@@ -25,10 +28,12 @@ import dev.sieve.ingest.br.BrTcuProvider;
 import dev.sieve.ingest.brcamara.BrCamaraProvider;
 import dev.sieve.ingest.brsenado.BrSenadoProvider;
 import dev.sieve.ingest.bsmou.BlackSeaMouDetentionProvider;
+import dev.sieve.ingest.btnc.BtNationalCouncilProvider;
 import dev.sieve.ingest.ca.CaListedTerroristsProvider;
 import dev.sieve.ingest.ca.CanadaConsolidatedProvider;
 import dev.sieve.ingest.cacommons.CaHouseOfCommonsProvider;
 import dev.sieve.ingest.casenate.CaSenateProvider;
+import dev.sieve.ingest.cdassembly.CdNationalAssemblyProvider;
 import dev.sieve.ingest.ch.ChFinmaWarningListProvider;
 import dev.sieve.ingest.ch.ChSecoProvider;
 import dev.sieve.ingest.chparl.ChParliamentProvider;
@@ -62,6 +67,7 @@ import dev.sieve.ingest.fr.FrTresorProvider;
 import dev.sieve.ingest.gleif.GleifSanctionLinkedProvider;
 import dev.sieve.ingest.gleif.GleifStateOwnedProvider;
 import dev.sieve.ingest.grparl.GrParliamentProvider;
+import dev.sieve.ingest.hncongreso.HnCongresoProvider;
 import dev.sieve.ingest.hrsabor.HrSaborProvider;
 import dev.sieve.ingest.id.IdDttotProvider;
 import dev.sieve.ingest.idb.IdbSanctionsProvider;
@@ -83,19 +89,26 @@ import dev.sieve.ingest.jpshugiin.JpShugiinProvider;
 import dev.sieve.ingest.ke.KeFrcProvider;
 import dev.sieve.ingest.kenaassembly.KeNationalAssemblyProvider;
 import dev.sieve.ingest.kesenate.KeSenateProvider;
+import dev.sieve.ingest.kgkenesh.KgJogorkuKeneshProvider;
+import dev.sieve.ingest.kimaneaba.KiManeabaProvider;
 import dev.sieve.ingest.lt.LtEntryBanProvider;
 import dev.sieve.ingest.ltseimas.LtSeimasProvider;
 import dev.sieve.ingest.luchd.LuChamberProvider;
 import dev.sieve.ingest.lv.LvFiuProvider;
 import dev.sieve.ingest.lvsaeima.LvSaeimaProvider;
+import dev.sieve.ingest.machambre.MaHouseOfRepresentativesProvider;
 import dev.sieve.ingest.mc.McFundFreezingProvider;
 import dev.sieve.ingest.md.MdTerrorProvider;
+import dev.sieve.ingest.meskupstina.MeSkupstinaProvider;
+import dev.sieve.ingest.mgassembly.MgNationalAssemblyProvider;
+import dev.sieve.ingest.mnkhural.MnStateGreatKhuralProvider;
 import dev.sieve.ingest.mtparl.MtParliamentProvider;
 import dev.sieve.ingest.my.MyBnmAlertProvider;
 import dev.sieve.ingest.my.MyScAobSanctionsProvider;
 import dev.sieve.ingest.my.MyScInvestorAlertProvider;
 import dev.sieve.ingest.nbim.NoNbimExclusionsProvider;
 import dev.sieve.ingest.ng.NgNigsacProvider;
+import dev.sieve.ingest.niasamblea.NiAsambleaNacionalProvider;
 import dev.sieve.ingest.niassembly.NiAssemblyProvider;
 import dev.sieve.ingest.nl.NlTerrorismProvider;
 import dev.sieve.ingest.nlpolitie.NlMostWantedProvider;
@@ -107,12 +120,15 @@ import dev.sieve.ingest.nzparliament.NzParliamentProvider;
 import dev.sieve.ingest.ofac.OfacNonSdnProvider;
 import dev.sieve.ingest.ofac.OfacSdnProvider;
 import dev.sieve.ingest.parismou.ParisMouBannedProvider;
+import dev.sieve.ingest.pecongreso.PeCongresoProvider;
 import dev.sieve.ingest.phgppb.PhGppbBlacklistProvider;
 import dev.sieve.ingest.phsenate.PhSenateProvider;
+import dev.sieve.ingest.pksenate.PkSenateProvider;
 import dev.sieve.ingest.pl.PlGiifProvider;
 import dev.sieve.ingest.pl.PlMswiaProvider;
 import dev.sieve.ingest.pl.PlPoliceWantedProvider;
 import dev.sieve.ingest.plsejm.PlSejmProvider;
+import dev.sieve.ingest.pycongreso.PyCongresoProvider;
 import dev.sieve.ingest.qa.QaNctcProvider;
 import dev.sieve.ingest.rocdep.RoCdepProvider;
 import dev.sieve.ingest.rosenat.RoSenatProvider;
@@ -122,8 +138,10 @@ import dev.sieve.ingest.scotparl.ScottishParliamentProvider;
 import dev.sieve.ingest.seriksdag.SeRiksdagProvider;
 import dev.sieve.ingest.si.SiBusinessRestrictionsProvider;
 import dev.sieve.ingest.sidz.SiNationalAssemblyProvider;
+import dev.sieve.ingest.srdna.SrNationalAssemblyProvider;
 import dev.sieve.ingest.th.ThAmloProvider;
 import dev.sieve.ingest.tn.TnCnlctProvider;
+import dev.sieve.ingest.tncnrd.TnCnrdProvider;
 import dev.sieve.ingest.tokyomou.TokyoMouDetentionProvider;
 import dev.sieve.ingest.tr.TrMasakProvider;
 import dev.sieve.ingest.tr.TrSpkTradingBansProvider;
@@ -173,6 +191,8 @@ import dev.sieve.ingest.ustrade.BisAntiboycottProvider;
 import dev.sieve.ingest.ustrade.BisEntityListProvider;
 import dev.sieve.ingest.ustrade.BisMilitaryEndUserProvider;
 import dev.sieve.ingest.ustrade.UsTradeCslProvider;
+import dev.sieve.ingest.uzoliymajlis.UzLegislativeChamberProvider;
+import dev.sieve.ingest.uzsenat.UzSenateProvider;
 import dev.sieve.ingest.wikidata.WikidataPepProvider;
 import dev.sieve.ingest.worldbank.WorldBankDebarredProvider;
 import dev.sieve.ingest.za.ZaFicProvider;
@@ -376,7 +396,27 @@ public final class ProviderRegistry {
                 new UsFdaDisqualifiedInvestigatorsProvider(),
                 new BisAntiboycottProvider(),
                 new NoNbimExclusionsProvider(),
-                new UsFincenSpecialMeasuresProvider());
+                new UsFincenSpecialMeasuresProvider(),
+                new PyCongresoProvider(),
+                new HnCongresoProvider(),
+                new MnStateGreatKhuralProvider(),
+                new KgJogorkuKeneshProvider(),
+                new UzSenateProvider(),
+                new AlKuvendiProvider(),
+                new MeSkupstinaProvider(),
+                new UzLegislativeChamberProvider(),
+                new BtNationalCouncilProvider(),
+                new MgNationalAssemblyProvider(),
+                new CdNationalAssemblyProvider(),
+                new MaHouseOfRepresentativesProvider(),
+                new AuVicParliamentProvider(),
+                new PeCongresoProvider(),
+                new PkSenateProvider(),
+                new NiAsambleaNacionalProvider(),
+                new BjNationalAssemblyProvider(),
+                new SrNationalAssemblyProvider(),
+                new KiManeabaProvider(),
+                new TnCnrdProvider());
     }
 
     /** Environment variable holding the UA NSDC API key. */

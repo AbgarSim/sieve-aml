@@ -33,7 +33,7 @@
   <br><sub>The <a href="https://sieveaml.org/">Sanctions watch</a>, pictured every night from the live data.</sub>
 </p>
 
-Sieve fetches sanctions, export-control, debarment, wanted-person and politically exposed person (PEP) lists from 178 official sources, turns them into one entity model with relations and provenance, and screens names, crypto wallets, customers and payment messages against them. It runs as a CLI, two REST servers, an MCP server for AI assistants and a public site, **[sieveaml.org](https://sieveaml.org/)**, rebuilt from the lists every night. MIT licensed.
+Sieve fetches sanctions, export-control, debarment, wanted-person and politically exposed person (PEP) lists from 198 official sources, turns them into one entity model with relations and provenance, and screens names, crypto wallets, customers and payment messages against them. It runs as a CLI, two REST servers, an MCP server for AI assistants and a public site, **[sieveaml.org](https://sieveaml.org/)**, rebuilt from the lists every night. MIT licensed.
 
 ## Why Sieve
 
@@ -102,16 +102,16 @@ cd dashboard && npm install && npm run dev
 
 ## Data sources
 
-**178 list sources**: sanctions, terrorism, wanted, debarment and regulatory lists from national governments and agencies, the United Nations, INTERPOL's public Red Notices, the European Union (Europol's most wanted and two ESMA registers among them), the World Bank, the Inter-American, Asian and African Development Banks and the EBRD; politically exposed persons from 57 parliaments and legislatures (the European Parliament, the US Congress and the 50 US state legislatures among them), Wikidata, the CIA's directory of world leaders, France's register of elected officials and Brazil's PEP list; GLEIF for state-owned and sanction-linked companies; and the UK company register for companies that listed parties control; ships banned or detained under three port State control agreements. 171 are fetched every night; Ukraine's NSDC list waits on an API key. Each source's licence is checked before its records go into the [nightly downloads](https://sieveaml.org/#/downloads).
+**198 list sources**: sanctions, terrorism, wanted, debarment and regulatory lists from national governments and agencies, the United Nations, INTERPOL's public Red Notices, the European Union (Europol's most wanted and two ESMA registers among them), the World Bank, the Inter-American, Asian and African Development Banks and the EBRD; politically exposed persons from 57 parliaments and legislatures (the European Parliament, the US Congress and the 50 US state legislatures among them), Wikidata, the CIA's directory of world leaders, France's register of elected officials and Brazil's PEP list; GLEIF for state-owned and sanction-linked companies; and the UK company register for companies that listed parties control; ships banned or detained under three port State control agreements. 171 are fetched every night; Ukraine's NSDC list waits on an API key. Each source's licence is checked before its records go into the [nightly downloads](https://sieveaml.org/#/downloads).
 
 | Region | Lists | Includes |
 |--------|------:|----------|
 | International | 9 | UN Security Council consolidated list, INTERPOL Red Notices, Asian Development Bank sanctions, African Development Bank debarments and EBRD ineligible entities (all four fetched on the project's own runner), Inter-American Development Bank sanctions with the World Bank, ADB, AfDB and EBRD debarments it enforces, ships banned from the ports of the Paris MoU region and ships detained in the Tokyo and Black Sea MoU regions over the last twelve months (all three fetched on the project's own runner) |
 | North America | 39 | OFAC SDN and Non-SDN, US Consolidated Screening List, BIS Entity and Military End-User lists, UFLPA Entity List, CBP forced-labor Withhold Release Orders and Findings, HHS-OIG, SAM.gov, Pennsylvania, New York, Kentucky, Maryland, Montana, Vermont, Washington, Missouri, Michigan and Arkansas Medicaid exclusions, OCC and Federal Reserve enforcement actions, SEC PAUSE alerts and parties to SEC distributions to harmed investors, State Department terrorist lists, Cuba Restricted and Prohibited Accommodations lists and anti-kleptocracy visa restrictions, FBI wanted, US Congress and state legislators, OPM PLUM data on federal policy positions, Canada's sanctions, terrorist list, House of Commons and Senate, District of Columbia excluded parties, FDA disqualified clinical investigators, BIS antiboycott cases, FinCEN special measures |
-| Europe and global registries | 72 | EU consolidated, Official Journal, Sanctions Map and travel bans, ESMA sanctions and trading suspensions registers, UK, Switzerland, France, Belgium, Czech Republic, Poland, Latvia, Ukraine (GUR War and Sanctions, SFMS terrorist list), Monaco, Moldova, Netherlands (including the police most wanted list), Slovenia (KPK business restrictions), Germany (BKA wanted persons), Lithuania, Estonia (Government sanctions), Europol most wanted, World Bank debarment, the European Parliament and 33 national and regional parliaments, French elected officials, Wikidata PEPs, CIA world leaders, GLEIF, Norges Bank's exclusions from the Government Pension Fund Global |
-| Asia-Pacific | 24 | Australia (including both houses of Parliament), New Zealand (including Parliament), Japan (including both houses of the Diet), Taiwan (including the Legislative Yuan), India (including the Lok Sabha), Indonesia, the Philippines (Senate), Thailand, Malaysia (Bank Negara Malaysia alert list, Securities Commission investor alert list and Audit Oversight Board sanctions), the Philippines' GPPB procurement blacklist |
-| Middle East & Africa | 16 | Israel (including crypto seizures), Turkey (including the Grand National Assembly), Qatar, South Africa (including both houses of Parliament), Saudi Arabia, Iraq, Kenya (including both houses of Parliament), Nigeria, Tunisia, Egypt |
-| Latin America | 17 | Argentina terrorism registry, Senate and Chamber of Deputies, Brazil slave labour register, debarment register (CEIS), Clean Company Act register (CNEP), TCU lists of firms unfit to bid and of people barred from office, Central Bank registers of people barred from bank boards and of prohibited auditors, PEP list, Chamber of Deputies and Senate, Chile's and Bolivia's chambers of deputies, Colombia's Senate and Chamber of Representatives |
+| Europe and global registries | 74 | EU consolidated, Official Journal, Sanctions Map and travel bans, ESMA sanctions and trading suspensions registers, UK, Switzerland, France, Belgium, Czech Republic, Poland, Latvia, Ukraine (GUR War and Sanctions, SFMS terrorist list), Monaco, Moldova, Netherlands (including the police most wanted list), Slovenia (KPK business restrictions), Germany (BKA wanted persons), Lithuania, Estonia (Government sanctions), Europol most wanted, World Bank debarment, the European Parliament and 33 national and regional parliaments, French elected officials, Wikidata PEPs, CIA world leaders, GLEIF, Norges Bank's exclusions from the Government Pension Fund Global, Albania (Kuvendi), Montenegro (Skupština) |
+| Asia-Pacific | 32 | Australia (including both houses of Parliament), New Zealand (including Parliament), Japan (including both houses of the Diet), Taiwan (including the Legislative Yuan), India (including the Lok Sabha), Indonesia, the Philippines (Senate), Thailand, Malaysia (Bank Negara Malaysia alert list, Securities Commission investor alert list and Audit Oversight Board sanctions), the Philippines' GPPB procurement blacklist, Mongolia (State Great Khural), Kyrgyzstan (Jogorku Kenesh), Uzbekistan (Senate), Uzbekistan (Legislative Chamber), Bhutan (National Council), Australia (including the Parliament of Victoria), Pakistan's Senate, Kiribati's parliament |
+| Middle East & Africa | 21 | Israel (including crypto seizures), Turkey (including the Grand National Assembly), Qatar, South Africa (including both houses of Parliament), Saudi Arabia, Iraq, Kenya (including both houses of Parliament), Nigeria, Tunisia, Egypt, Madagascar (National Assembly), DR Congo (National Assembly), Morocco (House of Representatives), Benin's National Assembly, Tunisia's National Council of Regions and Districts |
+| Latin America | 22 | Argentina terrorism registry, Senate and Chamber of Deputies, Brazil slave labour register, debarment register (CEIS), Clean Company Act register (CNEP), TCU lists of firms unfit to bid and of people barred from office, Central Bank registers of people barred from bank boards and of prohibited auditors, PEP list, Chamber of Deputies and Senate, Chile's and Bolivia's chambers of deputies, Colombia's Senate and Chamber of Representatives, Paraguay's Congress, Honduras's National Congress, Peru's Congress, Nicaragua's National Assembly, Suriname's National Assembly |
 
 <details>
 <summary><b>Every list, with its publisher, format and size</b></summary>
@@ -250,6 +250,8 @@ cd dashboard && npm install && npm run dev
 | EE Government Sanctions | Estonia — Ministry of Foreign Affairs lists of people designated under the national sanctions of the Government of the Republic: entry bans over the situation in Belarus and for human rights, and an asset freeze and entry ban over Russia's actions in Ukraine, with Cyrillic and other spellings and the designating directive; fetched on the project's own runner | HTML | ~440 |
 | SI KPK Business Restrictions | Slovenia — Commission for the Prevention of Corruption, companies, sole traders and farm holdings that public bodies may not do business with because an official has a stake in them (Art. 35 ZIntPK), with registration numbers and restricting bodies; restrictions in force only | JSON | ~4,650 |
 | Norway NBIM Excluded Companies | Norges Bank Investment Management — companies excluded from or under observation in the Government Pension Fund Global, with criterion, decision and date | HTML | ~200 |
+| Albania Kuvendi Members | Kuvendi i Shqipërisë — current deputies from the Kuvendi's members API, with date and place of birth and party (politically exposed persons; not on the public site) | JSON | ~140 |
+| Montenegro Parliament Members | Skupština Crne Gore — members of the current convocation (and those whose term ended) from the Parliament's API, with electoral list, party and date of birth (politically exposed persons; not on the public site) | JSON | ~122 |
 
 ### Asia-Pacific
 
@@ -276,6 +278,14 @@ cd dashboard && npm install && npm run dev
 | MY SC Investor Alert List | Malaysia — Securities Commission list of unauthorised entities, individuals, websites and products investors are warned not to deal with, including potential clones of licensed firms, with the websites, accounts and bank accounts each uses and what each did; fetched on the project's own runner | HTML (embedded JSON) | ~2,000 |
 | MY SC AOB Sanctions | Malaysia — Securities Commission Audit Oversight Board sanctions on audit firms and individual auditors (reprimands, monetary penalties, prohibitions from auditing public interest entities), with the nature of the misconduct, the action taken and its date; fetched on the project's own runner | HTML | ~64 |
 | Philippines GPPB Blacklist | Government Procurement Policy Board — contractors blacklisted from public procurement, with PhilGEPS number, procuring entity, project, offences and blacklisting period | JSON | ~110 |
+| Mongolia State Great Khural Members | State Great Khural — the sitting members from the parliament members API, with party and office (politically exposed persons; not on the public site) | JSON | ~126 |
+| Kyrgyzstan Jogorku Kenesh Deputies | Jogorku Kenesh — the deputies from the paged deputies API, with deputy group, committee and office (politically exposed persons; not on the public site) | JSON | ~90 |
+| Uzbekistan Senate Members | Senate of the Oliy Majlis — the senators from the Senate person API, with post and committee (politically exposed persons; not on the public site) | JSON | ~60 |
+| Uzbekistan Legislative Chamber Members | Oliy Majlis Qonunchilik palatasi — sitting deputies from the Chamber's API, with post, faction, committee and district (politically exposed persons; not on the public site) | JSON | ~146 |
+| Bhutan National Council Members | Parliament of Bhutan — National Council members of the latest two parliaments from the paged members API, with dzongkhag, designation and terms (politically exposed persons; not on the public site) | JSON | ~45 |
+| Parliament of Victoria Members | Parliament of Victoria — current members of the Legislative Assembly and Legislative Council from the member search API, with electorate, party and ministries (politically exposed persons; not on the public site) | JSON | ~128 |
+| Pakistan Senate Members | Senate of Pakistan — sitting senators from the current members page, with tenure, party, province and office (politically exposed persons; not on the public site) | HTML | ~95 |
+| Kiribati Maneaba ni Maungatabu Members | Maneaba ni Maungatabu — current members from the parliament's site, with constituency and party (politically exposed persons; not on the public site) | HTML | ~45 |
 
 ### Middle East & Africa
 
@@ -296,6 +306,11 @@ cd dashboard && npm install && npm run dev
 | Kenya Senate Members | Parliament of Kenya — senators from the paged senator list, with county, party and elected/nominated status (politically exposed persons; not on the public site) | HTML | ~67 |
 | Kenya National Assembly Members | Parliament of Kenya — sitting members of the National Assembly from the paged member list, with constituency, county and party (politically exposed persons; not on the public site) | HTML | ~350 |
 | Türkiye Grand National Assembly Members | Türkiye Büyük Millet Meclisi — deputies of the current term from the Assembly's list of all deputies, with party and electoral district (politically exposed persons; not on the public site); fetched on the project's own runner | HTML | ~590 |
+| Madagascar National Assembly Members | Assemblée Nationale de Madagascar — deputies from the open data API (Licence Ouverte 2.0), with gender, district, party and group (politically exposed persons; not on the public site) | JSON | ~177 |
+| DR Congo National Assembly Members | Assemblée Nationale — deputies and substitutes from the website's WordPress API, with legislature, constituency and province (politically exposed persons; not on the public site) | JSON | ~560 |
+| Morocco House of Representatives Members | data.gov.ma — deputies of the Chambre des Représentants from the open data workbook, with constituency, party, gender and group (politically exposed persons; not on the public site) | XLSX | ~394 |
+| Benin National Assembly Deputies | Assemblée Nationale du Bénin — deputies from the list of deputies page, names only (politically exposed persons; not on the public site) | HTML | ~109 |
+| Tunisia National Council of Regions and Districts Members | المجلس الوطني للجهات والأقاليم — members from the Council's list of members, with governorate and district, in Arabic (politically exposed persons; not on the public site) | HTML | ~77 |
 
 ### Latin America
 
@@ -322,6 +337,11 @@ cd dashboard && npm install && npm run dev
 | Australia Parliament Members | Parliament of Australia — sitting members of the House of Representatives and senators from the Parliamentary Handbook API, with electorate or state, party and date of birth (politically exposed persons; not on the public site) | JSON | ~226 |
 | Philippines Senate Members | Senate of the Philippines — sitting senators from the Senate website's senator directory, with Senate office (politically exposed persons; not on the public site) | JSON | ~24 |
 | BR PEP | Comptroller General of Brazil — monthly list of politically exposed persons from the Portal da Transparência, including those within five years of leaving office (politically exposed persons; not on the public site) | CSV (ZIP) | ~106,000 |
+| Paraguay Congress Members | Congreso Nacional del Paraguay — deputies and senators of every period since 1968, one record per mandate, from the open data API (politically exposed persons; not on the public site) | JSON | ~1,000 |
+| Honduras National Congress Deputies | Congreso Nacional de Honduras — the 128 deputies and their alternates from the deputies API, with party, department and board office (politically exposed persons; not on the public site) | JSON | ~256 |
+| Peru Congress Members | Congreso de la República del Perú — members of the 2021-2026 period from the members page, with parliamentary group (politically exposed persons; not on the public site) | HTML | ~140 |
+| Nicaragua National Assembly Deputies | Asamblea Nacional — deputies in office from the legislative information system, names only (politically exposed persons; not on the public site) | HTML | ~90 |
+| Suriname National Assembly Members | De Nationale Assemblée — the 51 members of the 2025-2030 term from the members page, with function, faction and party (politically exposed persons; not on the public site) | HTML | ~51 |
 
 ### Not Yet Available
 
@@ -340,7 +360,7 @@ How data moves through Sieve:
 
 ```mermaid
 flowchart LR
-    SRC["178 publishers<br/>XML · JSON · CSV · XLSX · ODS · HTML · PDF · SPARQL"] -->|"providers fetch in parallel<br/>(virtual threads)"| ING["sieve-ingest<br/>parse · stable ids · relations<br/>country and name normalisation"]
+    SRC["198 publishers<br/>XML · JSON · CSV · XLSX · ODS · HTML · PDF · SPARQL"] -->|"providers fetch in parallel<br/>(virtual threads)"| ING["sieve-ingest<br/>parse · stable ids · relations<br/>country and name normalisation"]
     ING -->|"replace a list on refresh<br/>stamp first/last seen"| IDX[("Entity index<br/>in memory")]
     ING -->|Spring Boot server| PG[("PostgreSQL<br/>system of record<br/>removed-entity history")]
     PG -->|load at startup| IDX
@@ -604,7 +624,7 @@ docker compose up sieve-server
 
 | Area | State |
 |------|-------|
-| Data coverage | 178 list sources, 177 fetched nightly (Ukraine's NSDC list waits on an API key); roadmap Phase 1 complete |
+| Data coverage | 198 list sources, 197 fetched nightly (Ukraine's NSDC list waits on an API key); roadmap Phase 1 complete |
 | Matching | Exact, Jaro-Winkler, Double Metaphone and token engines on one transliterating name key; date of birth, country, identifiers, address and gender weighed into the score; wallet addresses matched exactly; cross-list entity resolution in the published snapshot |
 | Screening | Names, crypto wallets, customers with their owners and directors (onboarding), ISO 20022 and SWIFT MT103 payment messages, and a daily rescreen of a customer file |
 | Storage | In memory (Vert.x server, CLI); PostgreSQL system of record with first-seen and last-seen per value and a hash-chained screening audit trail (Spring Boot server) |

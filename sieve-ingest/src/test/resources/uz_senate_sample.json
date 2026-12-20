@@ -1,0 +1,63 @@
+{
+ "data": {
+  "count": 60,
+  "results": [
+   {
+    "id": 39,
+    "full_name": "Narbayeva Tanzila Kamalovna",
+    "avatar": "https://senat.uz/media/person/avatar/32Gts1downBa0R270Q4ReivDnDBHIq.jpg",
+    "work_place": "O‘zbekiston Respublikasi Oliy Majlisi Senati Raisi",
+    "committee": null,
+    "reception_days": "",
+    "reception_place": null
+   },
+   {
+    "id": 31,
+    "full_name": "Kadirxanova Malika Akbarovna",
+    "avatar": "https://senat.uz/media/person/avatar/PteNwtnqnDbAqcvdSKNEFkAclZRSD4.jpg",
+    "work_place": "Yoshlar, xotin-qizlar, madaniyat va sport masalalari qo‘mitasida doimiy asosda ishlovchi senator",
+    "committee": "Yoshlar, xotin-qizlar, madaniyat va sport masalalari qo‘mitasi",
+    "reception_days": "",
+    "reception_place": null
+   },
+   {
+    "id": 35,
+    "full_name": "Ziyo Azamat Hamid o‘g‘li",
+    "avatar": "https://senat.uz/media/person/avatar/KGNbSuJE1fQbzONJAAwdCxmM2BIabK-1675091533.jpg",
+    "work_place": "O‘zbekiston Respublikasi Fanlar akademiyasining Tarix instituti direktori",
+    "committee": "Fan, ta‘lim va sog'liqni saqlash masalalari qo‘mitasi",
+    "reception_days": "",
+    "reception_place": null
+   },
+   {
+    "id": 15,
+    "full_name": "Zaripov Botir Komilovich",
+    "avatar": "https://senat.uz/media/person/avatar/hUC37ZMaExjoMEdCIu1ZOzPWXEvZtv.jpg",
+    "work_place": "Buxoro viloyati hokimi",
+    "committee": "Xalqaro munosabatlar, tashqi iqtisodiy aloqalar, xorijiy investitsiyalar va turizm masalalari qo‘mitasi",
+    "reception_days": "",
+    "reception_place": null
+   },
+   {
+    "id": 260,
+    "full_name": "Кozixonova Orzigul Muydinovna",
+    "avatar": "https://senat.uz/media/person/avatar/I3NlUynN5uFbEDBfpYryogQkov4fwx.jpg",
+    "work_place": "Yoshlar, xotin-qizlar, madaniyat va sport masalalari qo‘mitasi raisi",
+    "committee": "Yoshlar, xotin-qizlar, madaniyat va sport masalalari qo‘mitasi",
+    "reception_days": "",
+    "reception_place": null
+   },
+   {
+    "id": 108,
+    "full_name": "Pardayev Nusuratulla ",
+    "avatar": "https://senat.uz/media/person/avatar/jRnyUsu9xof6hpgN1ov9J9roq9StAr.jpg",
+    "work_place": "O‘zbekiston kasaba uyushmalari Federatsiyasining Jizzax viloyati Kengashi raisi ",
+    "committee": "Agrar, suv xo‘jaligi masalalari va ekologiya qo‘mitasi",
+    "reception_days": "",
+    "reception_place": null
+   }
+  ]
+ },
+ "message": "OK!",
+ "status": true
+}

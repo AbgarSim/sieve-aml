@@ -1286,6 +1286,146 @@ public final class SourceCatalog {
                 "US",
                 Format.HTML,
                 "https://www.fincen.gov/resources/statutes-and-regulations/special-measures/");
+        put(
+                map,
+                ListSource.PY_CONGRESO,
+                "Congreso Nacional del Paraguay",
+                "PY",
+                Format.JSON,
+                "https://datos.congreso.gov.py/");
+        put(
+                map,
+                ListSource.HN_CONGRESO,
+                "Congreso Nacional de Honduras",
+                "HN",
+                Format.JSON,
+                "https://congresonacional.hn/");
+        put(
+                map,
+                ListSource.MN_STATE_GREAT_KHURAL,
+                "State Great Khural of Mongolia (Монгол Улсын Их Хурал)",
+                "MN",
+                Format.JSON,
+                "https://parliament.mn/");
+        put(
+                map,
+                ListSource.KG_JOGORKU_KENESH,
+                "Jogorku Kenesh of the Kyrgyz Republic",
+                "KG",
+                Format.JSON,
+                "https://kenesh.kg/");
+        put(
+                map,
+                ListSource.UZ_SENATE,
+                "Senate of the Oliy Majlis of the Republic of Uzbekistan",
+                "UZ",
+                Format.JSON,
+                "https://senat.uz/");
+        put(
+                map,
+                ListSource.AL_KUVENDI,
+                "Kuvendi i Shqipërisë",
+                "AL",
+                Format.JSON,
+                "https://www.parlament.al/");
+        put(
+                map,
+                ListSource.ME_SKUPSTINA,
+                "Skupština Crne Gore",
+                "ME",
+                Format.JSON,
+                "https://www.skupstina.me/");
+        put(
+                map,
+                ListSource.UZ_LEGISLATIVE_CHAMBER,
+                "Oliy Majlis Qonunchilik palatasi",
+                "UZ",
+                Format.JSON,
+                "https://parliament.gov.uz/");
+        put(
+                map,
+                ListSource.BT_NATIONAL_COUNCIL,
+                "Parliament of Bhutan (National Council)",
+                "BT",
+                Format.JSON,
+                "https://parliament.gov.bt/");
+        put(
+                map,
+                ListSource.MG_NATIONAL_ASSEMBLY,
+                "Assemblée Nationale de Madagascar",
+                "MG",
+                Format.JSON,
+                "https://assemblee-nationale.mg/");
+        put(
+                map,
+                ListSource.CD_NATIONAL_ASSEMBLY,
+                "Assemblée Nationale (DR Congo)",
+                "CD",
+                Format.JSON,
+                "https://assembleenationale.cd/");
+        put(
+                map,
+                ListSource.MA_HOUSE_OF_REPRESENTATIVES,
+                "data.gov.ma (Chambre des Représentants)",
+                "MA",
+                Format.XLSX,
+                "https://data.gov.ma/data/fr/dataset/cc2ed3f0-218b-4cd7-99ce-7f0d99cd5aff");
+        put(
+                map,
+                ListSource.AU_VIC_PARLIAMENT,
+                "Parliament of Victoria",
+                "AU",
+                Format.JSON,
+                "https://www.parliament.vic.gov.au/members/");
+        put(
+                map,
+                ListSource.PE_CONGRESO,
+                "Congreso de la República del Perú",
+                "PE",
+                Format.HTML,
+                "https://www3.congreso.gob.pe/pagina/congresistas");
+        put(
+                map,
+                ListSource.PK_SENATE,
+                "Senate of Pakistan",
+                "PK",
+                Format.HTML,
+                "https://senate.gov.pk/en/current_members.php");
+        put(
+                map,
+                ListSource.NI_ASAMBLEA_NACIONAL,
+                "Asamblea Nacional de Nicaragua",
+                "NI",
+                Format.HTML,
+                "https://www.asamblea.gob.ni/");
+        put(
+                map,
+                ListSource.BJ_NATIONAL_ASSEMBLY,
+                "Assemblée Nationale du Bénin",
+                "BJ",
+                Format.HTML,
+                "https://assemblee-nationale.bj/");
+        put(
+                map,
+                ListSource.SR_NATIONAL_ASSEMBLY,
+                "De Nationale Assemblée",
+                "SR",
+                Format.HTML,
+                "https://www.dna.sr/politiek-college/leden-2025-2030/");
+        put(
+                map,
+                ListSource.KI_MANEABA,
+                "Maneaba ni Maungatabu of the Republic of Kiribati",
+                "KI",
+                Format.HTML,
+                "https://www.parliament.gov.ki/index.php/members/current-members");
+        put(
+                map,
+                ListSource.TN_CNRD,
+                "المجلس الوطني للجهات والأقاليم (National Council of Regions and Districts)",
+                "TN",
+                Format.HTML,
+                "https://www.cnrd.tn/");
         return Collections.unmodifiableMap(map);
     }
 
@@ -1585,6 +1725,30 @@ public final class SourceCatalog {
             case PH_GPPB_BLACKLIST -> unclear();
             case US_DC_EXCLUDED_PARTIES -> unclear();
             case NO_NBIM_EXCLUSIONS -> unclear();
+            case PY_CONGRESO -> unclear();
+            case HN_CONGRESO -> unclear();
+            case MN_STATE_GREAT_KHURAL -> unclear();
+            case KG_JOGORKU_KENESH -> unclear();
+            case UZ_SENATE -> unclear();
+            case AL_KUVENDI -> unclear();
+            case ME_SKUPSTINA -> unclear();
+            case UZ_LEGISLATIVE_CHAMBER -> unclear();
+            case BT_NATIONAL_COUNCIL -> unclear();
+            case CD_NATIONAL_ASSEMBLY -> unclear();
+            case MA_HOUSE_OF_REPRESENTATIVES -> unclear();
+            case AU_VIC_PARLIAMENT -> unclear();
+            case PE_CONGRESO -> unclear();
+            case PK_SENATE -> unclear();
+            case NI_ASAMBLEA_NACIONAL -> unclear();
+            case BJ_NATIONAL_ASSEMBLY -> unclear();
+            case SR_NATIONAL_ASSEMBLY -> unclear();
+            case KI_MANEABA -> unclear();
+            case TN_CNRD -> unclear();
+            case MG_NATIONAL_ASSEMBLY ->
+                    open(
+                            "Licence Ouverte / Open Licence 2.0",
+                            "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+                            "Assemblée Nationale de Madagascar, open data export, Licence Ouverte / Open Licence v2.0.");
             case US_FINCEN_SPECIAL_MEASURES ->
                     usGovernment("U.S. Financial Crimes Enforcement Network");
             case US_BIS_ANTIBOYCOTT ->
@@ -2462,6 +2626,92 @@ public final class SourceCatalog {
                             + "to be of primary money laundering concern and against which it has proposed or imposed "
                             + "special measures, with the finding, proposed rule and final rule dates and documents; "
                             + "rescinded measures are left out.";
+            case PY_CONGRESO ->
+                    "Deputies and senators of Paraguay's Congress for every legislative period from 1968 to "
+                            + "2023-2028, one record per mandate, from the Congress open data API, with chamber, "
+                            + "period, seat type, department, party and bloc; loaded as politically exposed persons, so "
+                            + "not published on the public site.";
+            case HN_CONGRESO ->
+                    "Deputies of Honduras's National Congress and their alternates (suplentes), from the "
+                            + "Congress deputies API, with department, party and board office; loaded as politically "
+                            + "exposed persons, so not published on the public site.";
+            case MN_STATE_GREAT_KHURAL ->
+                    "Members of Mongolia's parliament, the State Great Khural, from the parliament members "
+                            + "API, with party, chair or vice-chair office and photo, names in Cyrillic; loaded as "
+                            + "politically exposed persons, so not published on the public site.";
+            case KG_JOGORKU_KENESH ->
+                    "Deputies of Kyrgyzstan's parliament, the Jogorku Kenesh, from the parliament deputies "
+                            + "API, with gender, Presidium office, deputy group, committee and constituency, names in "
+                            + "Cyrillic; loaded as politically exposed persons, so not published on the public site.";
+            case UZ_SENATE ->
+                    "Senators of the Senate of the Oliy Majlis of Uzbekistan, from the Senate person API, "
+                            + "with their main post (Senate office or outside post such as regional governor), "
+                            + "committee and photo; loaded as politically exposed persons, so not published on the "
+                            + "public site.";
+            case AL_KUVENDI ->
+                    "Members of Albania's parliament, the Kuvendi, from the API behind the Kuvendi's website, "
+                            + "with father's name, date and place of birth and party; loaded as politically exposed "
+                            + "persons, so not published on the public site.";
+            case ME_SKUPSTINA ->
+                    "Members of the Parliament of Montenegro from the Parliament's website API, with "
+                            + "electoral list, party, parliamentary club, date and place of birth, and members whose "
+                            + "term ended as former members; loaded as politically exposed persons, so not published on "
+                            + "the public site.";
+            case UZ_LEGISLATIVE_CHAMBER ->
+                    "Deputies of the Legislative Chamber of Uzbekistan's Oliy Majlis from the Chamber's "
+                            + "website API, with patronymic, post, party faction, committee and electoral district; "
+                            + "loaded as politically exposed persons, so not published on the public site.";
+            case BT_NATIONAL_COUNCIL ->
+                    "Members of Bhutan's National Council from the content API behind the Parliament's "
+                            + "website, one record per member with dzongkhag, designation and terms, for the latest two "
+                            + "parliaments; loaded as politically exposed persons, so not published on the public site.";
+            case MG_NATIONAL_ASSEMBLY ->
+                    "Deputies of Madagascar's National Assembly from the Assembly's open data API, with "
+                            + "gender, district, region, party and parliamentary group; resigned deputies are kept as "
+                            + "former deputies; loaded as politically exposed persons, so not published on the public "
+                            + "site.";
+            case CD_NATIONAL_ASSEMBLY ->
+                    "Deputies and substitute deputies of the National Assembly of the Democratic Republic of "
+                            + "the Congo from the WordPress API behind the Assembly's website, with legislature, "
+                            + "mandate, constituency and province; loaded as politically exposed persons, so not "
+                            + "published on the public site.";
+            case MA_HOUSE_OF_REPRESENTATIVES ->
+                    "Members of Morocco's House of Representatives from the deputies workbook on the national "
+                            + "open data portal, with constituency, party, gender and parliamentary group; loaded as "
+                            + "politically exposed persons, so not published on the public site.";
+            case AU_VIC_PARLIAMENT ->
+                    "Current members of both houses of the Parliament of Victoria (Australia) from the "
+                            + "Parliament's member search API, with electorate or region, party, ministries and "
+                            + "positions; loaded as politically exposed persons, so not published on the public site.";
+            case PE_CONGRESO ->
+                    "Members of the Congress of the Republic of Peru for the parliamentary period shown by "
+                            + "default on the Congress's members page (2021-2026 when read), sitting, suspended or "
+                            + "replaced, with parliamentary group and photo; loaded as politically exposed persons, so "
+                            + "not published on the public site.";
+            case PK_SENATE ->
+                    "Sitting senators of the Senate of Pakistan, from the Senate's current members page, with "
+                            + "tenure, party, province, office (such as Chairman or Federal Minister) and photo; loaded "
+                            + "as politically exposed persons, so not published on the public site.";
+            case NI_ASAMBLEA_NACIONAL ->
+                    "Deputies in office of Nicaragua's National Assembly, from the deputies view of the "
+                            + "Assembly's legislative information system, by name only; loaded as politically exposed "
+                            + "persons, so not published on the public site.";
+            case BJ_NATIONAL_ASSEMBLY ->
+                    "Deputies of Benin's National Assembly, from the Assembly's list of deputies page, by "
+                            + "name only; loaded as politically exposed persons, so not published on the public site.";
+            case SR_NATIONAL_ASSEMBLY ->
+                    "Members of Suriname's National Assembly for the 2025-2030 term, from the Assembly's "
+                            + "members page, with function, faction, party and photo; loaded as politically exposed "
+                            + "persons, so not published on the public site.";
+            case KI_MANEABA ->
+                    "Members of Kiribati's parliament, the Maneaba ni Maungatabu, from the parliament's "
+                            + "current members page, with constituency, party and photo; loaded as politically exposed "
+                            + "persons, so not published on the public site.";
+            case TN_CNRD ->
+                    "Members of Tunisia's National Council of Regions and Districts, the upper chamber of "
+                            + "parliament, from the Council's list of members page, with governorate and district, "
+                            + "names in Arabic script; loaded as politically exposed persons, so not published on the "
+                            + "public site.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "
