@@ -837,7 +837,260 @@ public enum ListSource {
      * Members of Tunisia's National Council of Regions and Districts, the upper chamber of
      * parliament (politically exposed persons)
      */
-    TN_CNRD("Tunisia National Council of Regions and Districts Members");
+    TN_CNRD("Tunisia National Council of Regions and Districts Members"),
+
+    /**
+     * Members of Hong Kong's Legislative Council, from the member list of the Council's mobile API
+     * (politically exposed persons).
+     */
+    HK_LEGCO("Hong Kong Legislative Council Members"),
+
+    /**
+     * Members of both houses of the Parliament of New South Wales, from the search service behind
+     * the Parliament's list of current members (politically exposed persons).
+     */
+    AU_NSW_PARLIAMENT("Australia New South Wales Parliament Members"),
+
+    /**
+     * Members of both houses of the Parliament of South Australia, from the service behind the
+     * Parliament's lists of members' contact details (politically exposed persons).
+     */
+    AU_SA_PARLIAMENT("Australia South Australian Parliament Members"),
+
+    /**
+     * Members of the Legislative Assembly for the Australian Capital Territory, from the Assembly's
+     * table of current members (politically exposed persons).
+     */
+    AU_ACT_ASSEMBLY("Australia ACT Legislative Assembly Members"),
+
+    /**
+     * Members of the Legislative Assembly of the Northern Territory, from the Assembly's members
+     * page (politically exposed persons).
+     */
+    AU_NT_ASSEMBLY("Australia Northern Territory Legislative Assembly Members"),
+
+    /**
+     * Members of both houses of the Parliament of Tasmania, from the House of Assembly's current
+     * members page (politically exposed persons).
+     */
+    AU_TAS_PARLIAMENT("Australia Tasmanian Parliament Members"),
+
+    /**
+     * Members of both houses of the Parliament of Western Australia, from the Parliament's list of
+     * current members (politically exposed persons).
+     */
+    AU_WA_PARLIAMENT("Australia Western Australian Parliament Members"),
+
+    /**
+     * Members of the Parliament of Singapore, from the Parliament's list of current MPs
+     * (politically exposed persons).
+     */
+    SG_PARLIAMENT("Singapore Parliament Members"),
+
+    /**
+     * Individuals Singapore names as terrorists in the First Schedule to the Terrorism (Suppression
+     * of Financing) Act 2002, from Singapore Statutes Online.
+     */
+    SG_TERRORISTS("SG TSFA First Schedule Terrorists"),
+
+    /**
+     * Members of the Dewan Rakyat and Dewan Negara of the Parliament of Malaysia, from the
+     * Parliament's lists of members (politically exposed persons).
+     */
+    MY_PARLIAMENT("Malaysia Parliament Members"),
+
+    /**
+     * Sitting members of the House of Representatives of Nepal, from the service behind the House's
+     * list of members (politically exposed persons).
+     */
+    NP_PARLIAMENT("Nepal House of Representatives Members"),
+
+    /**
+     * Members of the National Assembly of Pakistan, from the Assembly's list of all members
+     * (politically exposed persons).
+     */
+    PK_NATIONAL_ASSEMBLY("Pakistan National Assembly Members"),
+
+    /**
+     * Members of the Parliament of Bangladesh (Jatiya Sangsad), from the Parliament's list of
+     * members (politically exposed persons).
+     */
+    BD_PARLIAMENT("Bangladesh Parliament Members"),
+
+    /**
+     * Members of the Legislative Assembly of Tonga and cabinet ministers, from the Assembly's lists
+     * of members (politically exposed persons).
+     */
+    TO_LEGISLATIVE_ASSEMBLY("Tonga Legislative Assembly Members"),
+
+    /**
+     * Members of the Nitijela, the parliament of the Republic of the Marshall Islands, from the
+     * Nitijela's page of members (politically exposed persons).
+     */
+    MH_NITIJELA("Marshall Islands Nitijela Members"),
+
+    /**
+     * Members of Tunisia's Assembly of the Representatives of the People, from the hemicycle on the
+     * Assembly's website (politically exposed persons).
+     */
+    TN_ARP("Tunisia Assembly of the Representatives of the People Members"),
+
+    /**
+     * Members of Bahrain's Council of Representatives, from the Council's page of members of
+     * parliament (politically exposed persons).
+     */
+    BH_NUWAB("Bahrain Council of Representatives Members"),
+
+    /**
+     * Members of Tanzania's National Assembly (Bunge), from the members table of the Assembly's
+     * Polis portal (politically exposed persons).
+     */
+    TZ_BUNGE("Tanzania National Assembly Members"),
+
+    /**
+     * Members of the Parliament of Zimbabwe, both the National Assembly and the Senate, from the
+     * member API of Parliament's e-portal (politically exposed persons).
+     */
+    ZW_PARLIAMENT("Zimbabwe Parliament Members"),
+
+    /**
+     * Members of the National Assembly of Zambia, from the Assembly's paged list of members of
+     * parliament (politically exposed persons).
+     */
+    ZM_NATIONAL_ASSEMBLY("Zambia National Assembly Members"),
+
+    /**
+     * Palestine's national list of terrorist designations under UN Security Council resolution
+     * 1373, published by the Committee for the Implementation of UN Security Council Resolutions.
+     */
+    PS_TERRORISTS("Palestine National Terrorist Designations"),
+
+    /**
+     * Members of Saudi Arabia's Shura Council, from the Council's English page of leadership and
+     * members (politically exposed persons).
+     */
+    SA_SHURA("Saudi Arabia Shura Council Members"),
+
+    /**
+     * Members of the Cabinet of the United Arab Emirates, from the Ministry of Cabinet Affairs page
+     * of Cabinet members (politically exposed persons).
+     */
+    AE_CABINET("United Arab Emirates Cabinet Members"),
+
+    /**
+     * Members of Algeria's Council of the Nation, the upper house of Parliament, from the Council's
+     * list of current members (politically exposed persons).
+     */
+    DZ_COUNCIL_NATION("Algeria Council of the Nation Members"),
+
+    /**
+     * Final rulings of the Swiss Financial Market Supervisory Authority (FINMA) published under
+     * Art. 34 FINMASA, naming the people and companies involved.
+     */
+    CH_FINMA_RULINGS("CH FINMA Final Rulings"),
+
+    /**
+     * Economic operators the European Commission excludes from EU funds or fines, as published in
+     * its Early Detection and Exclusion System (EDES).
+     */
+    EU_EDES("EU Early Detection and Exclusion System"),
+
+    /**
+     * Members and alternate members of the European Committee of the Regions, the EU's assembly of
+     * regional and local representatives.
+     */
+    EU_COR_MEMBERS("European Committee of the Regions Members"),
+
+    /**
+     * Organisations Germany's Federal Ministry of the Interior has banned in the field of foreign-
+     * related extremism, as listed by the Federal Office for the Protection of the Constitution
+     * (BfV).
+     */
+    DE_BFV_BANNED_ORGS("Germany Banned Foreign Extremist Organisations"),
+
+    /** Members of the National Council (Conseil National), Monaco's parliament. */
+    MC_CONSEIL_NATIONAL("Monaco National Council Members"),
+
+    /**
+     * Moldova's ban list of economic operators barred from public procurement, kept by the Public
+     * Procurement Agency.
+     */
+    MD_PROCUREMENT_BAN("Moldova Public Procurement Ban List"),
+
+    /**
+     * Deputies of the Kurultai, Kazakhstan's unicameral parliament since the Constitution of 1 July
+     * 2026.
+     */
+    KZ_KURULTAI("Kazakhstan Kurultai Members"),
+
+    /**
+     * Senators of Bolivia's Chamber of Senators, the upper house of the Plurinational Legislative
+     * Assembly.
+     */
+    BO_SENADO("Bolivia Chamber of Senators Members"),
+
+    /** Deputies of Panama's National Assembly (Asamblea Nacional). */
+    PA_ASAMBLEA("Panama National Assembly Members"),
+
+    /**
+     * Legislators in office in Uruguay's General Assembly: the Chamber of Senators and the Chamber
+     * of Representatives.
+     */
+    UY_PARLAMENTO("Uruguay General Assembly Members"),
+
+    /** Division of TennCare list of providers terminated from Tennessee's Medicaid program. */
+    US_TN_TERMINATED_PROVIDERS("US Tennessee TennCare Terminated Providers"),
+
+    /**
+     * HHS Office of Research Integrity report of PHS administrative actions against researchers
+     * found to have committed research misconduct.
+     */
+    US_ORI_ADMIN_ACTIONS("US ORI PHS Administrative Actions"),
+
+    /** FDIC list of insured banks that have failed since October 2000. */
+    US_FDIC_FAILED_BANKS("US FDIC Failed Banks"),
+
+    /**
+     * Senior officials and envoys of the U.S. Department of State, from the Department's
+     * biographies collection (politically exposed persons).
+     */
+    US_STATE_SENIOR_OFFICIALS("US State Department Senior Officials"),
+
+    /**
+     * U.S. Drug Enforcement Administration list of fugitives wanted for alleged federal drug and
+     * money-laundering violations.
+     */
+    US_DEA_FUGITIVES("US DEA Fugitives"),
+
+    /**
+     * Colorado Department of Health Care Policy and Financing list of providers terminated for
+     * cause from Health First Colorado (Medicaid).
+     */
+    US_CO_MEDICAID_TERMINATIONS("US Colorado Medicaid Terminated Providers"),
+
+    /**
+     * Kansas Department of Health and Environment list of providers terminated from the Kansas
+     * Medical Assistance Program (Medicaid).
+     */
+    US_KS_MEDICAID_TERMINATIONS("US Kansas Medicaid Terminated Providers"),
+
+    /**
+     * Massachusetts Executive Office of Health and Human Services list of providers suspended or
+     * excluded from MassHealth (Medicaid).
+     */
+    US_MA_MASSHEALTH_EXCLUSIONS("US Massachusetts MassHealth Suspensions and Exclusions"),
+
+    /**
+     * Ohio Department of Medicaid list of individuals and organisations excluded, suspended or
+     * terminated from Ohio Medicaid.
+     */
+    US_OH_MEDICAID_EXCLUSIONS("US Ohio Medicaid Excluded and Suspended Providers"),
+
+    /**
+     * Parties named in the litigation releases of the U.S. Securities and Exchange Commission:
+     * defendants of the civil actions it brings in federal court.
+     */
+    US_SEC_LITIGATION("US SEC Litigation Releases");
 
     private final String displayName;
 

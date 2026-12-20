@@ -210,7 +210,51 @@ class ListSourceTest {
         "BJ_NATIONAL_ASSEMBLY, Benin National Assembly Deputies",
         "SR_NATIONAL_ASSEMBLY, Suriname National Assembly Members",
         "KI_MANEABA, Kiribati Maneaba ni Maungatabu Members",
-        "TN_CNRD, Tunisia National Council of Regions and Districts Members"
+        "TN_CNRD, Tunisia National Council of Regions and Districts Members",
+        "HK_LEGCO, Hong Kong Legislative Council Members",
+        "AU_NSW_PARLIAMENT, Australia New South Wales Parliament Members",
+        "AU_SA_PARLIAMENT, Australia South Australian Parliament Members",
+        "AU_ACT_ASSEMBLY, Australia ACT Legislative Assembly Members",
+        "AU_NT_ASSEMBLY, Australia Northern Territory Legislative Assembly Members",
+        "AU_TAS_PARLIAMENT, Australia Tasmanian Parliament Members",
+        "AU_WA_PARLIAMENT, Australia Western Australian Parliament Members",
+        "SG_PARLIAMENT, Singapore Parliament Members",
+        "SG_TERRORISTS, SG TSFA First Schedule Terrorists",
+        "MY_PARLIAMENT, Malaysia Parliament Members",
+        "NP_PARLIAMENT, Nepal House of Representatives Members",
+        "PK_NATIONAL_ASSEMBLY, Pakistan National Assembly Members",
+        "BD_PARLIAMENT, Bangladesh Parliament Members",
+        "TO_LEGISLATIVE_ASSEMBLY, Tonga Legislative Assembly Members",
+        "MH_NITIJELA, Marshall Islands Nitijela Members",
+        "TN_ARP, Tunisia Assembly of the Representatives of the People Members",
+        "BH_NUWAB, Bahrain Council of Representatives Members",
+        "TZ_BUNGE, Tanzania National Assembly Members",
+        "ZW_PARLIAMENT, Zimbabwe Parliament Members",
+        "ZM_NATIONAL_ASSEMBLY, Zambia National Assembly Members",
+        "PS_TERRORISTS, Palestine National Terrorist Designations",
+        "SA_SHURA, Saudi Arabia Shura Council Members",
+        "AE_CABINET, United Arab Emirates Cabinet Members",
+        "DZ_COUNCIL_NATION, Algeria Council of the Nation Members",
+        "CH_FINMA_RULINGS, CH FINMA Final Rulings",
+        "EU_EDES, EU Early Detection and Exclusion System",
+        "EU_COR_MEMBERS, European Committee of the Regions Members",
+        "DE_BFV_BANNED_ORGS, Germany Banned Foreign Extremist Organisations",
+        "MC_CONSEIL_NATIONAL, Monaco National Council Members",
+        "MD_PROCUREMENT_BAN, Moldova Public Procurement Ban List",
+        "KZ_KURULTAI, Kazakhstan Kurultai Members",
+        "BO_SENADO, Bolivia Chamber of Senators Members",
+        "PA_ASAMBLEA, Panama National Assembly Members",
+        "UY_PARLAMENTO, Uruguay General Assembly Members",
+        "US_TN_TERMINATED_PROVIDERS, US Tennessee TennCare Terminated Providers",
+        "US_ORI_ADMIN_ACTIONS, US ORI PHS Administrative Actions",
+        "US_FDIC_FAILED_BANKS, US FDIC Failed Banks",
+        "US_STATE_SENIOR_OFFICIALS, US State Department Senior Officials",
+        "US_DEA_FUGITIVES, US DEA Fugitives",
+        "US_CO_MEDICAID_TERMINATIONS, US Colorado Medicaid Terminated Providers",
+        "US_KS_MEDICAID_TERMINATIONS, US Kansas Medicaid Terminated Providers",
+        "US_MA_MASSHEALTH_EXCLUSIONS, US Massachusetts MassHealth Suspensions and Exclusions",
+        "US_OH_MEDICAID_EXCLUSIONS, US Ohio Medicaid Excluded and Suspended Providers",
+        "US_SEC_LITIGATION, US SEC Litigation Releases"
     })
     void shouldReturnCorrectDisplayName(String enumName, String expectedDisplay) {
         ListSource source = ListSource.valueOf(enumName);
@@ -246,6 +290,6 @@ class ListSourceTest {
 
     @Test
     void shouldHaveExpectedValues() {
-        assertThat(ListSource.values()).hasSize(198);
+        assertThat(ListSource.values()).hasSize(242);
     }
 }
