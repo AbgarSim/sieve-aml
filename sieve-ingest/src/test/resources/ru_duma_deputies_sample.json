@@ -1,0 +1,595 @@
+{
+ "last_convocation": 9,
+ "persons": [
+  {
+   "commission_positions": [
+    {
+     "regions_title": "",
+     "org_title": "Комитет Государственной Думы по молодежной политике",
+     "position_type": null,
+     "position_text": "член комитета",
+     "regions": [],
+     "org": 532002033
+    }
+   ],
+   "last_name": "Абакаров",
+   "photo": "/media/persons/63x63_2x/OWKVK4WjkHKHpfHfDsxlTVxTBGHHjTxK.jpg",
+   "original_ais_person_id": "99113478",
+   "staff_org": null,
+   "fraction_positions": [
+    {
+     "regions": [
+      "DA"
+     ],
+     "place_in_hall_column": null,
+     "actual": true,
+     "regions_title": "Республика Дагестан",
+     "org_title": "Фракция Всероссийской политической партии «ЕДИНАЯ РОССИЯ»",
+     "org": 72100024,
+     "convocation": 9,
+     "place_in_hall_row": null
+    },
+    {
+     "regions": [
+      "DA"
+     ],
+     "place_in_hall_column": null,
+     "actual": false,
+     "regions_title": "Республика Дагестан",
+     "org_title": "Фракция Всероссийской политической партии «ЕДИНАЯ РОССИЯ»",
+     "org": 72100024,
+     "convocation": 8,
+     "place_in_hall_row": null
+    }
+   ],
+   "first_name": "Хизри",
+   "lead": "Депутат Государственной Думы избран по избирательному округу № 12 (Республика Дагестан - Дербентский)",
+   "title": "Абакаров Хизри Магомедович",
+   "url": "/duma/persons/1056083/",
+   "staff_positions": [],
+   "id": 1056083,
+   "second_name": "Магомедович"
+  },
+  {
+   "commission_positions": [],
+   "last_name": "Абрамченко",
+   "photo": "/media/persons/63x63_2x/8LdPKnutLSSyVZF2abxFcVStKyeYT5Ps.JPG",
+   "original_ais_person_id": "99113559",
+   "staff_org": null,
+   "fraction_positions": [
+    {
+     "regions": [
+      "ROS"
+     ],
+     "place_in_hall_column": null,
+     "actual": true,
+     "regions_title": "Ростовская область",
+     "org_title": "Фракция Всероссийской политической партии «ЕДИНАЯ РОССИЯ»",
+     "org": 72100024,
+     "convocation": 9,
+     "place_in_hall_row": null
+    },
+    {
+     "regions": [
+      "ROS"
+     ],
+     "place_in_hall_column": null,
+     "actual": false,
+     "regions_title": "Ростовская область",
+     "org_title": "Фракция Всероссийской политической партии «ЕДИНАЯ РОССИЯ»",
+     "org": 72100024,
+     "convocation": 8,
+     "place_in_hall_row": null
+    }
+   ],
+   "first_name": "Виктория",
+   "lead": "Депутат Государственной Думы избран в составе федерального списка кандидатов, выдвинутого Всероссийской политической партией «ЕДИНАЯ РОССИЯ»",
+   "title": "Абрамченко Виктория Валериевна",
+   "url": "/duma/persons/1056157/",
+   "staff_positions": [],
+   "id": 1056157,
+   "second_name": "Валериевна"
+  },
+  {
+   "commission_positions": [
+    {
+     "regions_title": "",
+     "org_title": "Комитет Государственной Думы по контролю",
+     "position_type": null,
+     "position_text": "член комитета",
+     "regions": [],
+     "org": 532002027
+    }
+   ],
+   "last_name": "Авдеев",
+   "photo": "/media/persons/63x63_2x/q0eXlKZ9VEcHawxFv3U99og5rvYNQhUj.jpg",
+   "original_ais_person_id": "99111776",
+   "staff_org": null,
+   "fraction_positions": [
+    {
+     "regions": [
+      "ME",
+      "CU",
+      "KIR"
+     ],
+     "place_in_hall_column": null,
+     "actual": true,
+     "regions_title": "Республика Марий Эл, Чувашская Республика - Чувашия, Кировская область",
+     "org_title": "Фракция КПРФ - политической партии КОММУНИСТИЧЕСКАЯ ПАРТИЯ РОССИЙСКОЙ ФЕДЕРАЦИИ",
+     "org": 72100004,
+     "convocation": 9,
+     "place_in_hall_row": null
+    },
+    {
+     "regions": [
+      "ORE",
+      "SAM",
+      "ULY"
+     ],
+     "place_in_hall_column": null,
+     "actual": false,
+     "regions_title": "Оренбургская область, Самарская область, Ульяновская область",
+     "org_title": "Фракция КПРФ - политической партии КОММУНИСТИЧЕСКАЯ ПАРТИЯ РОССИЙСКОЙ ФЕДЕРАЦИИ",
+     "org": 72100004,
+     "convocation": 8,
+     "place_in_hall_row": null
+    },
+    {
+     "regions": [],
+     "place_in_hall_column": null,
+     "actual": false,
+     "regions_title": "",
+     "org_title": "Фракция КПРФ - политической партии КОММУНИСТИЧЕСКАЯ ПАРТИЯ РОССИЙСКОЙ ФЕДЕРАЦИИ",
+     "org": 72100004,
+     "convocation": 7,
+     "place_in_hall_row": null
+    },
+    {
+     "regions": [],
+     "place_in_hall_column": 4,
+     "actual": false,
+     "regions_title": "",
+     "org_title": "Фракция КПРФ - политической партии КОММУНИСТИЧЕСКАЯ ПАРТИЯ РОССИЙСКОЙ ФЕДЕРАЦИИ",
+     "org": 72100004,
+     "convocation": 6,
+     "place_in_hall_row": 1
+    }
+   ],
+   "first_name": "Михаил",
+   "lead": "Депутат Государственной Думы избран в составе федерального списка кандидатов, выдвинутого Политической партией «КОММУНИСТИЧЕСКАЯ ПАРТИЯ РОССИЙСКОЙ ФЕДЕРАЦИИ»",
+   "title": "Авдеев Михаил Юрьевич",
+   "url": "/duma/persons/99111776/",
+   "staff_positions": [],
+   "id": 99111776,
+   "second_name": "Юрьевич"
+  },
+  {
+   "commission_positions": [
+    {
+     "regions_title": "",
+     "org_title": "Комиссия Государственной Думы Федерального Собрания Российской Федерации по обеспечению жилищных прав граждан",
+     "position_type": null,
+     "position_text": "член комиссии",
+     "regions": [],
+     "org": 532002082
+    },
+    {
+     "regions_title": "",
+     "org_title": "Комитет Государственной Думы по строительству и жилищно-коммунальному хозяйству",
+     "position_type": null,
+     "position_text": "член комитета",
+     "regions": [],
+     "org": 532002020
+    }
+   ],
+   "last_name": "Авксентьева",
+   "photo": "/media/persons/63x63_2x/dMtYCil0a1nFRtawEW4Ay50TdhrWttBU.jpg",
+   "original_ais_person_id": "99113443",
+   "staff_org": null,
+   "fraction_positions": [
+    {
+     "regions": [],
+     "place_in_hall_column": null,
+     "actual": true,
+     "regions_title": "Все регионы Российской Федерации",
+     "org_title": "Фракция Политической партии «НОВЫЕ ЛЮДИ»",
+     "org": 72100035,
+     "convocation": 9,
+     "place_in_hall_row": null
+    },
+    {
+     "regions": [],
+     "place_in_hall_column": null,
+     "actual": false,
+     "regions_title": "Все регионы Российской Федерации",
+     "org_title": "Фракция Политической партии «НОВЫЕ ЛЮДИ»",
+     "org": 72100035,
+     "convocation": 8,
+     "place_in_hall_row": null
+    }
+   ],
+   "first_name": "Сардана",
+   "lead": "Депутат Государственной Думы избран в составе федерального списка кандидатов, выдвинутого Политической партией «НОВЫЕ ЛЮДИ»",
+   "title": "Авксентьева Сардана Владимировна",
+   "url": "/duma/persons/1055959/",
+   "staff_positions": [],
+   "id": 1055959,
+   "second_name": "Владимировна"
+  },
+  {
+   "commission_positions": [],
+   "last_name": "Володин",
+   "photo": "/media/persons/63x63_2x/S9bBPv2umzY23mzPAhIZsXPSNdt0XuIa.jpeg",
+   "original_ais_person_id": "99100829",
+   "staff_org": null,
+   "fraction_positions": [
+    {
+     "regions": [
+      "SAR"
+     ],
+     "place_in_hall_column": null,
+     "actual": true,
+     "regions_title": "Саратовская область",
+     "org_title": "Фракция Всероссийской политической партии «ЕДИНАЯ РОССИЯ»",
+     "org": 72100024,
+     "convocation": 9,
+     "place_in_hall_row": null
+    },
+    {
+     "regions": [
+      "SAR"
+     ],
+     "place_in_hall_column": null,
+     "actual": false,
+     "regions_title": "Саратовская область",
+     "org_title": "Фракция Всероссийской политической партии «ЕДИНАЯ РОССИЯ»",
+     "org": 72100024,
+     "convocation": 8,
+     "place_in_hall_row": null
+    },
+    {
+     "regions": [
+      "VGG",
+      "PNZ",
+      "SAR",
+      "TAM"
+     ],
+     "place_in_hall_column": 5,
+     "actual": false,
+     "regions_title": "Волгоградская область, Пензенская область, Саратовская область, Тамбовская область",
+     "org_title": "Фракция Всероссийской политической партии «ЕДИНАЯ РОССИЯ»",
+     "org": 72100024,
+     "convocation": 7,
+     "place_in_hall_row": 0
+    },
+    {
+     "regions": [],
+     "place_in_hall_column": null,
+     "actual": false,
+     "regions_title": "",
+     "org_title": "Фракция Всероссийской политической партии «ЕДИНАЯ РОССИЯ»",
+     "org": 72100024,
+     "convocation": 5,
+     "place_in_hall_row": null
+    },
+    {
+     "regions": [],
+     "place_in_hall_column": null,
+     "actual": false,
+     "regions_title": "",
+     "org_title": "Депутаты, не входящие во фракции",
+     "org": 72100011,
+     "convocation": 5,
+     "place_in_hall_row": null
+    },
+    {
+     "regions": [],
+     "place_in_hall_column": null,
+     "actual": false,
+     "regions_title": "",
+     "org_title": "Фракция Всероссийской политической партии «ЕДИНАЯ РОССИЯ»",
+     "org": 72100024,
+     "convocation": 4,
+     "place_in_hall_row": null
+    },
+    {
+     "regions": [],
+     "place_in_hall_column": null,
+     "actual": false,
+     "regions_title": "",
+     "org_title": "Депутаты, не входящие во фракции",
+     "org": 72100011,
+     "convocation": 4,
+     "place_in_hall_row": null
+    },
+    {
+     "regions": [],
+     "place_in_hall_column": null,
+     "actual": false,
+     "regions_title": "",
+     "org_title": null,
+     "org": 72100010,
+     "convocation": 3,
+     "place_in_hall_row": null
+    },
+    {
+     "regions": [],
+     "place_in_hall_column": null,
+     "actual": false,
+     "regions_title": "",
+     "org_title": null,
+     "org": 72100010,
+     "convocation": 3,
+     "place_in_hall_row": null
+    }
+   ],
+   "first_name": "Вячеслав",
+   "lead": "Председатель Государственной Думы Федерального Собрания Российской Федерации. (Избран по одномандатному избирательному округу № 164 – Саратовский, Саратовская область)",
+   "title": "Володин Вячеслав Викторович",
+   "url": "/duma/persons/99100829/",
+   "staff_positions": [],
+   "id": 99100829,
+   "second_name": "Викторович"
+  },
+  {
+   "commission_positions": [
+    {
+     "regions_title": "",
+     "org_title": "Комитет Государственной Думы по финансовому рынку",
+     "position_type": "chairman",
+     "position_text": "Председатель комитета",
+     "regions": [],
+     "org": 71200119
+    }
+   ],
+   "last_name": "Аксаков",
+   "photo": "/media/persons/63x63_2x/LGYCKx9q2AeXLvA1i26oLmDteN0cYaWG.jpg",
+   "original_ais_person_id": "99100784",
+   "staff_org": null,
+   "fraction_positions": [
+    {
+     "regions": [
+      "CU"
+     ],
+     "place_in_hall_column": null,
+     "actual": true,
+     "regions_title": "Чувашская Республика - Чувашия",
+     "org_title": "Фракция Социалистической политической партии СПРАВЕДЛИВАЯ РОССИЯ",
+     "org": 72100027,
+     "convocation": 9,
+     "place_in_hall_row": null
+    },
+    {
+     "regions": [
+      "CU"
+     ],
+     "place_in_hall_column": null,
+     "actual": false,
+     "regions_title": "Чувашская Республика - Чувашия",
+     "org_title": "Фракция Социалистической политической партии СПРАВЕДЛИВАЯ РОССИЯ",
+     "org": 72100027,
+     "convocation": 8,
+     "place_in_hall_row": null
+    },
+    {
+     "regions": [
+      "CU"
+     ],
+     "place_in_hall_column": 25,
+     "actual": false,
+     "regions_title": "Чувашская Республика - Чувашия",
+     "org_title": "Фракция Социалистической политической партии СПРАВЕДЛИВАЯ РОССИЯ",
+     "org": 72100027,
+     "convocation": 7,
+     "place_in_hall_row": 7
+    },
+    {
+     "regions": [],
+     "place_in_hall_column": null,
+     "actual": false,
+     "regions_title": "",
+     "org_title": "Фракция Социалистической политической партии СПРАВЕДЛИВАЯ РОССИЯ",
+     "org": 72100027,
+     "convocation": 6,
+     "place_in_hall_row": null
+    },
+    {
+     "regions": [
+      "ME",
+      "MO"
+     ],
+     "place_in_hall_column": null,
+     "actual": false,
+     "regions_title": "Республика Марий Эл, Республика Мордовия",
+     "org_title": "Фракция Социалистической политической партии СПРАВЕДЛИВАЯ РОССИЯ",
+     "org": 72100027,
+     "convocation": 5,
+     "place_in_hall_row": null
+    },
+    {
+     "regions": [
+      "ME",
+      "MO"
+     ],
+     "place_in_hall_column": null,
+     "actual": false,
+     "regions_title": "Республика Марий Эл, Республика Мордовия",
+     "org_title": "Депутаты, не входящие во фракции",
+     "org": 72100011,
+     "convocation": 5,
+     "place_in_hall_row": null
+    },
+    {
+     "regions": [],
+     "place_in_hall_column": null,
+     "actual": false,
+     "regions_title": "",
+     "org_title": null,
+     "org": 72100025,
+     "convocation": 4,
+     "place_in_hall_row": null
+    },
+    {
+     "regions": [],
+     "place_in_hall_column": null,
+     "actual": false,
+     "regions_title": "",
+     "org_title": "Депутаты, не входящие во фракции",
+     "org": 72100011,
+     "convocation": 4,
+     "place_in_hall_row": null
+    },
+    {
+     "regions": [],
+     "place_in_hall_column": null,
+     "actual": false,
+     "regions_title": "",
+     "org_title": "Фракция Всероссийской политической партии «ЕДИНАЯ РОССИЯ»",
+     "org": 72100024,
+     "convocation": 4,
+     "place_in_hall_row": null
+    },
+    {
+     "regions": [],
+     "place_in_hall_column": null,
+     "actual": false,
+     "regions_title": "",
+     "org_title": "Депутаты, не входящие во фракции",
+     "org": 72100011,
+     "convocation": 4,
+     "place_in_hall_row": null
+    },
+    {
+     "regions": [],
+     "place_in_hall_column": null,
+     "actual": false,
+     "regions_title": "",
+     "org_title": null,
+     "org": 72100022,
+     "convocation": 3,
+     "place_in_hall_row": null
+    }
+   ],
+   "first_name": "Анатолий",
+   "lead": "Депутат Государственной Думы избран по Канашскому одномандатному избирательному округу № 42 (Чувашская Республика - Чувашия)",
+   "title": "Аксаков Анатолий Геннадьевич",
+   "url": "/duma/persons/99100784/",
+   "staff_positions": [],
+   "id": 99100784,
+   "second_name": "Геннадьевич"
+  },
+  {
+   "commission_positions": [],
+   "last_name": "Бахарев",
+   "photo": "/media/persons/63x63_2x/9DtUkoe80EBOVCLVvqyX5kck2byA4ej5.jpg",
+   "original_ais_person_id": "99112725",
+   "staff_org": {
+    "org_title": "Руководство Аппарата Государственной Думы",
+    "org": 71200312
+   },
+   "fraction_positions": [
+    {
+     "regions": [
+      "CR"
+     ],
+     "place_in_hall_column": null,
+     "actual": false,
+     "regions_title": "Республика Крым",
+     "org_title": "Фракция Всероссийской политической партии «ЕДИНАЯ РОССИЯ»",
+     "org": 72100024,
+     "convocation": 8,
+     "place_in_hall_row": null
+    },
+    {
+     "regions": [
+      "CR"
+     ],
+     "place_in_hall_column": 23,
+     "actual": false,
+     "regions_title": "Республика Крым",
+     "org_title": "Фракция Всероссийской политической партии «ЕДИНАЯ РОССИЯ»",
+     "org": 72100024,
+     "convocation": 7,
+     "place_in_hall_row": 12
+    }
+   ],
+   "first_name": "Константин",
+   "lead": "Заместитель Руководителя Аппарата Государственной Думы ФС РФ - начальник Управления пресс-службы и информации",
+   "title": "Бахарев Константин Михайлович",
+   "url": "/duma/staff/71200312/",
+   "staff_positions": [
+    {
+     "org_title": "Руководство Аппарата Государственной Думы",
+     "org": 71200312,
+     "title": "заместитель Руководителя Аппарата Государственной Думы ФС РФ - начальник Управления пресс-службы и информации"
+    },
+    {
+     "org_title": "Управление пресс-службы и информации",
+     "org": 532001952,
+     "title": "начальник управления"
+    }
+   ],
+   "id": 99112725,
+   "second_name": "Михайлович"
+  },
+  {
+   "commission_positions": [],
+   "last_name": "Амангалиева",
+   "photo": null,
+   "original_ais_person_id": null,
+   "staff_org": {
+    "org_title": "Управление организационной работы и общественных связей",
+    "org": 532002003
+   },
+   "fraction_positions": [],
+   "first_name": "Карина",
+   "lead": "Заместитель начальника управления",
+   "title": "Амангалиева Карина Армановна",
+   "url": "/duma/staff/532002003/",
+   "staff_positions": [
+    {
+     "org_title": "Руководство Управления организационной работы и общественных связей ",
+     "org": 532002004,
+     "title": "заместитель начальника управления"
+    },
+    {
+     "org_title": "Руководство Управления организационной работы и общественных связей ",
+     "org": 532002004,
+     "title": "начальник управления"
+    },
+    {
+     "org_title": "Руководство Управления организационной работы и общественных связей ",
+     "org": 532002004,
+     "title": "начальник управления"
+    },
+    {
+     "org_title": "Руководство Управления организационной работы и общественных связей ",
+     "org": 532002004,
+     "title": "заместитель начальника управления"
+    },
+    {
+     "org_title": null,
+     "org": 532001918,
+     "title": "начальник отдела"
+    },
+    {
+     "org_title": null,
+     "org": 532001918,
+     "title": "заместитель начальника отдела"
+    },
+    {
+     "org_title": null,
+     "org": 532001917,
+     "title": "консультант"
+    },
+    {
+     "org_title": null,
+     "org": 52300044,
+     "title": "старший специалист 1 разряда"
+    }
+   ],
+   "id": 2055606,
+   "second_name": "Армановна"
+  }
+ ]
+}
