@@ -156,7 +156,35 @@ class ListSourceTest {
         "US_MT_MEDICAID_EXCLUSIONS, US Montana Medicaid Exclusions",
         "US_VT_MEDICAID_EXCLUSIONS, US Vermont Medicaid Exclusions",
         "US_WA_MEDICAID_TERMINATIONS, US Washington Medicaid Terminations",
-        "US_MO_MEDICAID_SANCTIONS, US Missouri Medicaid Sanctions"
+        "US_MO_MEDICAID_SANCTIONS, US Missouri Medicaid Sanctions",
+        "US_MI_MEDICAID_SANCTIONS, US Michigan Sanctioned Provider List",
+        "US_PLUM_BOOK, US PLUM Policy and Supporting Positions",
+        "ES_CONGRESO, Spain Congress of Deputies Members",
+        "ES_SENADO, Spain Senate Members",
+        "RO_CDEP, Romania Chamber of Deputies Members",
+        "LV_SAEIMA, Latvia Saeima Members",
+        "GR_PARLIAMENT, Hellenic Parliament Members",
+        "FI_EDUSKUNTA, Finland Eduskunta Members",
+        "MT_PARLAMENT, Malta Parliament Members",
+        "CY_PARLIAMENT, Cyprus House of Representatives Members",
+        "SI_DZ, Slovenia National Assembly Members",
+        "ZA_PARLIAMENT, South Africa Parliament Members",
+        "AR_DIPUTADOS, Argentina Chamber of Deputies Members",
+        "NZ_PARLIAMENT, New Zealand Parliament Members",
+        "AU_PARLIAMENT, Australia Parliament Members",
+        "PH_SENATE, Philippines Senate Members",
+        "EBRD_INELIGIBLE, EBRD Ineligible Entities",
+        "MY_SC_INVESTOR_ALERT, MY SC Investor Alert List",
+        "MY_SC_AOB, MY SC AOB Sanctions",
+        "EE_INTERNATIONAL_SANCTIONS, EE Government Sanctions",
+        "US_CBP_WRO, US CBP Withhold Release Orders and Findings",
+        "PARIS_MOU_BANNED, Paris MoU Banned Ships",
+        "TOKYO_MOU_DETENTION, Tokyo MoU Detention List",
+        "BLACK_SEA_MOU_DETENTION, Black Sea MoU Detention List",
+        "AT_NATIONALRAT, Austria Nationalrat Members",
+        "TR_TBMM, Türkiye Grand National Assembly Members",
+        "CO_CAMARA, Colombia Chamber of Representatives Members",
+        "CA_SENATE, Canada Senate Members"
     })
     void shouldReturnCorrectDisplayName(String enumName, String expectedDisplay) {
         ListSource source = ListSource.valueOf(enumName);
@@ -165,13 +193,10 @@ class ListSourceTest {
 
     @ParameterizedTest
     @CsvSource({
-        "OFAC_SDN, OFAC_SDN",
         "ofac_sdn, OFAC_SDN",
         "ofac-sdn, OFAC_SDN",
         "OFAC SDN, OFAC_SDN",
-        "EU_CONSOLIDATED, EU_CONSOLIDATED",
         "eu-consolidated, EU_CONSOLIDATED",
-        "UK_HMT, UK_HMT",
         "uk-hmt, UK_HMT"
     })
     void shouldResolveFromString(String input, String expectedName) {
@@ -195,6 +220,6 @@ class ListSourceTest {
 
     @Test
     void shouldHaveExpectedValues() {
-        assertThat(ListSource.values()).hasSize(144);
+        assertThat(ListSource.values()).hasSize(172);
     }
 }

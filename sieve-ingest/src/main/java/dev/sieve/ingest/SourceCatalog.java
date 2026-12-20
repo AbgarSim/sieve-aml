@@ -1048,6 +1048,202 @@ public final class SourceCatalog {
                 "US",
                 Format.XLSX,
                 "https://mmac.mo.gov/providers/provider-sanctions/");
+        put(
+                map,
+                ListSource.US_MI_MEDICAID_SANCTIONS,
+                "Michigan Department of Health and Human Services (MDHHS)",
+                "US",
+                Format.XLSX,
+                "https://www.michigan.gov/mdhhs/doing-business/providers/providers/billingreimbursement/list-of-sanctioned-providers");
+        put(
+                map,
+                ListSource.US_PLUM_BOOK,
+                "US Office of Personnel Management (OPM)",
+                "US",
+                Format.CSV,
+                "https://www.opm.gov/about-us/open-government/plum-reporting/plum-data/");
+        put(
+                map,
+                ListSource.ES_CONGRESO,
+                "Congreso de los Diputados",
+                "ES",
+                Format.JSON,
+                "https://www.congreso.es/es/opendata/diputados");
+        put(
+                map,
+                ListSource.ES_SENADO,
+                "Senado de España",
+                "ES",
+                Format.XML,
+                "https://www.senado.es/web/relacionesciudadanos/datosabiertos/catalogodatos/index.html");
+        put(
+                map,
+                ListSource.RO_CDEP,
+                "Camera Deputaților",
+                "RO",
+                Format.HTML,
+                "https://www.cdep.ro/ords/pls/parlam/structura2015.de?idl=2");
+        put(
+                map,
+                ListSource.LV_SAEIMA,
+                "Latvijas Republikas Saeima",
+                "LV",
+                Format.HTML,
+                "https://www.saeima.lv/lv/sasaukumi/15-saeima/deputati/");
+        put(
+                map,
+                ListSource.GR_PARLIAMENT,
+                "Hellenic Parliament",
+                "GR",
+                Format.HTML,
+                "https://www.hellenicparliament.gr/en/Vouleftes/Viografika-Stoicheia/");
+        put(
+                map,
+                ListSource.FI_EDUSKUNTA,
+                "Eduskunta",
+                "FI",
+                Format.JSON,
+                "https://avoindata.eduskunta.fi/");
+        put(
+                map,
+                ListSource.MT_PARLAMENT,
+                "Parliament of Malta",
+                "MT",
+                Format.HTML,
+                "https://parlament.mt/en/15th-leg/political-groups/");
+        put(
+                map,
+                ListSource.CY_PARLIAMENT,
+                "House of Representatives of Cyprus",
+                "CY",
+                Format.HTML,
+                "https://www.parliament.cy/en/general-information/composition/members-of-the-house/biographical-notes");
+        put(
+                map,
+                ListSource.SI_DZ,
+                "Državni zbor Republike Slovenije",
+                "SI",
+                Format.XML,
+                "https://fotogalerija.dz-rs.si/datoteke/opendata/SIF.XML");
+        put(
+                map,
+                ListSource.ZA_PARLIAMENT,
+                "People's Assembly (Parliamentary Monitoring Group)",
+                "ZA",
+                Format.JSON,
+                "https://www.pa.org.za/");
+        put(
+                map,
+                ListSource.AR_DIPUTADOS,
+                "Honorable Cámara de Diputados de la Nación",
+                "AR",
+                Format.HTML,
+                "https://www.hcdn.gob.ar/diputados/");
+        put(
+                map,
+                ListSource.NZ_PARLIAMENT,
+                "Parliamentary Service (New Zealand)",
+                "NZ",
+                Format.CSV,
+                "https://catalogue.data.govt.nz/dataset/members-of-parliament");
+        put(
+                map,
+                ListSource.AU_PARLIAMENT,
+                "Parliament of Australia (Parliamentary Handbook)",
+                "AU",
+                Format.JSON,
+                "https://handbook.aph.gov.au/");
+        put(
+                map,
+                ListSource.PH_SENATE,
+                "Senate of the Philippines",
+                "PH",
+                Format.JSON,
+                "https://senate.gov.ph/senators/20-congress-senators");
+        put(
+                map,
+                ListSource.EBRD_INELIGIBLE,
+                "European Bank for Reconstruction and Development (EBRD)",
+                "EB",
+                Format.JSON,
+                "https://www.ebrd.com/home/who-we-are/strategies-governance-compliance/ebrd-sanctions-system/ineligible-entities.html");
+        put(
+                map,
+                ListSource.MY_SC_INVESTOR_ALERT,
+                "Securities Commission Malaysia (SC)",
+                "MY",
+                Format.HTML,
+                "https://www.sc.com.my/investor-alert-list");
+        put(
+                map,
+                ListSource.MY_SC_AOB,
+                "Securities Commission Malaysia (SC), Audit Oversight Board (AOB)",
+                "MY",
+                Format.HTML,
+                "https://www.sc.com.my/aob/aobs-sanctions");
+        put(
+                map,
+                ListSource.EE_INTERNATIONAL_SANCTIONS,
+                "Ministry of Foreign Affairs of Estonia (Välisministeerium)",
+                "EE",
+                Format.HTML,
+                "https://www.vm.ee/en/activity/international-sanctions/sanctions-government-republic-estonia");
+        put(
+                map,
+                ListSource.US_CBP_WRO,
+                "U.S. Customs and Border Protection (CBP)",
+                "US",
+                Format.CSV,
+                "https://www.cbp.gov/newsroom/stats/trade/withhold-release-orders-findings-dashboard");
+        put(
+                map,
+                ListSource.PARIS_MOU_BANNED,
+                "Paris MoU on Port State Control, via EMSA",
+                "XP",
+                Format.JSON,
+                "https://parismou.org/banning/");
+        put(
+                map,
+                ListSource.TOKYO_MOU_DETENTION,
+                "Tokyo MoU on Port State Control (APCIS)",
+                "XT",
+                Format.HTML,
+                "https://www.tokyo-mou.org/inspections-detentions/detention-list/");
+        put(
+                map,
+                ListSource.BLACK_SEA_MOU_DETENTION,
+                "Black Sea MoU on Port State Control",
+                "XB",
+                Format.HTML,
+                "https://bsis.bsmou.org/public_det/?action=getinspections");
+        put(
+                map,
+                ListSource.AT_NATIONALRAT,
+                "Parlament Österreich",
+                "AT",
+                Format.JSON,
+                "https://www.parlament.gv.at/recherchieren/personen/nationalrat/");
+        put(
+                map,
+                ListSource.TR_TBMM,
+                "Türkiye Büyük Millet Meclisi (TBMM)",
+                "TR",
+                Format.HTML,
+                "https://www.tbmm.gov.tr/milletvekili/AllList");
+        put(
+                map,
+                ListSource.CO_CAMARA,
+                "Cámara de Representantes de Colombia",
+                "CO",
+                Format.HTML,
+                "https://www.camara.gov.co/representantes/");
+        put(
+                map,
+                ListSource.CA_SENATE,
+                "Senate of Canada",
+                "CA",
+                Format.HTML,
+                "https://sencanada.ca/en/senators/");
         return Collections.unmodifiableMap(map);
     }
 
@@ -1312,6 +1508,38 @@ public final class SourceCatalog {
             case US_VT_MEDICAID_EXCLUSIONS -> unclear();
             case US_WA_MEDICAID_TERMINATIONS -> unclear();
             case US_MO_MEDICAID_SANCTIONS -> unclear();
+            case US_MI_MEDICAID_SANCTIONS -> unclear();
+            case US_PLUM_BOOK -> usGovernment("U.S. Office of Personnel Management");
+            case SI_DZ -> unclear();
+            case CY_PARLIAMENT -> unclear();
+            case MT_PARLAMENT -> unclear();
+            case FI_EDUSKUNTA -> unclear();
+            case GR_PARLIAMENT -> unclear();
+            case LV_SAEIMA -> unclear();
+            case RO_CDEP -> unclear();
+            case ES_SENADO -> unclear();
+            case ES_CONGRESO -> unclear();
+            case PH_SENATE -> unclear();
+            case AU_PARLIAMENT -> unclear();
+            case NZ_PARLIAMENT ->
+                    open(
+                            "CC BY 4.0",
+                            "https://catalogue.data.govt.nz/dataset/members-of-parliament",
+                            "Source: Parliamentary Service (New Zealand), CC BY 4.0.");
+            case AR_DIPUTADOS -> unclear();
+            case ZA_PARLIAMENT -> unclear();
+            case EBRD_INELIGIBLE -> unclear();
+            case MY_SC_INVESTOR_ALERT -> unclear();
+            case MY_SC_AOB -> unclear();
+            case EE_INTERNATIONAL_SANCTIONS -> unclear();
+            case US_CBP_WRO -> unclear();
+            case PARIS_MOU_BANNED -> restricted("https://parismou.org/banning/");
+            case TOKYO_MOU_DETENTION -> unclear();
+            case BLACK_SEA_MOU_DETENTION -> unclear();
+            case AT_NATIONALRAT -> unclear();
+            case TR_TBMM -> unclear();
+            case CO_CAMARA -> unclear();
+            case CA_SENATE -> unclear();
             case UK_PSC_LINKED ->
                     open(
                             "Public register, no reuse conditions",
@@ -2015,6 +2243,146 @@ public final class SourceCatalog {
                     "People and businesses Missouri Medicaid Audit and Compliance has terminated from the "
                             + "state's Medicaid program, from the monthly sanction list, with NPI, licence number, "
                             + "termination date, provider type and reason.";
+            case US_MI_MEDICAID_SANCTIONS ->
+                    "Providers the Michigan Department of Health and Human Services lists as"
+                            + " sanctioned (suspended, excluded, terminated or with a licence"
+                            + " action), so that Medicaid does not pay for services they render,"
+                            + " order or prescribe, with provider category, NPI, licence number,"
+                            + " city, sanction dates, sanctioning bodies and reason.";
+            case US_PLUM_BOOK ->
+                    "People holding policy and supporting positions in the US federal executive"
+                            + " branch and other federal entities, from OPM's PLUM data, with"
+                            + " agency, organisation, position title, appointment type, pay plan and"
+                            + " level, duty location and begin date; only filled positions are"
+                            + " loaded, as politically exposed persons, so not published on the"
+                            + " public site.";
+            case ES_CONGRESO ->
+                    "Sitting members of Spain's Congress of Deputies from the Congress's open data"
+                            + " file of deputies in office, with constituency, parliamentary group and"
+                            + " electoral list; loaded as politically exposed persons, so not published on the"
+                            + " public site.";
+            case ES_SENADO ->
+                    "Sitting members of Spain's Senate from the Senate's open data file of the"
+                            + " current chamber's seats, with party, sex, and the constituency or the"
+                            + " autonomous community that designated them; loaded as politically exposed"
+                            + " persons, so not published on the public site.";
+            case RO_CDEP ->
+                    "Sitting members of Romania's Chamber of Deputies from the Chamber's list of"
+                            + " deputies in alphabetical order, with constituency and parliamentary group;"
+                            + " loaded as politically exposed persons, so not published on the public site.";
+            case LV_SAEIMA ->
+                    "Sitting members of Latvia's parliament, the Saeima, from the Saeima's list of"
+                            + " deputies of the current Saeima, with constituency, faction and whether the"
+                            + " mandate is temporary; loaded as politically exposed persons, so not published"
+                            + " on the public site.";
+            case GR_PARLIAMENT ->
+                    "Sitting members of the Hellenic Parliament from the Parliament's paged English"
+                            + " list of MP CVs, with party and constituency; loaded as politically exposed"
+                            + " persons, so not published on the public site.";
+            case FI_EDUSKUNTA ->
+                    "Sitting members of Finland's parliament, the Eduskunta, from the seating table"
+                            + " of the Eduskunta's open data API, with party code and whether they are"
+                            + " ministers; loaded as politically exposed persons, so not published on the"
+                            + " public site.";
+            case MT_PARLAMENT ->
+                    "Members of the Parliament of Malta from the Parliament's list of political"
+                            + " groups of the current legislature, with group and any office named beside"
+                            + " them; loaded as politically exposed persons, so not published on the public"
+                            + " site.";
+            case CY_PARLIAMENT ->
+                    "Members of the House of Representatives of Cyprus from the House's English page"
+                            + " of members' biographical notes, with party and electoral district; loaded as"
+                            + " politically exposed persons, so not published on the public site.";
+            case SI_DZ ->
+                    "Deputies of Slovenia's National Assembly from the Assembly's open data file of"
+                            + " persons and bodies, with date of birth, sex, electoral district and deputy"
+                            + " group; loaded as politically exposed persons, so not published on the public"
+                            + " site.";
+            case ZA_PARLIAMENT ->
+                    "Sitting members of South Africa's National Assembly and delegates to the National"
+                            + " Council of Provinces from the People's Assembly Popolo export, with party,"
+                            + " province, office in the house, other names and date of birth; loaded as"
+                            + " politically exposed persons, so not published on the public site.";
+            case AR_DIPUTADOS ->
+                    "Sitting members of Argentina's Chamber of Deputies from the Chamber's current"
+                            + " roll, with district, bloc, term and date of birth; loaded as"
+                            + " politically exposed persons, so not published on the public site.";
+            case NZ_PARLIAMENT ->
+                    "Sitting members of the New Zealand House of Representatives from the"
+                            + " Parliamentary Service's member terms file on data.govt.nz, with"
+                            + " electorate or list seat and party; loaded as politically exposed"
+                            + " persons, so not published on the public site.";
+            case AU_PARLIAMENT ->
+                    "Sitting members of Australia's House of Representatives and senators from"
+                            + " the Parliamentary Handbook API, with electorate or state, party and"
+                            + " date of birth; loaded as politically exposed persons, so not published"
+                            + " on the public site.";
+            case PH_SENATE ->
+                    "Sitting senators of the Philippines from the Senate website's senator"
+                            + " directory, with Senate office and nickname; loaded as politically"
+                            + " exposed persons, so not published on the public site.";
+            case EBRD_INELIGIBLE ->
+                    "Firms and individuals the European Bank for Reconstruction and Development has"
+                            + " declared ineligible to take part in the projects it finances: its own"
+                            + " debarments, third-party findings, and the World Bank, ADB, AfDB and IDB"
+                            + " debarments it enforces under the cross-debarment agreement, with"
+                            + " addresses, prohibited practices and ineligibility periods. Rows whose"
+                            + " end date has passed are left out.";
+            case MY_SC_INVESTOR_ALERT ->
+                    "Unauthorised entities, individuals, websites and products that the Securities"
+                            + " Commission Malaysia warns investors not to deal with or invest through,"
+                            + " including potential clones of licensed firms, with the websites and accounts"
+                            + " each uses, what each did and the year it was listed.";
+            case MY_SC_AOB ->
+                    "Audit firms and individual auditors sanctioned by the Audit Oversight Board of"
+                            + " the Securities Commission Malaysia (reprimands, monetary penalties and"
+                            + " prohibitions from auditing public interest entities), with the nature of the"
+                            + " misconduct, the action taken and its date.";
+            case EE_INTERNATIONAL_SANCTIONS ->
+                    "People designated by Estonia's Minister of Foreign Affairs under the national"
+                            + " sanctions of the Government of the Republic: entry bans in connection with the"
+                            + " situation in Belarus and to ensure following of human rights, and an asset"
+                            + " freeze and entry ban to protect Estonia's security and against the actions of"
+                            + " the Russian Federation in Ukraine, with other spellings and the designating"
+                            + " directive.";
+            case US_CBP_WRO ->
+                    "Producers, factories, prisons and fishing vessels named in the Withhold Release"
+                            + " Orders and Findings of U.S. Customs and Border Protection, whose goods are"
+                            + " detained or seized at the US border as suspected or found to be made with forced"
+                            + " labor (19 U.S.C. 1307), with the merchandise, date and status of each order.";
+            case PARIS_MOU_BANNED ->
+                    "Ships currently refused access to every port and anchorage of the Paris MoU on"
+                            + " Port State Control region after multiple detentions, a jumped detention, a"
+                            + " failure to call at the indicated repair yard or no valid ISM certificate, with"
+                            + " IMO number, flag, ISM company, banning State, date and reason.";
+            case TOKYO_MOU_DETENTION ->
+                    "Ships detained by port State control in the ports of the Tokyo MoU member"
+                            + " Authorities in the Asia-Pacific region over the last twelve months, with IMO"
+                            + " number, flag, type, gross tonnage, company, place and dates of detention and"
+                            + " release and the number of deficiencies listed.";
+            case BLACK_SEA_MOU_DETENTION ->
+                    "Ships detained by port State control in the ports of the Black Sea MoU member"
+                            + " States (Bulgaria, Georgia, Romania, the Russian Federation, Turkiye and Ukraine)"
+                            + " over the last twelve months, with IMO number, flag, type, tonnage, company,"
+                            + " place and dates of detention and release and the number of deficiencies listed.";
+            case AT_NATIONALRAT ->
+                    "Sitting members of Austria's Nationalrat from the Austrian Parliament's filter"
+                            + " API, with academic degrees, parliamentary club, constituency and federal state;"
+                            + " loaded as politically exposed persons, so not published on the public site.";
+            case TR_TBMM ->
+                    "Deputies of the current term of the Grand National Assembly of Türkiye from the"
+                            + " Assembly's list of all deputies, with party and electoral district; loaded as"
+                            + " politically exposed persons, so not published on the public site.";
+            case CO_CAMARA ->
+                    "Representatives of the current legislature of Colombia's Chamber of"
+                            + " Representatives from the Chamber's representatives page, with party,"
+                            + " constituency (department or special seat) and committees; loaded as politically"
+                            + " exposed persons, so not published on the public site.";
+            case CA_SENATE ->
+                    "Sitting senators of the Senate of Canada from the Senate's list of senators,"
+                            + " with affiliation, province or territory, appointment date, advising prime"
+                            + " minister and retirement date; loaded as politically exposed persons, so not"
+                            + " published on the public site.";
             case UK_PSC_LINKED ->
                     "UK companies that are not listed themselves but that a sanctioned party "
                             + "controls, directly or through other UK companies, according to the "
