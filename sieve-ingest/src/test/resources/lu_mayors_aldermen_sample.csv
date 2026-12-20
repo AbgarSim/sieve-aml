@@ -1,0 +1,13 @@
+COM_CODE,COM_LABEL,MAN_LABEL,ELU_LAST_NAME,ELU_FIRST_NAME,ELU_SEX,COAC_START_DATE,COAC_END_DATE
+C003,Beaufort,Bourgmestre,Nosbusch,Jean-Luc,M,27-Oct-23,
+C003,Beaufort,Échevin,Domingues Grilo,Bruno,M,23-Oct-23,
+C003,Beaufort,Échevin,Mossong,Lynn,F,23-Oct-23,
+C004,Bech,Bourgmestre,Pesch,Max,M,06-Feb-26,
+C004,Bech,Bourgmestre,Goeres,Jill,F,04-Jul-23,05-Feb-26
+C004,Bech,Échevin,Classen,Norbert,M,06-Feb-26,
+C004,Bech,Échevin,Classen,Norbert,M,04-Jul-23,05-Feb-26
+C004,Bech,Échevin,Wintersdorf,Jeanne,F,06-Feb-26,
+C004,Bech,Échevin,Wohlfart,Nathalie,F,04-Jul-23,05-Feb-26
+C034,Esch-sur-Alzette,Bourgmestre,Weis,Christian,M,07-Dec-23,
+C034,Esch-sur-Alzette,Bourgmestre,Weis,Christian,M,17-Nov-23,06-Dec-23
+C034,Esch-sur-Alzette,Échevin,Weis,Christian,M,13-Jul-23,16-Nov-23
