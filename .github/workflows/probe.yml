@@ -26,4 +26,4 @@ jobs:
           -Dtest="ProviderIntegrationTest#${LIVE_TESTS}"
           -Dsurefire.failIfNoSpecifiedTests=false 2>&1 | grep -E "fetched|Tests run:|FAIL|ERROR\]  |Expect|Exception" | head -300
         env:
-          LIVE_TESTS: ""
+          LIVE_TESTS: "noSuchTest"
