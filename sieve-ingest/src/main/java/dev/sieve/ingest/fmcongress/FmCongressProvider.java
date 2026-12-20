@@ -43,7 +43,7 @@ import java.util.regex.Pattern;
 public final class FmCongressProvider extends AbstractListProvider {
 
     private static final String DEFAULT_URL =
-            "https://www.cfsm.gov.fm/wp-json/wp/v2/pages?per_page=100";
+            "https://www.cfsm.gov.fm/wp-json/wp/v2/pages?search=members";
     private static final Pattern MEMBERS_SLUG =
             Pattern.compile("(\\d+)(?:st|nd|rd|th)-congress-members");
     private static final Pattern CARD =
