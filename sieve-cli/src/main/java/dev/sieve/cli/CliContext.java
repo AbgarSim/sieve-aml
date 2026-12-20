@@ -5,11 +5,12 @@ import dev.sieve.core.index.InMemoryEntityIndex;
 import dev.sieve.core.match.MatchEngine;
 import dev.sieve.ingest.IngestionOrchestrator;
 import dev.sieve.ingest.ListProvider;
-import dev.sieve.ingest.ofac.OfacSdnProvider;
+import dev.sieve.ingest.ProviderRegistry;
 import dev.sieve.match.CompositeMatchEngine;
 import dev.sieve.match.ExactMatchEngine;
 import dev.sieve.match.FuzzyMatchEngine;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Shared application context for CLI commands.
@@ -31,7 +32,7 @@ public final class CliContext {
         this.entityIndex = new InMemoryEntityIndex();
         this.matchEngine =
                 new CompositeMatchEngine(List.of(new ExactMatchEngine(), new FuzzyMatchEngine()));
-        this.providers = List.of(new OfacSdnProvider());
+        this.providers = ProviderRegistry.select(Map.of(), Map.of(), true);
         this.orchestrator = new IngestionOrchestrator(providers);
     }
 
