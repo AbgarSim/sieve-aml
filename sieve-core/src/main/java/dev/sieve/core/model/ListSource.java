@@ -1192,7 +1192,183 @@ public enum ListSource {
     VU_PARLIAMENT("Vanuatu Parliament Members"),
 
     /** Members of the National Assembly of Cameroon (politically exposed persons) */
-    CM_NATIONAL_ASSEMBLY("Cameroon National Assembly Members");
+    CM_NATIONAL_ASSEMBLY("Cameroon National Assembly Members"),
+
+    /**
+     * Company directors disqualified by the Court in Guernsey, published by the Guernsey Registry
+     */
+    GG_DISQUALIFIED_DIRECTORS("Guernsey Disqualified Directors"),
+
+    /**
+     * Directors and company officers disqualified in the Isle of Man, published by the Isle of Man
+     * Financial Services Authority
+     */
+    IM_DISQUALIFIED_DIRECTORS("Isle of Man Disqualified Directors"),
+
+    /** Persons wanted by Hong Kong's Independent Commission Against Corruption */
+    HK_ICAC_WANTED("ICAC Wanted Persons"),
+
+    /** People on the UK National Crime Agency's most wanted list */
+    UK_NCA_MOST_WANTED("NCA Most Wanted"),
+
+    /** Fugitives on the U.S. Secret Service's most wanted list */
+    US_SECRET_SERVICE_WANTED("US Secret Service Most Wanted"),
+
+    /** Fugitives on U.S. Immigration and Customs Enforcement's most wanted list */
+    US_ICE_MOST_WANTED("US ICE Most Wanted"),
+
+    /**
+     * Enforcement actions of the U.S. Financial Crimes Enforcement Network under the Bank Secrecy
+     * Act
+     */
+    US_FINCEN_ENFORCEMENT("US FinCEN Enforcement Actions"),
+
+    /**
+     * Administrative sanctions and measures of Luxembourg's financial regulator, the CSSF, against
+     * named companies
+     */
+    LU_CSSF_SANCTIONS("Luxembourg CSSF Administrative Sanctions"),
+
+    /**
+     * People the Government of Georgia lists as accused or convicted of grave crimes against
+     * Georgian citizens in the occupied territories
+     */
+    GE_OTKHOZORIA_TATUNASHVILI("Georgia Otkhozoria-Tatunashvili List"),
+
+    /** Parties named in the enforcement actions of the U.S. Commodity Futures Trading Commission */
+    US_CFTC_ENFORCEMENT("US CFTC Enforcement Actions"),
+
+    /**
+     * Members of Yemen's House of Representatives from the House's member posts (politically
+     * exposed persons)
+     */
+    YE_HOUSE_OF_REPRESENTATIVES("Yemen House of Representatives Members"),
+
+    /** Deputies of Vietnam's 15th National Assembly (politically exposed persons) */
+    VN_NATIONAL_ASSEMBLY("Vietnam National Assembly Deputies"),
+
+    /**
+     * Principal Officials of the Hong Kong Special Administrative Region from GovHK (politically
+     * exposed persons)
+     */
+    HK_PRINCIPAL_OFFICIALS("Hong Kong Principal Officials"),
+
+    /**
+     * Canada's Named Research Organizations under the Policy on Sensitive Technology Research and
+     * Affiliations of Concern
+     */
+    CA_NAMED_RESEARCH_ORGS("Canada Named Research Organizations"),
+
+    /**
+     * Organisations named in relation to financial and investment restrictions under the UK Russia
+     * sanctions regime
+     */
+    UK_INVESTMENT_BANS("UK Russia Financial and Investment Restrictions"),
+
+    /**
+     * Businesses and responsible persons with final violations of Liechtenstein's Posting of
+     * Workers Act (Art. 9 Entsendegesetz)
+     */
+    LI_POSTING_VIOLATIONS("Liechtenstein Entsendegesetz Violations"),
+
+    /** Members of the Flemish Parliament (politically exposed persons) */
+    BE_FLEMISH_PARLIAMENT("Flemish Parliament Members"),
+
+    /**
+     * Senators of the Upper House of the Federal Parliament of Somalia (politically exposed
+     * persons)
+     */
+    SO_SENATE("Somalia Senate Members"),
+
+    /**
+     * Deputies of Burkina Faso's Legislative Assembly of the People (politically exposed persons)
+     */
+    BF_LEGISLATIVE_ASSEMBLY("Burkina Faso Legislative Assembly Members"),
+
+    /**
+     * Azerbaijan's domestic list of persons subject to targeted financial sanctions, published by
+     * the State Security Service
+     */
+    AZ_DOMESTIC_SANCTIONS("Azerbaijan Domestic Sanctions List"),
+
+    /**
+     * The Czech national sanctions list kept by the Ministry of Foreign Affairs under Act No.
+     * 1/2023 Coll.
+     */
+    CZ_NATIONAL_SANCTIONS("Czech National Sanctions List"),
+
+    /**
+     * Hong Kong's lists of persons and entities subject to targeted financial sanctions under the
+     * United Nations Sanctions Ordinance (Cap. 537), published by the Commerce and Economic
+     * Development Bureau
+     */
+    HK_CEDB_SANCTIONS("Hong Kong Targeted Financial Sanctions"),
+
+    /**
+     * Parties reported to the BIS Office of Antiboycott Compliance as having made boycott-related
+     * requests (Requester List)
+     */
+    US_BIS_REQUESTERS("US BIS Antiboycott Requester List"),
+
+    /**
+     * Politically exposed persons on the Danish Financial Supervisory Authority's PEP list, with
+     * the Faroese and Greenlandic lists
+     */
+    DK_PEP_LIST("Denmark PEP List"),
+
+    /**
+     * Chief executives and board members of Lithuania's state-owned enterprises (politically
+     * exposed persons)
+     */
+    LT_SOE_MANAGERS("Lithuania State-Owned Enterprise Managers"),
+
+    /**
+     * Mayors (bourgmestres) and aldermen (échevins) of Luxembourg's communes since the 2023
+     * communal elections (politically exposed persons)
+     */
+    LU_MAYORS_ALDERMEN("Luxembourg Mayors and Aldermen"),
+
+    /**
+     * Senators of Gabon, of the Senate elected in 2025 and of the transition Senate before it
+     * (politically exposed persons)
+     */
+    GA_SENATE("Gabon Senate Members"),
+
+    /** Deputies of the National Assembly of Gabon (politically exposed persons) */
+    GA_NATIONAL_ASSEMBLY("Gabon National Assembly Deputies"),
+
+    /** Senators of Cameroon (politically exposed persons) */
+    CM_SENATE("Cameroon Senate Members"),
+
+    /**
+     * Sitting and former judges of the Grand Court of the Cayman Islands (politically exposed
+     * persons)
+     */
+    KY_GRAND_COURT_JUDGES("Cayman Islands Grand Court Judges"),
+
+    /** Judges of the High Court of Kenya (politically exposed persons) */
+    KE_HIGH_COURT_JUDGES("Kenya High Court Judges"),
+
+    /**
+     * People and businesses excluded from or terminated for cause in South Carolina Medicaid by
+     * SCDHHS
+     */
+    US_SC_MEDICAID_EXCLUSIONS("US South Carolina Medicaid Exclusions"),
+
+    /**
+     * People and businesses excluded from North Dakota Medicaid, including Qualified Service
+     * Providers
+     */
+    US_ND_MEDICAID_EXCLUSIONS("US North Dakota Medicaid Exclusions"),
+
+    /**
+     * Providers whose Indiana Medicaid and CHIP enrolment the FSSA Office of Medicaid Policy and
+     * Planning terminated for cause
+     */
+    US_IN_MEDICAID_TERMINATIONS("US Indiana Medicaid Terminations"),
+
+    /** People and businesses excluded from Wyoming Medicaid by the Wyoming Department of Health */
+    US_WY_MEDICAID_EXCLUSIONS("US Wyoming Medicaid Exclusions");
 
     private final String displayName;
 

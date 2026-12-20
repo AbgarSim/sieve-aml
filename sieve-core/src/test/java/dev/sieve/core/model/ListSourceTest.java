@@ -277,7 +277,42 @@ class ListSourceTest {
         "QA_SHURA_COUNCIL, Qatar Shura Council Members",
         "MO_LEGISLATIVE_ASSEMBLY, Macao Legislative Assembly Members",
         "VU_PARLIAMENT, Vanuatu Parliament Members",
-        "CM_NATIONAL_ASSEMBLY, Cameroon National Assembly Members"
+        "CM_NATIONAL_ASSEMBLY, Cameroon National Assembly Members",
+        "GG_DISQUALIFIED_DIRECTORS, Guernsey Disqualified Directors",
+        "IM_DISQUALIFIED_DIRECTORS, Isle of Man Disqualified Directors",
+        "HK_ICAC_WANTED, ICAC Wanted Persons",
+        "UK_NCA_MOST_WANTED, NCA Most Wanted",
+        "US_SECRET_SERVICE_WANTED, US Secret Service Most Wanted",
+        "US_ICE_MOST_WANTED, US ICE Most Wanted",
+        "US_FINCEN_ENFORCEMENT, US FinCEN Enforcement Actions",
+        "LU_CSSF_SANCTIONS, Luxembourg CSSF Administrative Sanctions",
+        "GE_OTKHOZORIA_TATUNASHVILI, Georgia Otkhozoria-Tatunashvili List",
+        "US_CFTC_ENFORCEMENT, US CFTC Enforcement Actions",
+        "YE_HOUSE_OF_REPRESENTATIVES, Yemen House of Representatives Members",
+        "VN_NATIONAL_ASSEMBLY, Vietnam National Assembly Deputies",
+        "HK_PRINCIPAL_OFFICIALS, Hong Kong Principal Officials",
+        "CA_NAMED_RESEARCH_ORGS, Canada Named Research Organizations",
+        "UK_INVESTMENT_BANS, UK Russia Financial and Investment Restrictions",
+        "LI_POSTING_VIOLATIONS, Liechtenstein Entsendegesetz Violations",
+        "BE_FLEMISH_PARLIAMENT, Flemish Parliament Members",
+        "SO_SENATE, Somalia Senate Members",
+        "BF_LEGISLATIVE_ASSEMBLY, Burkina Faso Legislative Assembly Members",
+        "AZ_DOMESTIC_SANCTIONS, Azerbaijan Domestic Sanctions List",
+        "CZ_NATIONAL_SANCTIONS, Czech National Sanctions List",
+        "HK_CEDB_SANCTIONS, Hong Kong Targeted Financial Sanctions",
+        "US_BIS_REQUESTERS, US BIS Antiboycott Requester List",
+        "DK_PEP_LIST, Denmark PEP List",
+        "LT_SOE_MANAGERS, Lithuania State-Owned Enterprise Managers",
+        "LU_MAYORS_ALDERMEN, Luxembourg Mayors and Aldermen",
+        "GA_SENATE, Gabon Senate Members",
+        "GA_NATIONAL_ASSEMBLY, Gabon National Assembly Deputies",
+        "CM_SENATE, Cameroon Senate Members",
+        "KY_GRAND_COURT_JUDGES, Cayman Islands Grand Court Judges",
+        "KE_HIGH_COURT_JUDGES, Kenya High Court Judges",
+        "US_SC_MEDICAID_EXCLUSIONS, US South Carolina Medicaid Exclusions",
+        "US_ND_MEDICAID_EXCLUSIONS, US North Dakota Medicaid Exclusions",
+        "US_IN_MEDICAID_TERMINATIONS, US Indiana Medicaid Terminations",
+        "US_WY_MEDICAID_EXCLUSIONS, US Wyoming Medicaid Exclusions"
     })
     void shouldReturnCorrectDisplayName(String enumName, String expectedDisplay) {
         ListSource source = ListSource.valueOf(enumName);
@@ -313,6 +348,6 @@ class ListSourceTest {
 
     @Test
     void shouldHaveExpectedValues() {
-        assertThat(ListSource.values()).hasSize(265);
+        assertThat(ListSource.values()).hasSize(300);
     }
 }
