@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Parliament of Sri Lanka - Directory of Members</title></head>
+<body>
+<!-- Trimmed from https://www.parliament.lk/en/members-of-parliament/mp-listing (fetched 19 Dec 2026): 5 of the 8 members on page 1 of 29. -->
+<div class='container-fluid gray_bg py-4'>
+        <div class='container'>
+        <div class='row'>
+                        <div class='col-xxl-3 col-xl-3 col-lg-3 col-md-3 col-sm-3 col-5 no_padding d-flex align-items-center parli_login_img_col'>
+                            <img
+                                src='https://www.parliament.lk/assets/frontend/images/parliament.png'
+                                class='d-block mx-auto w-100 aos-init aos-animate'
+                                data-aos='fade-up'
+                            >
+                        </div>
+
+                        <div class='col-xxl-9 col-xl-9 col-lg-9 col-md-9 col-sm-12 col-12 d-flex align-items-center parli_login_txt_col'>
+                            <p class='mb-0 d-none d-sm-none d-md-block'>
+                                <b style='font-weight: 600;'>My Parliament</b>
+
+                                <br>
+                                                                Login here to your account                                                                <br>
+
+                                <img src='https://www.parliament.lk/assets/frontend/images/arrow.svg' class='link_arrow'>
+                            </p>
+
+                            <p class='mb-0 d-block d-sm-block d-md-none my_parliament_login_text_mob'>
+                                <b style='font-weight: 600;'>My Parliament</b>
+                                                                    <br>Login here<br>
+                                                                <img src='https://www.parliament.lk/assets/frontend/images/arrow.svg' class='link_arrow'>
+                            </p>
+                        </div>
+                    </div>
+                </a>
+                                <!-- my Parliament login -->
+            </div>
+        </nav>
+        <!--=========== Menu Section End ==========-->
+
+        <!--========== Login Popup Start ==========-->
+                <div
+            id='login_popup'
+            class='modal fade sticky_modal position-fixed'
+            tabindex='-1'
+            aria-labelledby='exampleModalLabel'
+            aria-hidden='true'
+            style='background-color: #0000007d !important;display: none;'
+                    >
+            <div class='modal-dialog modal-dialog-centered'>
+                <div class='modal-content p-3 p-sm-4 dark_blue_bg img_border'>
+                    <div class='d-flex justify-content-end'>
+                        <button
+                            type='button'
+                            class='btn-close p-0'
+                            data-bs-dismiss='modal'
+                            aria-label='Close'
+                            style='background-image: none; color: #D5C8BA; font-size: 25px;'
+                        >
+                            <i class='fa fa-times-circle' aria-hidden='true'></i>
+                        </button>
+                    </div>
+
+                    <div class='modal-body p-0 p-sm-3' style='background-color: #ffffff00 !important;'>
+                        <img src='https://www.parliament.lk/assets/frontend/images/logo_w_en.svg' class='d-block w-75 mb-3'>
+
+                        <div class='row m-auto'>
+                            <div class='col-12'>
+                                <h1 class='heading mb-1 white_text'>Welcome to My Parliament</h1>
+                                <p class='white_text'>Engage with your Parliament by logging in</p>
+                                <p class='red_text' id='modal_error' style='display:none;'></p>
+                            </div>
+
+                            <form
+                                id='login_form'
+                                name='login_form'
+                                action='https://www.parliament.lk/en/my-parliament/login'
+                                method='POST'
+                                enctype='multipart/form-data'
+                                novalidate
+                            >
+                                <div class='col-12'>
+                                    <div class='form-floating white_form mb-3'>
+                                        <input id='login_email' name='vEmail' type='email' class='form-control' required placeholder autocomplete="off">
+                                        <label for='login_email'>Email</label>
+                                        <div class='invalid-feedback ' data-feedback-for='vEmail'></div>
+                                    </div>
+                                </div>
+
+                                <div class='col-12'>
+                                    <div class='form-floating white_form mb-2'>
+                                        <input id='login_password' name='vPassword' type='password' class='form-control' required placeholder autocomplete="off">
+                                        <label for='login_password'>Password</label>
+                                        <div class='invalid-feedback ' data-feedback-for='vPassword'></div>
+                                    </div>
+                                </div>
+
+                                <div class='col-12 text-end'>
+                                    <p class='fst-italic'>
+                                        <a
+                                            href='https://www.parliament.lk/en/my-parliament/forgot-password'
+                                            class='white_a_link'
+                                        >
+                                            Forgot Password?                                        </a>
+                                    </p>
+                                </div>
+
+                                <div class='col-12'>
+                                    <input type="hidden" id="recaptcha_token" name="recaptcha_token" class="form-control" value="">                                    <button
+                                        type='submit'
+                                        class='btn btn-primary brown_btn w-100 mb-3'
+                                    >
+                                        <b>LOGIN</b>
+                                    </button>
+                                </div>
+
+                                <p class='text-center'>
+                                    <a href='https://www.parliament.lk/en/my-parliament/user-registration' class='white_a_link'>
+                                        <b>CREATE ACCOUNT</b>
+                                    </a>
+                                </p>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!--=========== Login Popup End ===========-->
+
+        <!-- slider section -->
+        <div class='container-fluid'>
+            <div class='row'>
+                <header class='col-xxl-12 col-xl-12 col-lg-12 col-sm-12 col-sm-12 col-12 p-0'>
+                    <div
+                        id='carouselExampleCaptions'
+                        class='carousel slide carousel-fade'
+                        data-bs-touch='false'
+                        data-bs-ride='carousel'
+                        data-interval='4000'
+                    >
+                                                <div class='carousel-inner'>
+                            <div class='carousel-item active'>
+                                <div class='row'>
+                                    <div class='col-xxl-5 col-xl-5 col-lg-5 col-md-12 col-sm-4 col-12 p-0 inner_page_top_right_col d-none d-sm-none d-md-none d-lg-block'></div>
+
+                                    <div
+                                        class='col-xxl-7 col-xl-7 col-lg-7 col-md-12 col-sm-12 col-12 p-0 inner_page_top_left_col'
+                                        style="background-image: url('https://www.parliament.lk/assets/frontend/images/inner_top_img.png')"
+                                    >
+                                        <div class='container carousel-caption p-0'>
+                                            <div class='row m-auto caption_row'>
+                                                <div class='inner_carousel_caption_col p-0'>
+                                                    <h1>
+                                                                                                                Directory of Members                                                    </h1>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                                            </div>
+                </header>
+            </div>
+        </div>
+        <!-- slider section -->
+
+        <!-- page bredcumb -->
+                <div class='container mt-3 mb-3'>
+            <div>
+                <nav class='d-flex justify-content-end' style="--bs-breadcrumb-divider: '→';" aria-label='breadcrumb'>
+                    <ol class='breadcrumb fst-italic'>
+                        <li class='breadcrumb-item'>
+                            <a href='https://www.parliament.lk/en'>
+                                Home                            </a>
+                        </li>
+
+                                                <li class='breadcrumb-item'>
+                            Members of Parliament                        </li>
+                        
+                                                <li class='breadcrumb-item active' aria-current='page' style='color: #000000;'>
+                            Directory of Members                        </li>
+                            
+                                            </ol>
+                </nav>
+            </div>
+        </div>
+            </div>
+
+    <div class='clearfix'></div>
+<script>
+(() => {
+    const tokenName = "csrf_test_name";
+    let tokenHash = "a86e2bdc9d15bce9bc818b80cb48baf4";
+    const headerName = "X-CSRF-TOKEN";
+    const cookieName = "csrf_cookie_name";
+    const cookieToken = () => {
+        const prefix = `${encodeURIComponent(cookieName)}=`;
+        const cookie = document.cookie
+            .split('; ')
+            .find((value) => value.startsWith(prefix));
+
+        return cookie ? decodeURIComponent(cookie.substring(prefix.length)) : null;
+    };
+    const updateToken = (response) => {
+        const responseToken = response.getResponseHeader
+            ? response.getResponseHeader(headerName)
+            : response.headers?.get(headerName);
+        const refreshedToken = responseToken || cookieToken();
+
+        if (!refreshedToken) {
+            return;
+        }
+
+        tokenHash = refreshedToken;
+        document.querySelectorAll(`input[name="${tokenName}"]`).forEach((input) => {
+            input.value = tokenHash;
+        });
+    };
+    const refreshTokenFromCookie = () => {
+        const refreshedToken = cookieToken();
+
+        if (refreshedToken) {
+            tokenHash = refreshedToken;
+        }
+    };
+    const sameOrigin = (url) => {
+        try {
+            return new URL(url, window.location.href).origin === window.location.origin;
+        } catch {
+            return false;
+        }
+    };
+    const protectForm = (form) => {
+        if (!(form instanceof HTMLFormElement) || form.method.toUpperCase() !== 'POST') {
+            return;
+        }
+
+        const action = form.getAttribute('action') || window.location.href;
+        if (!sameOrigin(action)) {
+            return;
+        }
+
+        refreshTokenFromCookie();
+
+        let input = form.querySelector(`input[name="${tokenName}"]`);
+        if (!input) {
+            input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = tokenName;
+            form.appendChild(input);
+        }
+        input.value = tokenHash;
+    };
+    const protectFormsWithin = (root) => {
+        if (root instanceof HTMLFormElement) {
+            protectForm(root);
+        }
+
+        if (root.querySelectorAll) {
+            root.querySelectorAll('form').forEach(protectForm);
+        }
+    };
+
+    document.addEventListener('submit', (event) => {
+        protectForm(event.target);
+    }, true);
+
+    const nativeSubmit = HTMLFormElement.prototype.submit;
+    HTMLFormElement.prototype.submit = function() {
+        protectForm(this);
+        return nativeSubmit.call(this);
+    };
+
+    const nativeRequestSubmit = HTMLFormElement.prototype.requestSubmit;
+    if (nativeRequestSubmit) {
+        HTMLFormElement.prototype.requestSubmit = function(submitter) {
+            protectForm(this);
+            return arguments.length > 0
+                ? nativeRequestSubmit.call(this, submitter)
+                : nativeRequestSubmit.call(this);
+        };
+    }
+
+    const initializeFormProtection = () => {
+        protectFormsWithin(document);
+
+        const observer = new MutationObserver((mutations) => {
+            mutations.forEach((mutation) => {
+                mutation.addedNodes.forEach((node) => {
+                    if (node instanceof Element) {
+                        protectFormsWithin(node);
+                    }
+                });
+            });
+        });
+        observer.observe(document.documentElement, {childList: true, subtree: true});
+    };
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initializeFormProtection, {once: true});
+    } else {
+        initializeFormProtection();
+    }
+
+    const nativeFetch = window.fetch;
+    window.fetch = async (input, init = {}) => {
+        const url = input instanceof Request ? input.url : input;
+        if (!sameOrigin(url)) {
+            return nativeFetch(input, init);
+        }
+
+        refreshTokenFromCookie();
+
+        const headers = new Headers(input instanceof Request ? input.headers : undefined);
+        new Headers(init.headers || {}).forEach((value, name) => headers.set(name, value));
+        headers.set(headerName, tokenHash);
+
+        const response = await nativeFetch(input, {...init, headers});
+        updateToken(response);
+
+        return response;
+    };
+
+    const nativeOpen = XMLHttpRequest.prototype.open;
+    const nativeSend = XMLHttpRequest.prototype.send;
+
+    XMLHttpRequest.prototype.open = function(method, url, ...args) {
+        this.csrfProtectedRequest = sameOrigin(url);
+        return nativeOpen.call(this, method, url, ...args);
+    };
+
+    XMLHttpRequest.prototype.send = function(...args) {
+        if (this.csrfProtectedRequest) {
+            refreshTokenFromCookie();
+            this.setRequestHeader(headerName, tokenHash);
+            this.addEventListener('readystatechange', () => {
+                if (this.readyState === XMLHttpRequest.DONE) {
+                    updateToken(this);
+                }
+            });
+        }
+        return nativeSend.apply(this, args);
+    };
+})();
+</script>
+<!-- Beginning of Members of Parliment Section -->
+<!-- Filters Section -->
+<div class='container'>
+    <div class='row'>
+        <nav class='d-flex filter_abc_nav' aria-label='breadcrumb'>
+            <ol id='filter-name' class='breadcrumb filter_abc'>
+                <a onclick="acquire_query_params({'name': '*'})">
+                    <li id='all' class='filter_abc_li breadcrumb-item t_filter_name'>All</li>
+                </a>
+
+                                <a onclick="acquire_query_params({'name': 'A'})">
+                    <li id='A' class='filter_abc_li breadcrumb-item'>
+                        A                    </li>
+                </a>
+                                <a onclick="acquire_query_params({'name': 'B'})">
+                    <li id='B' class='filter_abc_li breadcrumb-item'>
+                        B                    </li>
+                </a>
+                                <a onclick="acquire_query_params({'name': 'C'})">
+                    <li id='C' class='filter_abc_li breadcrumb-item'>
+                        C                    </li>
+                </a>
+                                <a onclick="acquire_query_params({'name': 'D'})">
+                    <li id='D' class='filter_abc_li breadcrumb-item'>
+                        D                    </li>
+                </a>
+                                <a onclick="acquire_query_params({'name': 'E'})">
+                    <li id='E' class='filter_abc_li breadcrumb-item'>
+                        E                    </li>
+                </a>
+                                <a onclick="acquire_query_params({'name': 'F'})">
+                    <li id='F' class='filter_abc_li breadcrumb-item'>
+                        F                    </li>
+                </a>
+                                <a onclick="acquire_query_params({'name': 'G'})">
+                    <li id='G' class='filter_abc_li breadcrumb-item'>
+                        G                    </li>
+                </a>
+                                <a onclick="acquire_query_params({'name': 'H'})">
+                    <li id='H' class='filter_abc_li breadcrumb-item'>
+                        H                    </li>
+                </a>
+                                <a onclick="acquire_query_params({'name': 'I'})">
+                    <li id='I' class='filter_abc_li breadcrumb-item'>
+                        I                    </li>
+                </a>
+                                <a onclick="acquire_query_params({'name': 'J'})">
+                    <li id='J' class='filter_abc_li breadcrumb-item'>
+                        J                    </li>
+                </a>
+                                <a onclick="acquire_query_params({'name': 'K'})">
+                    <li id='K' class='filter_abc_li breadcrumb-item'>
+                        K                    </li>
+                </a>
+                                <a onclick="acquire_query_params({'name': 'L'})">
+                    <li id='L' class='filter_abc_li breadcrumb-item'>
+                        L                    </li>
+                </a>
+                                <a onclick="acquire_query_params({'name': 'M'})">
+                    <li id='M' class='filter_abc_li breadcrumb-item'>
+                        M                    </li>
+                </a>
+                                <a onclick="acquire_query_params({'name': 'N'})">
+                    <li id='N' class='filter_abc_li breadcrumb-item'>
+                        N                    </li>
+                </a>
+                                <a onclick="acquire_query_params({'name': 'O'})">
+                    <li id='O' class='filter_abc_li breadcrumb-item'>
+                        O                    </li>
+                </a>
+                                <a onclick="acquire_query_params({'name': 'P'})">
+                    <li id='P' class='filter_abc_li breadcrumb-item'>
+                        P                    </li>
+                </a>
+                                <a onclick="acquire_query_params({'name': 'Q'})">
+                    <li id='Q' class='filter_abc_li breadcrumb-item'>
+                        Q                    </li>
+                </a>
+                                <a onclick="acquire_query_params({'name': 'R'})">
+                    <li id='R' class='filter_abc_li breadcrumb-item'>
+                        R                    </li>
+                </a>
+                                <a onclick="acquire_query_params({'name': 'S'})">
+                    <li id='S' class='filter_abc_li breadcrumb-item'>
+                        S                    </li>
+                </a>
+                                <a onclick="acquire_query_params({'name': 'T'})">
+                    <li id='T' class='filter_abc_li breadcrumb-item'>
+                        T                    </li>
+                </a>
+                                <a onclick="acquire_query_params({'name': 'U'})">
+                    <li id='U' class='filter_abc_li breadcrumb-item'>
+                        U                    </li>
+                </a>
+                                <a onclick="acquire_query_params({'name': 'V'})">
+                    <li id='V' class='filter_abc_li breadcrumb-item'>
+                        V                    </li>
+                </a>
+                                <a onclick="acquire_query_params({'name': 'W'})">
+                    <li id='W' class='filter_abc_li breadcrumb-item'>
+                        W                    </li>
+                </a>
+                                <a onclick="acquire_query_params({'name': 'X'})">
+                    <li id='X' class='filter_abc_li breadcrumb-item'>
+                        X                    </li>
+                </a>
+                                <a onclick="acquire_query_params({'name': 'Y'})">
+                    <li id='Y' class='filter_abc_li breadcrumb-item'>
+                        Y                    </li>
+                </a>
+                                <a onclick="acquire_query_params({'name': 'Z'})">
+                    <li id='Z' class='filter_abc_li breadcrumb-item'>
+                        Z                    </li>
+                </a>
+                            </ol>
+        </nav>
+    </div>
+
+    <div class='row mobile_m_auto'>
+        <div class='col-xxl-10 col-xl-10 col-lg-10 col-md-12 col-sm-12 col-12'>
+            <div class='row'>
+                <div class='col-xxl-3 col-xl-3 col-lg-3 col-md-6 col-sm-6 col-12'>
+                    <div class='form-floating mb-3'>
+                        <input type='text' class='form-control' id='name' placeholder="">
+                        <label for='name'>Member Name</label>
+                    </div>
+                </div>
+
+                <div class='col-xxl-3 col-xl-3 col-lg-3 col-md-6 col-sm-6 col-12'>
+                    <div class='form-floating mb-3'>
+                        <select id='district' class='form-select'>
+                            <option value='*' selected>
+                                All Districts                            </option>
+                            <option value='NL'>National List</option>
+
+                                                        <option value='55'>
+                                Ampara</option>
+                                                        <option value='48'>
+                                Anuradhapura</option>
+                                                        <option value='50'>
+                                Badulla</option>
+                                                        <option value='43'>
+                                Batticaloa</option>
+                                                        <option value='26'>
+                                Colombo</option>
+                                                        <option value='44'>
+                                Digamadulla</option>
+                                                        <option value='38'>
+                                Galle</option>
+                                                        <option value='33'>
+                                Gampaha</option>
+                                                        <option value='40'>
+                                Hambantota</option>
+                                                        <option value='41'>
+                                Jaffna</option>
+                                                        <option value='34'>
+                                Kalutara</option>
+                                                        <option value='53'>
+                                Kegalle</option>
+                                                        <option value='46'>
+                                Kurunegala</option>
+                                                        <option value='35'>
+                                Mahanuwara</option>
+                                                        <option value='36'>
+                                Matale</option>
+                                                        <option value='23'>
+                                Matara</option>
+                                                        <option value='51'>
+                                Monaragala</option>
+                                                        <option value='37'>
+                                Nuwara - Eliya</option>
+                                                        <option value='49'>
+                                Polonnaruwa</option>
+                                                        <option value='47'>
+                                Puttalam</option>
+                                                        <option value='52'>
+                                Ratnapura</option>
+                                                        <option value='45'>
+                                Trincomalee</option>
+                                                        <option value='42'>
+                                Vanni</option>
+                                                    </select>
+                        <label for='district'>District</label>
+                    </div>
+                </div>
+
+                <div class='col-xxl-3 col-xl-3 col-lg-3 col-md-6 col-sm-6 col-12'>
+                    <div class='form-floating mb-3'>
+                        <select id='party' class='form-select'>
+                            <option value='*' selected>
+                                All Political Parties                            </option>
+                                                        <option value='2542'>
+                                All Ceylon Makkal Congress (ACMC)                            </option>
+                                                            <option value='391'>
+                                All Ceylon Tamil Congress (ACTC)                            </option>
+                                                            <option value='2546'>
+                                Democratic Tamil National Alliance                            </option>
+                                                            <option value='751'>
+                                Illankai Tamil Arasu Kadchi (ITAK)                            </option>
+                                                            <option value='2547'>
+                                Independent Group 17 - Jaffna                            </option>
+                                                            <option value='2533'>
+                                Jathika Jana balawegaya                            </option>
+                                                            <option value='2544'>
+                                New Democratic Front                            </option>
+                                                            <option value='2535'>
+                                Samagi Jana Balawegaya (SJB)                            </option>
+                                                            <option value='2545'>
+                                Sarvajana Balaya                            </option>
+                                                            <option value='2548'>
+                                Sri Lanka Labour Party                            </option>
+                                                            <option value='27'>
+                                Sri Lanka Muslim Congress (SLMC)                            </option>
+                                                            <option value='2534'>
+                                Sri Lanka Podujana Peramuna (SLPP)                            </option>
+                                                            <option value='29'>
+                                United National Party (UNP)                            </option>
+                                                        </select>
+                        <label for='party'>Political Party</label>
+                    </div>
+                </div>
+
+                <div class='col-xxl-3 col-xl-3 col-lg-3 col-md-6 col-sm-6 col-12'>
+                    <div class='form-floating mb-3'>
+                        <select id='gender' class='form-select'>
+                            <option value='*' selected>All Genders                            </option>
+                            <option value='M'>Male</option>
+                            <option value='F'>Female</option>
+                        </select>
+                        <label for='gender'>Gender</label>
+                    </div>
+                </div>
+
+                <!-- Extra Filters Section -->
+                <div id='extraFilters' class='collapse'>
+                    <div class='card card-body p-0'>
+                        <div class='row'>
+                            <div class='col-xxl-3 col-xl-3 col-lg-3 col-md-6 col-sm-6 col-12'>
+                                <div class='form-floating mb-3'>
+                                    <select id='profession' class='form-select'>
+                                        <option value='*' selected>
+                                            All Professions</option>
+
+                                                                                <option value='1'>
+                                            ---</option>
+                                                                                <option value='5'>
+                                            Academician</option>
+                                                                                <option value='6'>
+                                            Accountant</option>
+                                                                                <option value='7'>
+                                            Administrator</option>
+                                                                                <option value='8'>
+                                            Agriculturist</option>
+                                                                                <option value='9'>
+                                            Agriculturist; Businessman</option>
+                                                                                <option value='98'>
+                                            Agroprenuer</option>
+                                                                                <option value='10'>
+                                            Architect</option>
+                                                                                <option value='14'>
+                                            Attorney-at-Law</option>
+                                                                                <option value='18'>
+                                            Attorney-at-Law;  President's Counsel</option>
+                                                                                <option value='16'>
+                                            Attorney-at-Law and Notary Public.</option>
+                                                                                <option value='19'>
+                                            Bank Officer</option>
+                                                                                <option value='99'>
+                                            Business Management Consultant</option>
+                                                                                <option value='21'>
+                                            Businessman</option>
+                                                                                <option value='23'>
+                                            Businessman/Managing Director</option>
+                                                                                <option value='24'>
+                                            Businesswoman</option>
+                                                                                <option value='26'>
+                                            Chartered Accountant</option>
+                                                                                <option value='27'>
+                                            Chartered Engineer</option>
+                                                                                <option value='83'>
+                                            Cinema  Artist</option>
+                                                                                <option value='29'>
+                                            Civil Engineer</option>
+                                                                                <option value='30'>
+                                            Civil Servant</option>
+                                                                                <option value='80'>
+                                            Coacher</option>
+                                                                                <option value='31'>
+                                            Company Chairman</option>
+                                                                                <option value='32'>
+                                            Company Director</option>
+                                                                                <option value='33'>
+                                            Consultant Economist</option>
+                                                                                <option value='34'>
+                                            Dental Surgeon</option>
+                                                                                <option value='35'>
+                                            District Cultural Officer</option>
+                                                                                <option value='36'>
+                                            District Manager</option>
+                                                                                <option value='37'>
+                                            Divisional Director of Education</option>
+                                                                                <option value='38'>
+                                            Driving Instructor</option>
+                                                                                <option value='75'>
+                                            Economist</option>
+                                                                                <option value='39'>
+                                            Engineer</option>
+                                                                                <option value='95'>
+                                            Entrepreneur</option>
+                                                                                <option value='40'>
+                                            Farming</option>
+                                                                                <option value='41'>
+                                            Farming ; Business</option>
+                                                                                <option value='84'>
+                                            Film Artist</option>
+                                                                                <option value='43'>
+                                            Gem Merchant</option>
+                                                                                <option value='97'>
+                                            Geologist</option>
+                                                                                <option value='44'>
+                                            Government Servant (Retaired)</option>
+                                                                                <option value='45'>
+                                            Grama Niladhari</option>
+                                                                                <option value='46'>
+                                            Industrialist</option>
+                                                                                <option value='47'>
+                                            Instructor (Teacher Training)</option>
+                                                                                <option value='89'>
+                                            Investigation Officer</option>
+                                                                                <option value='48'>
+                                            Journalist</option>
+                                                                                <option value='49'>
+                                            Land Use Officer.</option>
+                                                                                <option value='50'>
+                                            Landed Proprietor</option>
+                                                                                <option value='51'>
+                                            Landed Proprietor; Businessman</option>
+                                                                                <option value='78'>
+                                            Lawyer</option>
+                                                                                <option value='88'>
+                                            Lecturer</option>
+                                                                                <option value='85'>
+                                            Legal Advisor</option>
+                                                                                <option value='82'>
+                                            Licensed Surveyor</option>
+                                                                                <option value='53'>
+                                            Management  Advisor</option>
+                                                                                <option value='54'>
+                                            Marine Officer</option>
+                                                                                <option value='79'>
+                                            Mechanical Engineer</option>
+                                                                                <option value='55'>
+                                            Medical Consultant - Specialist.</option>
+                                                                                <option value='93'>
+                                            Medical Doctor</option>
+                                                                                <option value='56'>
+                                            Medical Practitioner</option>
+                                                                                <option value='57'>
+                                            Medical Practitioner; Academician</option>
+                                                                                <option value='58'>
+                                            Mrketing Executive</option>
+                                                                                <option value='90'>
+                                            Other</option>
+                                                                                <option value='77'>
+                                            Parliamentarian</option>
+                                                                                <option value='86'>
+                                            Pharmacutical Distributor</option>
+                                                                                <option value='60'>
+                                            Physiotherapist</option>
+                                                                                <option value='61'>
+                                            Planter</option>
+                                                                                <option value='62'>
+                                            Planter; Businessman</option>
+                                                                                <option value='76'>
+                                            Politician</option>
+                                                                                <option value='91'>
+                                            Principal</option>
+                                                                                <option value='81'>
+                                            Professor</option>
+                                                                                <option value='65'>
+                                            Retired Government Officer</option>
+                                                                                <option value='66'>
+                                            Retired Officer  of Central Bank</option>
+                                                                                <option value='96'>
+                                            Sociologist</option>
+                                                                                <option value='100'>
+                                            Software Engineer</option>
+                                                                                <option value='92'>
+                                            Structural Design Engineer</option>
+                                                                                <option value='67'>
+                                            Teacher</option>
+                                                                                <option value='73'>
+                                            Teacher/Journalist</option>
+                                                                                <option value='71'>
+                                            Television Journalist</option>
+                                                                                <option value='68'>
+                                            Trade Unionist</option>
+                                                                                <option value='70'>
+                                            Trained Teacher</option>
+                                                                                <option value='87'>
+                                            University Lecturer</option>
+                                                                                <option value='94'>
+                                            Veterinary Surgeon</option>
+                                                                            </select>
+                                    <label
+                                        for='profession'>Profession</label>
+                                </div>
+                            </div>
+
+                            <div class='col-xxl-3 col-xl-3 col-lg-3 col-md-6 col-sm-6 col-12'>
+                                <div class='form-floating mb-3'>
+                                    <input type='text' class='form-control' id='ministry' placeholder="">
+                                    <label
+                                        for='ministry'>Ministry</label>
+                                </div>
+                            </div>
+
+                            <div class='col-xxl-3 col-xl-3 col-lg-3 col-md-6 col-sm-6 col-12'>
+                                <div class='form-floating mb-3'>
+                                    <select id='type' class='form-select'>
+                                        <option value='*' selected>
+                                            All Ministerial Categories</option>
+
+                                                                                <option value='5'>
+                                            Cabinet Minister</option>
+                                                                                <option value='3'>
+                                            Cabinet  Minister and  Deputy Minister</option>
+                                                                                <option value='11'>
+                                            Cabinet  Minister and  State Minister</option>
+                                                                                <option value='4'>
+                                            Deputy Minister</option>
+                                                                                <option value='8'>
+                                            Deputy Speaker</option>
+                                                                                <option value='2'>
+                                            Non Cabinet Minister</option>
+                                                                                <option value='12'>
+                                            Non Cabinet Minister and State Minister</option>
+                                                                                <option value='1'>
+                                            Other</option>
+                                                                                <option value='6'>
+                                            Project Minister</option>
+                                                                                <option value='7'>
+                                             Speaker</option>
+                                                                                <option value='9'>
+                                            State Minister</option>
+                                                                                <option value='10'>
+                                            State Minister and Deputy Minister</option>
+                                                                            </select>
+                                    <label
+                                        for='type'>Ministerial Category</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Extra Filters Section -->
+            </div>
+        </div>
+
+        <div class='col-xxl-2 col-xl-2 col-lg-2 col-md-6 col-sm-6 col-12'>
+            <button type='button' onclick='acquire_query_params()'
+                class='btn btn-primary blue_btn w-100'>Search</button>
+            <p class='fst-italic mt-2 text-end breadcrumb-item'>
+                <a id='search_more' data-bs-toggle='collapse' href='#extraFilters' role='button' aria-expanded='false'
+                    aria-controls='extraFilters'>
+                    Search More                    <i class='fa fa-caret-down' aria-hidden='true'></i>
+                </a>
+                &nbsp; | &nbsp;
+                <a href='https://www.parliament.lk/en/members-of-parliament/mp-listing'>
+                    Reset                </a>
+            </p>
+        </div>
+    </div>
+</div>
+<!-- Filters Section -->
+
+<div class='clearfix'></div>
+
+<!-- Sorting Options Section -->
+<div class='container mt-0 mb-3'>
+    <div class='row mobile_m_auto mb-3'>
+        <div class='col-xxl-6 col-xl-6 col-lg-6 col-md-4 col-sm-3 col-12 d-flex align-items-center d-none d-sm-block'>
+                        <p class='fst-italic float-start mb-0 me-3'>Show</p>
+
+            <div style='width: 70px;'>
+                <select id='itemCount' class='form-select' onchange='acquire_query_params()'>
+                    <option value='8'>08</option>
+                    <option value='16'>16</option>
+                    <option value='32'>32</option>
+                    <option value='64'>64</option>
+                </select>
+            </div>
+                    </div>
+
+        <div class='col-xxl-6 col-xl-6 col-lg-6 col-md-8 col-sm-9 col-12 d-flex align-items-center justify-content-end sorting_col'>
+            <p class='fst-italic float-start mb-0 me-3'>Sort By</p>
+
+            <div class='border-end p-2'>
+                <p class='mb-0'>
+                    <a class='sort-active' onclick="acquire_query_params({'sort': 'name'})">
+                        Name &nbsp;
+                        <img src='https://www.parliament.lk/assets/frontend/images/sort-asc.png'
+                        width='15px;'
+                        >
+                    </a>
+                </p>
+            </div>
+
+            <div id='partySorter' class='border-end p-2'>
+                <p class='mb-0'>
+                    <a class='' onclick="acquire_query_params({'sort': 'party'})">
+                        Party &nbsp;
+                        <img src='https://www.parliament.lk/assets/frontend/images/sort.png'
+                        width='15px;'>
+                    </a>
+                </p>
+            </div>
+
+            <div id='districtSorter' class='border-end p-2'>
+                <p class='mb-0'>
+                    <a class='' onclick="acquire_query_params({'sort': 'district'})">
+                        District &nbsp;
+                        <img src='https://www.parliament.lk/assets/frontend/images/sort.png'
+                        width='15px;'
+                        >
+                    </a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Sorting Options Section -->
+
+<div class='clearfix'></div>
+
+<!-- Data Display Section -->
+<div class='container-fluid gray_bg py-4'>
+        <div class='container'>
+        <div class='row'>
+                        <div class='col-xxl-3 col-xl-3 col-lg-3 col-md-4 col-sm-6 col-12 overlap_mt_30 mb-3'>
+                <a href='https://www.parliament.lk/en/members-of-parliament/mp-profile/3560'>
+                    <div class='white_box mb-3 text-center'>
+                        <img
+                            src='https://www.parliament.lk/uploads/images/members/profile_images/thumbs/3560.jpg'
+                            class='d-block mx-auto thumb_mp_img thumb_mp_img_col_w img_border mb-3'
+                        >
+
+                        <div class='mp_name_div'>
+                            <p class='mb-0'><b>Hon. (Prof.) A.H.M.H. Abayarathna, M.P.</b></p>
+                            <p class='fst-italic'>Minister of Public Administration, Provincial Councils and Local Government</p>
+                        </div>
+
+                        <div class='mp_party_div mb-3'>
+                            <p class='mb-0'><b>Political Party</b></p>
+                            <p>Jathika Jana balawegaya</p>
+
+                            <p class='mb-0'><b>District</b></p>
+                            <p class='mb-0'>Puttalam</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+                        <div class='col-xxl-3 col-xl-3 col-lg-3 col-md-4 col-sm-6 col-12 overlap_mt_30 mb-3'>
+                <a href='https://www.parliament.lk/en/members-of-parliament/mp-profile/3544'>
+                    <div class='white_box mb-3 text-center'>
+                        <img
+                            src='https://www.parliament.lk/uploads/images/members/profile_images/thumbs/3544.jpg'
+                            class='d-block mx-auto thumb_mp_img thumb_mp_img_col_w img_border mb-3'
+                        >
+
+                        <div class='mp_name_div'>
+                            <p class='mb-0'><b>Hon. (Mrs.) A.M.M.M. Rathwaththe, M.P.</b></p>
+                            <p class='fst-italic'></p>
+                        </div>
+
+                        <div class='mp_party_div mb-3'>
+                            <p class='mb-0'><b>Political Party</b></p>
+                            <p>Jathika Jana balawegaya</p>
+
+                            <p class='mb-0'><b>District</b></p>
+                            <p class='mb-0'>Digamadulla</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+                        <div class='col-xxl-3 col-xl-3 col-lg-3 col-md-4 col-sm-6 col-12 overlap_mt_30 mb-3'>
+                <a href='https://www.parliament.lk/en/members-of-parliament/mp-profile/3618'>
+                    <div class='white_box mb-3 text-center'>
+                        <img
+                            src='https://www.parliament.lk/uploads/images/members/profile_images/thumbs/3618.jpg'
+                            class='d-block mx-auto thumb_mp_img thumb_mp_img_col_w img_border mb-3'
+                        >
+
+                        <div class='mp_name_div'>
+                            <p class='mb-0'><b>Hon. Aboobucker Athambawa, M.P.</b></p>
+                            <p class='fst-italic'></p>
+                        </div>
+
+                        <div class='mp_party_div mb-3'>
+                            <p class='mb-0'><b>Political Party</b></p>
+                            <p>Jathika Jana balawegaya</p>
+
+                            <p class='mb-0'><b>District</b></p>
+                            <p class='mb-0'>National List</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+                        <div class='col-xxl-3 col-xl-3 col-lg-3 col-md-4 col-sm-6 col-12 overlap_mt_30 mb-3'>
+                <a href='https://www.parliament.lk/en/members-of-parliament/mp-profile/3143'>
+                    <div class='white_box mb-3 text-center'>
+                        <img
+                            src='https://www.parliament.lk/uploads/images/members/profile_images/thumbs/3143.jpg'
+                            class='d-block mx-auto thumb_mp_img thumb_mp_img_col_w img_border mb-3'
+                        >
+
+                        <div class='mp_name_div'>
+                            <p class='mb-0'><b>Hon. Ajith P. Perera, M.P.</b></p>
+                            <p class='fst-italic'></p>
+                        </div>
+
+                        <div class='mp_party_div mb-3'>
+                            <p class='mb-0'><b>Political Party</b></p>
+                            <p>Samagi Jana Balawegaya (SJB)</p>
+
+                            <p class='mb-0'><b>District</b></p>
+                            <p class='mb-0'>Kalutara</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+                        <div class='col-xxl-3 col-xl-3 col-lg-3 col-md-4 col-sm-6 col-12 overlap_mt_30 mb-3'>
+                <a href='https://www.parliament.lk/en/members-of-parliament/mp-profile/3579'>
+                    <div class='white_box mb-3 text-center'>
+                        <img
+                            src='https://www.parliament.lk/uploads/images/members/profile_images/thumbs/3579.jpg'
+                            class='d-block mx-auto thumb_mp_img thumb_mp_img_col_w img_border mb-3'
+                        >
+
+                        <div class='mp_name_div'>
+                            <p class='mb-0'><b>Hon. (Ms.) Ambika Samivel, M.P.</b></p>
+                            <p class='fst-italic'></p>
+                        </div>
+
+                        <div class='mp_party_div mb-3'>
+                            <p class='mb-0'><b>Political Party</b></p>
+                            <p>Jathika Jana balawegaya</p>
+
+                            <p class='mb-0'><b>District</b></p>
+                            <p class='mb-0'>Badulla</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+<ul class="pagination justify-content-end">
+                
+                                    <li class="page-item active">
+                        <a class="page-link" href="https://www.parliament.lk/en/members-of-parliament/mp-listing?page=1" data-page="1">1</a>
+                    </li>
+                                    <li class="page-item">
+                        <a class="page-link" href="https://www.parliament.lk/en/members-of-parliament/mp-listing?page=2" data-page="2">2</a>
+                    </li>
+                
+                                    <li class="page-item">
+                        <a class="page-link" href="https://www.parliament.lk/en/members-of-parliament/mp-listing?page=2" data-page="2" aria-label="Next">
+                            <i class="fa fa-angle-right" aria-hidden="true"></i>
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="https://www.parliament.lk/en/members-of-parliament/mp-listing?page=29" data-page="29" aria-label="Last">
+                            <i class="fa fa-angle-double-right" aria-hidden="true"></i>
+                        </a>
+                    </li>
+                            </ul>
+        </div>
+</div>
+</body>
+</html>

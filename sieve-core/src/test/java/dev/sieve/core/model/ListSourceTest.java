@@ -254,7 +254,30 @@ class ListSourceTest {
         "US_KS_MEDICAID_TERMINATIONS, US Kansas Medicaid Terminated Providers",
         "US_MA_MASSHEALTH_EXCLUSIONS, US Massachusetts MassHealth Suspensions and Exclusions",
         "US_OH_MEDICAID_EXCLUSIONS, US Ohio Medicaid Excluded and Suspended Providers",
-        "US_SEC_LITIGATION, US SEC Litigation Releases"
+        "US_SEC_LITIGATION, US SEC Litigation Releases",
+        "PL_SENATE, Poland Senate Members",
+        "NL_SENATE, Netherlands Senate Members",
+        "DE_BUNDESRAT, German Bundesrat Members",
+        "LI_LANDTAG, Liechtenstein Landtag Members",
+        "SM_CONSIGLIO_GRANDE_E_GENERALE, San Marino Great and General Council Members",
+        "AD_CONSELL_GENERAL, Andorra General Council Members",
+        "BY_COUNCIL_OF_THE_REPUBLIC, Belarus Council of the Republic Members",
+        "RU_FEDERATION_COUNCIL, Russia Federation Council Members",
+        "AZ_MILLI_MAJLIS, Azerbaijan Milli Majlis Deputies",
+        "TM_MEJLIS, Turkmenistan Mejlis Deputies",
+        "TJ_MAJLISI_MILLI, Tajikistan Majlisi Milli Members",
+        "RW_PARLIAMENT, Rwanda Parliament Members",
+        "GH_PARLIAMENT, Ghana Parliament Members",
+        "LK_PARLIAMENT, Sri Lanka Parliament Members",
+        "TT_PARLIAMENT, Trinidad and Tobago Parliament Members",
+        "CI_SENATE, Côte d'Ivoire Senate Members",
+        "TD_SENATE, Chad Senate Members",
+        "TL_PARLAMENTO_NACIONAL, Timor-Leste National Parliament Members",
+        "SB_NATIONAL_PARLIAMENT, Solomon Islands National Parliament Members",
+        "QA_SHURA_COUNCIL, Qatar Shura Council Members",
+        "MO_LEGISLATIVE_ASSEMBLY, Macao Legislative Assembly Members",
+        "VU_PARLIAMENT, Vanuatu Parliament Members",
+        "CM_NATIONAL_ASSEMBLY, Cameroon National Assembly Members"
     })
     void shouldReturnCorrectDisplayName(String enumName, String expectedDisplay) {
         ListSource source = ListSource.valueOf(enumName);
@@ -290,6 +313,6 @@ class ListSourceTest {
 
     @Test
     void shouldHaveExpectedValues() {
-        assertThat(ListSource.values()).hasSize(242);
+        assertThat(ListSource.values()).hasSize(265);
     }
 }
