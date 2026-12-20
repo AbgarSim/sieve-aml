@@ -21,7 +21,7 @@ Options
    * - Option
      - Description
    * - ``-l, --list=<list>``
-     - Specific list to fetch (e.g., ``ofac-sdn``). Fetches all enabled lists if omitted.
+     - Specific list to fetch (e.g., ``ofac-sdn``). Fetches all available lists if omitted.
    * - ``-h, --help``
      - Show help message and exit
    * - ``-V, --version``
@@ -30,7 +30,7 @@ Options
 Examples
 --------
 
-Fetch all enabled lists:
+Fetch all available lists:
 
 .. code-block:: bash
 
