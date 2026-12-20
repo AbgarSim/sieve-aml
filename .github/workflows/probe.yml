@@ -26,4 +26,4 @@ jobs:
           -Dtest="ProviderIntegrationTest#${LIVE_TESTS}"
           -Dsurefire.failIfNoSpecifiedTests=false 2>&1 | grep -E "fetched|Tests run:|FAIL|ERROR\]  |Expect|Exception" | head -300
         env:
-          LIVE_TESTS: "ruStateDuma_shouldFetchAndParseEntities+idDpd_shouldFetchAndParseEntities+snNationalAssembly_shouldFetchAndParseEntities+fmCongress_shouldFetchAndParseEntities+ciNationalAssembly_shouldFetchAndParseEntities+keCourtOfAppealJudges_shouldFetchAndParseEntities+keEnvironmentLandCourtJudges_shouldFetchAndParseEntities+keEmploymentLabourCourtJudges_shouldFetchAndParseEntities+kyCourtOfAppealJudges_shouldFetchAndParseEntities+kyMagistrates_shouldFetchAndParseEntities+caHeadsOfMission_shouldFetchAndParseEntities+cnNpcDeputies_shouldFetchAndParseEntities+ltIllegalGambling_shouldFetchAndParseEntities+usNeMedicaidExclusions_shouldFetchAndParseEntities+usDeSanctioneds_shouldFetchAndParseEntities"
+          LIVE_TESTS: "fmCongress_shouldFetchAndParseEntities"
