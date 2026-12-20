@@ -1,7 +1,7 @@
 import subprocess,re
 for line in open('.github/targets.txt'):
     name,u=line.rstrip('\n').split('\t')
-    r=subprocess.run(['curl','-sL','-m','60','-D','/tmp/h','-o','/tmp/b','-w','%{http_code} %{size_download}',u],capture_output=True,text=True)
+    r=subprocess.run(['curl','-sL','-A','sieve-aml/1.0','-H','Accept: */*','-m','60','-D','/tmp/h','-o','/tmp/b','-w','%{http_code} %{size_download}',u],capture_output=True,text=True)
     print('==',name,r.stdout,flush=True)
     print(open('/tmp/h',errors='replace').read()[-700:])
     b=open('/tmp/b','rb').read(); print(repr(b[:300]))

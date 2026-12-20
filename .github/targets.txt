@@ -1,4 +1,1 @@
-so	https://senate.gov.so/the-senators/
-vn	https://dbqh.quochoi.vn/XV/Daibieu.aspx
-ge	https://matsne.gov.ge/ka/document/view/4234552?publication=0
 lt	https://governance.lt/apie-imones/atviri-duomenys/
