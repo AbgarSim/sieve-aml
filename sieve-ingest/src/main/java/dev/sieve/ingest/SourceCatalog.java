@@ -1904,13 +1904,6 @@ public final class SourceCatalog {
                 "https://www.guernseyregistry.com/article/4036/Disqualified-Directors");
         put(
                 map,
-                ListSource.IM_DISQUALIFIED_DIRECTORS,
-                "Isle of Man Financial Services Authority",
-                "IM",
-                Format.HTML,
-                "https://www.iomfsa.im/enforcement/disqualified-directors/");
-        put(
-                map,
                 ListSource.HK_ICAC_WANTED,
                 "Independent Commission Against Corruption (ICAC), Hong Kong",
                 "HK",
@@ -1953,13 +1946,6 @@ public final class SourceCatalog {
                 "https://www.cssf.lu/fr/publications-donnees/?content_type=1387%2C623%2C625");
         put(
                 map,
-                ListSource.GE_OTKHOZORIA_TATUNASHVILI,
-                "Government of Georgia (Legislative Herald of Georgia)",
-                "GE",
-                Format.HTML,
-                "https://matsne.gov.ge/ka/document/view/4234552?publication=0");
-        put(
-                map,
                 ListSource.US_CFTC_ENFORCEMENT,
                 "U.S. Commodity Futures Trading Commission (CFTC)",
                 "US",
@@ -1974,25 +1960,11 @@ public final class SourceCatalog {
                 "https://parliament-ye.com/");
         put(
                 map,
-                ListSource.VN_NATIONAL_ASSEMBLY,
-                "National Assembly of Vietnam (Quốc hội)",
-                "VN",
-                Format.HTML,
-                "https://dbqh.quochoi.vn/XV/Daibieu.aspx");
-        put(
-                map,
                 ListSource.HK_PRINCIPAL_OFFICIALS,
                 "GovHK",
                 "HK",
                 Format.HTML,
                 "https://www.gov.hk/en/about/govdirectory/po/index.htm");
-        put(
-                map,
-                ListSource.CA_NAMED_RESEARCH_ORGS,
-                "Innovation, Science and Economic Development Canada (Safeguarding Your Research)",
-                "CA",
-                Format.HTML,
-                "https://science.gc.ca/site/science/en/safeguarding-your-research/guidelines-and-tools-implement-research-security/named-research-organizations");
         put(
                 map,
                 ListSource.UK_INVESTMENT_BANS,
@@ -2537,15 +2509,11 @@ public final class SourceCatalog {
             case VU_PARLIAMENT -> unclear();
             case CM_NATIONAL_ASSEMBLY -> unclear();
             case GG_DISQUALIFIED_DIRECTORS -> unclear();
-            case IM_DISQUALIFIED_DIRECTORS -> unclear();
             case HK_ICAC_WANTED -> unclear();
             case UK_NCA_MOST_WANTED -> unclear();
             case LU_CSSF_SANCTIONS -> unclear();
-            case GE_OTKHOZORIA_TATUNASHVILI -> unclear();
             case YE_HOUSE_OF_REPRESENTATIVES -> unclear();
-            case VN_NATIONAL_ASSEMBLY -> unclear();
             case HK_PRINCIPAL_OFFICIALS -> unclear();
-            case CA_NAMED_RESEARCH_ORGS -> unclear();
             case LI_POSTING_VIOLATIONS -> unclear();
             case BE_FLEMISH_PARLIAMENT -> unclear();
             case SO_SENATE -> unclear();
@@ -3835,11 +3803,6 @@ public final class SourceCatalog {
                     "Company directors disqualified by the Royal Court of Guernsey on the application of the "
                             + "Guernsey Financial Services Commission or the Registrar of Companies, from the Guernsey "
                             + "Registry's table, with the date, period and end of each disqualification.";
-            case IM_DISQUALIFIED_DIRECTORS ->
-                    "Directors and company officers disqualified in the Isle of Man by High Court order or by "
-                            + "undertaking under the Company Officers (Disqualification) Act 2009, from the Financial "
-                            + "Services Authority's enforcement page, with date of birth and the period, dates and "
-                            + "statutory basis of each disqualification.";
             case HK_ICAC_WANTED ->
                     "People on the main wanted list of Hong Kong's Independent Commission Against Corruption, "
                             + "with English names as aliases, photos and a link to each case page.";
@@ -3862,12 +3825,6 @@ public final class SourceCatalog {
                     "Companies named in the administrative sanctions and measures published by Luxembourg's "
                             + "financial regulator, the Commission de Surveillance du Secteur Financier, one record per "
                             + "company with each publication; publications against unnamed persons are left out.";
-            case GE_OTKHOZORIA_TATUNASHVILI ->
-                    "People the Government of Georgia lists, in the annex to Resolution No. 339 of 26 June "
-                            + "2018, as accused or convicted of murder, abduction, torture and other grave crimes "
-                            + "against Georgian citizens in occupied Abkhazia and the Tskhinvali region, for whom it "
-                            + "asks partner countries to impose visa and financial restrictions; names in Georgian "
-                            + "script.";
             case US_CFTC_ENFORCEMENT ->
                     "People and companies named in the case documents of the U.S. Commodity Futures Trading "
                             + "Commission's enforcement actions (complaints, consent and administrative orders, "
@@ -3877,20 +3834,11 @@ public final class SourceCatalog {
                     "Members of Yemen's House of Representatives from the member posts on the House's "
                             + "website, with political bloc, constituency, governorate, committee and photo; loaded as "
                             + "politically exposed persons, so not published on the public site.";
-            case VN_NATIONAL_ASSEMBLY ->
-                    "Deputies of Vietnam's 15th National Assembly (2021-2026) from the National Assembly's "
-                            + "deputies site, marking full-time deputies and members of the Standing Committee; loaded "
-                            + "as politically exposed persons, so not published on the public site.";
             case HK_PRINCIPAL_OFFICIALS ->
                     "Principal Officials of the Hong Kong SAR (secretaries of departments and their deputies, "
                             + "directors of bureaux, and heads of ICAC, police, audit, immigration and customs) from "
                             + "the GovHK directory page; loaded as politically exposed persons, so not published on the "
                             + "public site.";
-            case CA_NAMED_RESEARCH_ORGS ->
-                    "Universities, research institutes and laboratories that Canada names as connected to "
-                            + "military, national defence or state security entities; federal research grants in "
-                            + "sensitive technology areas are not funded when a researcher is affiliated with or funded "
-                            + "by one of them. One record per organisation with country and known aliases.";
             case UK_INVESTMENT_BANS ->
                     "Organisations subject to the sectoral financial and investment restrictions of the "
                             + "Russia (Sanctions) (EU Exit) Regulations 2019 (Part 3 Chapter 2 and Schedule 2), such as "

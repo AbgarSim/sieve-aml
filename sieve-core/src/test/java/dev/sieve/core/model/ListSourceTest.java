@@ -279,19 +279,15 @@ class ListSourceTest {
         "VU_PARLIAMENT, Vanuatu Parliament Members",
         "CM_NATIONAL_ASSEMBLY, Cameroon National Assembly Members",
         "GG_DISQUALIFIED_DIRECTORS, Guernsey Disqualified Directors",
-        "IM_DISQUALIFIED_DIRECTORS, Isle of Man Disqualified Directors",
         "HK_ICAC_WANTED, ICAC Wanted Persons",
         "UK_NCA_MOST_WANTED, NCA Most Wanted",
         "US_SECRET_SERVICE_WANTED, US Secret Service Most Wanted",
         "US_ICE_MOST_WANTED, US ICE Most Wanted",
         "US_FINCEN_ENFORCEMENT, US FinCEN Enforcement Actions",
         "LU_CSSF_SANCTIONS, Luxembourg CSSF Administrative Sanctions",
-        "GE_OTKHOZORIA_TATUNASHVILI, Georgia Otkhozoria-Tatunashvili List",
         "US_CFTC_ENFORCEMENT, US CFTC Enforcement Actions",
         "YE_HOUSE_OF_REPRESENTATIVES, Yemen House of Representatives Members",
-        "VN_NATIONAL_ASSEMBLY, Vietnam National Assembly Deputies",
         "HK_PRINCIPAL_OFFICIALS, Hong Kong Principal Officials",
-        "CA_NAMED_RESEARCH_ORGS, Canada Named Research Organizations",
         "UK_INVESTMENT_BANS, UK Russia Financial and Investment Restrictions",
         "LI_POSTING_VIOLATIONS, Liechtenstein Entsendegesetz Violations",
         "BE_FLEMISH_PARLIAMENT, Flemish Parliament Members",
@@ -348,6 +344,6 @@ class ListSourceTest {
 
     @Test
     void shouldHaveExpectedValues() {
-        assertThat(ListSource.values()).hasSize(300);
+        assertThat(ListSource.values()).hasSize(296);
     }
 }

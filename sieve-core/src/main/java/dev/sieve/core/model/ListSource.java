@@ -1199,12 +1199,6 @@ public enum ListSource {
      */
     GG_DISQUALIFIED_DIRECTORS("Guernsey Disqualified Directors"),
 
-    /**
-     * Directors and company officers disqualified in the Isle of Man, published by the Isle of Man
-     * Financial Services Authority
-     */
-    IM_DISQUALIFIED_DIRECTORS("Isle of Man Disqualified Directors"),
-
     /** Persons wanted by Hong Kong's Independent Commission Against Corruption */
     HK_ICAC_WANTED("ICAC Wanted Persons"),
 
@@ -1229,12 +1223,6 @@ public enum ListSource {
      */
     LU_CSSF_SANCTIONS("Luxembourg CSSF Administrative Sanctions"),
 
-    /**
-     * People the Government of Georgia lists as accused or convicted of grave crimes against
-     * Georgian citizens in the occupied territories
-     */
-    GE_OTKHOZORIA_TATUNASHVILI("Georgia Otkhozoria-Tatunashvili List"),
-
     /** Parties named in the enforcement actions of the U.S. Commodity Futures Trading Commission */
     US_CFTC_ENFORCEMENT("US CFTC Enforcement Actions"),
 
@@ -1244,20 +1232,11 @@ public enum ListSource {
      */
     YE_HOUSE_OF_REPRESENTATIVES("Yemen House of Representatives Members"),
 
-    /** Deputies of Vietnam's 15th National Assembly (politically exposed persons) */
-    VN_NATIONAL_ASSEMBLY("Vietnam National Assembly Deputies"),
-
     /**
      * Principal Officials of the Hong Kong Special Administrative Region from GovHK (politically
      * exposed persons)
      */
     HK_PRINCIPAL_OFFICIALS("Hong Kong Principal Officials"),
-
-    /**
-     * Canada's Named Research Organizations under the Policy on Sensitive Technology Research and
-     * Affiliations of Concern
-     */
-    CA_NAMED_RESEARCH_ORGS("Canada Named Research Organizations"),
 
     /**
      * Organisations named in relation to financial and investment restrictions under the UK Russia

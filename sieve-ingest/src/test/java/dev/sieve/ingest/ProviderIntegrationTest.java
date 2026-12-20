@@ -51,7 +51,6 @@ import dev.sieve.ingest.bysovrep.ByCouncilOfTheRepublicProvider;
 import dev.sieve.ingest.ca.CaListedTerroristsProvider;
 import dev.sieve.ingest.ca.CanadaConsolidatedProvider;
 import dev.sieve.ingest.cacommons.CaHouseOfCommonsProvider;
-import dev.sieve.ingest.caresearch.CaNamedResearchOrgsProvider;
 import dev.sieve.ingest.casenate.CaSenateProvider;
 import dev.sieve.ingest.cdassembly.CdNationalAssemblyProvider;
 import dev.sieve.ingest.ch.ChFinmaRulingsProvider;
@@ -97,7 +96,6 @@ import dev.sieve.ingest.fr.FrElectedOfficialsProvider;
 import dev.sieve.ingest.fr.FrTresorProvider;
 import dev.sieve.ingest.gaassembly.GaNationalAssemblyProvider;
 import dev.sieve.ingest.gasenat.GaSenateProvider;
-import dev.sieve.ingest.geotlist.GeOtkhozoriaTatunashviliProvider;
 import dev.sieve.ingest.ggdq.GgDisqualifiedDirectorsProvider;
 import dev.sieve.ingest.ghparl.GhParliamentProvider;
 import dev.sieve.ingest.gleif.GleifSanctionLinkedProvider;
@@ -113,7 +111,6 @@ import dev.sieve.ingest.id.IdDttotProvider;
 import dev.sieve.ingest.idb.IdbSanctionsProvider;
 import dev.sieve.ingest.ieoir.IeOireachtasProvider;
 import dev.sieve.ingest.il.IlWmdTerrorProvider;
-import dev.sieve.ingest.imdq.ImDisqualifiedDirectorsProvider;
 import dev.sieve.ingest.in.InMhaOrgProvider;
 import dev.sieve.ingest.in.InMhaProvider;
 import dev.sieve.ingest.in.InNseDebarredProvider;
@@ -290,7 +287,6 @@ import dev.sieve.ingest.ustrade.UsTradeCslProvider;
 import dev.sieve.ingest.uyparlamento.UyParlamentoProvider;
 import dev.sieve.ingest.uzoliymajlis.UzLegislativeChamberProvider;
 import dev.sieve.ingest.uzsenat.UzSenateProvider;
-import dev.sieve.ingest.vnassembly.VnNationalAssemblyProvider;
 import dev.sieve.ingest.vuparl.VuParliamentProvider;
 import dev.sieve.ingest.wikidata.WikidataPepProvider;
 import dev.sieve.ingest.worldbank.WorldBankDebarredProvider;
@@ -3091,16 +3087,6 @@ class ProviderIntegrationTest {
     }
 
     @Test
-    void imDisqualifiedDirectors_shouldFetchAndParseEntities() throws Exception {
-        var provider = new ImDisqualifiedDirectorsProvider();
-        List<SanctionedEntity> entities = provider.fetch();
-
-        log.info("Isle of Man Disqualified Directors: fetched {} entities", entities.size());
-        assertThat(entities).hasSizeGreaterThanOrEqualTo(8);
-        assertCommonInvariants(entities, ListSource.IM_DISQUALIFIED_DIRECTORS);
-    }
-
-    @Test
     void hkIcacWanted_shouldFetchAndParseEntities() throws Exception {
         var provider = new HkIcacWantedProvider();
         List<SanctionedEntity> entities = provider.fetch();
@@ -3161,16 +3147,6 @@ class ProviderIntegrationTest {
     }
 
     @Test
-    void geOtkhozoriaTatunashvili_shouldFetchAndParseEntities() throws Exception {
-        var provider = new GeOtkhozoriaTatunashviliProvider();
-        List<SanctionedEntity> entities = provider.fetch();
-
-        log.info("Georgia Otkhozoria-Tatunashvili List: fetched {} entities", entities.size());
-        assertThat(entities).hasSizeGreaterThanOrEqualTo(23);
-        assertCommonInvariants(entities, ListSource.GE_OTKHOZORIA_TATUNASHVILI);
-    }
-
-    @Test
     void usCftcEnforcement_shouldFetchAndParseEntities() throws Exception {
         var provider = new UsCftcEnforcementProvider();
         List<SanctionedEntity> entities = provider.fetch();
@@ -3191,16 +3167,6 @@ class ProviderIntegrationTest {
     }
 
     @Test
-    void vnNationalAssembly_shouldFetchAndParseEntities() throws Exception {
-        var provider = new VnNationalAssemblyProvider();
-        List<SanctionedEntity> entities = provider.fetch();
-
-        log.info("Vietnam National Assembly Deputies: fetched {} entities", entities.size());
-        assertThat(entities).hasSizeGreaterThanOrEqualTo(350);
-        assertCommonInvariants(entities, ListSource.VN_NATIONAL_ASSEMBLY);
-    }
-
-    @Test
     void hkPrincipalOfficials_shouldFetchAndParseEntities() throws Exception {
         var provider = new HkPrincipalOfficialsProvider();
         List<SanctionedEntity> entities = provider.fetch();
@@ -3208,16 +3174,6 @@ class ProviderIntegrationTest {
         log.info("Hong Kong Principal Officials: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(17);
         assertCommonInvariants(entities, ListSource.HK_PRINCIPAL_OFFICIALS);
-    }
-
-    @Test
-    void caNamedResearchOrgs_shouldFetchAndParseEntities() throws Exception {
-        var provider = new CaNamedResearchOrgsProvider();
-        List<SanctionedEntity> entities = provider.fetch();
-
-        log.info("Canada Named Research Organizations: fetched {} entities", entities.size());
-        assertThat(entities).hasSizeGreaterThanOrEqualTo(70);
-        assertCommonInvariants(entities, ListSource.CA_NAMED_RESEARCH_ORGS);
     }
 
     @Test

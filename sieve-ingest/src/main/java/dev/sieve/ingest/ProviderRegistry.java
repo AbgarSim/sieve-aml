@@ -48,7 +48,6 @@ import dev.sieve.ingest.bysovrep.ByCouncilOfTheRepublicProvider;
 import dev.sieve.ingest.ca.CaListedTerroristsProvider;
 import dev.sieve.ingest.ca.CanadaConsolidatedProvider;
 import dev.sieve.ingest.cacommons.CaHouseOfCommonsProvider;
-import dev.sieve.ingest.caresearch.CaNamedResearchOrgsProvider;
 import dev.sieve.ingest.casenate.CaSenateProvider;
 import dev.sieve.ingest.cdassembly.CdNationalAssemblyProvider;
 import dev.sieve.ingest.ch.ChFinmaRulingsProvider;
@@ -94,7 +93,6 @@ import dev.sieve.ingest.fr.FrElectedOfficialsProvider;
 import dev.sieve.ingest.fr.FrTresorProvider;
 import dev.sieve.ingest.gaassembly.GaNationalAssemblyProvider;
 import dev.sieve.ingest.gasenat.GaSenateProvider;
-import dev.sieve.ingest.geotlist.GeOtkhozoriaTatunashviliProvider;
 import dev.sieve.ingest.ggdq.GgDisqualifiedDirectorsProvider;
 import dev.sieve.ingest.ghparl.GhParliamentProvider;
 import dev.sieve.ingest.gleif.GleifSanctionLinkedProvider;
@@ -111,7 +109,6 @@ import dev.sieve.ingest.idb.IdbSanctionsProvider;
 import dev.sieve.ingest.ieoir.IeOireachtasProvider;
 import dev.sieve.ingest.il.IlCryptoSeizureProvider;
 import dev.sieve.ingest.il.IlWmdTerrorProvider;
-import dev.sieve.ingest.imdq.ImDisqualifiedDirectorsProvider;
 import dev.sieve.ingest.in.InMhaOrgProvider;
 import dev.sieve.ingest.in.InMhaProvider;
 import dev.sieve.ingest.in.InNseDebarredProvider;
@@ -290,7 +287,6 @@ import dev.sieve.ingest.ustrade.UsTradeCslProvider;
 import dev.sieve.ingest.uyparlamento.UyParlamentoProvider;
 import dev.sieve.ingest.uzoliymajlis.UzLegislativeChamberProvider;
 import dev.sieve.ingest.uzsenat.UzSenateProvider;
-import dev.sieve.ingest.vnassembly.VnNationalAssemblyProvider;
 import dev.sieve.ingest.vuparl.VuParliamentProvider;
 import dev.sieve.ingest.wikidata.WikidataPepProvider;
 import dev.sieve.ingest.worldbank.WorldBankDebarredProvider;
@@ -587,19 +583,15 @@ public final class ProviderRegistry {
                 new VuParliamentProvider(),
                 new CmNationalAssemblyProvider(),
                 new GgDisqualifiedDirectorsProvider(),
-                new ImDisqualifiedDirectorsProvider(),
                 new HkIcacWantedProvider(),
                 new UkNcaMostWantedProvider(),
                 new UsSecretServiceWantedProvider(),
                 new UsIceMostWantedProvider(),
                 new UsFincenEnforcementProvider(),
                 new LuCssfSanctionsProvider(),
-                new GeOtkhozoriaTatunashviliProvider(),
                 new UsCftcEnforcementProvider(),
                 new YeHouseOfRepresentativesProvider(),
-                new VnNationalAssemblyProvider(),
                 new HkPrincipalOfficialsProvider(),
-                new CaNamedResearchOrgsProvider(),
                 new UkInvestmentBansProvider(),
                 new LiPostingViolationsProvider(),
                 new BeFlemishParliamentProvider(),
