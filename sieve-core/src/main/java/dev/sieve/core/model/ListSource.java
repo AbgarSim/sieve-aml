@@ -905,9 +905,6 @@ public enum ListSource {
     /** Members of the Parliament of Sri Lanka (politically exposed persons) */
     LK_PARLIAMENT("Sri Lanka Parliament Members"),
 
-    /** Members of Ethiopia's House of Peoples' Representatives (politically exposed persons) */
-    ET_HOPR("Ethiopia House of Peoples' Representatives Members"),
-
     /**
      * Members of the Parliament of Trinidad and Tobago, House of Representatives and Senate
      * (politically exposed persons)
@@ -929,17 +926,11 @@ public enum ListSource {
     /** Members of Qatar's Shura Council (politically exposed persons) */
     QA_SHURA_COUNCIL("Qatar Shura Council Members"),
 
-    /** Members of the Parliament of the Cayman Islands (politically exposed persons) */
-    KY_PARLIAMENT("Cayman Islands Parliament Members"),
-
     /**
      * Members of the Legislative Assembly of the Macao Special Administrative Region (politically
      * exposed persons)
      */
     MO_LEGISLATIVE_ASSEMBLY("Macao Legislative Assembly Members"),
-
-    /** Members of the Niue Assembly and its Speaker (politically exposed persons) */
-    NU_ASSEMBLY("Niue Assembly Members"),
 
     /**
      * Members of the Parliament of Vanuatu, current and former since 1980 (politically exposed

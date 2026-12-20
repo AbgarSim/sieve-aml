@@ -59,7 +59,6 @@ import dev.sieve.ingest.eeriigikogu.EeRiigikoguProvider;
 import dev.sieve.ingest.eg.EgTerroristsProvider;
 import dev.sieve.ingest.escongreso.EsCongresoProvider;
 import dev.sieve.ingest.essenado.EsSenadoProvider;
-import dev.sieve.ingest.ethopr.EtHoprProvider;
 import dev.sieve.ingest.eu.EsmaSanctionsProvider;
 import dev.sieve.ingest.eu.EsmaSuspensionsProvider;
 import dev.sieve.ingest.eu.EuConsolidatedProvider;
@@ -99,7 +98,6 @@ import dev.sieve.ingest.kenaassembly.KeNationalAssemblyProvider;
 import dev.sieve.ingest.kesenate.KeSenateProvider;
 import dev.sieve.ingest.kgkenesh.KgJogorkuKeneshProvider;
 import dev.sieve.ingest.kimaneaba.KiManeabaProvider;
-import dev.sieve.ingest.kyparl.KyParliamentProvider;
 import dev.sieve.ingest.lilandtag.LiLandtagProvider;
 import dev.sieve.ingest.lkparl.LkParliamentProvider;
 import dev.sieve.ingest.lt.LtEntryBanProvider;
@@ -127,7 +125,6 @@ import dev.sieve.ingest.nlek.NlSenateProvider;
 import dev.sieve.ingest.nlpolitie.NlMostWantedProvider;
 import dev.sieve.ingest.nltk.NlTweedeKamerProvider;
 import dev.sieve.ingest.nostorting.NoStortingProvider;
-import dev.sieve.ingest.nuassembly.NuAssemblyProvider;
 import dev.sieve.ingest.nz.NzDesignatedTerroristsProvider;
 import dev.sieve.ingest.nz.NzRussiaProvider;
 import dev.sieve.ingest.nzparliament.NzParliamentProvider;
@@ -457,16 +454,13 @@ public final class ProviderRegistry {
                 new RwParliamentProvider(),
                 new GhParliamentProvider(),
                 new LkParliamentProvider(),
-                new EtHoprProvider(),
                 new TtParliamentProvider(),
                 new CiSenateProvider(),
                 new TdSenateProvider(),
                 new TlParlamentoProvider(),
                 new SbParliamentProvider(),
                 new QaShuraCouncilProvider(),
-                new KyParliamentProvider(),
                 new MoLegislativeAssemblyProvider(),
-                new NuAssemblyProvider(),
                 new VuParliamentProvider(),
                 new CmNationalAssemblyProvider());
     }

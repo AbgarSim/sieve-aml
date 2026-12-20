@@ -1526,13 +1526,6 @@ public final class SourceCatalog {
                 "https://www.parliament.lk/en/members-of-parliament/mp-listing");
         put(
                 map,
-                ListSource.ET_HOPR,
-                "House of Peoples' Representatives of Ethiopia",
-                "ET",
-                Format.HTML,
-                "https://www.hopr.gov.et/Members/Index");
-        put(
-                map,
                 ListSource.TT_PARLIAMENT,
                 "Parliament of the Republic of Trinidad and Tobago",
                 "TT",
@@ -1575,25 +1568,11 @@ public final class SourceCatalog {
                 "https://www.shura.qa/en/Pages/About-Council/President-and-Members");
         put(
                 map,
-                ListSource.KY_PARLIAMENT,
-                "Parliament of the Cayman Islands",
-                "KY",
-                Format.HTML,
-                "https://parliament.ky/members/");
-        put(
-                map,
                 ListSource.MO_LEGISLATIVE_ASSEMBLY,
                 "Assembleia Legislativa da Região Administrativa Especial de Macau",
                 "MO",
                 Format.HTML,
                 "https://www.al.gov.mo/pt/members.html");
-        put(
-                map,
-                ListSource.NU_ASSEMBLY,
-                "Government of Niue",
-                "NU",
-                Format.HTML,
-                "https://www.gov.nu/government");
         put(
                 map,
                 ListSource.VU_PARLIAMENT,
@@ -1940,16 +1919,13 @@ public final class SourceCatalog {
             case RW_PARLIAMENT -> unclear();
             case GH_PARLIAMENT -> unclear();
             case LK_PARLIAMENT -> unclear();
-            case ET_HOPR -> unclear();
             case TT_PARLIAMENT -> unclear();
             case CI_SENATE -> unclear();
             case TD_SENATE -> unclear();
             case TL_PARLAMENTO_NACIONAL -> unclear();
             case SB_NATIONAL_PARLIAMENT -> unclear();
             case QA_SHURA_COUNCIL -> unclear();
-            case KY_PARLIAMENT -> unclear();
             case MO_LEGISLATIVE_ASSEMBLY -> unclear();
-            case NU_ASSEMBLY -> unclear();
             case VU_PARLIAMENT -> unclear();
             case CM_NATIONAL_ASSEMBLY -> unclear();
             case MG_NATIONAL_ASSEMBLY ->
@@ -2977,11 +2953,6 @@ public final class SourceCatalog {
                     "Members of the Parliament of Sri Lanka from the Parliament's directory of members, with "
                             + "ministerial office, political party, electoral district or National List and photo; "
                             + "loaded as politically exposed persons, so not published on the public site.";
-            case ET_HOPR ->
-                    "Members of Ethiopia's House of Peoples' Representatives from the House's member list, "
-                            + "which is not limited to the sitting term, with party, region, constituency and photo, "
-                            + "names in Amharic; loaded as politically exposed persons, so not published on the public "
-                            + "site.";
             case TT_PARLIAMENT ->
                     "Members of the current (13th Republican) Parliament of Trinidad and Tobago, "
                             + "representatives and senators including temporary senators, from the Parliament's paged "
@@ -3008,20 +2979,11 @@ public final class SourceCatalog {
                     "The Speaker, Deputy Speaker and members of Qatar's Shura Council for the current "
                             + "session, from the Council's page of its President and members; loaded as politically "
                             + "exposed persons, so not published on the public site.";
-            case KY_PARLIAMENT ->
-                    "The Speaker, elected members and ex-officio members of the Parliament of the Cayman "
-                            + "Islands for the 2025-2029 term, from the Parliament's current members page, with office "
-                            + "and constituency; loaded as politically exposed persons, so not published on the public "
-                            + "site.";
             case MO_LEGISLATIVE_ASSEMBLY ->
                     "Deputies of the 8th Legislative Assembly of Macao, elected by direct or indirect "
                             + "suffrage or appointed by the Chief Executive, from the Assembly's Portuguese page of "
                             + "deputies, with names in Latin script and Chinese; loaded as politically exposed persons, "
                             + "so not published on the public site.";
-            case NU_ASSEMBLY ->
-                    "The 20 members of the Niue Assembly, elected by village constituencies and on the common "
-                            + "roll, and the Speaker, from the Government of Niue's government page; loaded as "
-                            + "politically exposed persons, so not published on the public site.";
             case VU_PARLIAMENT ->
                     "Members of the Parliament of Vanuatu in every legislature from the 1st (1980) to the "
                             + "current 14th, from the Parliament's page of legislatures, one record per member with the "

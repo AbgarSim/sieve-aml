@@ -225,16 +225,13 @@ class ListSourceTest {
         "RW_PARLIAMENT, Rwanda Parliament Members",
         "GH_PARLIAMENT, Ghana Parliament Members",
         "LK_PARLIAMENT, Sri Lanka Parliament Members",
-        "ET_HOPR, Ethiopia House of Peoples' Representatives Members",
         "TT_PARLIAMENT, Trinidad and Tobago Parliament Members",
         "CI_SENATE, Côte d'Ivoire Senate Members",
         "TD_SENATE, Chad Senate Members",
         "TL_PARLAMENTO_NACIONAL, Timor-Leste National Parliament Members",
         "SB_NATIONAL_PARLIAMENT, Solomon Islands National Parliament Members",
         "QA_SHURA_COUNCIL, Qatar Shura Council Members",
-        "KY_PARLIAMENT, Cayman Islands Parliament Members",
         "MO_LEGISLATIVE_ASSEMBLY, Macao Legislative Assembly Members",
-        "NU_ASSEMBLY, Niue Assembly Members",
         "VU_PARLIAMENT, Vanuatu Parliament Members",
         "CM_NATIONAL_ASSEMBLY, Cameroon National Assembly Members"
     })
@@ -272,6 +269,6 @@ class ListSourceTest {
 
     @Test
     void shouldHaveExpectedValues() {
-        assertThat(ListSource.values()).hasSize(224);
+        assertThat(ListSource.values()).hasSize(221);
     }
 }

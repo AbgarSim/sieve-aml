@@ -62,7 +62,6 @@ import dev.sieve.ingest.eeriigikogu.EeRiigikoguProvider;
 import dev.sieve.ingest.eg.EgTerroristsProvider;
 import dev.sieve.ingest.escongreso.EsCongresoProvider;
 import dev.sieve.ingest.essenado.EsSenadoProvider;
-import dev.sieve.ingest.ethopr.EtHoprProvider;
 import dev.sieve.ingest.eu.EsmaSanctionsProvider;
 import dev.sieve.ingest.eu.EsmaSuspensionsProvider;
 import dev.sieve.ingest.eu.EuConsolidatedProvider;
@@ -101,7 +100,6 @@ import dev.sieve.ingest.kenaassembly.KeNationalAssemblyProvider;
 import dev.sieve.ingest.kesenate.KeSenateProvider;
 import dev.sieve.ingest.kgkenesh.KgJogorkuKeneshProvider;
 import dev.sieve.ingest.kimaneaba.KiManeabaProvider;
-import dev.sieve.ingest.kyparl.KyParliamentProvider;
 import dev.sieve.ingest.lilandtag.LiLandtagProvider;
 import dev.sieve.ingest.lkparl.LkParliamentProvider;
 import dev.sieve.ingest.lt.LtEntryBanProvider;
@@ -129,7 +127,6 @@ import dev.sieve.ingest.nlek.NlSenateProvider;
 import dev.sieve.ingest.nlpolitie.NlMostWantedProvider;
 import dev.sieve.ingest.nltk.NlTweedeKamerProvider;
 import dev.sieve.ingest.nostorting.NoStortingProvider;
-import dev.sieve.ingest.nuassembly.NuAssemblyProvider;
 import dev.sieve.ingest.nz.NzDesignatedTerroristsProvider;
 import dev.sieve.ingest.nz.NzRussiaProvider;
 import dev.sieve.ingest.nzparliament.NzParliamentProvider;
@@ -2454,18 +2451,6 @@ class ProviderIntegrationTest {
     }
 
     @Test
-    void etHopr_shouldFetchAndParseEntities() throws Exception {
-        var provider = new EtHoprProvider();
-        List<SanctionedEntity> entities = provider.fetch();
-
-        log.info(
-                "Ethiopia House of Peoples' Representatives Members: fetched {} entities",
-                entities.size());
-        assertThat(entities).hasSizeGreaterThanOrEqualTo(1500);
-        assertCommonInvariants(entities, ListSource.ET_HOPR);
-    }
-
-    @Test
     void ttParliament_shouldFetchAndParseEntities() throws Exception {
         var provider = new TtParliamentProvider();
         List<SanctionedEntity> entities = provider.fetch();
@@ -2528,16 +2513,6 @@ class ProviderIntegrationTest {
     }
 
     @Test
-    void kyParliament_shouldFetchAndParseEntities() throws Exception {
-        var provider = new KyParliamentProvider();
-        List<SanctionedEntity> entities = provider.fetch();
-
-        log.info("Cayman Islands Parliament Members: fetched {} entities", entities.size());
-        assertThat(entities).hasSizeGreaterThanOrEqualTo(15);
-        assertCommonInvariants(entities, ListSource.KY_PARLIAMENT);
-    }
-
-    @Test
     void moLegislativeAssembly_shouldFetchAndParseEntities() throws Exception {
         var provider = new MoLegislativeAssemblyProvider();
         List<SanctionedEntity> entities = provider.fetch();
@@ -2545,16 +2520,6 @@ class ProviderIntegrationTest {
         log.info("Macao Legislative Assembly Members: fetched {} entities", entities.size());
         assertThat(entities).hasSizeGreaterThanOrEqualTo(23);
         assertCommonInvariants(entities, ListSource.MO_LEGISLATIVE_ASSEMBLY);
-    }
-
-    @Test
-    void nuAssembly_shouldFetchAndParseEntities() throws Exception {
-        var provider = new NuAssemblyProvider();
-        List<SanctionedEntity> entities = provider.fetch();
-
-        log.info("Niue Assembly Members: fetched {} entities", entities.size());
-        assertThat(entities).hasSizeGreaterThanOrEqualTo(14);
-        assertCommonInvariants(entities, ListSource.NU_ASSEMBLY);
     }
 
     @Test
