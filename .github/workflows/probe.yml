@@ -1,0 +1,29 @@
+name: probe
+on:
+  push:
+    branches: [claude/project-thread-f77eiq]
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Probe
+        continue-on-error: true
+        run: python3 .github/probe.py
+      - name: Live
+        continue-on-error: true
+        run: >
+          mvn -B -q install -DskipTests -pl sieve-core -am &&
+          mvn -B test -pl sieve-ingest -Dgroups=integration -Dtest.excludedGroups=none
+          -Dtest="ProviderIntegrationTest#${LIVE_TESTS}"
+          -Dsurefire.failIfNoSpecifiedTests=false 2>&1 | grep -E "fetched|Tests run:|FAIL|ERROR\]  |Expect|Exception" | head -300
+        env:
+          LIVE_TESTS: "ggDisqualifiedDirectors_shouldFetchAndParseEntities+imDisqualifiedDirectors_shouldFetchAndParseEntities+hkIcacWanted_shouldFetchAndParseEntities+ukNcaMostWanted_shouldFetchAndParseEntities+usSecretServiceWanted_shouldFetchAndParseEntities+usIceMostWanted_shouldFetchAndParseEntities+usFincenEnforcement_shouldFetchAndParseEntities+luCssfSanctions_shouldFetchAndParseEntities+geOtkhozoriaTatunashvili_shouldFetchAndParseEntities+usCftcEnforcement_shouldFetchAndParseEntities+yeHouseOfRepresentatives_shouldFetchAndParseEntities+vnNationalAssembly_shouldFetchAndParseEntities+hkPrincipalOfficials_shouldFetchAndParseEntities+caNamedResearchOrgs_shouldFetchAndParseEntities+ukInvestmentBans_shouldFetchAndParseEntities+liPostingViolations_shouldFetchAndParseEntities+beFlemishParliament_shouldFetchAndParseEntities+soSenate_shouldFetchAndParseEntities+bfLegislativeAssembly_shouldFetchAndParseEntities+azDomesticList_shouldFetchAndParseEntities+czNationalSanctions_shouldFetchAndParseEntities+hkCedbSanctions_shouldFetchAndParseEntities+bisRequesterList_shouldFetchAndParseEntities+dkPepList_shouldFetchAndParseEntities+ltSoeManagers_shouldFetchAndParseEntities+luMayorsAldermen_shouldFetchAndParseEntities+gaSenate_shouldFetchAndParseEntities+gaNationalAssembly_shouldFetchAndParseEntities+cmSenate_shouldFetchAndParseEntities+kyGrandCourtJudges_shouldFetchAndParseEntities+keHighCourtJudges_shouldFetchAndParseEntities+usScMedicaidExclusions_shouldFetchAndParseEntities+usNdMedicaidExclusions_shouldFetchAndParseEntities+usInMedicaidTerminations_shouldFetchAndParseEntities+usWyMedicaidExclusions_shouldFetchAndParseEntities"
