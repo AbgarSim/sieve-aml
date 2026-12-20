@@ -1347,7 +1347,77 @@ public enum ListSource {
     US_IN_MEDICAID_TERMINATIONS("US Indiana Medicaid Terminations"),
 
     /** People and businesses excluded from Wyoming Medicaid by the Wyoming Department of Health */
-    US_WY_MEDICAID_EXCLUSIONS("US Wyoming Medicaid Exclusions");
+    US_WY_MEDICAID_EXCLUSIONS("US Wyoming Medicaid Exclusions"),
+
+    /** Deputies of the State Duma of the Russian Federation (politically exposed persons) */
+    RU_STATE_DUMA("Russia State Duma Deputies"),
+
+    /**
+     * Members of Indonesia's Regional Representative Council (DPD) since 2004 (politically exposed
+     * persons)
+     */
+    ID_DPD("Indonesia Regional Representative Council Members"),
+
+    /** Deputies of Senegal's National Assembly (politically exposed persons) */
+    SN_NATIONAL_ASSEMBLY("Senegal National Assembly Deputies"),
+
+    /**
+     * Members of the Congress of the Federated States of Micronesia (politically exposed persons)
+     */
+    FM_CONGRESS("Micronesia Congress Members"),
+
+    /** Deputies of the National Assembly of Côte d'Ivoire (politically exposed persons) */
+    CI_NATIONAL_ASSEMBLY("Côte d'Ivoire National Assembly Deputies"),
+
+    /**
+     * Judges of the Court of Appeal of Kenya from the Judiciary's page of Court of Appeal judges
+     */
+    KE_COURT_OF_APPEAL_JUDGES("Kenya Court of Appeal Judges"),
+
+    /**
+     * Judges of Kenya's Environment and Land Court from the Judiciary's page of Environment and
+     * Land Court judges
+     */
+    KE_ENVIRONMENT_LAND_COURT_JUDGES("Kenya Environment and Land Court Judges"),
+
+    /**
+     * Judges of Kenya's Employment and Labour Relations Court from the Judiciary's page of its
+     * judges
+     */
+    KE_EMPLOYMENT_LABOUR_COURT_JUDGES("Kenya Employment and Labour Relations Court Judges"),
+
+    /**
+     * Sitting and former judges of the Court of Appeal of the Cayman Islands from the courts' page
+     * of Court of Appeal judges
+     */
+    KY_COURT_OF_APPEAL_JUDGES("Cayman Islands Court of Appeal Judges"),
+
+    /**
+     * Sitting and former magistrates of the Summary Court of the Cayman Islands from the courts'
+     * page of magistrates
+     */
+    KY_MAGISTRATES("Cayman Islands Magistrates"),
+
+    /**
+     * Heads of foreign diplomatic missions accredited to Canada and their spouses, from the Office
+     * of Protocol's list
+     */
+    CA_FOREIGN_HEADS_OF_MISSION("Canada Foreign Heads of Mission"),
+
+    /** Deputies to the 14th National People's Congress of China, by delegation */
+    CN_NPC_DEPUTIES("China National People's Congress Deputies"),
+
+    /**
+     * Lithuanian Gambling Supervisory Authority list of illegal gambling operators and their
+     * blocked domains
+     */
+    LT_ILLEGAL_GAMBLING("Lithuania Illegal Gambling Operators"),
+
+    /** Nebraska DHHS Medicaid Excluded Providers list (NMEP) */
+    US_NE_MEDICAID_EXCLUSIONS("US Nebraska Medicaid Excluded Providers"),
+
+    /** Delaware Medicaid Sanctioned Provider Report */
+    US_DE_SANCTIONED_PROVIDERS("US Delaware Sanctioned Providers");
 
     private final String displayName;
 

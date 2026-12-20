@@ -1,0 +1,648 @@
+[
+ {
+  "id": 16,
+  "fullName": "Dra. Ir. Hj.  ENI SUMARNI, M.Kes.",
+  "profile": null,
+  "photoUrl": "59dc86b8-5e3b-4b2a-ab54-826cf3e3915d/JABAR_Eni 40x50ref1.jpg",
+  "photoThumbnailUrl": "59dc86b8-5e3b-4b2a-ab54-826cf3e3915d/JABAR_Eni 40x50ref1-thumbnail.jpg",
+  "placeOfBirth": "SUMEDANG",
+  "dateOfBirth": "1963-10-27T04:58:22.593+00:00",
+  "religionName": "Islam",
+  "email": null,
+  "gender": 1,
+  "maritalStatus": 1,
+  "website": null,
+  "facebook": null,
+  "instagram": null,
+  "twitter": null,
+  "tiktok": null,
+  "youtube": null,
+  "memberPeriods": [
+   {
+    "id": 12,
+    "number": "B-48",
+    "numberOfVotes": 920044,
+    "memberStatus": 1,
+    "inaugurationStatement": "Keppres RI Nomor 98/P Tahun 2019",
+    "inaugurationDate": "2019-10-01T02:51:29.594+00:00",
+    "region": {
+     "desaId": null,
+     "name": "JAWA BARAT",
+     "type": 1,
+     "isKelurahan": false,
+     "parent": null,
+     "fkParentId": "0",
+     "id": "32",
+     "dateCreated": "2014-12-13T04:48:57+00:00",
+     "dateModified": "2018-11-04T15:47:40.357702+00:00"
+    },
+    "period": {
+     "startYear": 2019,
+     "endYear": 2024,
+     "id": 12,
+     "dateCreated": "2021-08-04T08:40:18.994344+00:00",
+     "dateModified": "2022-04-20T08:01:51.320458+00:00"
+    },
+    "document": null,
+    "terminationDocument": null,
+    "pensionDocument": null
+   },
+   {
+    "id": 784,
+    "number": "B-46",
+    "numberOfVotes": 2041830,
+    "memberStatus": 1,
+    "inaugurationStatement": "Keppres RI Nomor 92/P Tahun 2014",
+    "inaugurationDate": "2014-10-01T02:57:00.164+00:00",
+    "region": {
+     "desaId": null,
+     "name": "JAWA BARAT",
+     "type": 1,
+     "isKelurahan": false,
+     "parent": null,
+     "fkParentId": "0",
+     "id": "32",
+     "dateCreated": "2014-12-13T04:48:57+00:00",
+     "dateModified": "2018-11-04T15:47:40.357702+00:00"
+    },
+    "period": {
+     "startYear": 2014,
+     "endYear": 2019,
+     "id": 11,
+     "dateCreated": "2021-08-04T08:39:28.385242+00:00",
+     "dateModified": null
+    },
+    "document": null,
+    "terminationDocument": null,
+    "pensionDocument": null
+   }
+  ],
+  "organStructures": []
+ },
+ {
+  "id": 493,
+  "fullName": "Dr. (HC)  A.M. Fatwa",
+  "profile": null,
+  "photoUrl": "ab432d18-3f75-4225-b47e-93e095444796/SUJ8tmNyov_dki-jakarta_a-m-fatwajpg.jpg",
+  "photoThumbnailUrl": "ab432d18-3f75-4225-b47e-93e095444796/SUJ8tmNyov_dki-jakarta_a-m-fatwajpg-thumbnail.jpg",
+  "placeOfBirth": "BONE",
+  "dateOfBirth": "1939-02-12T01:08:52.002+00:00",
+  "religionName": "Islam",
+  "email": null,
+  "gender": 0,
+  "maritalStatus": 1,
+  "website": null,
+  "facebook": null,
+  "instagram": null,
+  "twitter": null,
+  "tiktok": null,
+  "youtube": null,
+  "memberPeriods": [
+   {
+    "id": 68,
+    "number": "B-42",
+    "numberOfVotes": 475601,
+    "memberStatus": 1,
+    "inaugurationStatement": "Keppres RI Nomor 92/P Tahun 2014",
+    "inaugurationDate": "2014-10-01T07:28:53.6+00:00",
+    "region": {
+     "desaId": null,
+     "name": "DKI JAKARTA",
+     "type": 1,
+     "isKelurahan": false,
+     "parent": null,
+     "fkParentId": "0",
+     "id": "31",
+     "dateCreated": "2014-12-13T04:48:57+00:00",
+     "dateModified": "2018-11-04T15:47:40.357702+00:00"
+    },
+    "period": {
+     "startYear": 2014,
+     "endYear": 2019,
+     "id": 11,
+     "dateCreated": "2021-08-04T08:39:28.385242+00:00",
+     "dateModified": null
+    },
+    "document": null,
+    "terminationDocument": null,
+    "pensionDocument": null
+   },
+   {
+    "id": 69,
+    "number": "B-42",
+    "numberOfVotes": 368759,
+    "memberStatus": 1,
+    "inaugurationStatement": "Keppres RI Nomor 76/P Tahun 2009",
+    "inaugurationDate": "2009-10-01T07:31:00.746+00:00",
+    "region": {
+     "desaId": null,
+     "name": "DKI JAKARTA",
+     "type": 1,
+     "isKelurahan": false,
+     "parent": null,
+     "fkParentId": "0",
+     "id": "31",
+     "dateCreated": "2014-12-13T04:48:57+00:00",
+     "dateModified": "2018-11-04T15:47:40.357702+00:00"
+    },
+    "period": {
+     "startYear": 2009,
+     "endYear": 2014,
+     "id": 10,
+     "dateCreated": "2021-08-04T08:39:15.232663+00:00",
+     "dateModified": null
+    },
+    "document": null,
+    "terminationDocument": null,
+    "pensionDocument": null
+   }
+  ],
+  "organStructures": []
+ },
+ {
+  "id": 477,
+  "fullName": "H.  GUSTI FARID HASAN AMAN, S.E., Akt., M.B.A.",
+  "profile": null,
+  "photoUrl": "146755f5-df3e-436f-8afd-98266f691934/B-87_KALSEL_H. GUSTI FARID HASAN AMAN, S.E., A.Kt., M.B.A..jpg",
+  "photoThumbnailUrl": "146755f5-df3e-436f-8afd-98266f691934/B-87_KALSEL_H. GUSTI FARID HASAN AMAN, S.E., A.Kt., M.B.A.-thumbnail.jpg",
+  "placeOfBirth": "BANJARMASIN",
+  "dateOfBirth": "1967-09-21T01:38:52.002+00:00",
+  "religionName": "Islam",
+  "email": null,
+  "gender": 0,
+  "maritalStatus": 1,
+  "website": null,
+  "facebook": null,
+  "instagram": null,
+  "twitter": null,
+  "tiktok": null,
+  "youtube": null,
+  "memberPeriods": [
+   {
+    "id": 41,
+    "number": "B-87",
+    "numberOfVotes": 301738,
+    "memberStatus": 0,
+    "inaugurationStatement": "Keppres RI Nomor 115/P Tahun 2024",
+    "inaugurationDate": "2024-10-01T04:26:17.112+00:00",
+    "region": {
+     "desaId": null,
+     "name": "KALIMANTAN SELATAN",
+     "type": 1,
+     "isKelurahan": false,
+     "parent": null,
+     "fkParentId": "0",
+     "id": "63",
+     "dateCreated": "2014-12-13T04:48:57+00:00",
+     "dateModified": "2018-11-04T15:47:40.357706+00:00"
+    },
+    "period": {
+     "startYear": 2024,
+     "endYear": 2029,
+     "id": 13,
+     "dateCreated": "2023-12-13T06:45:12.208141+00:00",
+     "dateModified": "2026-06-29T02:36:52.577349+00:00"
+    },
+    "document": null,
+    "terminationDocument": null,
+    "pensionDocument": null
+   },
+   {
+    "id": 42,
+    "number": "B-85",
+    "numberOfVotes": 319413,
+    "memberStatus": 1,
+    "inaugurationStatement": "Keppres RI Nomor 92/P Tahun 2014",
+    "inaugurationDate": "2014-10-01T01:30:09.749+00:00",
+    "region": {
+     "desaId": null,
+     "name": "KALIMANTAN SELATAN",
+     "type": 1,
+     "isKelurahan": false,
+     "parent": null,
+     "fkParentId": "0",
+     "id": "63",
+     "dateCreated": "2014-12-13T04:48:57+00:00",
+     "dateModified": "2018-11-04T15:47:40.357706+00:00"
+    },
+    "period": {
+     "startYear": 2014,
+     "endYear": 2019,
+     "id": 11,
+     "dateCreated": "2021-08-04T08:39:28.385242+00:00",
+     "dateModified": null
+    },
+    "document": null,
+    "terminationDocument": null,
+    "pensionDocument": null
+   },
+   {
+    "id": 43,
+    "number": "B-85",
+    "numberOfVotes": 143765,
+    "memberStatus": 1,
+    "inaugurationStatement": "Keppres RI Nomor 70/P Tahun 2009",
+    "inaugurationDate": "2009-10-01T01:33:09.618+00:00",
+    "region": {
+     "desaId": null,
+     "name": "KALIMANTAN SELATAN",
+     "type": 1,
+     "isKelurahan": false,
+     "parent": null,
+     "fkParentId": "0",
+     "id": "63",
+     "dateCreated": "2014-12-13T04:48:57+00:00",
+     "dateModified": "2018-11-04T15:47:40.357706+00:00"
+    },
+    "period": {
+     "startYear": 2009,
+     "endYear": 2014,
+     "id": 10,
+     "dateCreated": "2021-08-04T08:39:15.232663+00:00",
+     "dateModified": null
+    },
+    "document": null,
+    "terminationDocument": null,
+    "pensionDocument": null
+   },
+   {
+    "id": 769,
+    "number": "B-86",
+    "numberOfVotes": 317661,
+    "memberStatus": 1,
+    "inaugurationStatement": "Keppres RI Nomor 98/P Tahun 2019",
+    "inaugurationDate": "2019-10-01T01:26:03.044+00:00",
+    "region": {
+     "desaId": null,
+     "name": "KALIMANTAN SELATAN",
+     "type": 1,
+     "isKelurahan": false,
+     "parent": null,
+     "fkParentId": "0",
+     "id": "63",
+     "dateCreated": "2014-12-13T04:48:57+00:00",
+     "dateModified": "2018-11-04T15:47:40.357706+00:00"
+    },
+    "period": {
+     "startYear": 2019,
+     "endYear": 2024,
+     "id": 12,
+     "dateCreated": "2021-08-04T08:40:18.994344+00:00",
+     "dateModified": "2022-04-20T08:01:51.320458+00:00"
+    },
+    "document": null,
+    "terminationDocument": null,
+    "pensionDocument": null
+   }
+  ],
+  "organStructures": []
+ },
+ {
+  "id": 482,
+  "fullName": " RAHMIJATI JAHJA, S.Pd.",
+  "profile": null,
+  "photoUrl": "02428c1f-d393-4067-94b8-489d0d0f286d/B-115_GORONTALO_RAHMIJATI JAHJA.jpg",
+  "photoThumbnailUrl": "02428c1f-d393-4067-94b8-489d0d0f286d/B-115_GORONTALO_RAHMIJATI JAHJA-thumbnail.jpg",
+  "placeOfBirth": "GORONTALO",
+  "dateOfBirth": "1959-01-26T01:08:52.002+00:00",
+  "religionName": "Islam",
+  "email": null,
+  "gender": 1,
+  "maritalStatus": 3,
+  "website": null,
+  "facebook": null,
+  "instagram": null,
+  "twitter": null,
+  "tiktok": null,
+  "youtube": null,
+  "memberPeriods": [
+   {
+    "id": 49,
+    "number": "B-115",
+    "numberOfVotes": 75446,
+    "memberStatus": 1,
+    "inaugurationStatement": "Keppres RI Nomor 98/P Tahun 2019",
+    "inaugurationDate": "2019-10-01T03:45:42.901+00:00",
+    "region": {
+     "desaId": null,
+     "name": "GORONTALO",
+     "type": 1,
+     "isKelurahan": false,
+     "parent": null,
+     "fkParentId": "0",
+     "id": "75",
+     "dateCreated": "2014-12-13T04:48:57+00:00",
+     "dateModified": "2018-11-04T15:47:40.357708+00:00"
+    },
+    "period": {
+     "startYear": 2019,
+     "endYear": 2024,
+     "id": 12,
+     "dateCreated": "2021-08-04T08:40:18.994344+00:00",
+     "dateModified": "2022-04-20T08:01:51.320458+00:00"
+    },
+    "document": null,
+    "terminationDocument": null,
+    "pensionDocument": null
+   },
+   {
+    "id": 50,
+    "number": "B-110",
+    "numberOfVotes": 179789,
+    "memberStatus": 1,
+    "inaugurationStatement": "Keppres RI Nomor 92/P Tahun 2014",
+    "inaugurationDate": "2014-10-01T03:59:18.688+00:00",
+    "region": {
+     "desaId": null,
+     "name": "GORONTALO",
+     "type": 1,
+     "isKelurahan": false,
+     "parent": null,
+     "fkParentId": "0",
+     "id": "75",
+     "dateCreated": "2014-12-13T04:48:57+00:00",
+     "dateModified": "2018-11-04T15:47:40.357708+00:00"
+    },
+    "period": {
+     "startYear": 2014,
+     "endYear": 2019,
+     "id": 11,
+     "dateCreated": "2021-08-04T08:39:28.385242+00:00",
+     "dateModified": null
+    },
+    "document": null,
+    "terminationDocument": null,
+    "pensionDocument": null
+   },
+   {
+    "id": 51,
+    "number": "B-110",
+    "numberOfVotes": 140179,
+    "memberStatus": 1,
+    "inaugurationStatement": "Keppres RI Nomor 70/P Tahun 2009",
+    "inaugurationDate": "2009-10-01T04:01:22.724+00:00",
+    "region": {
+     "desaId": null,
+     "name": "GORONTALO",
+     "type": 1,
+     "isKelurahan": false,
+     "parent": null,
+     "fkParentId": "0",
+     "id": "75",
+     "dateCreated": "2014-12-13T04:48:57+00:00",
+     "dateModified": "2018-11-04T15:47:40.357708+00:00"
+    },
+    "period": {
+     "startYear": 2009,
+     "endYear": 2014,
+     "id": 10,
+     "dateCreated": "2021-08-04T08:39:15.232663+00:00",
+     "dateModified": null
+    },
+    "document": null,
+    "terminationDocument": null,
+    "pensionDocument": null
+   },
+   {
+    "id": 710,
+    "number": "B-115",
+    "numberOfVotes": 85146,
+    "memberStatus": 0,
+    "inaugurationStatement": "Keppres RI Nomor 115/P Tahun 2024",
+    "inaugurationDate": "2024-10-01T07:43:56.455+00:00",
+    "region": {
+     "desaId": null,
+     "name": "GORONTALO",
+     "type": 1,
+     "isKelurahan": false,
+     "parent": null,
+     "fkParentId": "0",
+     "id": "75",
+     "dateCreated": "2014-12-13T04:48:57+00:00",
+     "dateModified": "2018-11-04T15:47:40.357708+00:00"
+    },
+    "period": {
+     "startYear": 2024,
+     "endYear": 2029,
+     "id": 13,
+     "dateCreated": "2023-12-13T06:45:12.208141+00:00",
+     "dateModified": "2026-06-29T02:36:52.577349+00:00"
+    },
+    "document": null,
+    "terminationDocument": null,
+    "pensionDocument": null
+   }
+  ],
+  "organStructures": []
+ },
+ {
+  "id": 640,
+  "fullName": "Prof. Dr. Ir.  FADEL MUHAMMAD",
+  "profile": null,
+  "photoUrl": "bd53c2ca-1082-4286-85ed-f8c17f0bdd2d/B-113_GORONTALO_Prof. Dr. Ir. FADEL MUHAMMAD.jpg",
+  "photoThumbnailUrl": "bd53c2ca-1082-4286-85ed-f8c17f0bdd2d/B-113_GORONTALO_Prof. Dr. Ir. FADEL MUHAMMAD-thumbnail.jpg",
+  "placeOfBirth": "KOTA TERNATE",
+  "dateOfBirth": "1952-05-19T17:38:52.002+00:00",
+  "religionName": "Islam",
+  "email": null,
+  "gender": 0,
+  "maritalStatus": 1,
+  "website": null,
+  "facebook": null,
+  "instagram": null,
+  "twitter": null,
+  "tiktok": null,
+  "youtube": null,
+  "memberPeriods": [
+   {
+    "id": 271,
+    "number": "B-113",
+    "numberOfVotes": 161043,
+    "memberStatus": 1,
+    "inaugurationStatement": "Keppres RI Nomor 98/P Tahun 2019",
+    "inaugurationDate": "2019-10-01T01:34:20.566+00:00",
+    "region": {
+     "desaId": null,
+     "name": "GORONTALO",
+     "type": 1,
+     "isKelurahan": false,
+     "parent": null,
+     "fkParentId": "0",
+     "id": "75",
+     "dateCreated": "2014-12-13T04:48:57+00:00",
+     "dateModified": "2018-11-04T15:47:40.357708+00:00"
+    },
+    "period": {
+     "startYear": 2019,
+     "endYear": 2024,
+     "id": 12,
+     "dateCreated": "2021-08-04T08:40:18.994344+00:00",
+     "dateModified": "2022-04-20T08:01:51.320458+00:00"
+    },
+    "document": null,
+    "terminationDocument": null,
+    "pensionDocument": null
+   },
+   {
+    "id": 709,
+    "number": "B-113",
+    "numberOfVotes": 242732,
+    "memberStatus": 0,
+    "inaugurationStatement": "Keppres RI Nomor 115/P Tahun 2024",
+    "inaugurationDate": "2024-10-01T07:30:45.437+00:00",
+    "region": {
+     "desaId": null,
+     "name": "GORONTALO",
+     "type": 1,
+     "isKelurahan": false,
+     "parent": null,
+     "fkParentId": "0",
+     "id": "75",
+     "dateCreated": "2014-12-13T04:48:57+00:00",
+     "dateModified": "2018-11-04T15:47:40.357708+00:00"
+    },
+    "period": {
+     "startYear": 2024,
+     "endYear": 2029,
+     "id": 13,
+     "dateCreated": "2023-12-13T06:45:12.208141+00:00",
+     "dateModified": "2026-06-29T02:36:52.577349+00:00"
+    },
+    "document": null,
+    "terminationDocument": null,
+    "pensionDocument": null
+   }
+  ],
+  "organStructures": []
+ },
+ {
+  "id": 738,
+  "fullName": "Dr. Hj.  MAIMANAH UMAR, M.A.",
+  "profile": null,
+  "photoUrl": "fd29c016-3834-425d-b94f-db96ead04b25/photo (1).jpg",
+  "photoThumbnailUrl": "fd29c016-3834-425d-b94f-db96ead04b25/photo (1)-thumbnail.jpg",
+  "placeOfBirth": "TERATAK BULUH",
+  "dateOfBirth": "1937-05-05T01:08:52.002+00:00",
+  "religionName": "Islam",
+  "email": null,
+  "gender": 1,
+  "maritalStatus": 1,
+  "website": null,
+  "facebook": null,
+  "instagram": null,
+  "twitter": null,
+  "tiktok": null,
+  "youtube": null,
+  "memberPeriods": [
+   {
+    "id": 408,
+    "number": "B-16",
+    "numberOfVotes": 184625,
+    "memberStatus": 1,
+    "inaugurationStatement": "Keppres RI Nomor 92/P Tahun 2014",
+    "inaugurationDate": "2014-10-01T04:00:20.48+00:00",
+    "region": {
+     "desaId": null,
+     "name": "RIAU",
+     "type": 1,
+     "isKelurahan": false,
+     "parent": null,
+     "fkParentId": "0",
+     "id": "14",
+     "dateCreated": "2014-12-13T04:48:57+00:00",
+     "dateModified": "2018-11-04T15:47:40.3577+00:00"
+    },
+    "period": {
+     "startYear": 2014,
+     "endYear": 2019,
+     "id": 11,
+     "dateCreated": "2021-08-04T08:39:28.385242+00:00",
+     "dateModified": null
+    },
+    "document": null,
+    "terminationDocument": null,
+    "pensionDocument": null
+   },
+   {
+    "id": 409,
+    "number": "B-15",
+    "numberOfVotes": 121832,
+    "memberStatus": 1,
+    "inaugurationStatement": "Keppres RI Nomor 76/P Tahun 2009",
+    "inaugurationDate": "2009-10-01T04:02:08.016+00:00",
+    "region": {
+     "desaId": null,
+     "name": "RIAU",
+     "type": 1,
+     "isKelurahan": false,
+     "parent": null,
+     "fkParentId": "0",
+     "id": "14",
+     "dateCreated": "2014-12-13T04:48:57+00:00",
+     "dateModified": "2018-11-04T15:47:40.3577+00:00"
+    },
+    "period": {
+     "startYear": 2009,
+     "endYear": 2014,
+     "id": 10,
+     "dateCreated": "2021-08-04T08:39:15.232663+00:00",
+     "dateModified": null
+    },
+    "document": null,
+    "terminationDocument": null,
+    "pensionDocument": null
+   },
+   {
+    "id": 410,
+    "number": "B-16",
+    "numberOfVotes": 124129,
+    "memberStatus": 1,
+    "inaugurationStatement": "Keppres RI Nomor 137/M Tahun 2004",
+    "inaugurationDate": "2004-10-01T04:04:10.311+00:00",
+    "region": {
+     "desaId": null,
+     "name": "RIAU",
+     "type": 1,
+     "isKelurahan": false,
+     "parent": null,
+     "fkParentId": "0",
+     "id": "14",
+     "dateCreated": "2014-12-13T04:48:57+00:00",
+     "dateModified": "2018-11-04T15:47:40.3577+00:00"
+    },
+    "period": {
+     "startYear": 2004,
+     "endYear": 2009,
+     "id": 9,
+     "dateCreated": "2021-08-04T08:44:03.24698+00:00",
+     "dateModified": null
+    },
+    "document": null,
+    "terminationDocument": null,
+    "pensionDocument": null
+   }
+  ],
+  "organStructures": []
+ },
+ {
+  "id": 895,
+  "fullName": null,
+  "profile": null,
+  "photoUrl": null,
+  "photoThumbnailUrl": null,
+  "placeOfBirth": "jakarta",
+  "dateOfBirth": "1983-01-01T06:21:34.156+00:00",
+  "religionName": null,
+  "email": null,
+  "gender": 0,
+  "maritalStatus": 0,
+  "website": null,
+  "facebook": null,
+  "instagram": null,
+  "twitter": null,
+  "tiktok": null,
+  "youtube": null,
+  "memberPeriods": [],
+  "organStructures": []
+ }
+]
