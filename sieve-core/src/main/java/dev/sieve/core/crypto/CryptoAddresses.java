@@ -24,6 +24,7 @@ public final class CryptoAddresses {
     private static final Pattern XRP = Pattern.compile("r[1-9A-HJ-NP-Za-km-z]{24,34}");
     private static final Pattern DOGE = Pattern.compile("D[1-9A-HJ-NP-Za-km-z]{33}");
     private static final Pattern MONERO = Pattern.compile("[48][1-9A-HJ-NP-Za-km-z]{94}");
+    private static final Pattern NANO = Pattern.compile("(?:nano|xrb)_[13][13-9a-km-uw-z]{59}");
     private static final Pattern SCHEME = Pattern.compile("(?i)^[a-z]+:(?!//)");
     private static final Pattern WHITESPACE = Pattern.compile("\\s+");
 
@@ -95,6 +96,9 @@ public final class CryptoAddresses {
         }
         if (MONERO.matcher(a).matches()) {
             return "Monero";
+        }
+        if (NANO.matcher(a).matches()) {
+            return "Nano";
         }
         return "Unknown";
     }
