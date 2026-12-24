@@ -49,6 +49,9 @@ class CryptoAddressesTest {
         "LcCBQ7fKwTrNf3nM522dcDXWsktbx95fTv, Litecoin",
         "D5hkVKXQvJnw9nEvd36eRipxJgu1ts8ydx, Dogecoin",
         "rEb8TK3gBgk5auZkwc6sHnwrGVJH8DuaLh, XRP Ledger",
+        "nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3, Nano",
+        "xrb_1111111111111111111111111111111111111111111111111111hifc8npp, Nano",
+        "nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr, Unknown",
         "962788680555, Unknown",
         "John Smith, Unknown"
     })

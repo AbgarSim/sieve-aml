@@ -14,6 +14,7 @@ const FORMATS: [RegExp, string, (a: string) => string][] = [
   [new RegExp(`^[LM]${B58}{26,33}$`), 'Litecoin', a => `https://litecoinspace.org/address/${a}`],
   [new RegExp(`^D${B58}{33}$`), 'Dogecoin', a => `https://blockchair.com/dogecoin/address/${a}`],
   [new RegExp(`^r${B58}{24,34}$`), 'XRP Ledger', a => `https://xrpscan.com/account/${a}`],
+  [/^(?:nano|xrb)_[13][13-9a-km-uw-z]{59}$/, 'Nano', a => `https://nanexplorer.com/nano/account/${a}`],
 ];
 
 /** The address part of a value, without an exchange tag such as "(Address tag 123)". */
