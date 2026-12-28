@@ -11,6 +11,7 @@ reconstructed afterwards from the existing code, so its dates are approximate.
 ## [Unreleased]
 
 ### Added
+- Unit tests for the record content digest (`EntityDigest`), covering that the same record digests the same, that the fetch time and the provenance dates are left out, and that a changed name, alias, date of birth, identifier or programme changes the digest.
 - Nano (XNO) wallet addresses (`nano_...` and legacy `xrb_...`): `CryptoAddresses.chain` names them `Nano`, so `looksLikeAddress` treats them as an address search, and the dashboard shows the chain with a Nanexplorer link.
 - US Delaware Sanctioned Providers (`US_DE_SANCTIONED_PROVIDERS`, ids `us-de-med-` plus a hash of the name and effective date): people and businesses on the Delaware Medicaid Sanctioned Provider Report, read from its PDF, with NPI, licence and DEA numbers, sanctioning body, effective and reinstated dates, taxonomy and comments; credentials taken off names, aka names and bracketed former surnames as aliases;
 - US Nebraska Medicaid Excluded Providers (`US_NE_MEDICAID_EXCLUSIONS`, ids `us-ne-med-` plus a hash of the name and effective date): people and organisations Nebraska DHHS has excluded or terminated from Medicaid, read from the excluded providers PDF, with NPI, provider type, reason, sanction and sanction type, effective date and date added; aliases from bracketed names and dba names;
