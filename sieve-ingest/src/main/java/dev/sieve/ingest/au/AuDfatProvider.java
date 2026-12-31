@@ -252,7 +252,7 @@ public final class AuDfatProvider implements ListProvider {
             String committee = row.get("committees");
             if (committee != null && !committee.isBlank()) {
                 SanctionsProgram prog = new SanctionsProgram(committee.strip(), null, ListSource.AU_DFAT);
-                if (programs.stream().noneMatch(p -> committee.strip().equals(p.name())))
+                if (programs.stream().noneMatch(p -> committee.strip().equals(p.code())))
                     programs.add(prog);
             }
         }
