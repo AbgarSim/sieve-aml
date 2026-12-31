@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<export xmlns="http://eu.europa.ec/fpi/fsd/export">
+  <sanctionEntity logicalId="101" euReferenceNumber="EU.101.1">
+    <subjectType code="person"/>
+    <nameAlias wholeName="Ivan Petrov" firstName="Ivan" lastName="Petrov"/>
+    <nameAlias wholeName="Vanya Petrov" firstName="Vanya" lastName="Petrov"/>
+    <birthdate birthdate="1975-03-04"/>
+    <citizenship countryIso2Code="RU"/>
+    <regulation programme="RUS"/>
+  </sanctionEntity>
+  <sanctionEntity logicalId="102">
+    <subjectType code="enterprise"/>
+    <nameAlias wholeName="Example Trading Ltd"/>
+    <regulation programme="RUS"/>
+    <regulation programme="BLR"/>
+  </sanctionEntity>
+  <sanctionEntity logicalId="103">
+    <subjectType code="person"/>
+  </sanctionEntity>
+</export>
