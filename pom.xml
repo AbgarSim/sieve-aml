@@ -67,9 +67,9 @@
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
         <!-- Dependency versions -->
-        <spring-boot.version>4.2.0</spring-boot.version>
+        <spring-boot.version>4.2.1</spring-boot.version>
         <slf4j.version>2.0.20</slf4j.version>
-        <logback.version>1.6.8</logback.version>
+        <logback.version>1.6.10</logback.version>
         <picocli.version>4.7.7</picocli.version>
         <jakarta-validation.version>3.1.1</jakarta-validation.version>
         <swagger-annotations.version>2.2.56</swagger-annotations.version>
@@ -78,7 +78,7 @@
         <poi.version>6.0.1</poi.version>
         <pdfbox.version>3.0.8</pdfbox.version>
         <icu4j.version>79.1</icu4j.version>
-        <beam.version>2.78.0</beam.version>
+        <beam.version>2.79.0</beam.version>
 
         <!-- Test dependency versions -->
         <junit-bom.version>5.11.3</junit-bom.version>
@@ -89,18 +89,18 @@
         <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
         <maven-surefire-plugin.version>3.7.0</maven-surefire-plugin.version>
         <maven-failsafe-plugin.version>3.7.0</maven-failsafe-plugin.version>
-        <maven-enforcer-plugin.version>3.7.0</maven-enforcer-plugin.version>
+        <maven-enforcer-plugin.version>3.8.0</maven-enforcer-plugin.version>
         <maven-jar-plugin.version>3.5.1</maven-jar-plugin.version>
         <maven-dependency-plugin.version>3.11.0</maven-dependency-plugin.version>
         <jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
         <spotless-maven-plugin.version>3.12.0</spotless-maven-plugin.version>
         <google-java-format.version>1.24.0</google-java-format.version>
-        <maven-source-plugin.version>3.4.0</maven-source-plugin.version>
+        <maven-source-plugin.version>3.5.0</maven-source-plugin.version>
         <maven-javadoc-plugin.version>3.12.0</maven-javadoc-plugin.version>
         <maven-gpg-plugin.version>3.2.8</maven-gpg-plugin.version>
         <central-publishing-maven-plugin.version>0.12.0</central-publishing-maven-plugin.version>
         <versions-maven-plugin.version>2.26.0</versions-maven-plugin.version>
-        <playwright.version>1.65.2</playwright.version>
+        <playwright.version>1.66.1</playwright.version>
 
         <!-- JUnit tags skipped by default; override with -Dtest.excludedGroups=none -->
         <test.excludedGroups>integration</test.excludedGroups>
@@ -363,7 +363,7 @@
                         <dependency>
                             <groupId>org.codehaus.mojo</groupId>
                             <artifactId>extra-enforcer-rules</artifactId>
-                            <version>1.13.0</version>
+                            <version>1.15.0</version>
                         </dependency>
                     </dependencies>
                 </plugin>

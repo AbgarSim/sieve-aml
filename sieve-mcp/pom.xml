@@ -19,10 +19,10 @@
         <maven.source.skip>true</maven.source.skip>
         <maven.javadoc.skip>true</maven.javadoc.skip>
         <gpg.skip>true</gpg.skip>
-        <mcp-sdk.version>2.2.0</mcp-sdk.version>
+        <mcp-sdk.version>2.2.1</mcp-sdk.version>
         <!-- The MCP SDK is built against Jackson 2.22; this module is a leaf application, so it
              can run a newer Jackson than the libraries without affecting them. -->
-        <mcp.jackson.version>2.22.4</mcp.jackson.version>
+        <mcp.jackson.version>2.23.1</mcp.jackson.version>
         <jetty.version>12.1.16</jetty.version>
         <maven-shade-plugin.version>3.6.2</maven-shade-plugin.version>
     </properties>
